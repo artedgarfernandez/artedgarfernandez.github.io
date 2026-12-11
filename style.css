@@ -823,45 +823,45 @@ summary {
     color: var(--apagado);
 }
 
-/* ---------- Obra: mampostería ---------- */
-/* Sin marcos ni cajas: la obra manda. Columnas tipo mampostería para que cada
-   cuadro conserve su proporción sin dejar huecos ni franjas vacías. */
+/* ---------- Obra: muro de mampostería ---------- */
+/* Sin marcos, sin esquinas redondeadas y sin sombras: la obra manda.
+   Columnas de mampostería para que cada pieza conserve su proporción. */
 .obras-barra {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 1rem 1.5rem;
     flex-wrap: wrap;
-    margin-bottom: 1.6rem;
-    padding-bottom: 0.9rem;
+    margin-bottom: 1.4rem;
+    padding-bottom: 0.8rem;
     border-bottom: 1px solid var(--linea);
 }
 
 .filtros {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.25rem;
 }
 
 .filtro {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    padding: 0.35rem 0.8rem;
+    padding: 0.35rem 0.7rem;
     border: 1px solid transparent;
-    border-radius: 999px;
     background: transparent;
     color: var(--apagado);
     font-family: inherit;
     font-size: var(--text-sm);
-    letter-spacing: 0.02em;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
     transition: background-color var(--trans), color var(--trans), border-color var(--trans);
 }
 
 .filtro:hover {
-    border-color: var(--linea-fuerte);
     color: var(--tinta);
+    border-color: var(--linea-fuerte);
 }
 
 .filtro.is-activo {
@@ -871,48 +871,44 @@ summary {
 }
 
 .filtro-num {
-    font-size: var(--text-xs);
+    font-size: 0.62rem;
     opacity: 0.6;
     font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
 }
 
 .obras-cuenta {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--apagado);
-    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
     font-variant-numeric: tabular-nums;
 }
 
+/* Mampostería: 4 columnas en escritorio, que bajan a 2 y a 1 solas */
 .obras {
-    columns: 3 260px;
-    column-gap: 1.25rem;
+    columns: 4 230px;
+    column-gap: 1.1rem;
+    column-fill: balance;
 }
 
 .obra-card {
     display: block;
     break-inside: avoid;
     -webkit-column-break-inside: avoid;
-    margin: 0 0 1.25rem;
+    margin: 0 0 1.4rem;
     text-decoration: none;
     color: inherit;
-    transition: transform var(--trans);
-}
-
-.obra-card:hover {
-    transform: translateY(-2px);
 }
 
 .obra-card:focus-visible {
     outline-offset: 3px;
 }
 
-/* La obra se ve entera, a su proporción, sobre un fondo apenas distinto.
-   El filo de 1 px define el borde de los dibujos sobre papel blanco, que si
-   no se funden con el fondo de la página. */
+/* La obra, limpia: filo de 1 px que la separa del papel blanco de la página */
 .obra-card-figura {
     position: relative;
     display: block;
-    border-radius: 10px;
     overflow: hidden;
     background: var(--papel-alt);
     box-shadow: 0 0 0 1px var(--linea);
@@ -923,25 +919,25 @@ summary {
     display: block;
     width: 100%;
     height: auto;
-    transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.2, 1);
+    transition: opacity var(--trans), transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
 .obra-card:hover .obra-card-figura img {
-    transform: scale(1.04);
+    transform: scale(1.03);
 }
 
-/* Velo sutil al pasar el ratón, con el aviso "Ampliar" */
+/* Aviso "Ampliar": texto suelto, sin fondo ni pastilla */
 .obra-card-accion {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 2.4rem 0.9rem 0.85rem;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent);
+    padding: 2.2rem 0.7rem 0.7rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
     color: #fff;
-    font-size: var(--text-xs);
-    font-weight: 500;
-    letter-spacing: 0.12em;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     opacity: 0;
     line-height: 1.2;
@@ -953,37 +949,34 @@ summary {
     opacity: 1;
 }
 
-/* Aviso de cuantas vistas tiene una obra (la misma pieza en varias imagenes) */
+/* Aviso de cuantas vistas tiene una obra: etiqueta recta en la esquina */
 .obra-card-vistas {
     position: absolute;
-    top: 0.6rem;
-    right: 0.6rem;
-    padding: 0.2rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.92);
+    top: 0;
+    right: 0;
+    padding: 0.28rem 0.45rem;
+    background: rgba(255, 255, 255, 0.94);
     color: #101010;
-    font-size: 0.66rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
-    line-height: 1.5;
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    line-height: 1.4;
 }
 
-/* Pie compacto, sin caja: dos líneas y poco aire */
+/* Pie: dos líneas, sin caja y con poco aire */
 .obra-card-pie {
     display: block;
-    padding: 0.55rem 0.1rem 0;
+    padding: 0.5rem 0 0;
 }
 
 .obra-card-titulo {
     display: block;
     font-family: var(--fuente-titulo);
-    font-size: var(--text-lg);
-    line-height: 1.25;
+    font-size: var(--text-md);
+    line-height: 1.2;
     color: var(--tinta);
-    margin-bottom: 0.15rem;
+    margin-bottom: 0.1rem;
     transition: color var(--trans);
 }
 
@@ -993,10 +986,10 @@ summary {
 
 .obra-card-meta {
     display: block;
-    font-size: var(--text-xs);
+    font-size: 0.62rem;
     color: var(--apagado);
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     line-height: 1.4;
 }
 
@@ -1010,7 +1003,6 @@ summary {
     font-size: var(--text-md);
     color: var(--apagado);
 }
-
 /* ---------- Servicios ---------- */
 .servicios-rejilla {
     display: grid;
@@ -1653,7 +1645,6 @@ summary {
     max-width: 100%;
     max-height: 74vh;
     width: auto;
-    border-radius: var(--radio-s);
     box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
@@ -1689,7 +1680,6 @@ summary {
     height: 54px;
     padding: 0;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    border-radius: 7px;
     overflow: hidden;
     background: none;
     cursor: pointer;
@@ -1825,11 +1815,11 @@ summary {
         grid-template-columns: repeat(2, 1fr);
     }
     .obras {
-        columns: 2 220px;
-        column-gap: 1rem;
+        columns: 2 190px;
+        column-gap: 0.9rem;
     }
     .obra-card {
-        margin-bottom: 1rem;
+        margin-bottom: 1.1rem;
     }
     .pasos {
         grid-template-columns: 1fr;
@@ -1903,6 +1893,13 @@ summary {
 @media (max-width: 620px) {
     .env {
         padding: 0 1.1rem;
+    }
+    /* El total ya se lee en el filtro "Todas"; en movil sobra */
+    .obras-cuenta {
+        display: none;
+    }
+    .obras-barra {
+        margin-bottom: 1rem;
     }
     .obras-rejilla,
     .servicios-rejilla {
