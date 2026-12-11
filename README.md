@@ -72,23 +72,32 @@ fichas queden alineadas.
 
 ## Tipografías
 
-Dos familias, declaradas en dos tokens de `style.css`:
+Dos familias, **las dos alojadas en el propio sitio** (`fuentes/`), declaradas en dos tokens de
+`style.css`:
 
-| Token | Familia | Dónde se usa | De dónde sale |
+| Token | Familia | Dónde se usa | Pesos |
 |---|---|---|---|
-| `--fuente-titulo` | **Changa One** | Titulares, nombres de obra, marca y numerales | Propia, en `fuentes/` (SIL OFL) |
-| `--fuente-texto` | **Newsreader** (variable) | Cuerpo, fichas, navegación, botones y etiquetas | Google Fonts |
+| `--fuente-titulo` | **Tilt Neon** | Titulares, nombres de obra, marca y numerales | 400 |
+| `--fuente-texto` | **Nata Sans** | Cuerpo, fichas, navegación, botones y etiquetas | 400 · 500 · 600 |
 
-Cambiar de tipografía es tocar esos dos tokens (y el `@font-face` o la URL, según el caso).
-No escribas `font-family` con el nombre de la familia en un componente: usa el token.
+Cambiar de tipografía es tocar esos dos tokens y los `@font-face`. No escribas `font-family` con el
+nombre de la familia en un componente: usa el token.
 
-**Changa One solo tiene un peso, el 400.** Los titulares no deben pedir 500 ni 600: el navegador
-fabricaría una negrita falsa (síntesis) y se ve sucia. La jerarquía se resuelve con tamaño y color,
-no con peso.
+Detalles que conviene no romper:
 
-Los tres archivos propios suman 18,8 KB en `woff2`; con Newsreader, la tipografía entera pesa
-unos 76 KB. En el `<head>` se precarga `fuentes/changa-one-400.woff2` porque los titulares están
-por encima del pliegue.
+- **Tilt Neon solo tiene el peso 400.** Los titulares no deben pedir 500 ni 600: el navegador
+  fabricaría una negrita falsa. La jerarquía se resuelve con tamaño y color.
+- **Tilt Neon tampoco tiene cursiva.** Por eso el énfasis del titular del hero
+  (`.hero h1 em`) va solo en color; una cursiva sintética deformaría esta fuente.
+- Los `.woff2` están **recortados al juego de caracteres del sitio** (ASCII + Latin-1 + comillas,
+  guiones y flechas). Si algún día se añade texto en otro alfabeto, hay que regenerarlos con el
+  script de subsetting o volver a la versión completa.
+- Tilt Neon es variable en los ejes `XROT`/`YROT` (el "tilt" en 3D). Se usa el instante plano
+  (0, 0), que es el que mantiene la lectura cómoda.
+- Se precargan `tilt-neon-400.woff2` y `nata-sans-400.woff2`: son las que pintan lo primero.
+
+Peso total de tipografía: **68,5 KB** y **cero peticiones a Google Fonts**. Las licencias están en
+`fuentes/OFL-Tilt-Neon.txt` y `fuentes/OFL-Nata-Sans.txt` (ambas SIL Open Font License).
 
 ### TT Ramillas no se puede usar aquí
 

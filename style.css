@@ -4,21 +4,38 @@
    ============================================================ */
 
 /* ---------- Fuentes propias ---------- */
-/* Changa One (SIL Open Font License, ver fuentes/OFL.txt). Una sola 400:
-   por eso los titulos no piden negrita, la traen de serie. */
+/* Tilt Neon (titulos) y Nata Sans (texto). Ambas SIL Open Font License;
+   licencias en fuentes/OFL-Tilt-Neon.txt y fuentes/OFL-Nata-Sans.txt.
+   Recortadas al juego de caracteres que usa el sitio. */
 @font-face {
-    font-family: 'Changa One';
-    src: url('fuentes/changa-one-400.woff2') format('woff2');
+    font-family: 'Tilt Neon';
+    src: url('fuentes/tilt-neon-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
 
 @font-face {
-    font-family: 'Changa One';
-    src: url('fuentes/changa-one-400-italic.woff2') format('woff2');
+    font-family: 'Nata Sans';
+    src: url('fuentes/nata-sans-400.woff2') format('woff2');
     font-weight: 400;
-    font-style: italic;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Nata Sans';
+    src: url('fuentes/nata-sans-500.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'Nata Sans';
+    src: url('fuentes/nata-sans-600.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
     font-display: swap;
 }
 
@@ -57,8 +74,8 @@
     --foco: #7b3618;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
-    --fuente-titulo: 'Changa One', 'Arial Black', Impact, sans-serif;
-    --fuente-texto: 'Newsreader', Georgia, 'Times New Roman', serif;
+    --fuente-titulo: 'Tilt Neon', 'Arial Black', Impact, sans-serif;
+    --fuente-texto: 'Nata Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Escala tipografica: seis pasos para todo el texto pequeno */
     --text-xs: 0.75rem;      /* 12px etiquetas en versalitas */
@@ -433,12 +450,16 @@ summary {
 }
 
 .hero h1 {
-    font-size: clamp(2.1rem, 4.3vw, 3.2rem);
+    /* Tilt Neon es mas estrecha y ligera que la anterior: recupera tamano
+       para que el titular vuelva a tener presencia */
+    font-size: clamp(2.3rem, 4.9vw, 3.7rem);
     margin-bottom: 1.2rem;
 }
 
+/* Tilt Neon no tiene cursiva: el enfasis va solo en el color, sin inclinar
+   la letra (una cursiva sintetica deformaria esta fuente). */
 .hero h1 em {
-    font-style: italic;
+    font-style: normal;
     color: var(--acento-texto);
 }
 
