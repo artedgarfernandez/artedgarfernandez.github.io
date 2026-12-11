@@ -41,8 +41,8 @@ Hoy todas las fichas dicen "Consultar". Para cambiarlo hacen falta, por obra:
 
 ## 6. Dibujos: datos por confirmar
 
-Los 46 dibujos ya están publicados, agrupados en cinco series (Autorretratos, Nahiara,
-Mujer en una silla, Retratos y Estudios). Para rematarlos faltan estos datos:
+Los 46 dibujos ya están publicados bajo el filtro **Dibujo** (43 fichas, porque tres pares de
+imágenes son la misma obra con dos vistas). Para rematarlos faltan estos datos:
 
 - **Títulos.** Se han usado los nombres de los archivos, con la ortografía corregida
   (`Autoretrato` → `Autorretrato`, `Andres` → `Andrés`, `Buho` → `Búho`). Confírmalos o dime

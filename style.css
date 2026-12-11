@@ -953,6 +953,24 @@ summary {
     opacity: 1;
 }
 
+/* Aviso de cuantas vistas tiene una obra (la misma pieza en varias imagenes) */
+.obra-card-vistas {
+    position: absolute;
+    top: 0.6rem;
+    right: 0.6rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #101010;
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.5;
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
+
 /* Pie compacto, sin caja: dos líneas y poco aire */
 .obra-card-pie {
     display: block;
@@ -1639,12 +1657,63 @@ summary {
     box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.7);
 }
 
+/* Con miniaturas hay mas contenido debajo: la imagen cede un poco para que
+   el pie y las flechas sigan dentro de la pantalla. */
+.lightbox-panel.con-vistas img {
+    max-height: 64vh;
+}
+
 .lightbox-pie {
     margin-top: 1.1rem;
     text-align: center;
     color: var(--texto-velo);
     font-size: var(--text-lg);
     line-height: 1.5;
+}
+
+/* Miniaturas de las obras con varias vistas */
+.lightbox-vistas {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.lightbox-vistas[hidden] {
+    display: none;
+}
+
+.lightbox-vista {
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 7px;
+    overflow: hidden;
+    background: none;
+    cursor: pointer;
+    opacity: 0.55;
+    transition: opacity var(--trans), border-color var(--trans), transform var(--trans);
+}
+
+.lightbox-vista img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    margin: 0;
+    max-height: none;
+    border-radius: 0;
+}
+
+.lightbox-vista:hover {
+    opacity: 0.85;
+}
+
+.lightbox-vista.is-activa {
+    opacity: 1;
+    border-color: #fff;
+    transform: translateY(-2px);
 }
 
 .lightbox-pie strong {

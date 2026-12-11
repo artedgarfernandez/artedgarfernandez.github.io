@@ -137,17 +137,25 @@
         };
         var img = document.getElementById('lightboxImg');
         var pie = document.getElementById('lightboxPie');
+        var contenedorVistas = document.getElementById('lightboxVistas');
+        var panel = lightbox.querySelector('.lightbox-panel');
         var btnCerrar = document.getElementById('lightboxCerrar');
         var btnPrev = document.getElementById('lightboxPrev');
         var btnNext = document.getElementById('lightboxNext');
 
         var indice = 0;
         var focoPrevio = null;
+        var obraActual = null;
+        var vistaActual = 0;
 
+        // Una obra puede tener varias vistas (la misma pieza en dos imagenes)
         var datosDe = function (el) {
             var imagen = el.querySelector('img');
+            var vistas = el.getAttribute('data-vistas');
+            var minis = el.getAttribute('data-vistas-mini');
             return {
-                grande: el.getAttribute('href'),
+                grandes: vistas ? vistas.split('|') : [el.getAttribute('href')],
+                minis: minis ? minis.split('|') : [],
                 titulo: el.getAttribute('data-titulo') || '',
                 tecnica: el.getAttribute('data-tecnica') || '',
                 medidas: el.getAttribute('data-medidas') || '',
@@ -155,20 +163,54 @@
             };
         };
 
-        var pintar = function (i) {
-            if (!activas.length) return;
-            indice = (i + activas.length) % activas.length;
-            var d = datosDe(activas[indice]);
+        var pintarMiniaturas = function (d) {
+            if (!contenedorVistas) return;
+            contenedorVistas.innerHTML = '';
+            if (panel) panel.classList.toggle('con-vistas', d.grandes.length > 1);
+            if (d.grandes.length < 2) {
+                contenedorVistas.hidden = true;
+                return;
+            }
+            d.grandes.forEach(function (grande, j) {
+                var boton = document.createElement('button');
+                boton.type = 'button';
+                boton.className = 'lightbox-vista' + (j === vistaActual ? ' is-activa' : '');
+                boton.setAttribute('aria-label', 'Vista ' + (j + 1) + ' de ' + d.grandes.length);
+                boton.setAttribute('aria-pressed', j === vistaActual ? 'true' : 'false');
 
-            img.src = d.grande;
+                var mini = document.createElement('img');
+                mini.src = 'imagenes/' + (d.minis[j] || grande.replace(/^imagenes\//, ''));
+                mini.alt = '';
+                boton.appendChild(mini);
+
+                boton.addEventListener('click', function () {
+                    vistaActual = j;
+                    pintarVista();
+                });
+                contenedorVistas.appendChild(boton);
+            });
+            contenedorVistas.hidden = false;
+        };
+
+        // Pinta la vista actual de la obra abierta
+        var pintarVista = function () {
+            var d = obraActual;
+            if (!d) return;
+
+            img.src = 'imagenes/' + d.grandes[vistaActual].replace(/^imagenes\//, '');
             img.alt = d.alt;
             pie.innerHTML = '';
 
             var fuerte = document.createElement('strong');
             fuerte.textContent = d.titulo;
 
+            var partes = [d.tecnica, d.medidas].filter(Boolean);
+            if (d.grandes.length > 1) {
+                partes.push('Vista ' + (vistaActual + 1) + ' de ' + d.grandes.length);
+            }
+
             var detalle = document.createElement('span');
-            detalle.textContent = ' ' + [d.tecnica, d.medidas].filter(Boolean).join(' · ');
+            detalle.textContent = ' ' + partes.join(' · ');
 
             var enlace = document.createElement('a');
             enlace.href = WA + '?text=' + encodeURIComponent(
@@ -182,6 +224,17 @@
             pie.appendChild(detalle);
             pie.appendChild(document.createElement('br'));
             pie.appendChild(enlace);
+
+            pintarMiniaturas(d);
+        };
+
+        // Pinta una obra por su posicion en la lista activa
+        var pintar = function (i) {
+            if (!activas.length) return;
+            indice = (i + activas.length) % activas.length;
+            obraActual = datosDe(activas[indice]);
+            vistaActual = 0;
+            pintarVista();
         };
 
         var abrir = function (el, disparador) {
@@ -205,6 +258,10 @@
             lightbox.setAttribute('aria-hidden', 'true');
             document.body.style.overflow = '';
             img.removeAttribute('src');
+            if (contenedorVistas) {
+                contenedorVistas.hidden = true;
+                contenedorVistas.innerHTML = '';
+            }
             if (focoPrevio && typeof focoPrevio.focus === 'function') focoPrevio.focus();
             focoPrevio = null;
         };

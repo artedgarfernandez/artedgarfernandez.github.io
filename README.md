@@ -70,9 +70,21 @@ mi-obra-1400.webp   (vista ampliada del lightbox)
 `srcset`, `width`/`height` (los de la versión de 800), `alt`, `data-titulo`, `data-tecnica`,
 `data-medidas` y `data-categoria`.
 
-`data-categoria` decide en qué filtro cae. Los filtros que existen ahora son `oleo` y `acrilico`;
-si añades otra técnica (por ejemplo dibujo o pastel), crea su botón en el bloque `.filtros` con
-`data-filtro="dibujo"` y usa esa misma clave en las tarjetas.
+`data-categoria` decide en qué filtro cae. Los filtros que existen ahora son `oleo`, `acrilico` y
+`dibujo`; si añades otra técnica (por ejemplo pastel), crea su botón en el bloque `.filtros` con
+`data-filtro="pastel"` y usa esa misma clave en las tarjetas.
+
+**Una obra con varias imágenes.** Cuando dos o tres fotos son la misma pieza (por ejemplo *Nahiara II*,
+que tiene la versión dibujada y una toma más avanzada), se publican como **una sola ficha** con varias
+vistas. Se añaden dos atributos a la tarjeta:
+
+```html
+data-vistas="nahiara-ii-1-1080.webp|nahiara-ii-2-1080.webp"
+data-vistas-mini="nahiara-ii-1-400.webp|nahiara-ii-2-400.webp"
+```
+
+La ficha muestra la primera como portada y un aviso "2 vistas"; al abrirla, el lightbox ofrece las
+miniaturas y el pie indica "Vista 1 de 2". Las flechas siguen saltando entre obras, no entre vistas.
 
 **3. Nada más.** Los contadores de los filtros (`Todas 5`, `Óleo 4`…) y el total (*5 obras*) se
 calculan solos desde el HTML, así que no hay que tocarlos. El lightbox también se adapta: recorre
