@@ -153,10 +153,14 @@
         var cerrarMenu = function () {
             menu.classList.remove('abierto');
             botonMenu.setAttribute('aria-expanded', 'false');
+            botonMenu.setAttribute('aria-label', 'Abrir menú');
+            document.body.classList.remove('menu-abierto');
         };
         var abrirMenu = function () {
             menu.classList.add('abierto');
             botonMenu.setAttribute('aria-expanded', 'true');
+            botonMenu.setAttribute('aria-label', 'Cerrar menú');
+            document.body.classList.add('menu-abierto');
         };
 
         botonMenu.addEventListener('click', function () {
