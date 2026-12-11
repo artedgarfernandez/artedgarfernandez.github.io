@@ -551,27 +551,31 @@ summary {
     z-index: -1;
     pointer-events: none;
     background:
-        radial-gradient(42rem 30rem at 16% 26%,
-            color-mix(in srgb, var(--acento) 9%, transparent), transparent 70%),
-        radial-gradient(38rem 26rem at 88% 18%,
-            color-mix(in srgb, var(--tinta) 7%, transparent), transparent 70%);
+        radial-gradient(38rem 30rem at 10% 12%,
+            color-mix(in srgb, var(--acento) 22%, transparent), transparent 68%),
+        radial-gradient(30rem 24rem at 80% 4%,
+            color-mix(in srgb, var(--acento) 10%, transparent), transparent 70%),
+        radial-gradient(36rem 28rem at 58% 96%,
+            color-mix(in srgb, var(--tinta) 8%, transparent), transparent 72%);
 }
 
+/* Trazo abierto, como un circulo de carboncillo detras del retrato */
 .hero-fondo::before {
     content: '';
     position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(to right, var(--linea) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--linea) 1px, transparent 1px);
-    background-size: 76px 76px;
-    opacity: 0.5;
-    -webkit-mask-image: radial-gradient(circle at 45% 40%, #000 10%, transparent 76%);
-    mask-image: radial-gradient(circle at 45% 40%, #000 10%, transparent 76%);
+    left: 4%;
+    top: 50%;
+    width: min(44rem, 60vw);
+    aspect-ratio: 1;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1.5px solid color-mix(in srgb, var(--acento) 32%, transparent);
+    -webkit-mask-image: linear-gradient(135deg, #000 25%, transparent 72%);
+    mask-image: linear-gradient(135deg, #000 25%, transparent 72%);
+    pointer-events: none;
 }
 
-/* Textura de oleo: un recorte muy desenfocado de una obra propia, sobre el
-   lienzo. Solo mancha; no compite con el retrato ni con el texto. */
+/* Grano de papel: la textura del oleo, muy tenue */
 .hero-fondo::after {
     content: '';
     position: absolute;
@@ -579,12 +583,18 @@ summary {
     background-image: url('imagenes/fondo-hero.webp');
     background-size: cover;
     background-position: center;
-    opacity: 0.09;
+    opacity: 0.07;
+    mix-blend-mode: multiply;
     pointer-events: none;
 }
 
 :root[data-tema='oscuro'] .hero-fondo::after {
-    opacity: 0.17;
+    opacity: 0.12;
+    mix-blend-mode: screen;
+}
+
+:root[data-tema='oscuro'] .hero-fondo::before {
+    border-color: color-mix(in srgb, var(--acento) 40%, transparent);
 }
 
 .hero-grid {
@@ -765,16 +775,6 @@ summary {
 }
 
 /* ---------- Tarjeta de obra ---------- */
-/* ---------- Obra en la portada ---------- */
-/* Mismo componente que el muro de obra, en fila de tres */
-.obras--fija {
-    columns: auto;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.6rem;
-    align-items: start;
-}
-
 /* ---------- Obra: muro de mampostería ---------- */
 /* Sin marcos, sin pie y sin esquinas: solo las obras.
    Columnas de mampostería para que cada pieza conserve su proporción. */
@@ -938,6 +938,213 @@ summary {
     font-size: var(--text-md);
     color: var(--apagado);
 }
+/* ---------- Carrusel de la portada ---------- */
+.carrusel {
+    position: relative;
+    --alto-carrusel: clamp(220px, 28vw, 360px);
+}
+
+.carrusel-pista {
+    display: flex;
+    gap: 0.6rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding-bottom: 0.2rem;
+}
+
+.carrusel-pista::-webkit-scrollbar {
+    display: none;
+}
+
+.carrusel-pista:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 4px;
+}
+
+/* Cada pieza conserva su proporcion: alto fijo, ancho el que pida */
+.carrusel-pista .obra-card {
+    flex: 0 0 auto;
+    margin: 0;
+    scroll-snap-align: start;
+}
+
+.carrusel-pista .obra-card-figura {
+    height: var(--alto-carrusel);
+}
+
+.carrusel-pista .obra-card-figura img {
+    width: auto;
+    height: 100%;
+    max-width: none;
+}
+
+.carrusel-flechas {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+}
+
+.carrusel-flecha {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--linea-fuerte);
+    background: transparent;
+    color: var(--tinta);
+    font-size: 0.95rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color var(--trans), color var(--trans), border-color var(--trans), opacity var(--trans);
+}
+
+.carrusel-flecha:hover:not(:disabled) {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--texto-inverso);
+}
+
+.carrusel-flecha:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+
+/* ---------- Caminos (cómo trabajar conmigo) ---------- */
+.caminos {
+    border-top: 1px solid var(--linea);
+}
+
+.camino {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.6rem 1.5rem;
+    padding: 1.7rem 0.5rem;
+    border-bottom: 1px solid var(--linea);
+    text-decoration: none;
+    color: inherit;
+    transition: background-color var(--trans), padding-left var(--trans);
+}
+
+.camino:hover {
+    background: var(--papel-alt);
+    padding-left: 1.1rem;
+}
+
+.camino:focus-visible {
+    outline-offset: -3px;
+}
+
+.camino-num {
+    font-family: var(--fuente-titulo);
+    font-size: var(--text-2xl);
+    line-height: 1;
+    color: var(--linea-fuerte);
+    transition: color var(--trans);
+}
+
+.camino:hover .camino-num {
+    color: var(--acento);
+}
+
+.camino-titulo {
+    display: block;
+    font-family: var(--fuente-titulo);
+    font-size: var(--text-xl);
+    line-height: 1.2;
+    margin-bottom: 0.25rem;
+}
+
+.camino-texto {
+    display: block;
+    max-width: 64ch;
+    font-size: var(--text-md);
+    color: var(--apagado);
+}
+
+.camino-flecha {
+    font-size: 1.15rem;
+    color: var(--apagado);
+    transition: transform var(--trans), color var(--trans);
+}
+
+.camino:hover .camino-flecha {
+    color: var(--tinta);
+    transform: translateX(5px);
+}
+
+/* ---------- Sobre mi en la portada ---------- */
+.sobre-ancho {
+    max-width: 64rem;
+    margin: 0 auto;
+}
+
+.sobre-cita {
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.9rem, 4.2vw, 3.2rem);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    max-width: 16ch;
+    margin-bottom: 2.2rem;
+}
+
+.sobre-cita em {
+    font-style: normal;
+    color: var(--acento-texto);
+}
+
+.sobre-columnas {
+    columns: 2 26ch;
+    column-gap: 3.5rem;
+    margin-bottom: 1.9rem;
+}
+
+.sobre-columnas p {
+    color: var(--tinta-suave);
+    margin-bottom: 1rem;
+    break-inside: avoid;
+}
+
+/* ---------- Banda compacta ---------- */
+/* Doble clase: asi gana a las reglas base de .banda, que van mas abajo */
+.banda.banda--fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.2rem 2.5rem;
+    margin: 0 0 4rem;
+    padding: 1.9rem 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--linea);
+    border-bottom: 1px solid var(--linea);
+    border-radius: 0;
+    text-align: left;
+}
+
+.banda.banda--fila h2 {
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    margin-bottom: 0.35rem;
+}
+
+.banda.banda--fila p {
+    max-width: 58ch;
+    margin: 0;
+    font-size: var(--text-md);
+    color: var(--apagado);
+}
+
+.banda.banda--fila .banda-acciones {
+    margin: 0;
+    justify-content: flex-start;
+}
+
 /* ---------- Servicios ---------- */
 .servicios-rejilla {
     display: grid;
@@ -1704,6 +1911,9 @@ summary {
     html {
         scroll-behavior: auto;
     }
+    .carrusel-pista {
+        scroll-behavior: auto;
+    }
     *,
     *::before,
     *::after {
@@ -1738,9 +1948,6 @@ summary {
     }
     .hero {
         padding: 2.5rem 0 3.5rem;
-    }
-    .obras--fija {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .servicios-rejilla {
         grid-template-columns: repeat(2, 1fr);
@@ -1825,6 +2032,25 @@ summary {
     .env {
         padding: 0 1.1rem;
     }
+    .camino {
+        grid-template-columns: 2.6rem minmax(0, 1fr);
+        padding: 1.3rem 0.2rem;
+    }
+    .camino-num {
+        font-size: var(--text-xl);
+    }
+    .camino-flecha {
+        display: none;
+    }
+    .sobre-columnas {
+        columns: 1;
+    }
+    .banda.banda--fila {
+        padding: 1.5rem 0;
+    }
+    .carrusel {
+        --alto-carrusel: 240px;
+    }
     /* El total ya se lee en el filtro "Todas"; en movil sobra */
     .obras-cuenta {
         display: none;
@@ -1832,7 +2058,6 @@ summary {
     .obras-barra {
         margin-bottom: 1rem;
     }
-    .obras--fija,
     .servicios-rejilla {
         grid-template-columns: 1fr;
         gap: 1.3rem;

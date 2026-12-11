@@ -45,7 +45,7 @@
 
     <link rel="preload" href="fuentes/yeseva-one-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fuentes/nata-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261229">
+    <link rel="stylesheet" href="style.css?v=20261230">
 
     <script type="application/ld+json">
     {
@@ -117,8 +117,8 @@
             <div class="env hero-grid">
                 <figure class="hero-figura">
                     <div class="hero-retrato">
-                        <img src="imagenes/perfil-edgar-800.webp?v=20261229"
-                             srcset="imagenes/perfil-edgar-400.webp?v=20261229 400w, imagenes/perfil-edgar-800.webp?v=20261229 800w"
+                        <img src="imagenes/perfil-edgar-800.webp?v=20261230"
+                             srcset="imagenes/perfil-edgar-400.webp?v=20261230 400w, imagenes/perfil-edgar-800.webp?v=20261230 800w"
                              sizes="(max-width: 980px) 72vw, 400px"
                              width="800" height="1066"
                              fetchpriority="high" decoding="async"
@@ -153,65 +153,75 @@
                 <div class="seccion-cabecera reveal">
                     <div>
                         <p class="etiqueta">Obra</p>
-                        <h2>Pinturas recientes</h2>
+                        <h2>Quince piezas al azar</h2>
                     </div>
                     <div>
-                        <p>Retrato, figura humana y paisaje. Todo lo que ves está pintado a mano, sin copias ni impresiones.</p>
-                        <a class="enlace-flecha" href="obra.html">Ver toda la obra &rarr;</a>
+                        <p>En cada visita verás una selección distinta: retrato, figura y paisaje, dibujo y pintura.</p>
+                        <a class="enlace-flecha" href="obra.html">Ver la obra completa &rarr;</a>
                     </div>
                 </div>
 
-                <div class="obras obras--fija">
-                    <a class="obra-card" href="imagenes/la-tregua-del-pensamiento-1400.webp"
-                       data-obra data-categoria="oleo"
-                       data-titulo="La tregua del Pensamiento" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
-                       aria-label="La tregua del Pensamiento — Óleo sobre lienzo, 37 × 45 cm">
-                        <span class="obra-card-figura">
-                            <img src="imagenes/la-tregua-del-pensamiento-800.webp"
-                                 srcset="imagenes/la-tregua-del-pensamiento-400.webp 400w, imagenes/la-tregua-del-pensamiento-800.webp 800w"
-                                 sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
-                                 width="800" height="1066" loading="lazy" decoding="async"
-                                 alt="La tregua del Pensamiento — óleo sobre lienzo, retrato de un hombre joven">
-                            <span class="obra-card-velo" aria-hidden="true">
-                                <span class="obra-card-velo-titulo">La tregua del Pensamiento</span>
-                                <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                <div class="carrusel">
+                    <div class="carrusel-pista" data-carrusel tabindex="0" role="group"
+                         aria-label="Selección de obras. Desplázate en horizontal para ver más.">
+                        <a class="obra-card" href="imagenes/la-tregua-del-pensamiento-1400.webp"
+                           data-obra data-titulo="La tregua del Pensamiento"
+                           data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
+                           aria-label="La tregua del Pensamiento — Óleo sobre lienzo, 37 × 45 cm">
+                            <span class="obra-card-figura">
+                                <img src="imagenes/la-tregua-del-pensamiento-800.webp"
+                                     srcset="imagenes/la-tregua-del-pensamiento-400.webp 400w, imagenes/la-tregua-del-pensamiento-800.webp 800w"
+                                     sizes="360px"
+                                     width="800" height="1066" loading="lazy" decoding="async"
+                                     alt="La tregua del Pensamiento — óleo sobre lienzo, retrato de un hombre joven">
+                                <span class="obra-card-velo" aria-hidden="true">
+                                    <span class="obra-card-velo-titulo">La tregua del Pensamiento</span>
+                                    <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                                </span>
                             </span>
-                        </span>
-                    </a>
+                        </a>
 
-                    <a class="obra-card" href="imagenes/nahiara-azulada-1400.webp"
-                       data-obra data-categoria="oleo"
-                       data-titulo="Nahiara Azulada" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
-                       aria-label="Nahiara Azulada — Óleo sobre lienzo, 37 × 45 cm">
-                        <span class="obra-card-figura">
-                            <img src="imagenes/nahiara-azulada-800.webp"
-                                 srcset="imagenes/nahiara-azulada-400.webp 400w, imagenes/nahiara-azulada-800.webp 800w"
-                                 sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
-                                 width="800" height="965" loading="lazy" decoding="async"
-                                 alt="Nahiara Azulada — óleo sobre lienzo, retrato femenino en tonos azules">
-                            <span class="obra-card-velo" aria-hidden="true">
-                                <span class="obra-card-velo-titulo">Nahiara Azulada</span>
-                                <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                        <a class="obra-card" href="imagenes/nahiara-azulada-1400.webp"
+                           data-obra data-titulo="Nahiara Azulada"
+                           data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
+                           aria-label="Nahiara Azulada — Óleo sobre lienzo, 37 × 45 cm">
+                            <span class="obra-card-figura">
+                                <img src="imagenes/nahiara-azulada-800.webp"
+                                     srcset="imagenes/nahiara-azulada-400.webp 400w, imagenes/nahiara-azulada-800.webp 800w"
+                                     sizes="360px"
+                                     width="800" height="965" loading="lazy" decoding="async"
+                                     alt="Nahiara Azulada — óleo sobre lienzo, retrato femenino en tonos azules">
+                                <span class="obra-card-velo" aria-hidden="true">
+                                    <span class="obra-card-velo-titulo">Nahiara Azulada</span>
+                                    <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                                </span>
                             </span>
-                        </span>
-                    </a>
+                        </a>
 
-                    <a class="obra-card" href="imagenes/soledad-no-deseada-1052.webp"
-                       data-obra data-categoria="oleo"
-                       data-titulo="Soledad no deseada" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
-                       aria-label="Soledad no deseada — Óleo sobre lienzo, 37 × 45 cm">
-                        <span class="obra-card-figura">
-                            <img src="imagenes/soledad-no-deseada-800.webp"
-                                 srcset="imagenes/soledad-no-deseada-400.webp 400w, imagenes/soledad-no-deseada-800.webp 800w"
-                                 sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
-                                 width="800" height="972" loading="lazy" decoding="async"
-                                 alt="Soledad no deseada — óleo sobre lienzo, paisaje con una figura solitaria">
-                            <span class="obra-card-velo" aria-hidden="true">
-                                <span class="obra-card-velo-titulo">Soledad no deseada</span>
-                                <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                        <a class="obra-card" href="imagenes/soledad-no-deseada-1052.webp"
+                           data-obra data-titulo="Soledad no deseada"
+                           data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm"
+                           aria-label="Soledad no deseada — Óleo sobre lienzo, 37 × 45 cm">
+                            <span class="obra-card-figura">
+                                <img src="imagenes/soledad-no-deseada-800.webp"
+                                     srcset="imagenes/soledad-no-deseada-400.webp 400w, imagenes/soledad-no-deseada-800.webp 800w"
+                                     sizes="360px"
+                                     width="800" height="972" loading="lazy" decoding="async"
+                                     alt="Soledad no deseada — óleo sobre lienzo, paisaje con una figura solitaria">
+                                <span class="obra-card-velo" aria-hidden="true">
+                                    <span class="obra-card-velo-titulo">Soledad no deseada</span>
+                                    <span class="obra-card-velo-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                                </span>
                             </span>
-                        </span>
-                    </a>
+                        </a>
+                    </div>
+
+                    <div class="carrusel-flechas">
+                        <button class="carrusel-flecha" type="button" data-carrusel-prev
+                                aria-label="Obras anteriores" disabled>&larr;</button>
+                        <button class="carrusel-flecha" type="button" data-carrusel-next
+                                aria-label="Obras siguientes">&rarr;</button>
+                    </div>
                 </div>
             </div>
         </section>
@@ -230,25 +240,33 @@
                     </div>
                 </div>
 
-                <div class="servicios-rejilla">
-                    <div class="servicio reveal">
-                        <span class="servicio-num" aria-hidden="true">01</span>
-                        <h3>Retratos por encargo</h3>
-                        <p>Pinto retratos de personas por encargo. Acordamos juntos la técnica, el formato y el plazo antes de empezar.</p>
-                        <a href="servicios.html#encargos">Cómo funciona un encargo &rarr;</a>
-                    </div>
-                    <div class="servicio reveal">
-                        <span class="servicio-num" aria-hidden="true">02</span>
-                        <h3>Clases personalizadas</h3>
-                        <p>Clases de dibujo y pintura figurativa: carboncillo, pastel, óleo y acrílico, a tu ritmo y en tu nivel.</p>
-                        <a href="servicios.html#clases">Cómo son las clases &rarr;</a>
-                    </div>
-                    <div class="servicio reveal">
-                        <span class="servicio-num" aria-hidden="true">03</span>
-                        <h3>Obra original</h3>
-                        <p>Piezas originales en venta. Cada obra es única: si alguna te atrapa, pregúntame por su disponibilidad.</p>
-                        <a href="obra.html">Ver la obra disponible &rarr;</a>
-                    </div>
+                <div class="caminos">
+                    <a class="camino reveal" href="servicios.html#encargos">
+                        <span class="camino-num" aria-hidden="true">01</span>
+                        <span class="camino-cuerpo">
+                            <span class="camino-titulo">Retratos por encargo</span>
+                            <span class="camino-texto">Pinto retratos de personas por encargo. Acordamos juntos la técnica, el formato y el plazo antes de empezar.</span>
+                        </span>
+                        <span class="camino-flecha" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a class="camino reveal" href="servicios.html#clases">
+                        <span class="camino-num" aria-hidden="true">02</span>
+                        <span class="camino-cuerpo">
+                            <span class="camino-titulo">Clases personalizadas</span>
+                            <span class="camino-texto">Clases de dibujo y pintura figurativa: carboncillo, pastel, óleo y acrílico, a tu ritmo y en tu nivel.</span>
+                        </span>
+                        <span class="camino-flecha" aria-hidden="true">&rarr;</span>
+                    </a>
+
+                    <a class="camino reveal" href="obra.html">
+                        <span class="camino-num" aria-hidden="true">03</span>
+                        <span class="camino-cuerpo">
+                            <span class="camino-titulo">Obra original</span>
+                            <span class="camino-texto">Piezas originales en venta. Cada obra es única: si alguna te atrapa, pregúntame por su disponibilidad.</span>
+                        </span>
+                        <span class="camino-flecha" aria-hidden="true">&rarr;</span>
+                    </a>
                 </div>
             </div>
         </section>
@@ -256,17 +274,11 @@
         <!-- Sobre mí (avance) -->
         <section class="seccion seccion--alt">
             <div class="env">
-                <div class="sobre">
-                    <figure class="sobre-figura reveal">
-                        <img src="imagenes/perfil-edgar-800.webp?v=20261229"
-                             srcset="imagenes/perfil-edgar-400.webp?v=20261229 400w, imagenes/perfil-edgar-800.webp?v=20261229 800w"
-                             sizes="(max-width: 980px) 80vw, 380px"
-                             width="800" height="1066" loading="lazy" decoding="async"
-                             alt="Retrato de Edgar Fernández">
-                    </figure>
-                    <div class="sobre-texto reveal">
-                        <p class="etiqueta">Sobre mí</p>
-                        <h2>Observar, sentir y conectar</h2>
+                <div class="sobre-ancho reveal">
+                    <p class="etiqueta">Sobre mí</p>
+                    <h2 class="sobre-cita">Observar, sentir y <em>conectar</em></h2>
+
+                    <div class="sobre-columnas">
                         <p>
                             Soy artista visual figurativo y diseñador gráfico, originario de San Cristóbal, Venezuela.
                             El arte figurativo es mi forma de entender el mundo: en cada obra busco tender un puente
@@ -276,18 +288,20 @@
                             Mi trabajo personal es un reflejo honesto de mis emociones y de mi entorno. Allí me permito
                             experimentar sin ataduras, explorando la luz, la textura y la figura humana con total libertad.
                         </p>
-                        <a class="enlace-flecha" href="sobre-mi.html">Leer más sobre mí &rarr;</a>
                     </div>
+
+                    <a class="enlace-flecha" href="sobre-mi.html">Leer más sobre mí &rarr;</a>
                 </div>
             </div>
         </section>
 
         <!-- Banda de contacto -->
         <div class="env">
-            <section class="banda reveal" aria-labelledby="banda-titulo">
-                <h2 id="banda-titulo">¿Tienes una idea en mente?</h2>
-                <p>Un retrato de alguien que quieres, una escena que te ronda la cabeza o una primera clase de dibujo.
-                   Escríbeme y lo hablamos sin compromiso.</p>
+            <section class="banda banda--fila reveal" aria-labelledby="banda-titulo">
+                <div class="banda-texto">
+                    <h2 id="banda-titulo">¿Tienes una idea en mente?</h2>
+                    <p>Un retrato, una escena o una primera clase. Escríbeme y lo hablamos sin compromiso.</p>
+                </div>
                 <div class="banda-acciones">
                     <a class="btn btn--primario" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20vi%20tu%20portafolio%20y%20quiero%20consultarte%20algo." target="_blank" rel="noopener noreferrer">
                         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.5-5.7c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.1-.5 0a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.3l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.6 4 5.3 5.3 0 0 0 2.4.5 2.8 2.8 0 0 0 1.9-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>
@@ -355,6 +369,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261229"></script>
+    <script src="obras-datos.js?v=20261230"></script>
+    <script src="script.js?v=20261230"></script>
 </body>
 </html>

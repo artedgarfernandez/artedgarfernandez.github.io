@@ -10,6 +10,124 @@
 
     var WA = 'https://wa.me/584247818447';
 
+    /* ---------------- Carrusel de la portada ----------------
+       Sustituye las tres piezas de respaldo por quince obras al azar.
+       Va antes del lightbox para que las fichas nuevas queden enlazadas. */
+    var pista = document.querySelector('[data-carrusel]');
+
+    if (pista && window.OBRAS && window.OBRAS.length) {
+        var CUANTAS = Math.min(15, window.OBRAS.length);
+
+        var tarjetaCarrusel = function (o) {
+            var enlace = document.createElement('a');
+            enlace.className = 'obra-card';
+            enlace.href = 'imagenes/' + o.g;
+            enlace.setAttribute('data-obra', '');
+            enlace.setAttribute('data-titulo', o.t);
+            enlace.setAttribute('data-tecnica', o.te);
+            enlace.setAttribute('data-medidas', o.m);
+            enlace.setAttribute('aria-label', o.t + ' — ' + o.te + (o.m ? ', ' + o.m : ''));
+            if (o.v && o.v.length > 1) {
+                enlace.setAttribute('data-vistas', o.v.join('|'));
+                enlace.setAttribute('data-vistas-mini', o.vm.join('|'));
+            }
+
+            var figura = document.createElement('span');
+            figura.className = 'obra-card-figura';
+
+            var img = document.createElement('img');
+            img.src = 'imagenes/' + o.s[o.s.length - 1][0];
+            img.srcset = o.s.map(function (par) {
+                return 'imagenes/' + par[0] + ' ' + par[1] + 'w';
+            }).join(', ');
+            img.sizes = '360px';
+            img.width = o.w;
+            img.height = o.h;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            img.alt = o.alt;
+
+            var velo = document.createElement('span');
+            velo.className = 'obra-card-velo';
+            velo.setAttribute('aria-hidden', 'true');
+
+            var titulo = document.createElement('span');
+            titulo.className = 'obra-card-velo-titulo';
+            titulo.textContent = o.t;
+
+            var meta = document.createElement('span');
+            meta.className = 'obra-card-velo-meta';
+            meta.textContent = o.te + (o.m ? ' · ' + o.m : '');
+
+            velo.appendChild(titulo);
+            velo.appendChild(meta);
+            figura.appendChild(img);
+            figura.appendChild(velo);
+            enlace.appendChild(figura);
+
+            if (o.v && o.v.length > 1) {
+                var aviso = document.createElement('span');
+                aviso.className = 'obra-card-vistas';
+                aviso.textContent = o.v.length + ' vistas';
+                figura.appendChild(aviso);
+            }
+
+            return enlace;
+        };
+
+        // Barajado de Fisher-Yates: cada visita, una seleccion distinta
+        var copia = window.OBRAS.slice();
+        for (var i = copia.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var cambio = copia[i];
+            copia[i] = copia[j];
+            copia[j] = cambio;
+        }
+
+        pista.innerHTML = '';
+        copia.slice(0, CUANTAS).forEach(function (o) {
+            pista.appendChild(tarjetaCarrusel(o));
+        });
+
+        var flechaPrev = document.querySelector('[data-carrusel-prev]');
+        var flechaNext = document.querySelector('[data-carrusel-next]');
+
+        var paso = function () {
+            var primera = pista.querySelector('.obra-card');
+            return primera ? primera.getBoundingClientRect().width + 10 : 300;
+        };
+
+        var estadoFlechas = function () {
+            var tope = pista.scrollWidth - pista.clientWidth - 2;
+            if (flechaPrev) flechaPrev.disabled = pista.scrollLeft <= 2;
+            if (flechaNext) flechaNext.disabled = pista.scrollLeft >= tope;
+        };
+
+        // La suavidad la pone el CSS (scroll-behavior), asi que aqui basta con
+        // desplazar: si el sistema pide reducir movimiento, el CSS lo desactiva.
+        // Tras desplazar se recalcula el estado de las flechas: no depende
+        // solo del evento scroll, que puede llegar tarde en algunos casos.
+        var refrescar = function (delta) {
+            pista.scrollBy(delta, 0);
+            setTimeout(estadoFlechas, 380);
+        };
+
+        if (flechaPrev) {
+            flechaPrev.addEventListener('click', function () {
+                refrescar(-paso() * 2);
+            });
+        }
+        if (flechaNext) {
+            flechaNext.addEventListener('click', function () {
+                refrescar(paso() * 2);
+            });
+        }
+
+        pista.addEventListener('scroll', estadoFlechas, { passive: true });
+        window.addEventListener('resize', estadoFlechas);
+        estadoFlechas();
+    }
+
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
     if (header) {
