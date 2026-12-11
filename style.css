@@ -24,6 +24,17 @@
     --sombra-suave: 0 2px 6px rgba(74, 45, 26, 0.04), 0 14px 34px -26px rgba(74, 45, 26, 0.5);
     --sombra-alta: 0 4px 10px rgba(74, 45, 26, 0.05), 0 26px 50px -30px rgba(74, 45, 26, 0.55);
 
+    /* Escala tipografica: seis pasos para todo el texto pequeno */
+    --text-xs: 0.75rem;      /* 12px etiquetas en versalitas */
+    --text-sm: 0.8125rem;    /* 13px pies de ficha */
+    --text-md: 0.875rem;     /* 14px texto de apoyo */
+    --text-lg: 0.9375rem;    /* 15px cuerpo pequeno */
+    --text-base: 1rem;       /* 16px cuerpo */
+    --text-lead: 1.0625rem;  /* 17px entradilla */
+    --text-xl: 1.25rem;      /* 20px titulo de tarjeta */
+    --text-2xl: 1.375rem;    /* 22px nombre / subtitulo */
+    --text-3xl: 1.5rem;      /* 24px numeral */
+
     --env: 1180px;
     --trans: 0.25s ease;
 }
@@ -42,16 +53,18 @@ html {
     scroll-padding-top: 96px;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
+    /* Suavizado una sola vez, en la raiz */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 body {
     background-color: var(--papel);
     color: var(--tinta-suave);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-size: 1rem;
-    line-height: 1.65;
+    font-size: var(--text-base);
+    line-height: 1.6;
     padding-top: 84px;
-    -webkit-font-smoothing: antialiased;
 }
 
 img {
@@ -62,6 +75,8 @@ img {
 
 a {
     color: inherit;
+    text-underline-position: from-font;
+    text-decoration-thickness: from-font;
 }
 
 h1,
@@ -70,9 +85,21 @@ h3 {
     font-family: 'Playfair Display', Georgia, serif;
     font-weight: 500;
     color: var(--tinta);
-    line-height: 1.15;
-    letter-spacing: -0.4px;
+    /* -0.02em = -0.4px a 20px y escala con el tamano */
+    letter-spacing: -0.02em;
     text-wrap: balance;
+}
+
+h1 {
+    line-height: 1.1;
+}
+
+h2 {
+    line-height: 1.2;
+}
+
+h3 {
+    line-height: 1.3;
 }
 
 p {
@@ -129,7 +156,7 @@ summary {
     padding: 0.65rem 1rem;
     border-radius: 8px;
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: var(--text-md);
     transition: top var(--trans);
 }
 
@@ -158,7 +185,7 @@ summary {
     padding: 0.8rem 1.5rem;
     border-radius: 999px;
     border: 1px solid transparent;
-    font-size: 0.94rem;
+    font-size: var(--text-lg);
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
@@ -197,7 +224,7 @@ summary {
 
 .btn--compacto {
     padding: 0.6rem 1.1rem;
-    font-size: 0.86rem;
+    font-size: var(--text-md);
 }
 
 /* ---------- Cabecera ---------- */
@@ -244,18 +271,18 @@ summary {
 .marca-nombre {
     display: block;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.38rem;
+    font-size: var(--text-2xl);
     font-weight: 500;
-    letter-spacing: -0.3px;
+    letter-spacing: -0.02em;
     color: var(--tinta);
 }
 
 .marca-sub {
     display: block;
     margin-top: 0.12rem;
-    font-size: 0.64rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1.5px;
+    letter-spacing: 0.14em;
     color: var(--apagado);
 }
 
@@ -268,7 +295,7 @@ summary {
     border-radius: 999px;
     padding: 0.45rem 0.85rem;
     font-family: inherit;
-    font-size: 0.82rem;
+    font-size: var(--text-sm);
     color: var(--tinta);
     cursor: pointer;
 }
@@ -286,7 +313,7 @@ summary {
 
 .nav a {
     position: relative;
-    font-size: 0.94rem;
+    font-size: var(--text-lg);
     text-decoration: none;
     color: var(--apagado);
     padding: 0.3rem 0;
@@ -325,7 +352,7 @@ summary {
     color: #fff;
     border-radius: 999px;
     padding: 0.55rem 1.1rem;
-    font-size: 0.86rem;
+    font-size: var(--text-md);
     font-weight: 500;
 }
 
@@ -352,8 +379,8 @@ summary {
 
 .etiqueta {
     display: inline-block;
-    font-size: 0.7rem;
-    letter-spacing: 1.6px;
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 600;
     color: var(--acento);
@@ -371,7 +398,7 @@ summary {
 }
 
 .hero-lead {
-    font-size: 1.08rem;
+    font-size: var(--text-lead);
     color: var(--tinta-suave);
     max-width: 46ch;
     margin-bottom: 2rem;
@@ -388,7 +415,7 @@ summary {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem 1.4rem;
-    font-size: 0.85rem;
+    font-size: var(--text-md);
     color: var(--apagado);
 }
 
@@ -434,7 +461,7 @@ summary {
     z-index: 1;
     margin-top: 1rem;
     text-align: center;
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
     color: var(--apagado);
 }
 
@@ -466,14 +493,14 @@ summary {
 .seccion-cabecera p {
     max-width: 44ch;
     color: var(--apagado);
-    font-size: 0.97rem;
+    font-size: var(--text-base);
 }
 
 .enlace-flecha {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.92rem;
+    font-size: var(--text-lg);
     font-weight: 500;
     color: var(--acento);
     text-decoration: none;
@@ -531,7 +558,7 @@ summary {
 .obra-titulo {
     display: block;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.08rem;
+    font-size: var(--text-lead);
     font-weight: 500;
     color: var(--tinta);
     margin-bottom: 0.25rem;
@@ -539,8 +566,8 @@ summary {
 
 .obra-tecnica {
     display: block;
-    font-size: 0.78rem;
-    letter-spacing: 0.2px;
+    font-size: var(--text-sm);
+    letter-spacing: 0.02em;
     text-transform: uppercase;
     color: var(--apagado);
 }
@@ -613,15 +640,15 @@ summary {
     gap: 1rem;
     padding: 0.6rem 0;
     border-bottom: 1px solid var(--linea);
-    font-size: 0.9rem;
+    font-size: var(--text-md);
 }
 
 .ficha-datos dt,
 .ficha-datos .dato-clave {
     color: var(--apagado);
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1.1px;
+    letter-spacing: 0.1em;
     padding-top: 0.15rem;
 }
 
@@ -631,7 +658,7 @@ summary {
 }
 
 .obra-ficha p.obra-nota {
-    font-size: 0.95rem;
+    font-size: var(--text-lg);
     color: var(--apagado);
     margin-bottom: 1.4rem;
 }
@@ -662,7 +689,7 @@ summary {
 
 .servicio-num {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 0.95rem;
+    font-size: var(--text-lg);
     color: var(--acento);
     width: 2.2rem;
     height: 2.2rem;
@@ -676,17 +703,17 @@ summary {
 
 .servicio h2,
 .servicio h3 {
-    font-size: 1.2rem;
+    font-size: var(--text-xl);
 }
 
 .servicio p {
-    font-size: 0.94rem;
+    font-size: var(--text-lg);
     color: var(--apagado);
     flex: 1;
 }
 
 .servicio a {
-    font-size: 0.88rem;
+    font-size: var(--text-md);
     font-weight: 500;
     color: var(--acento);
     text-decoration: none;
@@ -718,21 +745,21 @@ summary {
     top: 0;
     left: 0;
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.6rem;
+    font-size: var(--text-3xl);
     color: var(--acento);
     opacity: 0.85;
 }
 
 .paso h3 {
     font-family: 'Inter', sans-serif;
-    font-size: 1rem;
+    font-size: var(--text-base);
     font-weight: 600;
     color: var(--tinta);
     margin-bottom: 0.45rem;
 }
 
 .paso p {
-    font-size: 0.93rem;
+    font-size: var(--text-lg);
     color: var(--apagado);
 }
 
@@ -755,7 +782,7 @@ summary {
     cursor: pointer;
     font-weight: 500;
     color: var(--tinta);
-    font-size: 1rem;
+    font-size: var(--text-base);
     list-style: none;
     display: flex;
     justify-content: space-between;
@@ -769,7 +796,7 @@ summary {
 
 .faq summary::after {
     content: '+';
-    font-size: 1.3rem;
+    font-size: var(--text-xl);
     color: var(--acento);
     line-height: 1;
     transition: transform var(--trans);
@@ -781,7 +808,7 @@ summary {
 
 .faq p {
     margin-top: 0.8rem;
-    font-size: 0.94rem;
+    font-size: var(--text-lg);
     color: var(--apagado);
     max-width: 68ch;
 }
@@ -801,8 +828,9 @@ summary {
 }
 
 .sobre-texto > p {
+    max-width: 68ch;
     margin-bottom: 1.1rem;
-    font-size: 1.01rem;
+    font-size: var(--text-base);
 }
 
 .sobre-texto h1,
@@ -821,9 +849,9 @@ summary {
 .intereses h2,
 .intereses h3 {
     font-family: 'Inter', sans-serif;
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1.4px;
+    letter-spacing: 0.12em;
     font-weight: 600;
     color: var(--acento-hover);
     margin-bottom: 0.7rem;
@@ -833,7 +861,7 @@ summary {
     list-style: none;
     display: grid;
     gap: 0.35rem;
-    font-size: 0.94rem;
+    font-size: var(--text-lg);
     color: var(--tinta-suave);
 }
 
@@ -919,13 +947,13 @@ summary {
 
 .canal-texto strong {
     display: block;
-    font-size: 0.95rem;
+    font-size: var(--text-lg);
     color: var(--tinta);
     font-weight: 600;
 }
 
 .canal-texto span {
-    font-size: 0.88rem;
+    font-size: var(--text-md);
     color: var(--apagado);
     overflow-wrap: anywhere;
 }
@@ -939,12 +967,12 @@ summary {
 }
 
 .contacto-lado h2 {
-    font-size: 1.4rem;
+    font-size: var(--text-2xl);
     margin-bottom: 0.9rem;
 }
 
 .contacto-lado p {
-    font-size: 0.95rem;
+    font-size: var(--text-lg);
     color: var(--apagado);
     margin-bottom: 1rem;
 }
@@ -953,7 +981,7 @@ summary {
     list-style: none;
     display: grid;
     gap: 0.6rem;
-    font-size: 0.93rem;
+    font-size: var(--text-lg);
     border-top: 1px solid var(--linea);
     padding-top: 1rem;
 }
@@ -991,7 +1019,7 @@ summary {
 
 .legal h2 {
     font-family: 'Inter', sans-serif;
-    font-size: 1.02rem;
+    font-size: var(--text-base);
     font-weight: 600;
     color: var(--tinta);
     margin: 2rem 0 0.6rem;
@@ -999,7 +1027,8 @@ summary {
 
 .legal p,
 .legal li {
-    font-size: 0.97rem;
+    max-width: 68ch;
+    font-size: var(--text-base);
     color: var(--tinta-suave);
     margin-bottom: 0.9rem;
 }
@@ -1015,7 +1044,7 @@ summary {
 }
 
 .legal code {
-    font-size: 0.87rem;
+    font-size: var(--text-md);
     background: var(--papel-alt);
     padding: 0.1rem 0.35rem;
     border-radius: 4px;
@@ -1043,7 +1072,7 @@ summary {
 
 .pagina-error p {
     color: var(--apagado);
-    font-size: 1.02rem;
+    font-size: var(--text-base);
     margin-bottom: 1.8rem;
 }
 
@@ -1064,21 +1093,21 @@ summary {
 
 .pie-nombre {
     font-family: 'Playfair Display', Georgia, serif;
-    font-size: 1.22rem;
+    font-size: var(--text-xl);
     color: var(--tinta);
     margin-bottom: 0.5rem;
 }
 
 .pie-texto {
-    font-size: 0.88rem;
+    font-size: var(--text-md);
     color: var(--apagado);
     max-width: 34ch;
 }
 
 .pie-titulo {
-    font-size: 0.68rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 1.4px;
+    letter-spacing: 0.12em;
     font-weight: 600;
     color: var(--apagado);
     margin-bottom: 0.9rem;
@@ -1091,7 +1120,7 @@ summary {
 }
 
 .pie-lista a {
-    font-size: 0.9rem;
+    font-size: var(--text-md);
     color: var(--tinta-suave);
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -1116,7 +1145,7 @@ summary {
     max-width: var(--env);
     margin: 0 auto;
     padding: 1.1rem 1.5rem 1.5rem;
-    font-size: 0.78rem;
+    font-size: var(--text-sm);
     color: var(--apagado);
 }
 
@@ -1180,7 +1209,7 @@ summary {
     margin-top: 1.1rem;
     text-align: center;
     color: #f3eadf;
-    font-size: 0.92rem;
+    font-size: var(--text-lg);
     line-height: 1.5;
 }
 
@@ -1191,7 +1220,7 @@ summary {
 
 .lightbox-pie span {
     display: block;
-    font-size: 0.86rem;
+    font-size: var(--text-md);
     color: #d8cbc0;
 }
 
@@ -1199,7 +1228,7 @@ summary {
     color: #f0b9a0;
     display: inline-block;
     margin-top: 0.45rem;
-    font-size: 0.88rem;
+    font-size: var(--text-md);
 }
 
 .lightbox-cerrar {
@@ -1212,7 +1241,7 @@ summary {
     background: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: #fff;
-    font-size: 1.3rem;
+    font-size: var(--text-xl);
     line-height: 1;
     cursor: pointer;
 }
@@ -1234,7 +1263,7 @@ summary {
     background: rgba(255, 255, 255, 0.12);
     border: 1px solid rgba(255, 255, 255, 0.4);
     color: #fff;
-    font-size: 1.05rem;
+    font-size: var(--text-lead);
     cursor: pointer;
 }
 
@@ -1326,7 +1355,7 @@ summary {
         display: none;
     }
     .marca-nombre {
-        font-size: 1.24rem;
+        font-size: var(--text-xl);
     }
     .menu-btn {
         display: inline-flex;
@@ -1351,7 +1380,7 @@ summary {
     }
     .nav a {
         padding: 0.75rem 0;
-        font-size: 1rem;
+        font-size: var(--text-base);
         border-bottom: 1px solid var(--linea);
     }
     .nav a::after {
