@@ -888,7 +888,7 @@ summary {
 /* Mampostería: 4 columnas en escritorio, que bajan a 2 y a 1 solas */
 .obras {
     columns: 4 230px;
-    column-gap: 1.1rem;
+    column-gap: 0.6rem;
     column-fill: balance;
 }
 
@@ -896,7 +896,7 @@ summary {
     display: block;
     break-inside: avoid;
     -webkit-column-break-inside: avoid;
-    margin: 0 0 1.4rem;
+    margin: 0 0 0.6rem;
     text-decoration: none;
     color: inherit;
 }
@@ -926,27 +926,39 @@ summary {
     transform: scale(1.03);
 }
 
-/* Aviso "Ampliar": texto suelto, sin fondo ni pastilla */
-.obra-card-accion {
+/* Velo al pasar el raton: nombre y tecnica sobre la propia obra */
+.obra-card-velo {
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    padding: 2.2rem 0.7rem 0.7rem;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+    padding: 3rem 0.7rem 0.6rem;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.35) 55%, transparent);
     color: #fff;
-    font-size: 0.62rem;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
     opacity: 0;
-    line-height: 1.2;
+    line-height: 1.25;
     transition: opacity var(--trans);
 }
 
-.obra-card:hover .obra-card-accion,
-.obra-card:focus-visible .obra-card-accion {
+.obra-card:hover .obra-card-velo,
+.obra-card:focus-visible .obra-card-velo {
     opacity: 1;
+}
+
+.obra-card-velo-titulo {
+    display: block;
+    font-family: var(--fuente-titulo);
+    font-size: var(--text-md);
+    line-height: 1.2;
+    margin-bottom: 0.15rem;
+}
+
+.obra-card-velo-meta {
+    display: block;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    opacity: 0.85;
 }
 
 /* Aviso de cuantas vistas tiene una obra: etiqueta recta en la esquina */
@@ -1759,10 +1771,9 @@ summary {
     .canal:hover {
         transform: none;
     }
-    /* Sin movimiento, el aviso de "Ampliar" se queda visible siempre */
-    .obra-card-accion {
-        transform: translate(-50%, 0);
-        opacity: 1;
+    /* Sin movimiento, el velo aparece igual pero sin transicion */
+    .obra-card-velo {
+        transition: none;
     }
 }
 
@@ -1787,10 +1798,10 @@ summary {
     }
     .obras {
         columns: 2 190px;
-        column-gap: 0.9rem;
+        column-gap: 0.5rem;
     }
     .obra-card {
-        margin-bottom: 1.1rem;
+        margin-bottom: 0.5rem;
     }
     .pasos {
         grid-template-columns: 1fr;
