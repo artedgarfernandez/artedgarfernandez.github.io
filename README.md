@@ -72,15 +72,23 @@ fichas queden alineadas.
 
 ## Tipografías
 
-Dos familias servidas por Google Fonts, declaradas en dos tokens de `style.css`:
+Dos familias, declaradas en dos tokens de `style.css`:
 
-| Token | Familia | Dónde se usa |
-|---|---|---|
-| `--fuente-titulo` | **Fraunces** (variable, con eje óptico) | Titulares, nombres de obra y numerales |
-| `--fuente-texto` | **Newsreader** (variable) | Cuerpo, fichas, navegación, botones y etiquetas |
+| Token | Familia | Dónde se usa | De dónde sale |
+|---|---|---|---|
+| `--fuente-titulo` | **Changa One** | Titulares, nombres de obra, marca y numerales | Propia, en `fuentes/` (SIL OFL) |
+| `--fuente-texto` | **Newsreader** (variable) | Cuerpo, fichas, navegación, botones y etiquetas | Google Fonts |
 
-Cambiar de tipografía es tocar esos dos tokens y la URL de Google Fonts en las siete páginas.
+Cambiar de tipografía es tocar esos dos tokens (y el `@font-face` o la URL, según el caso).
 No escribas `font-family` con el nombre de la familia en un componente: usa el token.
+
+**Changa One solo tiene un peso, el 400.** Los titulares no deben pedir 500 ni 600: el navegador
+fabricaría una negrita falsa (síntesis) y se ve sucia. La jerarquía se resuelve con tamaño y color,
+no con peso.
+
+Los tres archivos propios suman 18,8 KB en `woff2`; con Newsreader, la tipografía entera pesa
+unos 76 KB. En el `<head>` se precarga `fuentes/changa-one-400.woff2` porque los titulares están
+por encima del pliegue.
 
 ### TT Ramillas no se puede usar aquí
 
