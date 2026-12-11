@@ -1,162 +1,171 @@
-// ---------- DATOS DE LAS OBRAS (REEMPLAZA CON TUS IMÁGENES) ----------
-const obras = [
-    {
-        src: "imagenes/La tregua del pensamiento.webp",
-        title: "La tregua del Pensamiento",
-        medium: "Óleo sobre lienzo, 37x45 cm",
-        format: "square"
-    },
-    {
-        src: "imagenes/Misterioso Conocimiento.webp",
-        title: "Misterioso conocimiento",
-        medium: "Óleo sobre lienzo, 86x87 cm",
-        format: "vertical"
-    },
-    {
-        src: "imagenes/Nahiara Azulada.webp",
-        title: "Nahiara Azulada",
-        medium: "Óleo sobre lienzo, 37x45 cm",
-        format: "square"
-    },
-    {
-        src: "imagenes/Soledad no deseada.webp",
-        title: "Soledad no deseada",
-        medium: "Óleo sobre lienzo, 37x45 cm",
-        format: "horizontal"
-    },
-    {
-        src: "imagenes/Romero.webp",
-        title: "Romero - Santa Cruz de Mora",
-        medium: "Acrílico sobre papel, 21x27 cm",
-        format: "vertical"
-    },
-];
+// ---------- GALERÍA Y LIGHTBOX ----------
+// Las obras están escritas en el HTML (se ven sin JavaScript y las indexa Google).
+// Este script sólo añade la ampliación, el teclado y la navegación entre obras.
+(function () {
+    'use strict';
 
-// ---------- CARGAR GALERÍA ----------
-function cargarGaleria() {
-    const gallery = document.getElementById('gallery');
-    if (!gallery) return;
-    gallery.innerHTML = '';
-    
-    obras.forEach((obra, index) => {
-        const artworkDiv = document.createElement('div');
-        artworkDiv.className = `artwork ${obra.format}`;
-        artworkDiv.style.animationDelay = `${index * 0.05}s`;
-        
-        const imgContainer = document.createElement('div');
-        imgContainer.className = 'image-container';
-        const img = document.createElement('img');
-        img.src = obra.src;
-        img.alt = obra.title;
-        img.loading = 'lazy';
-        imgContainer.appendChild(img);
-        
-        const infoDiv = document.createElement('div');
-        infoDiv.className = 'info';
-        const titleP = document.createElement('p');
-        titleP.className = 'title';
-        titleP.textContent = obra.title;
-        const mediumP = document.createElement('p');
-        mediumP.className = 'medium';
-        mediumP.textContent = obra.medium;
-        infoDiv.appendChild(titleP);
-        infoDiv.appendChild(mediumP);
-        
-        artworkDiv.appendChild(imgContainer);
-        artworkDiv.appendChild(infoDiv);
-        
-        artworkDiv.addEventListener('click', () => {
-            abrirLightbox(obra.src, obra.title, obra.medium);
-        });
-        
-        gallery.appendChild(artworkDiv);
+    const artworks = Array.from(document.querySelectorAll('.artwork'));
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const closeBtn = document.getElementById('closeLightboxBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    if (!lightbox || !lightboxImg || !lightboxCaption || !closeBtn || artworks.length === 0) return;
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let currentIndex = -1;
+    let lastFocused = null;
+
+    // Animación de entrada escalonada de las tarjetas
+    artworks.forEach((artwork, index) => {
+        artwork.style.animationDelay = `${Math.min(index * 0.06, 0.3)}s`;
     });
-}
 
-// ---------- LIGHTBOX ----------
-const lightbox = document.getElementById('lightbox');
-const lightboxImg = document.getElementById('lightboxImg');
-const lightboxCaption = document.getElementById('lightboxCaption');
-const closeBtn = document.getElementById('closeLightboxBtn');
+    function datosObra(artwork) {
+        const img = artwork.querySelector('img');
+        return {
+            src: artwork.getAttribute('href'),
+            title: artwork.dataset.title || (img ? img.alt : ''),
+            medium: artwork.dataset.medium || ''
+        };
+    }
 
-function abrirLightbox(src, title, medium) {
-    if (lightboxImg && lightboxCaption) {
-        lightboxImg.src = src;
-        lightboxCaption.innerHTML = `<strong>${title}</strong><br>${medium}`;
+    function pintarObra(index) {
+        const obra = datosObra(artworks[index]);
+        currentIndex = index;
+        lightboxImg.src = obra.src;
+        lightboxImg.alt = obra.title;
+        lightboxCaption.textContent = obra.medium
+            ? `${obra.title} — ${obra.medium}`
+            : obra.title;
+    }
+
+    function abrirLightbox(index, trigger) {
+        lastFocused = trigger || document.activeElement;
+        pintarObra(index);
         lightbox.classList.add('active');
+        lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+        // El foco entra en el diálogo para que el teclado y el lector de pantalla lo sigan.
+        // Se aplaza al siguiente tick porque el navegador enfoca el enlace al recibir el clic.
+        setTimeout(() => closeBtn.focus(), 0);
     }
-}
 
-function cerrarLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
-}
+    function cerrarLightbox() {
+        if (!lightbox.classList.contains('active')) return;
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
+        lightboxImg.removeAttribute('src');
+        lightboxImg.alt = '';
+        if (lastFocused && typeof lastFocused.focus === 'function') {
+            lastFocused.focus();
+        }
+        lastFocused = null;
+    }
 
-if (closeBtn) {
-    closeBtn.addEventListener('click', cerrarLightbox);
-}
-if (lightbox) {
-    lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) cerrarLightbox();
+    function moverObra(delta) {
+        if (currentIndex < 0) return;
+        const total = artworks.length;
+        pintarObra((currentIndex + delta + total) % total);
+    }
+
+    artworks.forEach((artwork, index) => {
+        artwork.addEventListener('click', (event) => {
+            // Respeta abrir en pestaña nueva (Ctrl/Cmd/Shift/clic central)
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            event.preventDefault();
+            abrirLightbox(index, artwork);
+        });
     });
-}
 
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && lightbox && lightbox.classList.contains('active')) {
-        cerrarLightbox();
-    }
-});
+    closeBtn.addEventListener('click', cerrarLightbox);
 
-// ---------- NAVEGACIÓN ENTRE TRABAJOS Y ACERCA DE ----------
-function initNavigation() {
-    const navBtns = document.querySelectorAll('.nav-btn');
+    if (prevBtn) prevBtn.addEventListener('click', () => moverObra(-1));
+    if (nextBtn) nextBtn.addEventListener('click', () => moverObra(1));
+
+    lightbox.addEventListener('click', (event) => {
+        if (event.target === lightbox) cerrarLightbox();
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (!lightbox.classList.contains('active')) return;
+
+        if (event.key === 'Escape') {
+            cerrarLightbox();
+        } else if (event.key === 'ArrowRight') {
+            event.preventDefault();
+            moverObra(1);
+        } else if (event.key === 'ArrowLeft') {
+            event.preventDefault();
+            moverObra(-1);
+        } else if (event.key === 'Tab') {
+            // Atrapa el foco dentro del diálogo
+            const focusables = Array.from(lightbox.querySelectorAll('button'));
+            if (focusables.length === 0) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        }
+    });
+
+    // ---------- NAVEGACIÓN ENTRE SECCIONES (con URL y botón atrás) ----------
+    const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
     const sections = {
         trabajos: document.getElementById('trabajos-section'),
         acerca: document.getElementById('acerca-section')
     };
-    
+
     function showSection(sectionId) {
-        // Ocultar todas
-        Object.values(sections).forEach(section => {
-            if (section) section.classList.remove('active-section');
+        if (!sections[sectionId]) sectionId = 'trabajos';
+
+        Object.keys(sections).forEach((id) => {
+            const section = sections[id];
+            if (!section) return;
+            const activa = id === sectionId;
+            section.classList.toggle('active-section', activa);
+            section.hidden = !activa;
         });
-        // Mostrar la seleccionada
-        if (sections[sectionId]) {
-            sections[sectionId].classList.add('active-section');
-        }
-        // Actualizar botón activo
-        navBtns.forEach(btn => {
-            if (btn.dataset.section === sectionId) {
-                btn.classList.add('active');
-            } else {
-                btn.classList.remove('active');
-            }
+
+        navBtns.forEach((btn) => {
+            const activo = btn.dataset.section === sectionId;
+            btn.classList.toggle('active', activo);
+            if (activo) btn.setAttribute('aria-current', 'page');
+            else btn.removeAttribute('aria-current');
         });
     }
-    
-    navBtns.forEach(btn => {
+
+    function sectionFromHash() {
+        const hash = (location.hash || '').replace('#', '');
+        return hash === 'acerca' ? 'acerca' : 'trabajos';
+    }
+
+    navBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
             const sectionId = btn.dataset.section;
-            if (sectionId === 'trabajos') {
-                showSection('trabajos');
-                // Si la galería aún no se ha cargado, la cargamos (por si acaso)
-                if (document.getElementById('gallery').children.length === 0) {
-                    cargarGaleria();
-                }
-            } else if (sectionId === 'acerca') {
-                showSection('acerca');
+            showSection(sectionId);
+            if (location.hash !== '#' + sectionId) {
+                history.pushState(null, '', '#' + sectionId);
             }
+            window.scrollTo({
+                top: 0,
+                behavior: reduceMotion ? 'auto' : 'smooth'
+            });
         });
     });
-    
-    // Mostrar trabajos por defecto
-    showSection('trabajos');
-}
 
-// Inicializar todo cuando el DOM esté listo
-document.addEventListener('DOMContentLoaded', () => {
-    cargarGaleria();
-    initNavigation();
-});
+    window.addEventListener('hashchange', () => showSection(sectionFromHash()));
+    window.addEventListener('popstate', () => showSection(sectionFromHash()));
 
+    showSection(sectionFromHash());
+})();

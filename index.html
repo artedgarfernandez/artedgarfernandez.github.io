@@ -3,51 +3,99 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Edgar Fernández | Artista Visual Figurativo</title>
+
+    <title>Edgar Fernández | Artista Visual Figurativo — San Cristóbal, Venezuela</title>
+    <meta name="description" content="Portafolio de Edgar Fernández, artista visual figurativo venezolano. Pinturas al óleo y acrílico, retratos por encargo y clases personalizadas en San Cristóbal, Táchira.">
+    <link rel="canonical" href="https://artedgarfernandez.github.io/">
+    <meta name="author" content="Edgar Fernández">
+    <meta name="theme-color" content="#faf9f8">
+
+    <!-- Iconos -->
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+    <!-- Redes sociales / vistas previas de enlace -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_VE">
+    <meta property="og:site_name" content="Edgar Fernández">
+    <meta property="og:url" content="https://artedgarfernandez.github.io/">
+    <meta property="og:title" content="Edgar Fernández | Artista Visual Figurativo">
+    <meta property="og:description" content="Pinturas al óleo y acrílico, retratos por encargo y clases personalizadas. San Cristóbal, Táchira — Venezuela.">
+    <meta property="og:image" content="https://artedgarfernandez.github.io/og-portada.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Edgar Fernández, artista visual figurativo, junto a su obra La tregua del Pensamiento">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Edgar Fernández | Artista Visual Figurativo">
+    <meta name="twitter:description" content="Pinturas al óleo y acrílico, retratos por encargo y clases personalizadas. San Cristóbal, Táchira — Venezuela.">
+    <meta name="twitter:image" content="https://artedgarfernandez.github.io/og-portada.jpg">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 
-    <!-- Google tag (gtag.js) -->
+    <!-- Datos estructurados para buscadores -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Edgar Fernández",
+      "jobTitle": "Artista visual figurativo",
+      "url": "https://artedgarfernandez.github.io/",
+      "image": "https://artedgarfernandez.github.io/og-portada.jpg",
+      "email": "mailto:Artedgarfernandez@gmail.com",
+      "telephone": "+584247818447",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "San Cristóbal",
+        "addressRegion": "Táchira",
+        "addressCountry": "VE"
+      },
+      "knowsAbout": ["Pintura al óleo", "Acrílico", "Carboncillo", "Pastel", "Ilustración digital", "Arte figurativo"]
+    }
+    </script>
+
+    <!-- Google Analytics -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag(){dataLayer.push(arguments);}
         gtag('js', new Date());
-
-        gtag('config', 'G-2WDPK6LZJT');
+        gtag('config', 'G-2WDPK6LZJT', { anonymize_ip: true });
     </script>
-
 </head>
 <body>
 
+    <a class="skip-link" href="#galeria">Saltar a las obras</a>
+
     <header class="main-header">
         <div class="header-container">
-            <div class="site-name">Edgar Fernández</div>
-            <nav class="main-nav">
-                <button class="nav-btn active" data-section="trabajos">Trabajos</button>
+            <div class="site-name"><a href="#trabajos">Edgar Fernández</a></div>
+            <nav class="main-nav" aria-label="Secciones del sitio">
+                <button class="nav-btn active" data-section="trabajos" aria-current="page">Trabajos</button>
                 <button class="nav-btn" data-section="acerca">Acerca de</button>
             </nav>
-            <div class="header-placeholder"></div>
+            <div class="header-placeholder" aria-hidden="true"></div>
         </div>
     </header>
 
     <main class="container">
         <!-- Sección Trabajos -->
-        <section id="trabajos-section" class="page-section active-section">
-            <!-- Franja de información rediseñada: bienvenida arriba, luego los otros tres -->
+        <section id="trabajos-section" class="page-section active-section" aria-labelledby="trabajos-title">
+            <h1 class="visually-hidden" id="trabajos-title">Trabajos de Edgar Fernández, artista visual figurativo</h1>
+
             <div class="info-strip">
-                <!-- Bloque de bienvenida centrado y ancho contenido -->
                 <div class="welcome-block">
                     <div class="info-label">Bienvenida</div>
-                    <div class="welcome-text">
+                    <p class="welcome-text">
                         ¡Hola! Soy Edgar Fernández. Artista visual figurativo, originario de San Cristóbal al Occidente de Venezuela.
                         Gracias por visitar mi portafolio. A continuación, encontrarás una selección de mis obras más recientes
                         y proyectos personales en los que he volcado mi pasión por la figura humana y la luz.
-                    </div>
+                    </p>
                 </div>
-                <!-- Fila de los tres bloques restantes -->
+
                 <div class="info-row">
                     <div class="info-item">
                         <span class="info-label">Ubicación</span>
@@ -59,21 +107,122 @@
                     </div>
                     <div class="info-item">
                         <span class="info-label">Contacto</span>
-                        <span class="info-value">Artedgarfernandez@gmail.com - +58 424 781 8447</span>
+                        <span class="info-value">
+                            <a href="mailto:Artedgarfernandez@gmail.com">Artedgarfernandez@gmail.com</a>
+                            <span class="sep" aria-hidden="true">·</span>
+                            <a href="tel:+584247818447">+58 424 781 8447</a>
+                        </span>
                     </div>
                 </div>
             </div>
-            <div class="gallery" id="gallery"></div>
+
+            <!-- Galería: las obras están en el HTML para que se vean sin JavaScript y en los buscadores -->
+            <div class="gallery" id="galeria">
+
+                <a class="artwork" href="imagenes/la-tregua-del-pensamiento-1400.webp"
+                   data-title="La tregua del Pensamiento" data-medium="Óleo sobre lienzo, 37 × 45 cm">
+                    <span class="image-container">
+                        <img src="imagenes/la-tregua-del-pensamiento-800.webp"
+                             srcset="imagenes/la-tregua-del-pensamiento-400.webp 400w, imagenes/la-tregua-del-pensamiento-800.webp 800w"
+                             sizes="(max-width: 700px) 92vw, (max-width: 1140px) 46vw, 33vw"
+                             width="800" height="1065" loading="lazy" decoding="async"
+                             alt="La tregua del Pensamiento — óleo sobre lienzo de Edgar Fernández, retrato de un hombre joven de perfil">
+                    </span>
+                    <span class="info">
+                        <span class="title">La tregua del Pensamiento</span>
+                        <span class="medium">Óleo sobre lienzo, 37 × 45 cm</span>
+                    </span>
+                </a>
+
+                <a class="artwork" href="imagenes/misterioso-conocimiento-1400.webp"
+                   data-title="Misterioso conocimiento" data-medium="Óleo sobre lienzo, 86 × 87 cm">
+                    <span class="image-container">
+                        <img src="imagenes/misterioso-conocimiento-800.webp"
+                             srcset="imagenes/misterioso-conocimiento-400.webp 400w, imagenes/misterioso-conocimiento-800.webp 800w"
+                             sizes="(max-width: 700px) 92vw, (max-width: 1140px) 46vw, 33vw"
+                             width="800" height="799" loading="lazy" decoding="async"
+                             alt="Misterioso conocimiento — óleo sobre lienzo de Edgar Fernández, figura leyendo entre libros">
+                    </span>
+                    <span class="info">
+                        <span class="title">Misterioso conocimiento</span>
+                        <span class="medium">Óleo sobre lienzo, 86 × 87 cm</span>
+                    </span>
+                </a>
+
+                <a class="artwork" href="imagenes/nahiara-azulada-1400.webp"
+                   data-title="Nahiara Azulada" data-medium="Óleo sobre lienzo, 37 × 45 cm">
+                    <span class="image-container">
+                        <img src="imagenes/nahiara-azulada-800.webp"
+                             srcset="imagenes/nahiara-azulada-400.webp 400w, imagenes/nahiara-azulada-800.webp 800w"
+                             sizes="(max-width: 700px) 92vw, (max-width: 1140px) 46vw, 33vw"
+                             width="800" height="965" loading="lazy" decoding="async"
+                             alt="Nahiara Azulada — óleo sobre lienzo de Edgar Fernández, retrato femenino en tonos azules">
+                    </span>
+                    <span class="info">
+                        <span class="title">Nahiara Azulada</span>
+                        <span class="medium">Óleo sobre lienzo, 37 × 45 cm</span>
+                    </span>
+                </a>
+
+                <a class="artwork" href="imagenes/soledad-no-deseada-1052.webp"
+                   data-title="Soledad no deseada" data-medium="Óleo sobre lienzo, 37 × 45 cm">
+                    <span class="image-container">
+                        <img src="imagenes/soledad-no-deseada-800.webp"
+                             srcset="imagenes/soledad-no-deseada-400.webp 400w, imagenes/soledad-no-deseada-800.webp 800w"
+                             sizes="(max-width: 700px) 92vw, (max-width: 1140px) 46vw, 33vw"
+                             width="800" height="973" loading="lazy" decoding="async"
+                             alt="Soledad no deseada — óleo sobre lienzo de Edgar Fernández, paisaje con una figura solitaria">
+                    </span>
+                    <span class="info">
+                        <span class="title">Soledad no deseada</span>
+                        <span class="medium">Óleo sobre lienzo, 37 × 45 cm</span>
+                    </span>
+                </a>
+
+                <a class="artwork" href="imagenes/romero-1400.webp"
+                   data-title="Romero - Santa Cruz de Mora" data-medium="Acrílico sobre papel, 21 × 27 cm">
+                    <span class="image-container">
+                        <img src="imagenes/romero-800.webp"
+                             srcset="imagenes/romero-400.webp 400w, imagenes/romero-800.webp 800w"
+                             sizes="(max-width: 700px) 92vw, (max-width: 1140px) 46vw, 33vw"
+                             width="800" height="1057" loading="lazy" decoding="async"
+                             alt="Romero, Santa Cruz de Mora — acrílico sobre papel de Edgar Fernández, paisaje andino">
+                    </span>
+                    <span class="info">
+                        <span class="title">Romero - Santa Cruz de Mora</span>
+                        <span class="medium">Acrílico sobre papel, 21 × 27 cm</span>
+                    </span>
+                </a>
+
+            </div>
+
+            <!-- Llamado a la acción -->
+            <aside class="cta" aria-labelledby="cta-title">
+                <p class="cta-title" id="cta-title">¿Te interesa una obra original o un retrato por encargo?</p>
+                <p class="cta-text">Escríbeme y conversamos sobre tu idea, sin compromiso.</p>
+                <div class="cta-actions">
+                    <a class="btn btn-primary" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20vi%20tu%20portafolio%20y%20me%20interesa%20encargar%20una%20obra."
+                       target="_blank" rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm4.5-5.7c-.2-.1-1.4-.7-1.6-.8s-.4-.1-.5.1-.6.8-.7 1-.3.1-.5 0a6.5 6.5 0 0 1-1.9-1.2 7.2 7.2 0 0 1-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.5.2-.4v-.3l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.6 4 5.3 5.3 0 0 0 2.4.5 2.8 2.8 0 0 0 1.9-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3Z"/></svg>
+                        Escribir por WhatsApp
+                    </a>
+                    <a class="btn btn-ghost" href="mailto:Artedgarfernandez@gmail.com?subject=Consulta%20sobre%20una%20obra">Enviar un correo</a>
+                </div>
+            </aside>
         </section>
 
         <!-- Sección Acerca de -->
-        <section id="acerca-section" class="page-section">
+        <section id="acerca-section" class="page-section" aria-labelledby="acerca-title">
             <div class="about-container">
                 <div class="about-image">
-                    <img src="imagenes/Perfil_Edgar.webp" alt="Retrato de Edgar Fernández">
+                    <img src="imagenes/perfil-edgar-800.webp"
+                         srcset="imagenes/perfil-edgar-400.webp 400w, imagenes/perfil-edgar-800.webp 800w, imagenes/perfil-edgar-1200.webp 1200w"
+                         sizes="(max-width: 700px) 80vw, 380px"
+                         width="800" height="1067" loading="lazy" decoding="async"
+                         alt="Retrato de Edgar Fernández, artista visual figurativo">
                 </div>
                 <div class="about-text">
-                    <h2>Acerca de mí</h2>
+                    <h2 id="acerca-title">Acerca de mí</h2>
                     <p>¡Hola, soy Edgar Fernández!</p>
                     <p>Soy artista visual figurativo y diseñador gráfico, originario de San Cristóbal, Venezuela. No he recibido grandes premios ni reconocimientos, pero eso nunca ha detenido mi impulso por crear.</p>
                     <p>El arte figurativo es mi forma de entender el mundo. Mi filosofía se basa en observar, sentir y conectar. En cada obra busco tender un puente entre mi mirada y la tuya, invitándote a una pausa, a una reflexión íntima. Me interesa colaborar contigo para dar vida a tus ideas, ya sea a través de un retrato, una composición personal o un proyecto que necesite sensibilidad visual.</p>
@@ -81,7 +230,7 @@
                     <p>Mi trabajo personal es un reflejo honesto de mis emociones y de mi entorno. Allí me permito experimentar sin ataduras, explorando la luz, la textura y la figura humana con total libertad.</p>
                     <p><strong>OTROS INTERESES</strong><br>
                     Pasear, caminar por la ciudad o por alguna montaña<br>
-                    Escuchar música Rock no pesado <br>
+                    Escuchar música Rock no pesado<br>
                     Tomar café y pasarla bien con una buena conversación</p>
                 </div>
             </div>
@@ -90,15 +239,19 @@
 
     <footer>
         <p>© 2026 Edgar Fernández — Todos los derechos reservados</p>
-        <p style="font-size: 0.7rem; opacity: 0.7;">Este sitio utiliza cookies de Google Analytics para mejorar la experiencia. <a href="#" style="color: inherit;">Más info</a></p>
+        <p class="footer-note">Este sitio utiliza cookies de Google Analytics. <a href="privacidad.html">Más info</a></p>
     </footer>
 
     <!-- Lightbox -->
-    <div id="lightbox" class="lightbox">
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxCaption" aria-hidden="true">
         <div class="lightbox-content">
-            <button class="close-lightbox" id="closeLightboxBtn">&times;</button>
-            <img id="lightboxImg" src="" alt="Ampliación de obra">
-            <div id="lightboxCaption" class="caption-lightbox"></div>
+            <button class="close-lightbox" id="closeLightboxBtn" aria-label="Cerrar imagen ampliada">&times;</button>
+            <img id="lightboxImg" alt="">
+            <p id="lightboxCaption" class="caption-lightbox"></p>
+            <div class="lightbox-nav">
+                <button class="lightbox-arrow" id="prevBtn" aria-label="Obra anterior">&#8592;</button>
+                <button class="lightbox-arrow" id="nextBtn" aria-label="Obra siguiente">&#8594;</button>
+            </div>
         </div>
     </div>
 
