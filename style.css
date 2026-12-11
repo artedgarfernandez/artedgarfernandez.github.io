@@ -544,57 +544,10 @@ summary {
     isolation: isolate;
 }
 
-/* Fondo: dos halos suaves y una rejilla fina que se desvanece en los bordes */
+/* Fondo del hero: liso, sin texturas ni manchas (a peticion).
+   El bloque .hero-fondo sigue en el HTML por si se quiere recuperar. */
 .hero-fondo {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background:
-        radial-gradient(38rem 30rem at 10% 12%,
-            color-mix(in srgb, var(--acento) 22%, transparent), transparent 68%),
-        radial-gradient(30rem 24rem at 80% 4%,
-            color-mix(in srgb, var(--acento) 10%, transparent), transparent 70%),
-        radial-gradient(36rem 28rem at 58% 96%,
-            color-mix(in srgb, var(--tinta) 8%, transparent), transparent 72%);
-}
-
-/* Trazo abierto, como un circulo de carboncillo detras del retrato */
-.hero-fondo::before {
-    content: '';
-    position: absolute;
-    left: 4%;
-    top: 50%;
-    width: min(44rem, 60vw);
-    aspect-ratio: 1;
-    transform: translateY(-50%);
-    border-radius: 50%;
-    border: 1.5px solid color-mix(in srgb, var(--acento) 32%, transparent);
-    -webkit-mask-image: linear-gradient(135deg, #000 25%, transparent 72%);
-    mask-image: linear-gradient(135deg, #000 25%, transparent 72%);
-    pointer-events: none;
-}
-
-/* Grano de papel: la textura del oleo, muy tenue */
-.hero-fondo::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image: url('imagenes/fondo-hero.webp');
-    background-size: cover;
-    background-position: center;
-    opacity: 0.07;
-    mix-blend-mode: multiply;
-    pointer-events: none;
-}
-
-:root[data-tema='oscuro'] .hero-fondo::after {
-    opacity: 0.12;
-    mix-blend-mode: screen;
-}
-
-:root[data-tema='oscuro'] .hero-fondo::before {
-    border-color: color-mix(in srgb, var(--acento) 40%, transparent);
+    display: none;
 }
 
 .hero-grid {
