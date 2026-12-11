@@ -906,13 +906,16 @@ summary {
     outline-offset: 3px;
 }
 
-/* La obra se ve entera, a su proporción, sobre un fondo apenas distinto */
+/* La obra se ve entera, a su proporción, sobre un fondo apenas distinto.
+   El filo de 1 px define el borde de los dibujos sobre papel blanco, que si
+   no se funden con el fondo de la página. */
 .obra-card-figura {
     position: relative;
     display: block;
     border-radius: 10px;
     overflow: hidden;
     background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
     line-height: 0;
 }
 

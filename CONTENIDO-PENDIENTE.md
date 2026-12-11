@@ -27,7 +27,7 @@ Falta concretar: ¿se pide anticipo?, ¿hay revisiones incluidas?, ¿cómo se en
 
 ## 4. Disponibilidad y precios de las obras
 
-Hoy las cinco fichas dicen "Consultar". Para cambiarlo hacen falta, por obra:
+Hoy todas las fichas dicen "Consultar". Para cambiarlo hacen falta, por obra:
 
 - Estado: disponible / reservada / vendida.
 - Precio, si quieres mostrarlo (o "a consultar").
@@ -39,12 +39,30 @@ Hoy las cinco fichas dicen "Consultar". Para cambiarlo hacen falta, por obra:
 - Duración y frecuencia habitual.
 - Precio o "a consultar".
 
-## 6. Nuevas obras
+## 6. Dibujos: datos por confirmar
 
-El portafolio tiene 5 piezas. Con 10–15 se ve lleno de verdad. Para añadir una obra necesito:
+Los 46 dibujos ya están publicados, agrupados en cinco series (Autorretratos, Nahiara,
+Mujer en una silla, Retratos y Estudios). Para rematarlos faltan estos datos:
+
+- **Títulos.** Se han usado los nombres de los archivos, con la ortografía corregida
+  (`Autoretrato` → `Autorretrato`, `Andres` → `Andrés`, `Buho` → `Búho`). Confírmalos o dime
+  los buenos. El de *Diseño de dibujos* es provisional.
+- **Técnica exacta.** Ahora todas dicen "Dibujo sobre papel". Si quieres precisión, dime cuáles
+  son grafito, carboncillo, sanguina o tinta.
+- **Medidas.** No las tengo, así que la ficha muestra solo la técnica.
+- **Año.** Opcional, pero en un portafolio suma.
+- **Estado.** Disponible / reservada / vendida, si quieres mostrarlo.
+
+Basta con que me lo mandes en una lista o en una hoja de cálculo, una fila por obra.
+
+## 7. Nuevas obras
+
+El portafolio tiene ahora 51 piezas. Para añadir una obra necesito:
 
 - El archivo de imagen (el original en buena calidad).
 - Título, técnica, medidas y año.
 - Si está disponible o vendida.
 
-El proceso de optimización y de alta está explicado en `README.md`.
+El proceso de optimización y de alta está explicado en `README.md`. Los originales que me
+dejaste están guardados en `Trabajos Con IA\originales-dibujos\`, fuera del repositorio, para
+no desplegar 160 MB de fotos.
