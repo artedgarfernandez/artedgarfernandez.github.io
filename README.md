@@ -3,58 +3,75 @@
 Portafolio de **Edgar Fernández**, artista visual figurativo (San Cristóbal, Táchira — Venezuela).
 Sitio estático publicado con GitHub Pages: <https://artedgarfernandez.github.io/>
 
-## Estructura
+## Páginas
 
-| Archivo | Para qué sirve |
+| Archivo | Qué es |
 |---|---|
-| `index.html` | Página principal: bienvenida, galería y sección «Acerca de» |
-| `style.css` | Todos los estilos del sitio |
-| `script.js` | Ampliación de obras (lightbox) y navegación entre secciones |
+| `index.html` | Portada: presentación, 3 obras destacadas, servicios, avance biográfico y llamada a la acción |
+| `obra.html` | Las cinco obras en fichas grandes, con técnica, medidas y consulta por WhatsApp |
+| `sobre-mi.html` | Biografía, retrato y otros intereses |
+| `servicios.html` | Encargos, clases y obra original, con el proceso en tres pasos y preguntas frecuentes |
+| `contacto.html` | WhatsApp, correo, teléfono y datos de un vistazo |
 | `privacidad.html` | Política de privacidad y cookies |
-| `404.html` | Página que aparece cuando una dirección no existe |
-| `robots.txt`, `sitemap.xml` | Archivos para buscadores |
-| `og-portada.jpg` | Imagen que se ve al compartir el enlace (WhatsApp, Telegram, redes) |
-| `favicon.*`, `apple-touch-icon.png` | Icono del sitio |
-| `imagenes/` | Obras en varios tamaños |
+| `404.html` | Página de error (rutas absolutas, la sirve GitHub Pages) |
+
+Archivos de apoyo: `style.css` (todos los estilos), `script.js` (menú, lightbox, animaciones),
+`imagenes/`, `favicon.*`, `apple-touch-icon.png`, `og-*.jpg` (vista previa al compartir),
+`robots.txt`, `sitemap.xml`.
 
 ## Cómo publicar
-
-Los cambios se publican al subirlos a GitHub (rama `main`). GitHub Pages tarda uno o dos minutos.
 
 ```bash
 git add .
 git commit -m "Descripción del cambio"
-git push
+git push origin main
 ```
 
-## Cómo añadir una obra nueva
+GitHub Pages tarda uno o dos minutos. Si no ves los cambios, recarga con **Ctrl + F5**.
 
-1. Prepara la imagen en formato `.webp`, sin espacios ni acentos en el nombre.
-   Ejemplo: `mi-obra-nueva.webp`.
-2. Genera tres tamaños y guárdalos en `imagenes/`:
-   - `mi-obra-nueva-400.webp` (400 px de ancho, para móvil)
-   - `mi-obra-nueva-800.webp` (800 px, para la tarjeta)
-   - `mi-obra-nueva-1400.webp` (1400 px, para la vista ampliada)
-3. Copia un bloque `<a class="artwork">` de `index.html` y cambia:
-   - `href` → la versión de 1400 px
-   - `src` y `srcset` → las versiones de 800 y 400 px
-   - `width` y `height` → el tamaño real de la versión de 800 px
-   - `alt` → descripción breve de la obra
-   - `data-title` y `data-medium` → título y técnica
-   - el texto visible de `.title` y `.medium`
+## Mantenimiento: la cabecera y el pie están repetidos
 
-**Importante:** nunca fuerces una proporción fija (`aspect-ratio`) ni uses `object-fit: cover`
-en las obras. El CSS actual muestra cada cuadro completo, con su proporción real.
+Al ser un sitio estático sin plantillas, el bloque de cabecera (`<header class="site-header">`) y el
+pie (`<footer class="site-footer">`) están copiados en cada página. **Si cambias un enlace del menú,
+cámbialo en las siete páginas.** En `404.html` las rutas son absolutas (`/obra.html`); en el resto,
+relativas (`obra.html`).
 
-## Peso de las imágenes
+## Cómo añadir una obra
 
-Las imágenes originales pesaban 3,78 MB en total. Ahora la galería carga unos 0,72 MB.
-Si añades obras, mantén cada miniatura por debajo de ~150 KB y las versiones grandes por
-debajo de ~700 KB.
+1. Prepara la imagen en `.webp`, sin espacios ni acentos: `mi-obra.webp`.
+2. Genera tres tamaños en `imagenes/`:
+   - `mi-obra-400.webp` (móvil)
+   - `mi-obra-800.webp` (fichas y tarjetas)
+   - `mi-obra-1400.webp` (visión ampliada)
+3. Añade la ficha en `obra.html` copiando un bloque `<article class="obra-fila">` y cambia
+   `href`, `src`, `srcset`, `width`, `height`, `alt`, `data-titulo`, `data-tecnica`, `data-medidas`
+   y el enlace de WhatsApp.
+4. Si quieres que aparezca en la portada, copia un bloque `<a class="obra reveal">` en `index.html`.
+5. Actualiza `sitemap.xml` sólo si añades una página nueva (las obras no tienen URL propia).
+
+**Regla importante:** no fuerces `aspect-ratio` ni `object-fit: cover` sobre una obra. El diseño
+muestra cada cuadro completo; en la portada se usa `contain` dentro de una caja 4/5 para que las
+fichas queden alineadas.
+
+## Imágenes y peso
+
+Las originales pesaban 3,78 MB; ahora la portada carga menos de 0,5 MB. Mantén las miniaturas por
+debajo de ~150 KB y las versiones grandes por debajo de ~700 KB.
+
+## Accesibilidad y calidad
+
+- Contraste mínimo 4,5:1 en todo el texto (paleta verificada).
+- Navegación completa con teclado; el lightbox gestiona el foco y se cierra con `Esc`.
+- Menú móvil con `aria-expanded`, cierre con `Esc` y al pulsar fuera.
+- Contenido visible sin JavaScript; el JS sólo añade mejoras.
+- Se respeta `prefers-reduced-motion`.
 
 ## Analítica
 
-Se usa Google Analytics 4 (`G-2WDPK6LZJT`) con la IP anonimizada.
-La información para el visitante está en `privacidad.html`, enlazada desde el pie de página.
-Si algún día quieres pedir consentimiento antes de medir, hay que cargar `gtag` sólo después
-de que la persona acepte.
+Google Analytics 4 (`G-2WDPK6LZJT`) con IP anonimizada. La información para el visitante está en
+`privacidad.html`, enlazada desde el pie.
+
+## Pendiente de contenido
+
+Ver [`CONTENIDO-PENDIENTE.md`](CONTENIDO-PENDIENTE.md): usuario de Instagram, trayectoria, disponibilidad
+y precios de las obras, y detalle de las clases.

@@ -1,183 +1,218 @@
-// ---------- GALERÍA Y LIGHTBOX ----------
-// Las obras están escritas en el HTML (se ven sin JavaScript y las indexa Google).
-// Este script sólo añade la ampliación, el teclado y la navegación entre obras.
+/* ============================================================
+   Edgar Fernández — portafolio
+   Comportamiento del sitio. Sin dependencias.
+   Todo el contenido está en el HTML: si este archivo falla,
+   el sitio se sigue viendo y navegando.
+   ============================================================ */
+
 (function () {
     'use strict';
 
-    // ---------- HEADER: se compacta al hacer scroll ----------
-    // Va antes de cualquier salida temprana para que funcione también en
-    // privacidad.html y 404.html, que no tienen galería.
-    const header = document.querySelector('.main-header');
+    var WA = 'https://wa.me/584247818447';
+
+    /* ---------------- Cabecera: se compacta al bajar ---------------- */
+    var header = document.querySelector('.site-header');
     if (header) {
-        const actualizarHeader = () => {
+        var alHacerScroll = function () {
             header.classList.toggle('is-scrolled', window.scrollY > 16);
         };
-        window.addEventListener('scroll', actualizarHeader, { passive: true });
-        actualizarHeader();
+        window.addEventListener('scroll', alHacerScroll, { passive: true });
+        alHacerScroll();
     }
 
-    const artworks = Array.from(document.querySelectorAll('.artwork'));
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxCaption = document.getElementById('lightboxCaption');
-    const closeBtn = document.getElementById('closeLightboxBtn');
-    const prevBtn = document.getElementById('prevBtn');
-    const nextBtn = document.getElementById('nextBtn');
+    /* ---------------- Menú móvil ---------------- */
+    var botonMenu = document.querySelector('[data-menu-btn]');
+    var menu = document.querySelector('[data-menu]');
 
-    if (!lightbox || !lightboxImg || !lightboxCaption || !closeBtn || artworks.length === 0) return;
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    let currentIndex = -1;
-    let lastFocused = null;
-
-    // Animación de entrada escalonada de las tarjetas
-    artworks.forEach((artwork, index) => {
-        artwork.style.animationDelay = `${Math.min(index * 0.06, 0.3)}s`;
-    });
-
-    function datosObra(artwork) {
-        const img = artwork.querySelector('img');
-        return {
-            src: artwork.getAttribute('href'),
-            title: artwork.dataset.title || (img ? img.alt : ''),
-            medium: artwork.dataset.medium || ''
+    if (botonMenu && menu) {
+        var cerrarMenu = function () {
+            menu.classList.remove('abierto');
+            botonMenu.setAttribute('aria-expanded', 'false');
         };
-    }
+        var abrirMenu = function () {
+            menu.classList.add('abierto');
+            botonMenu.setAttribute('aria-expanded', 'true');
+        };
 
-    function pintarObra(index) {
-        const obra = datosObra(artworks[index]);
-        currentIndex = index;
-        lightboxImg.src = obra.src;
-        lightboxImg.alt = obra.title;
-        lightboxCaption.textContent = obra.medium
-            ? `${obra.title} — ${obra.medium}`
-            : obra.title;
-    }
-
-    function abrirLightbox(index, trigger) {
-        lastFocused = trigger || document.activeElement;
-        pintarObra(index);
-        lightbox.classList.add('active');
-        lightbox.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        // El foco entra en el diálogo para que el teclado y el lector de pantalla lo sigan.
-        // Se aplaza al siguiente tick porque el navegador enfoca el enlace al recibir el clic.
-        setTimeout(() => closeBtn.focus(), 0);
-    }
-
-    function cerrarLightbox() {
-        if (!lightbox.classList.contains('active')) return;
-        lightbox.classList.remove('active');
-        lightbox.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-        lightboxImg.removeAttribute('src');
-        lightboxImg.alt = '';
-        if (lastFocused && typeof lastFocused.focus === 'function') {
-            lastFocused.focus();
-        }
-        lastFocused = null;
-    }
-
-    function moverObra(delta) {
-        if (currentIndex < 0) return;
-        const total = artworks.length;
-        pintarObra((currentIndex + delta + total) % total);
-    }
-
-    artworks.forEach((artwork, index) => {
-        artwork.addEventListener('click', (event) => {
-            // Respeta abrir en pestaña nueva (Ctrl/Cmd/Shift/clic central)
-            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-            event.preventDefault();
-            abrirLightbox(index, artwork);
-        });
-    });
-
-    closeBtn.addEventListener('click', cerrarLightbox);
-
-    if (prevBtn) prevBtn.addEventListener('click', () => moverObra(-1));
-    if (nextBtn) nextBtn.addEventListener('click', () => moverObra(1));
-
-    lightbox.addEventListener('click', (event) => {
-        if (event.target === lightbox) cerrarLightbox();
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (!lightbox.classList.contains('active')) return;
-
-        if (event.key === 'Escape') {
-            cerrarLightbox();
-        } else if (event.key === 'ArrowRight') {
-            event.preventDefault();
-            moverObra(1);
-        } else if (event.key === 'ArrowLeft') {
-            event.preventDefault();
-            moverObra(-1);
-        } else if (event.key === 'Tab') {
-            // Atrapa el foco dentro del diálogo
-            const focusables = Array.from(lightbox.querySelectorAll('button'));
-            if (focusables.length === 0) return;
-            const first = focusables[0];
-            const last = focusables[focusables.length - 1];
-
-            if (event.shiftKey && document.activeElement === first) {
-                event.preventDefault();
-                last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
-                event.preventDefault();
-                first.focus();
+        botonMenu.addEventListener('click', function () {
+            if (menu.classList.contains('abierto')) {
+                cerrarMenu();
+            } else {
+                abrirMenu();
             }
-        }
-    });
-
-    // ---------- NAVEGACIÓN ENTRE SECCIONES (con URL y botón atrás) ----------
-    const navBtns = Array.from(document.querySelectorAll('.nav-btn'));
-    const sections = {
-        trabajos: document.getElementById('trabajos-section'),
-        acerca: document.getElementById('acerca-section')
-    };
-
-    function showSection(sectionId) {
-        if (!sections[sectionId]) sectionId = 'trabajos';
-
-        Object.keys(sections).forEach((id) => {
-            const section = sections[id];
-            if (!section) return;
-            const activa = id === sectionId;
-            section.classList.toggle('active-section', activa);
-            section.hidden = !activa;
         });
 
-        navBtns.forEach((btn) => {
-            const activo = btn.dataset.section === sectionId;
-            btn.classList.toggle('active', activo);
-            if (activo) btn.setAttribute('aria-current', 'page');
-            else btn.removeAttribute('aria-current');
+        menu.addEventListener('click', function (e) {
+            if (e.target.closest('a')) cerrarMenu();
         });
-    }
 
-    function sectionFromHash() {
-        const hash = (location.hash || '').replace('#', '');
-        return hash === 'acerca' ? 'acerca' : 'trabajos';
-    }
-
-    navBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const sectionId = btn.dataset.section;
-            showSection(sectionId);
-            if (location.hash !== '#' + sectionId) {
-                history.pushState(null, '', '#' + sectionId);
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && menu.classList.contains('abierto')) {
+                cerrarMenu();
+                botonMenu.focus();
             }
-            window.scrollTo({
-                top: 0,
-                behavior: reduceMotion ? 'auto' : 'smooth'
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!menu.classList.contains('abierto')) return;
+            if (e.target.closest('[data-menu]') || e.target.closest('[data-menu-btn]')) return;
+            cerrarMenu();
+        });
+
+        window.addEventListener('resize', function () {
+            if (window.innerWidth > 860) cerrarMenu();
+        });
+    }
+
+    /* ---------------- Aparición suave al hacer scroll ---------------- */
+    var conMovimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var revelables = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+
+    if (revelables.length && 'IntersectionObserver' in window && !conMovimientoReducido) {
+        revelables.forEach(function (el) { el.classList.add('reveal--armado'); });
+        var observador = new IntersectionObserver(function (entradas) {
+            entradas.forEach(function (entrada) {
+                if (entrada.isIntersecting) {
+                    entrada.target.classList.add('visible');
+                    observador.unobserve(entrada.target);
+                }
+            });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+        revelables.forEach(function (el) { observador.observe(el); });
+    }
+
+    /* ---------------- Lightbox de obras ---------------- */
+    var lightbox = document.getElementById('lightbox');
+
+    if (lightbox) {
+        var obras = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
+        var img = document.getElementById('lightboxImg');
+        var pie = document.getElementById('lightboxPie');
+        var btnCerrar = document.getElementById('lightboxCerrar');
+        var btnPrev = document.getElementById('lightboxPrev');
+        var btnNext = document.getElementById('lightboxNext');
+
+        var indice = 0;
+        var focoPrevio = null;
+
+        var datosDe = function (el) {
+            var imagen = el.querySelector('img');
+            return {
+                grande: el.getAttribute('href'),
+                titulo: el.getAttribute('data-titulo') || '',
+                tecnica: el.getAttribute('data-tecnica') || '',
+                medidas: el.getAttribute('data-medidas') || '',
+                alt: imagen ? imagen.getAttribute('alt') : ''
+            };
+        };
+
+        var pintar = function (i) {
+            indice = (i + obras.length) % obras.length;
+            var d = datosDe(obras[indice]);
+
+            img.src = d.grande;
+            img.alt = d.alt;
+            pie.innerHTML = '';
+
+            var fuerte = document.createElement('strong');
+            fuerte.textContent = d.titulo;
+
+            var detalle = document.createElement('span');
+            detalle.textContent = ' ' + [d.tecnica, d.medidas].filter(Boolean).join(' · ');
+
+            var enlace = document.createElement('a');
+            enlace.href = WA + '?text=' + encodeURIComponent(
+                'Hola Edgar, me interesa la obra «' + d.titulo + '». ¿Está disponible?'
+            );
+            enlace.target = '_blank';
+            enlace.rel = 'noopener noreferrer';
+            enlace.textContent = 'Consultar por esta obra';
+
+            pie.appendChild(fuerte);
+            pie.appendChild(detalle);
+            pie.appendChild(document.createElement('br'));
+            pie.appendChild(enlace);
+        };
+
+        var abrir = function (i, disparador) {
+            focoPrevio = disparador || document.activeElement;
+            pintar(i);
+            lightbox.classList.add('active');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            setTimeout(function () { btnCerrar.focus(); }, 0);
+        };
+
+        var cerrar = function () {
+            if (!lightbox.classList.contains('active')) return;
+            lightbox.classList.remove('active');
+            lightbox.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            img.removeAttribute('src');
+            if (focoPrevio && typeof focoPrevio.focus === 'function') focoPrevio.focus();
+            focoPrevio = null;
+        };
+
+        obras.forEach(function (el, i) {
+            el.addEventListener('click', function (e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                abrir(i, el);
             });
         });
-    });
 
-    window.addEventListener('hashchange', () => showSection(sectionFromHash()));
-    window.addEventListener('popstate', () => showSection(sectionFromHash()));
+        btnCerrar.addEventListener('click', cerrar);
+        if (btnPrev) btnPrev.addEventListener('click', function () { pintar(indice - 1); });
+        if (btnNext) btnNext.addEventListener('click', function () { pintar(indice + 1); });
 
-    showSection(sectionFromHash());
+        lightbox.addEventListener('click', function (e) {
+            if (e.target === lightbox) cerrar();
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (!lightbox.classList.contains('active')) return;
+
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                cerrar();
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                pintar(indice + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                pintar(indice - 1);
+            } else if (e.key === 'Tab') {
+                var enfocables = [btnCerrar, btnPrev, btnNext].filter(Boolean);
+                var primero = enfocables[0];
+                var ultimo = enfocables[enfocables.length - 1];
+                if (e.shiftKey && document.activeElement === primero) {
+                    e.preventDefault();
+                    ultimo.focus();
+                } else if (!e.shiftKey && document.activeElement === ultimo) {
+                    e.preventDefault();
+                    primero.focus();
+                }
+            }
+        });
+    }
+
+    /* ---------------- Enlaces antiguos (#trabajos, #acerca, #encargar) -------- */
+    var antiguos = {
+        '#trabajos': '#obra',
+        '#acerca': 'sobre-mi.html',
+        '#encargar': 'servicios.html'
+    };
+    var hash = window.location.hash;
+    if (antiguos[hash]) {
+        var destino = antiguos[hash];
+        if (destino.charAt(0) === '#') {
+            var nodo = document.querySelector(destino);
+            if (nodo) {
+                nodo.scrollIntoView();
+                if (window.history.replaceState) window.history.replaceState(null, '', destino);
+            }
+        } else {
+            window.location.replace(destino);
+        }
+    }
 })();
