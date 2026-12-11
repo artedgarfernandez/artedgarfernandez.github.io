@@ -570,6 +570,23 @@ summary {
     mask-image: radial-gradient(circle at 45% 40%, #000 10%, transparent 76%);
 }
 
+/* Textura de oleo: un recorte muy desenfocado de una obra propia, sobre el
+   lienzo. Solo mancha; no compite con el retrato ni con el texto. */
+.hero-fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('imagenes/fondo-hero.webp');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.09;
+    pointer-events: none;
+}
+
+:root[data-tema='oscuro'] .hero-fondo::after {
+    opacity: 0.17;
+}
+
 .hero-grid {
     display: grid;
     grid-template-columns: 0.82fr 1.18fr;
