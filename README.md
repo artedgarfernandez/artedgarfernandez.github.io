@@ -83,8 +83,8 @@ data-vistas="nahiara-ii-1-1080.webp|nahiara-ii-2-1080.webp"
 data-vistas-mini="nahiara-ii-1-400.webp|nahiara-ii-2-400.webp"
 ```
 
-La ficha muestra la primera como portada y un aviso "2 vistas"; al abrirla, el lightbox ofrece las
-miniaturas y el pie indica "Vista 1 de 2". Las flechas siguen saltando entre obras, no entre vistas.
+La ficha muestra la primera como portada y un aviso con el número de vistas ("2 vistas", "6 vistas");
+al abrirla, el lightbox ofrece las miniaturas y el pie indica "Vista 1 de 2". Las flechas siguen saltando entre obras, no entre vistas.
 
 **3. Nada más.** Los contadores de los filtros (`Todas 5`, `Óleo 4`…) y el total (*5 obras*) se
 calculan solos desde el HTML, así que no hay que tocarlos. El lightbox también se adapta: recorre
