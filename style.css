@@ -40,6 +40,7 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
 }
 
@@ -71,6 +72,20 @@ h3 {
     color: var(--tinta);
     line-height: 1.15;
     letter-spacing: -0.4px;
+    text-wrap: balance;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+/* Respuesta táctil inmediata y sin doble toque; el foco nunca queda bajo la
+   cabecera fija al navegar con el teclado */
+a,
+button,
+summary {
+    touch-action: manipulation;
+    scroll-margin-top: 110px;
 }
 
 :focus-visible {
@@ -208,6 +223,9 @@ h3 {
     justify-content: space-between;
     gap: 1.5rem;
     padding: 1.05rem 1.5rem;
+    /* Respeta el notch en horizontal sin perder el margen normal */
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
     max-width: var(--env);
     margin: 0 auto;
     transition: padding var(--trans);
@@ -895,6 +913,10 @@ h3 {
     height: 1.15rem;
 }
 
+.canal-texto {
+    min-width: 0;
+}
+
 .canal-texto strong {
     display: block;
     font-size: 0.95rem;
@@ -905,6 +927,7 @@ h3 {
 .canal-texto span {
     font-size: 0.88rem;
     color: var(--apagado);
+    overflow-wrap: anywhere;
 }
 
 .contacto-lado {
@@ -1071,6 +1094,7 @@ h3 {
     font-size: 0.9rem;
     color: var(--tinta-suave);
     text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .pie-lista a:hover {
@@ -1123,6 +1147,7 @@ h3 {
     padding: 2rem;
     background: rgba(30, 23, 18, 0.94);
     backdrop-filter: blur(6px);
+    overscroll-behavior: contain;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0s linear 0.3s;
@@ -1290,6 +1315,8 @@ h3 {
     }
     .cabecera {
         padding: 0.75rem 1.1rem;
+        padding-left: max(1.1rem, env(safe-area-inset-left));
+        padding-right: max(1.1rem, env(safe-area-inset-right));
         align-items: center;
     }
     .site-header.is-scrolled .cabecera {

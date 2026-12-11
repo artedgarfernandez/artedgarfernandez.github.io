@@ -32,7 +32,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261210">
+    <link rel="stylesheet" href="style.css?v=20261211">
 
     <script type="application/ld+json">
     {
@@ -141,7 +141,7 @@
                 <div class="obras-rejilla">
                     <a class="obra reveal" href="imagenes/la-tregua-del-pensamiento-1400.webp"
                        data-obra data-titulo="La tregua del Pensamiento"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37 × 45 cm">
+                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
                         <img src="imagenes/la-tregua-del-pensamiento-800.webp"
                              srcset="imagenes/la-tregua-del-pensamiento-400.webp 400w, imagenes/la-tregua-del-pensamiento-800.webp 800w"
                              sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
@@ -149,13 +149,13 @@
                              alt="La tregua del Pensamiento — óleo sobre lienzo, retrato de un hombre joven">
                         <span class="obra-pie">
                             <span class="obra-titulo">La tregua del Pensamiento</span>
-                            <span class="obra-tecnica">Óleo sobre lienzo · 37 × 45 cm</span>
+                            <span class="obra-tecnica">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
                         </span>
                     </a>
 
                     <a class="obra reveal" href="imagenes/nahiara-azulada-1400.webp"
                        data-obra data-titulo="Nahiara Azulada"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37 × 45 cm">
+                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
                         <img src="imagenes/nahiara-azulada-800.webp"
                              srcset="imagenes/nahiara-azulada-400.webp 400w, imagenes/nahiara-azulada-800.webp 800w"
                              sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
@@ -163,13 +163,13 @@
                              alt="Nahiara Azulada — óleo sobre lienzo, retrato femenino en tonos azules">
                         <span class="obra-pie">
                             <span class="obra-titulo">Nahiara Azulada</span>
-                            <span class="obra-tecnica">Óleo sobre lienzo · 37 × 45 cm</span>
+                            <span class="obra-tecnica">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
                         </span>
                     </a>
 
                     <a class="obra reveal" href="imagenes/soledad-no-deseada-1052.webp"
                        data-obra data-titulo="Soledad no deseada"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37 × 45 cm">
+                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
                         <img src="imagenes/soledad-no-deseada-800.webp"
                              srcset="imagenes/soledad-no-deseada-400.webp 400w, imagenes/soledad-no-deseada-800.webp 800w"
                              sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 360px"
@@ -177,7 +177,7 @@
                              alt="Soledad no deseada — óleo sobre lienzo, paisaje con una figura solitaria">
                         <span class="obra-pie">
                             <span class="obra-titulo">Soledad no deseada</span>
-                            <span class="obra-tecnica">Óleo sobre lienzo · 37 × 45 cm</span>
+                            <span class="obra-tecnica">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
                         </span>
                     </a>
                 </div>
@@ -301,11 +301,11 @@
     </footer>
 
     <!-- Lightbox -->
-    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxPie" aria-hidden="true">
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Obra ampliada" aria-hidden="true">
         <div class="lightbox-panel">
             <button class="lightbox-cerrar" type="button" id="lightboxCerrar" aria-label="Cerrar imagen">&times;</button>
-            <img id="lightboxImg" alt="">
-            <p class="lightbox-pie" id="lightboxPie"></p>
+            <img id="lightboxImg" alt="" decoding="async">
+            <p class="lightbox-pie" id="lightboxPie" aria-live="polite"></p>
             <div class="lightbox-flechas">
                 <button class="lightbox-flecha" type="button" id="lightboxPrev" aria-label="Obra anterior">&#8592;</button>
                 <button class="lightbox-flecha" type="button" id="lightboxNext" aria-label="Obra siguiente">&#8594;</button>
@@ -313,6 +313,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261210"></script>
+    <script src="script.js?v=20261211"></script>
 </body>
 </html>
