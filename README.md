@@ -77,7 +77,7 @@ Dos familias, **las dos alojadas en el propio sitio** (`fuentes/`), declaradas e
 
 | Token | Familia | Dónde se usa | Pesos |
 |---|---|---|---|
-| `--fuente-titulo` | **Tilt Neon** | Titulares, nombres de obra, marca y numerales | 400 |
+| `--fuente-titulo` | **Yeseva One** | Titulares, nombres de obra, marca y numerales | 400 |
 | `--fuente-texto` | **Nata Sans** | Cuerpo, fichas, navegación, botones y etiquetas | 400 · 500 · 600 |
 
 Cambiar de tipografía es tocar esos dos tokens y los `@font-face`. No escribas `font-family` con el
@@ -85,19 +85,37 @@ nombre de la familia en un componente: usa el token.
 
 Detalles que conviene no romper:
 
-- **Tilt Neon solo tiene el peso 400.** Los titulares no deben pedir 500 ni 600: el navegador
+- **Yeseva One solo tiene el peso 400.** Los titulares no deben pedir 500 ni 600: el navegador
   fabricaría una negrita falsa. La jerarquía se resuelve con tamaño y color.
-- **Tilt Neon tampoco tiene cursiva.** Por eso el énfasis del titular del hero
+- **Yeseva One tampoco tiene cursiva.** Por eso el énfasis del titular del hero
   (`.hero h1 em`) va solo en color; una cursiva sintética deformaría esta fuente.
+- Yeseva One no trae flechas (`→`, `↑`). No pasa nada: esos glifos salen en Nata Sans, que sí las
+  tiene y es la familia del texto donde aparecen.
 - Los `.woff2` están **recortados al juego de caracteres del sitio** (ASCII + Latin-1 + comillas,
   guiones y flechas). Si algún día se añade texto en otro alfabeto, hay que regenerarlos con el
   script de subsetting o volver a la versión completa.
-- Tilt Neon es variable en los ejes `XROT`/`YROT` (el "tilt" en 3D). Se usa el instante plano
-  (0, 0), que es el que mantiene la lectura cómoda.
-- Se precargan `tilt-neon-400.woff2` y `nata-sans-400.woff2`: son las que pintan lo primero.
+- Se precargan `yeseva-one-400.woff2` y `nata-sans-400.woff2`: son las que pintan lo primero.
 
-Peso total de tipografía: **68,5 KB** y **cero peticiones a Google Fonts**. Las licencias están en
-`fuentes/OFL-Tilt-Neon.txt` y `fuentes/OFL-Nata-Sans.txt` (ambas SIL Open Font License).
+Peso total de tipografía: **65 KB** y **cero peticiones a Google Fonts**. Las licencias están en
+`fuentes/OFL-Yeseva-One.txt` y `fuentes/OFL-Nata-Sans.txt` (ambas SIL Open Font License).
+
+## Temas: claro y oscuro
+
+El sitio tiene dos temas y un conmutador en la cabecera. El mecanismo es **uno solo**: el atributo
+`data-tema` en `<html>`, con dos valores, `claro` y `oscuro`.
+
+- `style.css` define todos los tokens en `:root` (claro) y **los redefine** en
+  `:root[data-tema='oscuro']`. Ningún componente sabe en qué tema está: solo usa tokens.
+- Un script en línea en el `<head>` fija el tema **antes de pintar**, leyendo `localStorage` y, si
+  no hay elección guardada, `prefers-color-scheme`. Así no hay destello blanco al cargar.
+- `script.js` gestiona el botón `.tema-btn`: cambia el atributo, actualiza `aria-pressed`,
+  `aria-label` y el `meta theme-color`, y guarda la elección. Si el usuario nunca ha elegido, el
+  sitio sigue los cambios del sistema en vivo.
+- `color-scheme` va en cada bloque de tokens, para que los controles nativos y las barras se pinten
+  acordes.
+
+Al añadir un color nuevo, **declara su token en los dos bloques**. Si solo lo pones en el claro, en
+oscuro se quedará con el valor claro y probablemente no cumpla contraste.
 
 ### TT Ramillas no se puede usar aquí
 

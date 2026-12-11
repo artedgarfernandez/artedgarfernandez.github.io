@@ -8,7 +8,7 @@
     <meta name="description" content="Edgar Fernández, artista visual figurativo y diseñador gráfico de San Cristóbal, Venezuela. Su forma de entender el arte: observar, sentir y conectar.">
     <link rel="canonical" href="https://artedgarfernandez.github.io/sobre-mi.html">
     <meta name="author" content="Edgar Fernández">
-    <meta name="theme-color" content="#faf5ee">
+    <meta name="theme-color" content="#ffffff">
 
     <link rel="icon" href="favicon.ico" sizes="any">
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -26,9 +26,23 @@
     <meta name="twitter:description" content="Artista visual figurativo y diseñador gráfico de San Cristóbal, Venezuela.">
     <meta name="twitter:image" content="https://artedgarfernandez.github.io/og-inicio.jpg">
 
-    <link rel="preload" href="fuentes/tilt-neon-400.woff2" as="font" type="font/woff2" crossorigin>
+    <script>
+        /* Fija el tema antes de pintar: sin destello blanco al cargar */
+        (function () {
+            var tema = 'claro';
+            try {
+                tema = localStorage.getItem('tema') ||
+                    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+            } catch (e) { /* modo privado: se queda en claro */ }
+            document.documentElement.setAttribute('data-tema', tema);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', tema === 'oscuro' ? '#0b0b0b' : '#ffffff');
+        })();
+    </script>
+
+    <link rel="preload" href="fuentes/yeseva-one-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fuentes/nata-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261216">
+    <link rel="stylesheet" href="style.css?v=20261217">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
@@ -49,7 +63,12 @@
                 <span class="marca-sub">Artista visual figurativo</span>
             </a>
 
-            <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-btn>
+            <div class="cabecera-der">
+                <button class="tema-btn" type="button" data-tema-btn aria-pressed="false" aria-label="Activar modo oscuro">
+                    <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path></svg>
+                    <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+                  </button>
+                <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-btn>
                 <span>Menú</span>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="3" y1="8" x2="21" y2="8"></line><line x1="3" y1="16" x2="21" y2="16"></line></svg>
             </button>
@@ -62,6 +81,7 @@
                 <a href="contacto.html">Contacto</a>
                 <a class="nav-cta" href="contacto.html">Encargar obra</a>
             </nav>
+            </div>
         </div>
     </header>
 
@@ -70,8 +90,8 @@
             <div class="env">
                 <div class="sobre">
                     <figure class="sobre-figura reveal">
-                        <img src="imagenes/perfil-edgar-800.webp?v=20261216"
-                             srcset="imagenes/perfil-edgar-400.webp?v=20261216 400w, imagenes/perfil-edgar-800.webp?v=20261216 800w, imagenes/perfil-edgar-1200.webp?v=20261216 1200w"
+                        <img src="imagenes/perfil-edgar-800.webp?v=20261217"
+                             srcset="imagenes/perfil-edgar-400.webp?v=20261217 400w, imagenes/perfil-edgar-800.webp?v=20261217 800w, imagenes/perfil-edgar-1200.webp?v=20261217 1200w"
                              sizes="(max-width: 980px) 85vw, 420px"
                              width="800" height="1066" fetchpriority="high" decoding="async"
                              alt="Retrato de Edgar Fernández, artista visual figurativo">
@@ -158,6 +178,6 @@
         </div>
     </footer>
 
-    <script src="script.js?v=20261216"></script>
+    <script src="script.js?v=20261217"></script>
 </body>
 </html>

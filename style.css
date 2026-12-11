@@ -4,12 +4,12 @@
    ============================================================ */
 
 /* ---------- Fuentes propias ---------- */
-/* Tilt Neon (titulos) y Nata Sans (texto). Ambas SIL Open Font License;
-   licencias en fuentes/OFL-Tilt-Neon.txt y fuentes/OFL-Nata-Sans.txt.
+/* Yeseva One (titulos) y Nata Sans (texto). Las dos SIL Open Font License;
+   licencias en fuentes/OFL-Yeseva-One.txt y fuentes/OFL-Nata-Sans.txt.
    Recortadas al juego de caracteres que usa el sitio. */
 @font-face {
-    font-family: 'Tilt Neon';
-    src: url('fuentes/tilt-neon-400.woff2') format('woff2');
+    font-family: 'Yeseva One';
+    src: url('fuentes/yeseva-one-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -39,64 +39,140 @@
     font-display: swap;
 }
 
-/* ---------- Tokens ---------- */
-/* Dos rampas y nada mas: neutros y acento. Cada paso existe porque un rol lo
-   usa. Los neutros comparten tono (H 70) y el acento el suyo (H 42), para que
-   ninguna rampa cambie de color a lo largo de sus pasos. */
+/* ---------- Tokens: tema claro ---------- */
+/* Minimalismo: blanco de punta a punta, lineas de un pixel y una sola tinta.
+   El tema oscuro redefine los MISMOS tokens, asi que ningun componente
+   necesita saber en que tema esta. */
 :root {
-    /* Neutros, de claro a oscuro */
-    --superficie: #fffdfa;     /* fondo de tarjeta */
-    --papel: #fbf5ee;          /* fondo de pagina */
-    --papel-alt: #f3eadf;      /* fondo de seccion alterna */
-    --linea: #e7dacb;          /* separadores */
-    --linea-fuerte: #d4c2ad;   /* bordes decorativos */
-    --borde-control: #928373;  /* borde de controles: 3:1 sobre los cuatro fondos */
-    --apagado: #695e51;        /* texto secundario */
-    --tinta-suave: #494035;    /* cuerpo de texto */
-    --tinta: #29221a;          /* titulares */
+    color-scheme: light;
 
-    /* Acento: relleno, texto y tinte son roles distintos */
-    --acento: #a64f2b;            /* relleno de la accion principal */
-    --acento-hover: #8e401f;      /* relleno al pasar el raton */
-    --acento-texto: #8e401f;      /* acento como texto sobre fondos claros */
+    /* Superficies y lineas */
+    --papel: #ffffff;
+    --papel-alt: #fafafa;
+    --superficie: #ffffff;
+    --linea: #e9e9e9;
+    --linea-fuerte: #d6d6d6;
+    --borde-control: #8a8a8a;
+
+    /* Texto */
+    --tinta: #101010;
+    --tinta-suave: #2e2e2e;
+    --apagado: #6e6e6e;
+
+    /* Acento: solo la accion principal y los enlaces */
+    --acento: #a64f2b;
+    --acento-hover: #8e401f;
+    --acento-texto: #8e401f;
     --acento-texto-hover: #7b3618;
-    --acento-suave: #f8e5de;      /* tinte de fondo */
-    --acento-borde: #f1d7cd;      /* borde decorativo del bloque de contacto */
+    --acento-suave: #f8f4f1;
+    --acento-borde: #ece2da;
 
     /* Inversos, velo del lightbox y foco */
     --texto-inverso: #ffffff;
-    --velo: rgba(30, 23, 18, 0.94);
-    --cabecera-velo: rgba(251, 245, 238, 0.92);
-    --cabecera-velo-fuerte: rgba(251, 245, 238, 0.97);
-    --texto-velo: #f3eadf;
-    --texto-velo-suave: #d7ccbf;
-    --acento-velo: #f0b9a0;
+    --velo: rgba(8, 8, 8, 0.94);
+    --cabecera-velo: rgba(255, 255, 255, 0.86);
+    --cabecera-velo-fuerte: rgba(255, 255, 255, 0.96);
+    --texto-velo: #f2f2f2;
+    --texto-velo-suave: #bdbdbd;
+    --acento-velo: #e8a98c;
     --foco: #7b3618;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
-    --fuente-titulo: 'Tilt Neon', 'Arial Black', Impact, sans-serif;
+    --fuente-titulo: 'Yeseva One', Georgia, 'Times New Roman', serif;
     --fuente-texto: 'Nata Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-    /* Escala tipografica: seis pasos para todo el texto pequeno */
-    --text-xs: 0.75rem;      /* 12px etiquetas en versalitas */
-    --text-sm: 0.8125rem;    /* 13px pies de ficha */
-    --text-md: 0.875rem;     /* 14px texto de apoyo */
-    --text-lg: 0.9375rem;    /* 15px cuerpo pequeno */
-    --text-base: 1rem;       /* 16px cuerpo */
-    --text-lead: 1.0625rem;  /* 17px entradilla */
-    --text-xl: 1.25rem;      /* 20px titulo de tarjeta */
-    --text-2xl: 1.375rem;    /* 22px nombre / subtitulo */
-    --text-3xl: 1.5rem;      /* 24px numeral */
+    /* Escala tipografica */
+    --text-xs: 0.75rem;
+    --text-sm: 0.8125rem;
+    --text-md: 0.875rem;
+    --text-lg: 0.9375rem;
+    --text-base: 1rem;
+    --text-lead: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.375rem;
+    --text-3xl: 1.5rem;
 
-    --radio-s: 12px;
-    --radio-m: 20px;
-    --radio-l: 28px;
-
-    --sombra-suave: 0 2px 6px rgba(74, 45, 26, 0.04), 0 14px 34px -26px rgba(74, 45, 26, 0.5);
-    --sombra-alta: 0 4px 10px rgba(74, 45, 26, 0.05), 0 26px 50px -30px rgba(74, 45, 26, 0.55);
+    /* Esquinas cortas y sin sombras: el borde hace el trabajo */
+    --radio-s: 8px;
+    --radio-m: 12px;
+    --radio-l: 16px;
+    --sombra-suave: none;
+    --sombra-alta: none;
 
     --env: 1180px;
     --trans: 0.25s ease;
+}
+
+/* ---------- Tokens: tema oscuro ---------- */
+:root[data-tema='oscuro'] {
+    color-scheme: dark;
+
+    --papel: #0b0b0b;
+    --papel-alt: #111111;
+    --superficie: #0e0e0e;
+    --linea: #242424;
+    --linea-fuerte: #343434;
+    --borde-control: #7d7d7d;
+
+    --tinta: #f4f4f4;
+    --tinta-suave: #d2d2d2;
+    --apagado: #a3a3a3;
+
+    --acento: #c9603a;
+    --acento-hover: #d9744b;
+    --acento-texto: #e58a63;
+    --acento-texto-hover: #eda07e;
+    --acento-suave: #171210;
+    --acento-borde: #2e241e;
+
+    --texto-inverso: #0b0b0b;
+    --velo: rgba(0, 0, 0, 0.94);
+    --cabecera-velo: rgba(11, 11, 11, 0.86);
+    --cabecera-velo-fuerte: rgba(11, 11, 11, 0.96);
+    --texto-velo: #f2f2f2;
+    --texto-velo-suave: #bdbdbd;
+    --acento-velo: #e8a98c;
+    --foco: #eda07e;
+}
+
+/* ---------- Conmutador de tema ---------- */
+.tema-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.3rem;
+    height: 2.3rem;
+    padding: 0;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--tinta);
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: border-color var(--trans), color var(--trans), background-color var(--trans);
+}
+
+.tema-btn:hover {
+    border-color: var(--tinta);
+    background: var(--papel-alt);
+}
+
+.tema-btn svg {
+    width: 1.05rem;
+    height: 1.05rem;
+}
+
+/* En claro se ofrece la luna (pasar a oscuro); en oscuro, el sol. */
+.tema-btn .icono-sol {
+    display: none;
+}
+
+:root[data-tema='oscuro'] .tema-btn .icono-sol {
+    display: block;
+}
+
+:root[data-tema='oscuro'] .tema-btn .icono-luna {
+    display: none;
 }
 
 /* ---------- Base ---------- */
@@ -111,7 +187,6 @@
 html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
-    color-scheme: light;
     -webkit-text-size-adjust: 100%;
     /* Suavizado una sola vez, en la raiz */
     -webkit-font-smoothing: antialiased;
@@ -318,6 +393,13 @@ summary {
     transition: padding var(--trans);
 }
 
+/* Conmutador + menu + navegacion, agrupados a la derecha */
+.cabecera-der {
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+}
+
 .site-header.is-scrolled .cabecera {
     padding: 0.6rem 1.5rem;
 }
@@ -445,18 +527,17 @@ summary {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 600;
-    color: var(--acento-texto);
+    color: var(--apagado);
     margin-bottom: 1rem;
 }
 
 .hero h1 {
-    /* Tilt Neon es mas estrecha y ligera que la anterior: recupera tamano
-       para que el titular vuelva a tener presencia */
+    /* Titular de portada: Yeseva One pide aire y un tamano generoso */
     font-size: clamp(2.3rem, 4.9vw, 3.7rem);
     margin-bottom: 1.2rem;
 }
 
-/* Tilt Neon no tiene cursiva: el enfasis va solo en el color, sin inclinar
+/* Yeseva One no tiene cursiva: el enfasis va solo en el color, sin inclinar
    la letra (una cursiva sintetica deformaria esta fuente). */
 .hero h1 em {
     font-style: normal;
@@ -502,16 +583,6 @@ summary {
     justify-self: end;
     width: 100%;
     max-width: 420px;
-}
-
-.hero-figura::before {
-    content: '';
-    position: absolute;
-    inset: auto 2% -7% 8%;
-    height: 78%;
-    background: var(--acento-suave);
-    border-radius: 50% 50% 24px 24px;
-    z-index: 0;
 }
 
 .hero-figura img {
@@ -758,11 +829,11 @@ summary {
 .servicio-num {
     font-family: var(--fuente-titulo);
     font-size: var(--text-lg);
-    color: var(--acento-texto);
+    color: var(--apagado);
     width: 2.2rem;
     height: 2.2rem;
     border-radius: 50%;
-    background: var(--acento-suave);
+    border: 1px solid var(--linea-fuerte);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1424,6 +1495,9 @@ summary {
     }
     .marca-nombre {
         font-size: var(--text-xl);
+    }
+    .cabecera-der {
+        gap: 0.55rem;
     }
     .menu-btn {
         display: inline-flex;

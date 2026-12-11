@@ -64,6 +64,43 @@
         });
     }
 
+    /* ---------------- Tema claro / oscuro ---------------- */
+    var botonTema = document.querySelector('[data-tema-btn]');
+    if (botonTema) {
+        var raiz = document.documentElement;
+        var metaTema = document.querySelector('meta[name="theme-color"]');
+
+        var pintarBoton = function (tema) {
+            var oscuro = tema === 'oscuro';
+            botonTema.setAttribute('aria-pressed', oscuro ? 'true' : 'false');
+            botonTema.setAttribute('aria-label', oscuro ? 'Activar modo claro' : 'Activar modo oscuro');
+            if (metaTema) metaTema.setAttribute('content', oscuro ? '#0b0b0b' : '#ffffff');
+        };
+
+        pintarBoton(raiz.getAttribute('data-tema') || 'claro');
+
+        botonTema.addEventListener('click', function () {
+            var nuevo = raiz.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+            raiz.setAttribute('data-tema', nuevo);
+            pintarBoton(nuevo);
+            try { localStorage.setItem('tema', nuevo); } catch (e) { /* modo privado */ }
+        });
+
+        // Sin eleccion guardada, se sigue lo que haga el sistema
+        var consultaTema = window.matchMedia('(prefers-color-scheme: dark)');
+        var seguirSistema = function (e) {
+            var guardado = null;
+            try { guardado = localStorage.getItem('tema'); } catch (err) { /* nada */ }
+            if (guardado) return;
+            var tema = e.matches ? 'oscuro' : 'claro';
+            raiz.setAttribute('data-tema', tema);
+            pintarBoton(tema);
+        };
+        if (consultaTema.addEventListener) {
+            consultaTema.addEventListener('change', seguirSistema);
+        }
+    }
+
     /* ---------------- Aparición suave al hacer scroll ---------------- */
     var conMovimientoReducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var revelables = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
