@@ -70,8 +70,8 @@
     /* Inversos, velo del lightbox y foco */
     --texto-inverso: #ffffff;
     --velo: rgba(8, 8, 8, 0.94);
-    --cabecera-velo: rgba(255, 255, 255, 0.86);
-    --cabecera-velo-fuerte: rgba(255, 255, 255, 0.96);
+    --cabecera-velo: rgba(246, 246, 246, 0.88);
+    --cabecera-velo-fuerte: rgba(246, 246, 246, 0.97);
     --texto-velo: #f2f2f2;
     --texto-velo-suave: #bdbdbd;
     --acento-velo: #8fd8dc;
@@ -127,8 +127,8 @@
 
     --texto-inverso: #0b0b0b;
     --velo: rgba(0, 0, 0, 0.94);
-    --cabecera-velo: rgba(11, 11, 11, 0.86);
-    --cabecera-velo-fuerte: rgba(11, 11, 11, 0.96);
+    --cabecera-velo: rgba(17, 17, 17, 0.88);
+    --cabecera-velo-fuerte: rgba(17, 17, 17, 0.97);
     --texto-velo: #f2f2f2;
     --texto-velo-suave: #bdbdbd;
     --acento-velo: #8fd8dc;
@@ -154,7 +154,7 @@
 
 .tema-btn:hover {
     border-color: var(--tinta);
-    background: var(--papel-alt);
+    background: var(--linea);
 }
 
 .tema-btn svg {
@@ -470,7 +470,7 @@ summary {
 
 .menu-btn:hover {
     border-color: var(--tinta);
-    background: var(--papel-alt);
+    background: var(--linea);
 }
 
 .menu-btn svg {
@@ -496,7 +496,7 @@ summary {
 
 .nav a:hover {
     color: var(--tinta);
-    background: var(--papel-alt);
+    background: var(--linea);
 }
 
 .nav a[aria-current='page'] {
@@ -732,7 +732,7 @@ summary {
 }
 
 .seccion--alt {
-    background: var(--papel-alt);
+    background: none;
 }
 
 .seccion-cabecera {
@@ -1113,10 +1113,9 @@ summary {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1.2rem 2.5rem;
-    /* Franja a todo el ancho, alineada con la reticula del sitio */
-    margin: 1rem calc(50% - 50vw) 5rem;
-    padding: 2.4rem max(1.5rem, calc((100vw - var(--env)) / 2));
-    background: var(--papel-alt);
+    margin: 1rem 0 5rem;
+    padding: 0;
+    background: none;
     border: 0;
     border-radius: 0;
     text-align: left;
