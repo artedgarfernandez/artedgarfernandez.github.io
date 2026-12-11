@@ -70,6 +70,34 @@ relativas (`obra.html`).
 muestra cada cuadro completo; en la portada se usa `contain` dentro de una caja 4/5 para que las
 fichas queden alineadas.
 
+## Tipografías
+
+Dos familias servidas por Google Fonts, declaradas en dos tokens de `style.css`:
+
+| Token | Familia | Dónde se usa |
+|---|---|---|
+| `--fuente-titulo` | **Fraunces** (variable, con eje óptico) | Titulares, nombres de obra y numerales |
+| `--fuente-texto` | **Newsreader** (variable) | Cuerpo, fichas, navegación, botones y etiquetas |
+
+Cambiar de tipografía es tocar esos dos tokens y la URL de Google Fonts en las siete páginas.
+No escribas `font-family` con el nombre de la familia en un componente: usa el token.
+
+### TT Ramillas no se puede usar aquí
+
+El paquete `tt_ramillas.zip` contiene las versiones **Trial** de TypeType. Su licencia y la nota
+del propio autor en DaFont lo dejan claro:
+
+> THIS IS A TRIAL FONT FOR PERSONAL USE ONLY. If you want to use this font in published or
+> commercial projects you will have to buy it — [dafont.com/tt-ramillas.font](https://www.dafont.com/tt-ramillas.font)
+
+> Licensee may not embed the Fonts in any products or webpages that are publicly accessible.
+> — `TypeType Trial License.pdf`
+
+Una web pública que además promociona encargos no es «personal use», así que **los archivos de
+Ramillas no se suben al repositorio**. Si algún día se compra la licencia webfont en
+[typetype.org](https://typetype.org/fonts/tt-ramillas), basta con añadir los `.woff2` licenciados,
+declarar los `@font-face` y apuntar los dos tokens a Ramillas.
+
 ## Imágenes y peso
 
 Las originales pesaban 3,78 MB; ahora la portada carga menos de 0,5 MB. Mantén las miniaturas por

@@ -37,6 +37,10 @@
     --acento-velo: #f0b9a0;
     --foco: #7b3618;
 
+    /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
+    --fuente-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fuente-texto: 'Newsreader', Georgia, 'Times New Roman', serif;
+
     /* Escala tipografica: seis pasos para todo el texto pequeno */
     --text-xs: 0.75rem;      /* 12px etiquetas en versalitas */
     --text-sm: 0.8125rem;    /* 13px pies de ficha */
@@ -81,7 +85,7 @@ html {
 body {
     background-color: var(--papel);
     color: var(--tinta-suave);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-family: var(--fuente-texto);
     font-size: var(--text-base);
     line-height: 1.6;
     padding-top: 84px;
@@ -102,7 +106,7 @@ a {
 h1,
 h2,
 h3 {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-weight: 500;
     color: var(--tinta);
     /* -0.02em = -0.4px a 20px y escala con el tamano */
@@ -290,7 +294,7 @@ summary {
 
 .marca-nombre {
     display: block;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-size: var(--text-2xl);
     font-weight: 500;
     letter-spacing: -0.02em;
@@ -579,7 +583,7 @@ summary {
 
 .obra-titulo {
     display: block;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-size: var(--text-lead);
     font-weight: 500;
     color: var(--tinta);
@@ -710,7 +714,7 @@ summary {
 }
 
 .servicio-num {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-size: var(--text-lg);
     color: var(--acento-texto);
     width: 2.2rem;
@@ -766,14 +770,14 @@ summary {
     position: absolute;
     top: 0;
     left: 0;
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-size: var(--text-3xl);
     color: var(--acento-texto);
     opacity: 0.85;
 }
 
 .paso h3 {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--fuente-texto);
     font-size: var(--text-base);
     font-weight: 600;
     color: var(--tinta);
@@ -870,7 +874,7 @@ summary {
 
 .intereses h2,
 .intereses h3 {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--fuente-texto);
     font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: 0.12em;
@@ -1040,7 +1044,7 @@ summary {
 }
 
 .legal h2 {
-    font-family: 'Inter', sans-serif;
+    font-family: var(--fuente-texto);
     font-size: var(--text-base);
     font-weight: 600;
     color: var(--tinta);
@@ -1114,7 +1118,7 @@ summary {
 }
 
 .pie-nombre {
-    font-family: 'Playfair Display', Georgia, serif;
+    font-family: var(--fuente-titulo);
     font-size: var(--text-xl);
     color: var(--tinta);
     margin-bottom: 0.5rem;
