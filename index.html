@@ -45,7 +45,7 @@
 
     <link rel="preload" href="fuentes/yeseva-one-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fuentes/nata-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261217">
+    <link rel="stylesheet" href="style.css?v=20261218">
 
     <script type="application/ld+json">
     {
@@ -102,18 +102,32 @@
                 <a href="sobre-mi.html">Sobre mí</a>
                 <a href="servicios.html">Servicios</a>
                 <a href="contacto.html">Contacto</a>
-                <a class="nav-cta" href="contacto.html">Encargar obra</a>
+                <a class="nav-cta" href="contacto.html">Encargar obra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
             </nav>
             </div>
         </div>
+        <span class="progreso" aria-hidden="true"></span>
     </header>
 
     <main id="contenido">
 
         <!-- Hero -->
         <section class="hero">
+            <div class="hero-fondo" aria-hidden="true"></div>
             <div class="env hero-grid">
-                <div>
+                <figure class="hero-figura">
+                    <div class="hero-retrato">
+                        <img src="imagenes/perfil-edgar-800.webp?v=20261218"
+                             srcset="imagenes/perfil-edgar-400.webp?v=20261218 400w, imagenes/perfil-edgar-800.webp?v=20261218 800w"
+                             sizes="(max-width: 980px) 72vw, 400px"
+                             width="800" height="1066"
+                             fetchpriority="high" decoding="async"
+                             alt="Retrato de Edgar Fernández, artista visual figurativo">
+                    </div>
+                    <figcaption class="hero-pie">Edgar Fernández</figcaption>
+                </figure>
+
+                <div class="hero-texto">
                     <p class="etiqueta">San Cristóbal, Táchira — Venezuela</p>
                     <h1>Pinto la figura humana y la <em>luz</em>.</h1>
                     <p class="hero-lead">
@@ -130,16 +144,6 @@
                         <span>Clases personalizadas</span>
                     </p>
                 </div>
-
-                <figure class="hero-figura">
-                    <img src="imagenes/perfil-edgar-800.webp?v=20261217"
-                         srcset="imagenes/perfil-edgar-400.webp?v=20261217 400w, imagenes/perfil-edgar-800.webp?v=20261217 800w"
-                         sizes="(max-width: 980px) 70vw, 400px"
-                         width="800" height="1066"
-                         fetchpriority="high" decoding="async"
-                         alt="Retrato de Edgar Fernández, artista visual figurativo">
-                    <figcaption class="hero-pie">Edgar Fernández</figcaption>
-                </figure>
             </div>
         </section>
 
@@ -245,8 +249,8 @@
             <div class="env">
                 <div class="sobre">
                     <figure class="sobre-figura reveal">
-                        <img src="imagenes/perfil-edgar-800.webp?v=20261217"
-                             srcset="imagenes/perfil-edgar-400.webp?v=20261217 400w, imagenes/perfil-edgar-800.webp?v=20261217 800w"
+                        <img src="imagenes/perfil-edgar-800.webp?v=20261218"
+                             srcset="imagenes/perfil-edgar-400.webp?v=20261218 400w, imagenes/perfil-edgar-800.webp?v=20261218 800w"
                              sizes="(max-width: 980px) 80vw, 380px"
                              width="800" height="1066" loading="lazy" decoding="async"
                              alt="Retrato de Edgar Fernández">
@@ -288,20 +292,23 @@
 
     <footer class="site-footer">
         <div class="pie">
-            <div>
+            <div class="pie-marca">
                 <p class="pie-nombre">Edgar Fernández</p>
                 <p class="pie-texto">Pinto retratos, figura humana y paisaje desde San Cristóbal, Táchira. Encargos y clases personalizadas.</p>
+                <a class="pie-cta" href="contacto.html">Hablemos de tu proyecto <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
             </div>
-            <div>
+
+            <nav class="pie-col" aria-label="Secciones del sitio">
                 <p class="pie-titulo">Explorar</p>
                 <ul class="pie-lista">
+                    <li><a href="index.html">Inicio</a></li>
                     <li><a href="obra.html">Obra</a></li>
                     <li><a href="sobre-mi.html">Sobre mí</a></li>
                     <li><a href="servicios.html">Servicios</a></li>
-                    <li><a href="contacto.html">Contacto</a></li>
                 </ul>
-            </div>
-            <div>
+            </nav>
+
+            <div class="pie-col">
                 <p class="pie-titulo">Contacto</p>
                 <ul class="pie-lista">
                     <li><a href="mailto:Artedgarfernandez@gmail.com">Artedgarfernandez@gmail.com</a></li>
@@ -310,11 +317,16 @@
                 </ul>
             </div>
         </div>
+
+        <div class="pie-firma" aria-hidden="true"><span>Edgar Fernández</span></div>
+
         <div class="pie-legal">
             <div class="pie-legal-interior">
                 <p>© 2026 Edgar Fernández — Todos los derechos reservados</p>
                 <p>Cookies de Google Analytics. <a href="privacidad.html">Más info</a></p>
-                <a class="pie-arriba" href="#top">Volver arriba ↑</a>
+                <a class="pie-arriba" href="#top" aria-label="Volver arriba">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+                </a>
             </div>
         </div>
     </footer>
@@ -332,6 +344,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261217"></script>
+    <script src="script.js?v=20261218"></script>
 </body>
 </html>

@@ -13,10 +13,17 @@
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
     if (header) {
+        var barraProgreso = header.querySelector('.progreso');
         var alHacerScroll = function () {
             header.classList.toggle('is-scrolled', window.scrollY > 16);
+            if (barraProgreso) {
+                var recorrido = document.documentElement.scrollHeight - window.innerHeight;
+                var avance = recorrido > 0 ? Math.min(1, window.scrollY / recorrido) : 0;
+                barraProgreso.style.transform = 'scaleX(' + avance.toFixed(4) + ')';
+            }
         };
         window.addEventListener('scroll', alHacerScroll, { passive: true });
+        window.addEventListener('resize', alHacerScroll);
         alHacerScroll();
     }
 
