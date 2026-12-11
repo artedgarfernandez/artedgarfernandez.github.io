@@ -765,62 +765,14 @@ summary {
 }
 
 /* ---------- Tarjeta de obra ---------- */
-.obras-rejilla {
+/* ---------- Obra en la portada ---------- */
+/* Mismo componente que el muro de obra, en fila de tres */
+.obras--fija {
+    columns: auto;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.8rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
     align-items: start;
-}
-
-.obra {
-    display: block;
-    text-decoration: none;
-    background: var(--superficie);
-    border: 1px solid var(--linea);
-    border-radius: var(--radio-m);
-    overflow: hidden;
-    box-shadow: var(--sombra-suave);
-    transition: transform var(--trans), box-shadow var(--trans);
-    cursor: zoom-in;
-}
-
-.obra:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--sombra-alta);
-}
-
-.obra img {
-    width: 100%;
-    height: auto;
-}
-
-/* En la portada las tarjetas comparten alto de imagen para que las fichas
-   queden alineadas. Se usa "contain": la obra se ve completa, sin recortes. */
-.obras-rejilla .obra img {
-    aspect-ratio: 4 / 5;
-    object-fit: contain;
-    background: var(--papel-alt);
-}
-
-.obra-pie {
-    padding: 1rem 1.15rem 1.2rem;
-}
-
-.obra-titulo {
-    display: block;
-    font-family: var(--fuente-titulo);
-    font-size: var(--text-lead);
-    font-weight: 500;
-    color: var(--tinta);
-    margin-bottom: 0.25rem;
-}
-
-.obra-tecnica {
-    display: block;
-    font-size: var(--text-sm);
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-    color: var(--apagado);
 }
 
 /* ---------- Obra: muro de mampostería ---------- */
@@ -1422,16 +1374,9 @@ summary {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1fr;
     gap: 3rem;
-    padding: 3.6rem 1.5rem 2.4rem;
+    padding: 1.2rem 1.5rem 2.4rem;
     max-width: var(--env);
     margin: 0 auto;
-}
-
-.pie-nombre {
-    font-family: var(--fuente-titulo);
-    font-size: clamp(1.6rem, 2.4vw, 2.1rem);
-    color: var(--tinta);
-    margin-bottom: 0.6rem;
 }
 
 .pie-texto {
@@ -1516,31 +1461,33 @@ summary {
     transform: scaleX(1);
 }
 
-/* Firma grande, solo contorno: el efecto del pie */
+/* Cabecera de marca del pie: nombre y oficio, como un membrete */
 .pie-firma {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.5rem;
     max-width: var(--env);
     margin: 0 auto;
-    padding: 0 1.5rem;
-    line-height: 0.78;
-    overflow: hidden;
-    user-select: none;
-    pointer-events: none;
+    padding: 2.6rem 1.5rem 0.4rem;
+    padding-left: max(1.5rem, env(safe-area-inset-left));
+    padding-right: max(1.5rem, env(safe-area-inset-right));
 }
 
-.pie-firma span {
-    display: block;
+.pie-firma-nombre {
     font-family: var(--fuente-titulo);
-    /* Calculado para que "Edgar Fernández" ocupe el ancho util sin cortarse */
-    font-size: clamp(2rem, 8.4vw, 8.2rem);
-    letter-spacing: -0.02em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--linea-fuerte);
-    white-space: nowrap;
-    transition: color 0.5s ease;
+    font-size: clamp(1.7rem, 3vw, 2.35rem);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
 }
 
-.site-footer:hover .pie-firma span {
-    color: color-mix(in srgb, var(--tinta) 7%, transparent);
+.pie-firma-sub {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--apagado);
 }
 
 .pie-legal {
@@ -1792,7 +1739,9 @@ summary {
     .hero {
         padding: 2.5rem 0 3.5rem;
     }
-    .obras-rejilla,
+    .obras--fija {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
     .servicios-rejilla {
         grid-template-columns: repeat(2, 1fr);
     }
@@ -1883,7 +1832,7 @@ summary {
     .obras-barra {
         margin-bottom: 1rem;
     }
-    .obras-rejilla,
+    .obras--fija,
     .servicios-rejilla {
         grid-template-columns: 1fr;
         gap: 1.3rem;
