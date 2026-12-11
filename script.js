@@ -4,6 +4,18 @@
 (function () {
     'use strict';
 
+    // ---------- HEADER: se compacta al hacer scroll ----------
+    // Va antes de cualquier salida temprana para que funcione también en
+    // privacidad.html y 404.html, que no tienen galería.
+    const header = document.querySelector('.main-header');
+    if (header) {
+        const actualizarHeader = () => {
+            header.classList.toggle('is-scrolled', window.scrollY > 16);
+        };
+        window.addEventListener('scroll', actualizarHeader, { passive: true });
+        actualizarHeader();
+    }
+
     const artworks = Array.from(document.querySelectorAll('.artwork'));
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightboxImg');
