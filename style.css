@@ -824,7 +824,7 @@ summary {
 }
 
 /* ---------- Obra: muro de mampostería ---------- */
-/* Sin marcos, sin esquinas redondeadas y sin sombras: la obra manda.
+/* Sin marcos, sin pie y sin esquinas: solo las obras.
    Columnas de mampostería para que cada pieza conserve su proporción. */
 .obras-barra {
     display: flex;
@@ -961,35 +961,6 @@ summary {
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    line-height: 1.4;
-}
-
-/* Pie: dos líneas, sin caja y con poco aire */
-.obra-card-pie {
-    display: block;
-    padding: 0.5rem 0 0;
-}
-
-.obra-card-titulo {
-    display: block;
-    font-family: var(--fuente-titulo);
-    font-size: var(--text-md);
-    line-height: 1.2;
-    color: var(--tinta);
-    margin-bottom: 0.1rem;
-    transition: color var(--trans);
-}
-
-.obra-card:hover .obra-card-titulo {
-    color: var(--acento-texto);
-}
-
-.obra-card-meta {
-    display: block;
-    font-size: 0.62rem;
-    color: var(--apagado);
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
     line-height: 1.4;
 }
 
