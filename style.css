@@ -823,97 +823,167 @@ summary {
     color: var(--apagado);
 }
 
-/* ---------- Obra: listado editorial ---------- */
-.obra-fila {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 3.5rem;
+/* ---------- Obra: rejilla de tarjetas ---------- */
+.obras-barra {
+    display: flex;
     align-items: center;
-    padding: 3rem 0;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
     border-bottom: 1px solid var(--linea);
 }
 
-.obra-fila:first-of-type {
-    padding-top: 1rem;
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
 }
 
-.obra-fila:last-of-type {
-    border-bottom: 0;
+.filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.9rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--tinta-suave);
+    font-family: inherit;
+    font-size: var(--text-md);
+    cursor: pointer;
+    transition: background-color var(--trans), color var(--trans), border-color var(--trans);
 }
 
-.obra-fila--invertida .obra-fila-figura {
-    order: 2;
+.filtro:hover {
+    border-color: var(--tinta);
+    color: var(--tinta);
 }
 
-.obra-fila-figura {
-    display: block;
-    width: 100%;
-    max-width: 460px;
-    justify-self: start;
+.filtro.is-activo {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--texto-inverso);
+}
+
+.filtro-num {
+    font-size: var(--text-xs);
+    opacity: 0.72;
+    font-variant-numeric: tabular-nums;
+}
+
+.obras-cuenta {
+    font-size: var(--text-md);
+    color: var(--apagado);
+    font-variant-numeric: tabular-nums;
+}
+
+.obras {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.6rem;
+}
+
+.obra-card {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    color: inherit;
     background: var(--superficie);
     border: 1px solid var(--linea);
     border-radius: var(--radio-m);
     overflow: hidden;
-    box-shadow: var(--sombra-suave);
-    cursor: zoom-in;
-    transition: transform var(--trans), box-shadow var(--trans);
+    transition: border-color var(--trans), transform var(--trans), box-shadow var(--trans);
 }
 
-.obra-fila--invertida .obra-fila-figura {
-    justify-self: end;
-}
-
-.obra-fila-figura:hover {
+.obra-card:hover {
+    border-color: var(--linea-fuerte);
     transform: translateY(-3px);
-    box-shadow: var(--sombra-alta);
+    box-shadow: 0 18px 30px -26px rgba(0, 0, 0, 0.45);
 }
 
-.obra-fila-figura img {
+.obra-card:focus-visible {
+    outline-offset: 2px;
+}
+
+/* Caja de proporcion fija: todas las fichas miden igual aunque cada cuadro
+   tenga la suya. "contain" para no recortar nunca la obra. */
+.obra-card-figura {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    background: var(--papel-alt);
+    overflow: hidden;
+}
+
+.obra-card-figura img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: contain;
+    transition: transform 0.5s ease;
 }
 
-.obra-ficha h2,
-.obra-ficha h3 {
-    /* Mas pequeno que un titular de seccion: delante de un cuadro, el
-       protagonismo tiene que ser de la obra, no del titulo */
-    font-size: clamp(1.3rem, 2.1vw, 1.7rem);
-    margin-bottom: 1rem;
+.obra-card:hover .obra-card-figura img {
+    transform: scale(1.035);
 }
 
-.ficha-datos {
-    list-style: none;
-    border-top: 1px solid var(--linea);
-    margin: 1.2rem 0 1.6rem;
-}
-
-.ficha-datos li {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--linea);
-    font-size: var(--text-md);
-}
-
-.ficha-datos dt,
-.ficha-datos .dato-clave {
-    color: var(--apagado);
+.obra-card-accion {
+    position: absolute;
+    left: 50%;
+    bottom: 0.9rem;
+    transform: translate(-50%, 8px);
+    padding: 0.4rem 0.85rem;
+    border-radius: 999px;
+    background: var(--acento);
+    color: var(--texto-inverso);
     font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
-    padding-top: 0.15rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--trans), transform var(--trans);
 }
 
-.ficha-datos .dato-valor {
+.obra-card:hover .obra-card-accion,
+.obra-card:focus-visible .obra-card-accion {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.obra-card-pie {
+    display: block;
+    padding: 0.9rem 1.1rem 1.1rem;
+}
+
+.obra-card-titulo {
+    display: block;
+    font-family: var(--fuente-titulo);
+    font-size: var(--text-xl);
+    line-height: 1.15;
     color: var(--tinta);
-    text-align: right;
+    margin-bottom: 0.3rem;
 }
 
-.obra-ficha p.obra-nota {
-    font-size: var(--text-lg);
+.obra-card-meta {
+    display: block;
+    font-size: var(--text-sm);
     color: var(--apagado);
-    margin-bottom: 1.4rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* Filtrado: se ocultan las que no tocan */
+.obra-card.oculto {
+    display: none;
+}
+
+.obras-vacio {
+    margin-top: 1.5rem;
+    font-size: var(--text-md);
+    color: var(--apagado);
 }
 
 /* ---------- Servicios ---------- */
@@ -1646,10 +1716,15 @@ summary {
     }
     .btn:hover,
     .obra:hover,
+    .obra-card:hover,
     .servicio:hover,
-    .canal:hover,
-    .obra-fila-figura:hover {
+    .canal:hover {
         transform: none;
+    }
+    /* Sin movimiento, el aviso de "Ampliar" se queda visible siempre */
+    .obra-card-accion {
+        transform: translate(-50%, 0);
+        opacity: 1;
     }
 }
 
@@ -1672,13 +1747,9 @@ summary {
     .servicios-rejilla {
         grid-template-columns: repeat(2, 1fr);
     }
-    .obra-fila {
-        grid-template-columns: 1fr;
-        gap: 1.5rem;
-        padding: 2.2rem 0;
-    }
-    .obra-fila--invertida .obra-fila-figura {
-        order: 0;
+    .obras {
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 1.2rem;
     }
     .pasos {
         grid-template-columns: 1fr;

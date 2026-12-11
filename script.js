@@ -129,7 +129,12 @@
     var lightbox = document.getElementById('lightbox');
 
     if (lightbox) {
-        var obras = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
+        var tarjetas = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
+        // El lightbox recorre solo las obras visibles con el filtro activo
+        var activas = tarjetas;
+        var visibles = function () {
+            return tarjetas.filter(function (el) { return !el.classList.contains('oculto'); });
+        };
         var img = document.getElementById('lightboxImg');
         var pie = document.getElementById('lightboxPie');
         var btnCerrar = document.getElementById('lightboxCerrar');
@@ -151,8 +156,9 @@
         };
 
         var pintar = function (i) {
-            indice = (i + obras.length) % obras.length;
-            var d = datosDe(obras[indice]);
+            if (!activas.length) return;
+            indice = (i + activas.length) % activas.length;
+            var d = datosDe(activas[indice]);
 
             img.src = d.grande;
             img.alt = d.alt;
@@ -178,7 +184,13 @@
             pie.appendChild(enlace);
         };
 
-        var abrir = function (i, disparador) {
+        var abrir = function (el, disparador) {
+            activas = visibles();
+            var i = activas.indexOf(el);
+            if (i < 0) {
+                activas = tarjetas;
+                i = tarjetas.indexOf(el);
+            }
             focoPrevio = disparador || document.activeElement;
             pintar(i);
             lightbox.classList.add('active');
@@ -197,11 +209,11 @@
             focoPrevio = null;
         };
 
-        obras.forEach(function (el, i) {
+        tarjetas.forEach(function (el) {
             el.addEventListener('click', function (e) {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                abrir(i, el);
+                abrir(el, el);
             });
         });
 
@@ -238,6 +250,58 @@
                 }
             }
         });
+    }
+
+    /* ---------------- Filtros de la galería ---------------- */
+    var botonesFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-filtro]'));
+
+    if (botonesFiltro.length) {
+        var tarjetasFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-categoria]'));
+        var cuenta = document.querySelector('[data-cuenta]');
+        var vacio = document.querySelector('[data-vacio]');
+
+        var aplicarFiltro = function (clave) {
+            botonesFiltro.forEach(function (b) {
+                var activo = b.getAttribute('data-filtro') === clave;
+                b.classList.toggle('is-activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
+
+            var mostradas = 0;
+            tarjetasFiltro.forEach(function (t) {
+                var coincide = clave === 'todas' || t.getAttribute('data-categoria') === clave;
+                t.classList.toggle('oculto', !coincide);
+                if (coincide) mostradas++;
+            });
+
+            if (cuenta) {
+                cuenta.textContent = mostradas + (mostradas === 1 ? ' obra' : ' obras');
+            }
+            if (vacio) vacio.hidden = mostradas > 0;
+        };
+
+        botonesFiltro.forEach(function (b) {
+            b.addEventListener('click', function () {
+                aplicarFiltro(b.getAttribute('data-filtro'));
+            });
+        });
+
+        // Los contadores de los filtros se calculan del propio HTML: al añadir
+        // obras nuevas no hay que tocar las etiquetas de los botones.
+        var contar = function (clave) {
+            if (clave === 'todas') return tarjetasFiltro.length;
+            return tarjetasFiltro.filter(function (t) {
+                return t.getAttribute('data-categoria') === clave;
+            }).length;
+        };
+        botonesFiltro.forEach(function (b) {
+            var num = b.querySelector('.filtro-num');
+            if (num) num.textContent = contar(b.getAttribute('data-filtro'));
+        });
+        if (cuenta) {
+            cuenta.textContent = tarjetasFiltro.length +
+                (tarjetasFiltro.length === 1 ? ' obra' : ' obras');
+        }
     }
 
     /* ---------------- Enlaces antiguos (#trabajos, #acerca, #encargar) -------- */

@@ -55,20 +55,42 @@ relativas (`obra.html`).
 
 ## Cómo añadir una obra
 
-1. Prepara la imagen en `.webp`, sin espacios ni acentos: `mi-obra.webp`.
-2. Genera tres tamaños en `imagenes/`:
-   - `mi-obra-400.webp` (móvil)
-   - `mi-obra-800.webp` (fichas y tarjetas)
-   - `mi-obra-1400.webp` (visión ampliada)
-3. Añade la ficha en `obra.html` copiando un bloque `<article class="obra-fila">` y cambia
-   `href`, `src`, `srcset`, `width`, `height`, `alt`, `data-titulo`, `data-tecnica`, `data-medidas`
-   y el enlace de WhatsApp.
-4. Si quieres que aparezca en la portada, copia un bloque `<a class="obra reveal">` en `index.html`.
-5. Actualiza `sitemap.xml` sólo si añades una página nueva (las obras no tienen URL propia).
+La galería de `obra.html` es una rejilla de tarjetas (`<a class="obra-card">`) dentro de
+`<div class="obras">`. Añadir una obra son tres pasos.
 
-**Regla importante:** no fuerces `aspect-ratio` ni `object-fit: cover` sobre una obra. El diseño
-muestra cada cuadro completo; en la portada se usa `contain` dentro de una caja 4/5 para que las
-fichas queden alineadas.
+**1. Las imágenes.** Genera tres tamaños en `imagenes/`, con un nombre sin espacios ni acentos:
+
+```
+mi-obra-400.webp    (móvil)
+mi-obra-800.webp    (tarjeta)
+mi-obra-1400.webp   (vista ampliada del lightbox)
+```
+
+**2. La tarjeta.** Copia un `<a class="obra-card reveal">` existente y cambia `href`, `src`,
+`srcset`, `width`/`height` (los de la versión de 800), `alt`, `data-titulo`, `data-tecnica`,
+`data-medidas` y `data-categoria`.
+
+`data-categoria` decide en qué filtro cae. Los filtros que existen ahora son `oleo` y `acrilico`;
+si añades otra técnica (por ejemplo dibujo o pastel), crea su botón en el bloque `.filtros` con
+`data-filtro="dibujo"` y usa esa misma clave en las tarjetas.
+
+**3. Nada más.** Los contadores de los filtros (`Todas 5`, `Óleo 4`…) y el total (*5 obras*) se
+calculan solos desde el HTML, así que no hay que tocarlos. El lightbox también se adapta: recorre
+solo las obras visibles con el filtro activo.
+
+Atajo: si prefieres no montar la tarjeta a mano, usa el script
+[`alta-obra.py`](../auditoria/alta-obra.py). Rellenas `obras-nuevas.json` con la ruta de cada foto y
+sus datos, lo ejecutas, y te deja las tres versiones webp generadas más la tarjeta lista para pegar.
+
+**Reglas que no conviene romper:**
+
+- Nunca fuerces `aspect-ratio` ni `object-fit: cover` sobre una obra. Las tarjetas usan `contain`
+  dentro de una caja 4/5: todas miden igual y ninguna se recorta.
+- Los textos con medidas usan espacios duros (`37&nbsp;×&nbsp;45&nbsp;cm`) para que no se partan
+  en dos líneas.
+- Si cambias imágenes que ya existían, sube el `?v=` de las siete páginas.
+
+## Imágenes y peso
 
 ## Tipografías
 

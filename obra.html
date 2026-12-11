@@ -45,7 +45,7 @@
 
     <link rel="preload" href="fuentes/yeseva-one-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fuentes/nata-sans-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261220">
+    <link rel="stylesheet" href="style.css?v=20261221">
 
     <script type="application/ld+json">
     {
@@ -116,128 +116,120 @@
                 <div class="seccion-cabecera reveal">
                     <div>
                         <p class="etiqueta">Obra</p>
-                        <h1>Cinco pinturas</h1>
+                        <h1>Pinturas originales</h1>
                     </div>
                     <p>
-                        Todo lo que ves está pintado a mano. Pulsa en cualquier obra para verla ampliada;
+                        Todo lo que ves está pintado a mano. Abre cualquier pieza para verla ampliada;
                         si alguna te interesa, pregúntame por su disponibilidad.
                     </p>
                 </div>
 
-                <!-- 01 -->
-                <article class="obra-fila reveal">
-                    <a class="obra-fila-figura" href="imagenes/la-tregua-del-pensamiento-1400.webp"
-                       data-obra data-titulo="La tregua del Pensamiento"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                <div class="obras-barra reveal">
+                    <div class="filtros" role="group" aria-label="Filtrar por técnica">
+                    <button class="filtro is-activo" type="button"
+                            data-filtro="todas" aria-pressed="true">
+                        Todas <span class="filtro-num">5</span>
+                    </button>
+                    <button class="filtro" type="button"
+                            data-filtro="oleo" aria-pressed="false">
+                        Óleo <span class="filtro-num">4</span>
+                    </button>
+                    <button class="filtro" type="button"
+                            data-filtro="acrilico" aria-pressed="false">
+                        Acrílico <span class="filtro-num">1</span>
+                    </button>
+                    </div>
+                    <p class="obras-cuenta" data-cuenta>5 obras</p>
+                </div>
+
+                <div class="obras" id="obras">
+                <a class="obra-card reveal" href="imagenes/la-tregua-del-pensamiento-1400.webp"
+                   data-obra data-categoria="oleo"
+                   data-titulo="La tregua del Pensamiento" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                    <span class="obra-card-figura">
                         <img src="imagenes/la-tregua-del-pensamiento-800.webp"
                              srcset="imagenes/la-tregua-del-pensamiento-400.webp 400w, imagenes/la-tregua-del-pensamiento-800.webp 800w"
-                             sizes="(max-width: 980px) 92vw, 640px"
+                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"
                              width="800" height="1066" loading="lazy" decoding="async"
-                             alt="La tregua del Pensamiento — óleo sobre lienzo, retrato de un hombre joven de perfil">
-                    </a>
-                    <div class="obra-ficha">
-                        <h2>La tregua del Pensamiento</h2>
-                        <ul class="ficha-datos">
-                            <li><span class="dato-clave">Técnica</span><span class="dato-valor">Óleo sobre lienzo</span></li>
-                            <li><span class="dato-clave">Medidas</span><span class="dato-valor">37&nbsp;×&nbsp;45&nbsp;cm</span></li>
-                            <li><span class="dato-clave">Disponibilidad</span><span class="dato-valor">Consultar</span></li>
-                        </ul>
-                        <p class="obra-nota">Para precio, disponibilidad o una foto en detalle de la pieza, escríbeme.</p>
-                        <a class="btn btn--contorno btn--compacto" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20me%20interesa%20la%20obra%20%C2%ABLa%20tregua%20del%20Pensamiento%C2%BB." target="_blank" rel="noopener noreferrer">Consultar esta obra</a>
-                    </div>
-                </article>
+                             alt="La tregua del Pensamiento — óleo sobre lienzo">
+                        <span class="obra-card-accion" aria-hidden="true">Ampliar</span>
+                    </span>
+                    <span class="obra-card-pie">
+                        <span class="obra-card-titulo">La tregua del Pensamiento</span>
+                        <span class="obra-card-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                    </span>
+                </a>
 
-                <!-- 02 -->
-                <article class="obra-fila obra-fila--invertida reveal">
-                    <a class="obra-fila-figura" href="imagenes/misterioso-conocimiento-1400.webp"
-                       data-obra data-titulo="Misterioso conocimiento"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="86&nbsp;×&nbsp;87&nbsp;cm">
+                <a class="obra-card reveal" href="imagenes/misterioso-conocimiento-1400.webp"
+                   data-obra data-categoria="oleo"
+                   data-titulo="Misterioso conocimiento" data-tecnica="Óleo sobre lienzo" data-medidas="86&nbsp;×&nbsp;87&nbsp;cm">
+                    <span class="obra-card-figura">
                         <img src="imagenes/misterioso-conocimiento-800.webp"
                              srcset="imagenes/misterioso-conocimiento-400.webp 400w, imagenes/misterioso-conocimiento-800.webp 800w"
-                             sizes="(max-width: 980px) 92vw, 640px"
+                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"
                              width="800" height="799" loading="lazy" decoding="async"
-                             alt="Misterioso conocimiento — óleo sobre lienzo, figura leyendo entre libros y objetos">
-                    </a>
-                    <div class="obra-ficha">
-                        <h2>Misterioso conocimiento</h2>
-                        <ul class="ficha-datos">
-                            <li><span class="dato-clave">Técnica</span><span class="dato-valor">Óleo sobre lienzo</span></li>
-                            <li><span class="dato-clave">Medidas</span><span class="dato-valor">86&nbsp;×&nbsp;87&nbsp;cm</span></li>
-                            <li><span class="dato-clave">Disponibilidad</span><span class="dato-valor">Consultar</span></li>
-                        </ul>
-                        <p class="obra-nota">Para precio, disponibilidad o una foto en detalle de la pieza, escríbeme.</p>
-                        <a class="btn btn--contorno btn--compacto" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20me%20interesa%20la%20obra%20%C2%ABMisterioso%20conocimiento%C2%BB." target="_blank" rel="noopener noreferrer">Consultar esta obra</a>
-                    </div>
-                </article>
+                             alt="Misterioso conocimiento — óleo sobre lienzo">
+                        <span class="obra-card-accion" aria-hidden="true">Ampliar</span>
+                    </span>
+                    <span class="obra-card-pie">
+                        <span class="obra-card-titulo">Misterioso conocimiento</span>
+                        <span class="obra-card-meta">Óleo sobre lienzo · 86&nbsp;×&nbsp;87&nbsp;cm</span>
+                    </span>
+                </a>
 
-                <!-- 03 -->
-                <article class="obra-fila reveal">
-                    <a class="obra-fila-figura" href="imagenes/nahiara-azulada-1400.webp"
-                       data-obra data-titulo="Nahiara Azulada"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                <a class="obra-card reveal" href="imagenes/nahiara-azulada-1400.webp"
+                   data-obra data-categoria="oleo"
+                   data-titulo="Nahiara Azulada" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                    <span class="obra-card-figura">
                         <img src="imagenes/nahiara-azulada-800.webp"
                              srcset="imagenes/nahiara-azulada-400.webp 400w, imagenes/nahiara-azulada-800.webp 800w"
-                             sizes="(max-width: 980px) 92vw, 640px"
+                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"
                              width="800" height="965" loading="lazy" decoding="async"
-                             alt="Nahiara Azulada — óleo sobre lienzo, retrato femenino en tonos azules">
-                    </a>
-                    <div class="obra-ficha">
-                        <h2>Nahiara Azulada</h2>
-                        <ul class="ficha-datos">
-                            <li><span class="dato-clave">Técnica</span><span class="dato-valor">Óleo sobre lienzo</span></li>
-                            <li><span class="dato-clave">Medidas</span><span class="dato-valor">37&nbsp;×&nbsp;45&nbsp;cm</span></li>
-                            <li><span class="dato-clave">Disponibilidad</span><span class="dato-valor">Consultar</span></li>
-                        </ul>
-                        <p class="obra-nota">Para precio, disponibilidad o una foto en detalle de la pieza, escríbeme.</p>
-                        <a class="btn btn--contorno btn--compacto" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20me%20interesa%20la%20obra%20%C2%ABNahiara%20Azulada%C2%BB." target="_blank" rel="noopener noreferrer">Consultar esta obra</a>
-                    </div>
-                </article>
+                             alt="Nahiara Azulada — óleo sobre lienzo">
+                        <span class="obra-card-accion" aria-hidden="true">Ampliar</span>
+                    </span>
+                    <span class="obra-card-pie">
+                        <span class="obra-card-titulo">Nahiara Azulada</span>
+                        <span class="obra-card-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                    </span>
+                </a>
 
-                <!-- 04 -->
-                <article class="obra-fila obra-fila--invertida reveal">
-                    <a class="obra-fila-figura" href="imagenes/soledad-no-deseada-1052.webp"
-                       data-obra data-titulo="Soledad no deseada"
-                       data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                <a class="obra-card reveal" href="imagenes/soledad-no-deseada-1400.webp"
+                   data-obra data-categoria="oleo"
+                   data-titulo="Soledad no deseada" data-tecnica="Óleo sobre lienzo" data-medidas="37&nbsp;×&nbsp;45&nbsp;cm">
+                    <span class="obra-card-figura">
                         <img src="imagenes/soledad-no-deseada-800.webp"
                              srcset="imagenes/soledad-no-deseada-400.webp 400w, imagenes/soledad-no-deseada-800.webp 800w"
-                             sizes="(max-width: 980px) 92vw, 640px"
+                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"
                              width="800" height="972" loading="lazy" decoding="async"
-                             alt="Soledad no deseada — óleo sobre lienzo, paisaje con una figura solitaria y una calavera">
-                    </a>
-                    <div class="obra-ficha">
-                        <h2>Soledad no deseada</h2>
-                        <ul class="ficha-datos">
-                            <li><span class="dato-clave">Técnica</span><span class="dato-valor">Óleo sobre lienzo</span></li>
-                            <li><span class="dato-clave">Medidas</span><span class="dato-valor">37&nbsp;×&nbsp;45&nbsp;cm</span></li>
-                            <li><span class="dato-clave">Disponibilidad</span><span class="dato-valor">Consultar</span></li>
-                        </ul>
-                        <p class="obra-nota">Para precio, disponibilidad o una foto en detalle de la pieza, escríbeme.</p>
-                        <a class="btn btn--contorno btn--compacto" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20me%20interesa%20la%20obra%20%C2%ABSoledad%20no%20deseada%C2%BB." target="_blank" rel="noopener noreferrer">Consultar esta obra</a>
-                    </div>
-                </article>
+                             alt="Soledad no deseada — óleo sobre lienzo">
+                        <span class="obra-card-accion" aria-hidden="true">Ampliar</span>
+                    </span>
+                    <span class="obra-card-pie">
+                        <span class="obra-card-titulo">Soledad no deseada</span>
+                        <span class="obra-card-meta">Óleo sobre lienzo · 37&nbsp;×&nbsp;45&nbsp;cm</span>
+                    </span>
+                </a>
 
-                <!-- 05 -->
-                <article class="obra-fila reveal">
-                    <a class="obra-fila-figura" href="imagenes/romero-1400.webp"
-                       data-obra data-titulo="Romero, Santa Cruz de Mora"
-                       data-tecnica="Acrílico sobre papel" data-medidas="21&nbsp;×&nbsp;27&nbsp;cm">
+                <a class="obra-card reveal" href="imagenes/romero-1400.webp"
+                   data-obra data-categoria="acrilico"
+                   data-titulo="Romero, Santa Cruz de Mora" data-tecnica="Acrílico sobre papel" data-medidas="21&nbsp;×&nbsp;27&nbsp;cm">
+                    <span class="obra-card-figura">
                         <img src="imagenes/romero-800.webp"
                              srcset="imagenes/romero-400.webp 400w, imagenes/romero-800.webp 800w"
-                             sizes="(max-width: 980px) 92vw, 640px"
+                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"
                              width="800" height="1057" loading="lazy" decoding="async"
-                             alt="Romero, Santa Cruz de Mora — acrílico sobre papel, paisaje andino con viviendas">
-                    </a>
-                    <div class="obra-ficha">
-                        <h2>Romero, Santa Cruz de Mora</h2>
-                        <ul class="ficha-datos">
-                            <li><span class="dato-clave">Técnica</span><span class="dato-valor">Acrílico sobre papel</span></li>
-                            <li><span class="dato-clave">Medidas</span><span class="dato-valor">21&nbsp;×&nbsp;27&nbsp;cm</span></li>
-                            <li><span class="dato-clave">Disponibilidad</span><span class="dato-valor">Consultar</span></li>
-                        </ul>
-                        <p class="obra-nota">Para precio, disponibilidad o una foto en detalle de la pieza, escríbeme.</p>
-                        <a class="btn btn--contorno btn--compacto" href="https://wa.me/584247818447?text=Hola%20Edgar%2C%20me%20interesa%20la%20obra%20%C2%ABRomero%2C%20Santa%20Cruz%20de%20Mora%C2%BB." target="_blank" rel="noopener noreferrer">Consultar esta obra</a>
-                    </div>
-                </article>
+                             alt="Romero, Santa Cruz de Mora — acrílico sobre papel">
+                        <span class="obra-card-accion" aria-hidden="true">Ampliar</span>
+                    </span>
+                    <span class="obra-card-pie">
+                        <span class="obra-card-titulo">Romero, Santa Cruz de Mora</span>
+                        <span class="obra-card-meta">Acrílico sobre papel · 21&nbsp;×&nbsp;27&nbsp;cm</span>
+                    </span>
+                </a>
+                </div>
+
+                <p class="obras-vacio" data-vacio hidden>No hay obras con ese filtro.</p>
             </div>
         </section>
 
@@ -308,6 +300,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=20261220"></script>
+    <script src="script.js?v=20261221"></script>
 </body>
 </html>
