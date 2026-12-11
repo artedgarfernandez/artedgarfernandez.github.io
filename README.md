@@ -29,6 +29,23 @@ git push origin main
 
 GitHub Pages tarda uno o dos minutos. Si no ves los cambios, recarga con **Ctrl + F5**.
 
+### Si cambias `style.css` o `script.js`, sube la versión
+
+Los enlaces del CSS y del JS llevan un número de versión al final:
+
+```html
+<link rel="stylesheet" href="style.css?v=20261210">
+<script src="script.js?v=20261210"></script>
+```
+
+GitHub Pages guarda los archivos en caché 10 minutos y el navegador hace lo mismo. Como el nombre
+`style.css` no cambia entre despliegues, un visitante puede quedarse con el CSS antiguo aplicado
+sobre el HTML nuevo: se ve **sin estilo**. Al cambiar `?v=` se fuerza la descarga de la versión nueva.
+
+**Cada vez que modifiques `style.css` o `script.js`, cambia el número en las siete páginas**
+(`index`, `obra`, `sobre-mi`, `servicios`, `contacto`, `privacidad` y `404`). Sirve cualquier valor
+distinto, por ejemplo la fecha `?v=20270115`.
+
 ## Mantenimiento: la cabecera y el pie están repetidos
 
 Al ser un sitio estático sin plantillas, el bloque de cabecera (`<header class="site-header">`) y el
