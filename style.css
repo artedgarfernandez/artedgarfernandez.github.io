@@ -48,7 +48,7 @@
 
     /* Superficies y lineas */
     --papel: #ffffff;
-    --papel-alt: #fafafa;
+    --papel-alt: #f6f6f6;
     --superficie: #ffffff;
     --linea: #e9e9e9;
     --linea-fuerte: #d6d6d6;
@@ -728,13 +728,11 @@ summary {
 
 /* ---------- Secciones ---------- */
 .seccion {
-    padding: 4.5rem 0;
+    padding: 5.2rem 0;
 }
 
 .seccion--alt {
     background: var(--papel-alt);
-    border-top: 1px solid var(--linea);
-    border-bottom: 1px solid var(--linea);
 }
 
 .seccion-cabecera {
@@ -784,9 +782,7 @@ summary {
     justify-content: space-between;
     gap: 1rem 1.5rem;
     flex-wrap: wrap;
-    margin-bottom: 1.4rem;
-    padding-bottom: 0.8rem;
-    border-bottom: 1px solid var(--linea);
+    margin-bottom: 2rem;
 }
 
 .filtros {
@@ -1016,7 +1012,7 @@ summary {
 
 /* ---------- Caminos (cómo trabajar conmigo) ---------- */
 .caminos {
-    border-top: 1px solid var(--linea);
+    margin-top: 1rem;
 }
 
 .camino {
@@ -1024,8 +1020,7 @@ summary {
     grid-template-columns: 4.5rem minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.6rem 1.5rem;
-    padding: 1.7rem 0.5rem;
-    border-bottom: 1px solid var(--linea);
+    padding: 2.1rem 0.5rem;
     text-decoration: none;
     color: inherit;
     transition: background-color var(--trans), padding-left var(--trans);
@@ -1118,12 +1113,11 @@ summary {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1.2rem 2.5rem;
-    margin: 0 0 4rem;
-    padding: 1.9rem 0;
-    background: none;
+    /* Franja a todo el ancho, alineada con la reticula del sitio */
+    margin: 1rem calc(50% - 50vw) 5rem;
+    padding: 2.4rem max(1.5rem, calc((100vw - var(--env)) / 2));
+    background: var(--papel-alt);
     border: 0;
-    border-top: 1px solid var(--linea);
-    border-bottom: 1px solid var(--linea);
     border-radius: 0;
     text-align: left;
 }
@@ -1561,20 +1555,8 @@ summary {
 /* ---------- Pie ---------- */
 .site-footer {
     position: relative;
-    border-top: 1px solid var(--linea);
     background: var(--papel-alt);
     overflow: hidden;
-}
-
-/* Filo superior con el acento desvaneciendose a los lados */
-.site-footer::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 auto 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, var(--acento), transparent);
-    opacity: 0.6;
-    pointer-events: none;
 }
 
 .pie {
@@ -1698,8 +1680,7 @@ summary {
 }
 
 .pie-legal {
-    border-top: 1px solid var(--linea);
-    margin-top: 1.6rem;
+    margin-top: 2.4rem;
 }
 
 .pie-legal-interior {
