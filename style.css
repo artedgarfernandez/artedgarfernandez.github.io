@@ -60,12 +60,12 @@
     --apagado: #6e6e6e;
 
     /* Acento: solo la accion principal y los enlaces */
-    --acento: #a64f2b;
-    --acento-hover: #8e401f;
-    --acento-texto: #8e401f;
-    --acento-texto-hover: #7b3618;
-    --acento-suave: #f8f4f1;
-    --acento-borde: #ece2da;
+    --acento: #007f85;
+    --acento-hover: #006b71;
+    --acento-texto: #00676c;
+    --acento-texto-hover: #005459;
+    --acento-suave: #e8f7f8;
+    --acento-borde: #cae6e7;
 
     /* Inversos, velo del lightbox y foco */
     --texto-inverso: #ffffff;
@@ -74,8 +74,8 @@
     --cabecera-velo-fuerte: rgba(255, 255, 255, 0.96);
     --texto-velo: #f2f2f2;
     --texto-velo-suave: #bdbdbd;
-    --acento-velo: #e8a98c;
-    --foco: #7b3618;
+    --acento-velo: #8fd8dc;
+    --foco: #005459;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
     --fuente-titulo: 'Yeseva One', Georgia, 'Times New Roman', serif;
@@ -118,12 +118,12 @@
     --tinta-suave: #d2d2d2;
     --apagado: #a3a3a3;
 
-    --acento: #c9603a;
-    --acento-hover: #d9744b;
-    --acento-texto: #e58a63;
-    --acento-texto-hover: #eda07e;
-    --acento-suave: #171210;
-    --acento-borde: #2e241e;
+    --acento: #008a90;
+    --acento-hover: #249da2;
+    --acento-texto: #3da7ac;
+    --acento-texto-hover: #59bbc0;
+    --acento-suave: #001315;
+    --acento-borde: #012d2f;
 
     --texto-inverso: #0b0b0b;
     --velo: rgba(0, 0, 0, 0.94);
@@ -131,8 +131,8 @@
     --cabecera-velo-fuerte: rgba(11, 11, 11, 0.96);
     --texto-velo: #f2f2f2;
     --texto-velo-suave: #bdbdbd;
-    --acento-velo: #e8a98c;
-    --foco: #eda07e;
+    --acento-velo: #8fd8dc;
+    --foco: #59bbc0;
 }
 
 /* ---------- Conmutador de tema ---------- */
