@@ -52,6 +52,19 @@ h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2
   width:2.4rem;height:2.4rem;border-radius:var(--radio);cursor:pointer;font-size:1.05rem}
 main{max-width:1180px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:.9rem}
+.realtime{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem;margin-bottom:.9rem}
+.rt-users{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.3rem 1.2rem;border-right:1px solid var(--linea)}
+.rt-users span{font-family:var(--fuente-titulo);font-size:2.6rem;line-height:1;color:var(--acento)}
+.rt-users small{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado)}
+.rt-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.4rem}
+.rt-head h2{font-family:var(--fuente-titulo);font-weight:400;font-size:1.05rem;color:var(--tinta)}
+.rt-head span{font-size:.7rem;color:var(--apagado)}
+.rt-list{display:flex;flex-direction:column;min-width:0}
+.rt-row{display:flex;justify-content:space-between;gap:.8rem;font-size:.82rem;padding:.3rem 0;border-bottom:1px solid var(--linea)}
+.rt-row:last-child{border-bottom:0}
+.rt-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-row span:last-child{color:var(--tinta);font-weight:600}
+@media (max-width:520px){.realtime{grid-template-columns:1fr}.rt-users{border-right:0;border-bottom:1px solid var(--linea);padding:.2rem 0 .7rem}}
 .kpi{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
   padding:.9rem 1rem;display:flex;flex-direction:column;gap:.15rem}
 .kpi-label{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);font-weight:600}
@@ -103,6 +116,14 @@ main{max-width:1180px;margin:0 auto}
 </header>
 
 <main>
+  <section class="realtime">
+    <div class="rt-users"><span id="rtUsers">0</span><small>usuarios ahora</small></div>
+    <div class="rt-panel">
+      <div class="rt-head"><h2>Ahora mismo</h2><span id="realtimeLabel">—</span></div>
+      <div class="rt-list" id="rtPages"></div>
+    </div>
+  </section>
+
   <section class="kpis" id="kpis"></section>
 
   <section class="card">
@@ -356,6 +377,35 @@ main{max-width:1180px;margin:0 auto}
       .finally(function () { setLoading(false); });
   }
 
+  function loadRealtime() {
+    fetch('/api/realtime', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) throw new Error(d.error);
+        document.getElementById('rtUsers').textContent = d.activeUsers || 0;
+        var el = document.getElementById('rtPages');
+        el.innerHTML = '';
+        if (!d.pages || !d.pages.length) {
+          el.innerHTML = '<p class="empty">Sin usuarios activos ahora.</p>';
+        } else {
+          d.pages.forEach(function (p) {
+            var row = document.createElement('div');
+            row.className = 'rt-row';
+            var a = document.createElement('span');
+            a.textContent = p.name || '(sin título)';
+            var b = document.createElement('span');
+            b.textContent = p.activeUsers;
+            row.appendChild(a);
+            row.appendChild(b);
+            el.appendChild(row);
+          });
+        }
+        document.getElementById('realtimeLabel').textContent =
+          'Actualizado ' + new Date(d.generatedAt).toLocaleTimeString('es-VE');
+      })
+      .catch(function () { /* silencioso: el realtime es opcional */ });
+  }
+
   var rangeButtons = document.querySelectorAll('#ranges button');
   Array.prototype.forEach.call(rangeButtons, function (b) {
     b.addEventListener('click', function () {
@@ -374,8 +424,10 @@ main{max-width:1180px;margin:0 auto}
       load();
     });
   });
-  document.getElementById('refresh').addEventListener('click', load);
+  document.getElementById('refresh').addEventListener('click', function () { load(); loadRealtime(); });
   load();
+  loadRealtime();
+  setInterval(loadRealtime, 30000);
 })();
 </script>
 </body>
@@ -405,6 +457,14 @@ export default {
       try {
         const data = await buildReport(env, days, start, end);
         return json(data);
+      } catch (e) {
+        return json({ error: e.message }, 500);
+      }
+    }
+
+    if (url.pathname === '/api/realtime') {
+      try {
+        return json(await buildRealtime(env));
       } catch (e) {
         return json({ error: e.message }, 500);
       }
@@ -568,6 +628,82 @@ async function runBatch(token, propertyId, requests) {
     throw new Error('GA4: ' + msg);
   }
   return body.reports || [];
+}
+
+async function buildRealtime(env) {
+  const token = await accessToken(env);
+  const propertyId = env.GA4_PROPERTY_ID || '531795568';
+
+  const totalReq = { metrics: [{ name: 'activeUsers' }] };
+  const pagesReq = {
+    dimensions: [{ name: 'unifiedScreenName' }],
+    metrics: [{ name: 'activeUsers' }],
+    limit: 5,
+    orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }]
+  };
+  const countriesReq = {
+    dimensions: [{ name: 'country' }],
+    metrics: [{ name: 'activeUsers' }],
+    limit: 5,
+    orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }]
+  };
+
+  const salida = await Promise.all([
+    realtimeReport(token, propertyId, totalReq),
+    realtimeReport(token, propertyId, pagesReq),
+    realtimeReport(token, propertyId, countriesReq)
+  ]);
+
+  const total = salida[0];
+  const pages = salida[1];
+  const countries = salida[2];
+
+  const totales = (total.totals && total.totals[0] && total.totals[0].metricValues) ||
+    (total.rows && total.rows[0] && total.rows[0].metricValues) || [];
+  const activos = Number(totales[0] ? totales[0].value : 0);
+
+  return {
+    generatedAt: new Date().toISOString(),
+    activeUsers: activos,
+    pages: rowsSimple(pages).map(function (x) {
+      return { name: x.unifiedScreenName, activeUsers: x.activeUsers };
+    }),
+    countries: rowsSimple(countries).map(function (x) {
+      return { name: x.country, activeUsers: x.activeUsers };
+    })
+  };
+}
+
+async function realtimeReport(token, propertyId, request) {
+  const res = await fetch(
+    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':runRealtimeReport',
+    {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify(request)
+    }
+  );
+  const body = await res.json();
+  if (!res.ok) {
+    const msg = body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
+    throw new Error('GA4 realtime: ' + msg);
+  }
+  return body;
+}
+
+function rowsSimple(report) {
+  const dims = (report && report.dimensionHeaders || []).map(function (h) { return h.name; });
+  const mets = (report && report.metricHeaders || []).map(function (h) { return h.name; });
+  return (report && report.rows || []).map(function (row) {
+    const o = {};
+    dims.forEach(function (d, i) {
+      o[d] = row.dimensionValues && row.dimensionValues[i] ? row.dimensionValues[i].value : '';
+    });
+    mets.forEach(function (m, i) {
+      o[m] = Number(row.metricValues && row.metricValues[i] ? row.metricValues[i].value : 0);
+    });
+    return o;
+  });
 }
 
 function rowsOf(report) {
