@@ -1,0 +1,607 @@
+/*
+ * Panel de tráfico de Edgar Fernández
+ * Cloudflare Worker: sirve un panel privado y consulta la API de datos de GA4.
+ *
+ * Variables de entorno (Settings > Variables and Secrets):
+ *   GA4_PROPERTY_ID   (texto)   p. ej. 531795568
+ *   GA4_CLIENT_EMAIL  (secreto) client_email del JSON de la cuenta de servicio
+ *   GA4_PRIVATE_KEY   (secreto) private_key del JSON (con BEGIN/END)
+ *   DASH_USER         (secreto) usuario del panel
+ *   DASH_PASS         (secreto) contraseña del panel
+ */
+
+const PANEL_HTML = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel de tráfico · Edgar Fernández</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --papel:#f4f4f4; --superficie:#ffffff; --tinta:#101010; --tinta-suave:#2e2e2e;
+  --apagado:#6e6e6e; --linea:#e6e6e6; --linea-fuerte:#d4d4d4;
+  --acento:#004d91; --acento-claro:#9ec6ea; --radio:10px;
+  --fuente-titulo:'Outfit',system-ui,sans-serif; --fuente-texto:'DM Sans',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --papel:#0d0d0d; --superficie:#151515; --tinta:#f4f4f4; --tinta-suave:#d2d2d2;
+    --apagado:#a3a3a3; --linea:#262626; --linea-fuerte:#343434;
+    --acento:#4c8fd8; --acento-claro:#1f3b56;
+  }
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto);
+  -webkit-font-smoothing:antialiased;padding:1.2rem;padding-bottom:3rem}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  max-width:1180px;margin:0 auto 1.1rem}
+.eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--apagado);
+  font-weight:600;margin-bottom:.25rem}
+h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2.5rem);
+  color:var(--tinta);line-height:1.1}
+.controls{display:flex;align-items:center;gap:.5rem}
+.ranges{display:flex;border:1px solid var(--linea-fuerte);border-radius:var(--radio);overflow:hidden}
+.ranges button{border:0;background:transparent;color:var(--apagado);padding:.45rem .8rem;
+  font-family:inherit;font-size:.78rem;cursor:pointer}
+.ranges button.on{background:var(--acento);color:#fff}
+.refresh{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);
+  width:2.4rem;height:2.4rem;border-radius:var(--radio);cursor:pointer;font-size:1.05rem}
+main{max-width:1180px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin-bottom:.9rem}
+.kpi{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
+  padding:.9rem 1rem;display:flex;flex-direction:column;gap:.15rem}
+.kpi-label{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);font-weight:600}
+.kpi-value{font-family:var(--fuente-titulo);font-size:clamp(1.3rem,2.6vw,1.8rem);color:var(--tinta);line-height:1.1}
+.kpi-sub{font-size:.72rem;color:var(--apagado)}
+.card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
+  padding:1rem;margin-bottom:.9rem;min-width:0}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
+.card-head h2{font-family:var(--fuente-titulo);font-weight:400;font-size:1.05rem;color:var(--tinta)}
+.card-head span{font-size:.72rem;color:var(--apagado)}
+.canvas-wrap{position:relative;height:280px;min-width:0}
+.canvas-wrap.small{height:210px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
+.grid .card{margin-bottom:0}
+.list{display:flex;flex-direction:column;min-height:40px}
+.row{position:relative;display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--linea);font-size:.84rem}
+.row:last-child{border-bottom:0}
+.row-name{color:var(--tinta-suave);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:72%}
+.row-val{color:var(--tinta);font-variant-numeric:tabular-nums;font-weight:600}
+.row-bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);opacity:.45}
+.empty{font-size:.84rem;color:var(--apagado);padding:.5rem 0}
+.foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
+.loading{position:fixed;right:1rem;bottom:1rem;background:var(--tinta);color:var(--papel);
+  padding:.5rem .9rem;border-radius:var(--radio);font-size:.8rem;z-index:9}
+.loading[hidden],.error[hidden]{display:none}
+.error{margin:1rem auto;max-width:1180px;background:#ffe9e9;color:#8a1f1f;border:1px solid #f3b6b6;
+  padding:.8rem 1rem;border-radius:var(--radio);font-size:.85rem}
+@media (prefers-color-scheme: dark){
+  .error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">Edgar Fernández · Portafolio</p>
+    <h1>Panel de tráfico</h1>
+  </div>
+  <div class="controls">
+    <div class="ranges" id="ranges">
+      <button type="button" data-days="7">7 días</button>
+      <button type="button" data-days="28" class="on">28 días</button>
+      <button type="button" data-days="90">90 días</button>
+    </div>
+    <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="card">
+    <div class="card-head"><h2>Evolución</h2><span id="rangeLabel"></span></div>
+    <div class="canvas-wrap"><canvas id="trend"></canvas></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Páginas más vistas</h2></div>
+      <div class="list" id="pages"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Fuentes de tráfico</h2></div>
+      <div class="list" id="sources"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Países</h2></div>
+      <div class="list" id="countries"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Dispositivos</h2></div>
+      <div class="canvas-wrap small"><canvas id="devices"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Eventos</h2></div>
+      <div class="list" id="events"></div>
+    </div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<div class="loading" id="loading" hidden>Cargando…</div>
+<div class="error" id="error" hidden></div>
+
+<script>
+(function () {
+  var state = { days: 28 };
+  var trendChart = null;
+  var deviceChart = null;
+  var nf = new Intl.NumberFormat('es-VE');
+
+  function fmt(n) { return nf.format(Math.round(n || 0)); }
+  function pct(x) { return (Math.round((x || 0) * 1000) / 10) + '%'; }
+  function dur(sec) {
+    sec = Math.round(sec || 0);
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return m + 'm ' + (s < 10 ? '0' : '') + s + 's';
+  }
+  function esc(t) {
+    return String(t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function setLoading(on) {
+    var el = document.getElementById('loading');
+    if (el) el.hidden = !on;
+  }
+  function showError(msg) {
+    var el = document.getElementById('error');
+    if (!el) return;
+    el.hidden = false;
+    el.textContent = msg;
+  }
+  function hideError() {
+    var el = document.getElementById('error');
+    if (el) el.hidden = true;
+  }
+
+  function kpi(label, value, sub) {
+    return '<div class="kpi"><span class="kpi-label">' + esc(label) + '</span>' +
+      '<span class="kpi-value">' + esc(value) + '</span>' +
+      (sub ? '<span class="kpi-sub">' + esc(sub) + '</span>' : '') + '</div>';
+  }
+
+  function renderList(elId, items, labelKey, valueKey, formatter) {
+    var el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '';
+    if (!items || !items.length) {
+      el.innerHTML = '<p class="empty">Sin datos para este periodo.</p>';
+      return;
+    }
+    var max = 1;
+    items.forEach(function (x) { if ((x[valueKey] || 0) > max) max = x[valueKey]; });
+    items.forEach(function (x) {
+      var row = document.createElement('div');
+      row.className = 'row';
+      var name = document.createElement('span');
+      name.className = 'row-name';
+      name.textContent = x[labelKey] || '(directo)';
+      var val = document.createElement('span');
+      val.className = 'row-val';
+      val.textContent = formatter ? formatter(x[valueKey]) : fmt(x[valueKey]);
+      var bar = document.createElement('span');
+      bar.className = 'row-bar';
+      bar.style.width = Math.max(2, Math.round((x[valueKey] || 0) / max * 100)) + '%';
+      row.appendChild(name);
+      row.appendChild(val);
+      row.appendChild(bar);
+      el.appendChild(row);
+    });
+  }
+
+  function renderTrend(trend) {
+    var canvas = document.getElementById('trend');
+    if (!canvas || typeof Chart === 'undefined') return;
+    var labels = trend.map(function (x) {
+      return x.date.slice(6, 8) + '/' + x.date.slice(4, 6);
+    });
+    var users = trend.map(function (x) { return x.users; });
+    var sessions = trend.map(function (x) { return x.sessions; });
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(canvas, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Usuarios',
+            data: users,
+            borderColor: '#004d91',
+            backgroundColor: 'rgba(0,77,145,0.10)',
+            fill: true,
+            tension: 0.32,
+            pointRadius: 0,
+            borderWidth: 2
+          },
+          {
+            label: 'Sesiones',
+            data: sessions,
+            borderColor: '#9aa4ae',
+            borderDash: [4, 4],
+            fill: false,
+            tension: 0.32,
+            pointRadius: 0,
+            borderWidth: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, font: { family: 'DM Sans', size: 11 } }
+          }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 10 } } },
+          y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,0.14)' }, ticks: { precision: 0, font: { size: 10 } } }
+        }
+      }
+    });
+  }
+
+  function renderDevices(devices) {
+    var canvas = document.getElementById('devices');
+    if (!canvas || typeof Chart === 'undefined') return;
+    var labels = devices.map(function (d) {
+      return d.device === 'desktop' ? 'Escritorio' : d.device === 'mobile' ? 'Móvil' : d.device === 'tablet' ? 'Tablet' : d.device;
+    });
+    if (deviceChart) deviceChart.destroy();
+    deviceChart = new Chart(canvas, {
+      type: 'doughnut',
+      data: {
+        labels: labels,
+        datasets: [{
+          data: devices.map(function (d) { return d.users; }),
+          backgroundColor: ['#004d91', '#6f9dc4', '#c9d6e3', '#e2e8ee'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { boxWidth: 10, font: { family: 'DM Sans', size: 11 } }
+          }
+        }
+      }
+    });
+  }
+
+  function render(data) {
+    document.getElementById('rangeLabel').textContent = 'Últimos ' + data.days + ' días';
+    var s = data.summary || {};
+    document.getElementById('kpis').innerHTML =
+      kpi('Usuarios', fmt(s.activeUsers)) +
+      kpi('Sesiones', fmt(s.sessions)) +
+      kpi('Páginas vistas', fmt(s.screenPageViews)) +
+      kpi('Duración media', dur(s.averageSessionDuration)) +
+      kpi('Interacción', pct(s.engagementRate));
+
+    renderTrend(data.trend || []);
+    renderList('pages', data.pages, 'path', 'views');
+    renderList('sources', data.sources, 'source', 'sessions');
+    renderList('countries', data.countries, 'country', 'users');
+    renderDevices(data.devices || []);
+    renderList('events', data.events, 'name', 'count');
+
+    document.getElementById('foot').textContent =
+      'Datos de Google Analytics 4 · actualizado ' +
+      new Date(data.generatedAt).toLocaleString('es-VE');
+  }
+
+  function load() {
+    setLoading(true);
+    hideError();
+    fetch('/api/data?days=' + state.days, { cache: 'no-store' })
+      .then(function (res) {
+        return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
+      })
+      .then(function (r) {
+        if (!r.ok || r.body.error) throw new Error(r.body.error || 'HTTP ' + r.status);
+        render(r.body);
+      })
+      .catch(function (e) {
+        showError('No se pudieron cargar los datos: ' + e.message);
+      })
+      .finally(function () { setLoading(false); });
+  }
+
+  var rangeButtons = document.querySelectorAll('#ranges button');
+  Array.prototype.forEach.call(rangeButtons, function (b) {
+    b.addEventListener('click', function () {
+      Array.prototype.forEach.call(rangeButtons, function (x) { x.classList.remove('on'); });
+      b.classList.add('on');
+      state.days = parseInt(b.getAttribute('data-days'), 10) || 28;
+      load();
+    });
+  });
+  document.getElementById('refresh').addEventListener('click', load);
+  load();
+})();
+</script>
+</body>
+</html>`;
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (!authorized(request, env)) {
+      return new Response('Acceso restringido', {
+        status: 401,
+        headers: { 'WWW-Authenticate': 'Basic realm="Panel privado", charset="UTF-8"' }
+      });
+    }
+
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      return new Response(PANEL_HTML, {
+        headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
+      });
+    }
+
+    if (url.pathname === '/api/data') {
+      const days = clamp(parseInt(url.searchParams.get('days') || '28', 10), 1, 365);
+      try {
+        const data = await buildReport(env, days);
+        return json(data);
+      } catch (e) {
+        return json({ error: e.message }, 500);
+      }
+    }
+
+    return new Response('No encontrado', { status: 404 });
+  }
+};
+
+function authorized(request, env) {
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Basic ')) return false;
+  let decoded;
+  try {
+    decoded = atob(header.slice(6));
+  } catch (e) {
+    return false;
+  }
+  return Boolean(env.DASH_USER && env.DASH_PASS) && decoded === env.DASH_USER + ':' + env.DASH_PASS;
+}
+
+function json(body, status) {
+  return new Response(JSON.stringify(body), {
+    status: status || 200,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }
+  });
+}
+
+function clamp(n, min, max) {
+  if (isNaN(n)) return min;
+  return Math.min(max, Math.max(min, n));
+}
+
+async function buildReport(env, days) {
+  const token = await accessToken(env);
+  const range = { startDate: days + 'daysAgo', endDate: 'today' };
+
+  const requests = [
+    {
+      dateRanges: [range],
+      metrics: [
+        { name: 'activeUsers' },
+        { name: 'sessions' },
+        { name: 'screenPageViews' },
+        { name: 'averageSessionDuration' },
+        { name: 'engagementRate' }
+      ]
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'date' }],
+      metrics: [
+        { name: 'activeUsers' },
+        { name: 'sessions' },
+        { name: 'screenPageViews' }
+      ],
+      orderBys: [{ dimension: { dimensionName: 'date' } }],
+      limit: 400
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'pagePath' }],
+      metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
+      limit: 10
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'sessionSourceMedium' }],
+      metrics: [{ name: 'sessions' }],
+      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+      limit: 10
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'country' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 8
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'deviceCategory' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 5
+    },
+    {
+      dateRanges: [range],
+      dimensions: [{ name: 'eventName' }],
+      metrics: [{ name: 'eventCount' }],
+      orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+      limit: 15
+    }
+  ];
+
+  const propertyId = env.GA4_PROPERTY_ID || '531795568';
+  const res = await fetch(
+    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':batchRunReports',
+    {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ requests })
+    }
+  );
+
+  const body = await res.json();
+  if (!res.ok) {
+    const msg = body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
+    throw new Error('GA4: ' + msg);
+  }
+
+  const reports = body.reports || [];
+  const trend = rowsOf(reports[1]).map(function (x) {
+    return { date: x.date, users: x.activeUsers, sessions: x.sessions, views: x.screenPageViews };
+  });
+  const pages = rowsOf(reports[2]).map(function (x) {
+    return { path: x.pagePath, views: x.screenPageViews, users: x.activeUsers };
+  });
+  const sources = rowsOf(reports[3]).map(function (x) {
+    return { source: x.sessionSourceMedium, sessions: x.sessions };
+  });
+  const countries = rowsOf(reports[4]).map(function (x) {
+    return { country: x.country, users: x.activeUsers };
+  });
+  const devices = rowsOf(reports[5]).map(function (x) {
+    return { device: x.deviceCategory, users: x.activeUsers };
+  });
+  const events = rowsOf(reports[6]).map(function (x) {
+    return { name: x.eventName, count: x.eventCount };
+  });
+
+  return {
+    days: days,
+    generatedAt: new Date().toISOString(),
+    summary: summaryOf(reports[0]),
+    trend: trend,
+    pages: pages,
+    sources: sources,
+    countries: countries,
+    devices: devices,
+    events: events
+  };
+}
+
+function rowsOf(report) {
+  if (!report) return [];
+  const dims = (report.columnHeader && report.columnHeader.dimensionHeader || []).map(function (h) { return h.name; });
+  const mets = (report.columnHeader && report.columnHeader.metricHeader &&
+    report.columnHeader.metricHeader.metricHeaderEntries || []).map(function (h) { return h.name; });
+  return (report.rows || []).map(function (row) {
+    const o = {};
+    dims.forEach(function (d, i) {
+      o[d] = row.dimensionValues && row.dimensionValues[i] ? row.dimensionValues[i].value : '';
+    });
+    mets.forEach(function (m, i) {
+      o[m] = Number(row.metricValues && row.metricValues[i] ? row.metricValues[i].value : 0);
+    });
+    return o;
+  });
+}
+
+function summaryOf(report) {
+  if (!report) return {};
+  const mets = (report.columnHeader && report.columnHeader.metricHeader &&
+    report.columnHeader.metricHeader.metricHeaderEntries || []).map(function (h) { return h.name; });
+  const values = (report.totals && report.totals[0] && report.totals[0].metricValues) ||
+    (report.rows && report.rows[0] && report.rows[0].metricValues) || [];
+  const o = {};
+  mets.forEach(function (m, i) {
+    o[m] = Number(values[i] ? values[i].value : 0);
+  });
+  return o;
+}
+
+async function accessToken(env) {
+  const now = Math.floor(Date.now() / 1000);
+  const header = { alg: 'RS256', typ: 'JWT' };
+  const claim = {
+    iss: env.GA4_CLIENT_EMAIL,
+    scope: 'https://www.googleapis.com/auth/analytics.readonly',
+    aud: 'https://oauth2.googleapis.com/token',
+    exp: now + 3600,
+    iat: now
+  };
+  const unsigned = b64url(JSON.stringify(header)) + '.' + b64url(JSON.stringify(claim));
+  const key = await importKey(env.GA4_PRIVATE_KEY);
+  const signature = await crypto.subtle.sign(
+    { name: 'RSASSA-PKCS1-v1_5' },
+    key,
+    new TextEncoder().encode(unsigned)
+  );
+  const jwt = unsigned + '.' + b64urlBytes(new Uint8Array(signature));
+
+  const res = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+      assertion: jwt
+    }).toString()
+  });
+
+  const body = await res.json();
+  if (!res.ok) {
+    throw new Error('Google OAuth: ' + (body.error_description || body.error || res.status));
+  }
+  return body.access_token;
+}
+
+async function importKey(pem) {
+  const clean = String(pem || '')
+    .replace(/\\n/g, '\n')
+    .replace(/-----BEGIN PRIVATE KEY-----/g, '')
+    .replace(/-----END PRIVATE KEY-----/g, '')
+    .replace(/\s+/g, '');
+  const der = Uint8Array.from(atob(clean), function (c) { return c.charCodeAt(0); });
+  return crypto.subtle.importKey(
+    'pkcs8',
+    der.buffer,
+    { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+}
+
+function b64url(str) {
+  return b64urlBytes(new TextEncoder().encode(str));
+}
+
+function b64urlBytes(bytes) {
+  let s = '';
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
