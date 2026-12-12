@@ -247,28 +247,34 @@
         revelables.forEach(function (el) { observador.observe(el); });
     }
 
-    /* ---------------- Lightbox de obras ---------------- */
+        /* ---------------- Lightbox de obras ---------------- */
     var lightbox = document.getElementById('lightbox');
 
     if (lightbox) {
         var tarjetas = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
-        // El lightbox recorre solo las obras visibles con el filtro activo
         var activas = tarjetas;
+
         var visibles = function () {
             return tarjetas.filter(function (el) { return !el.classList.contains('oculto'); });
         };
+
         var img = document.getElementById('lightboxImg');
         var pie = document.getElementById('lightboxPie');
+        var contador = document.getElementById('lightboxContador');
+        var cargando = document.getElementById('lightboxCargando');
         var contenedorVistas = document.getElementById('lightboxVistas');
-        var panel = lightbox.querySelector('.lightbox-panel');
         var btnCerrar = document.getElementById('lightboxCerrar');
         var btnPrev = document.getElementById('lightboxPrev');
         var btnNext = document.getElementById('lightboxNext');
+        var stage = lightbox.querySelector('.lb-stage');
+        var media = lightbox.querySelector('.lb-media');
 
         var indice = 0;
-        var focoPrevio = null;
-        var obraActual = null;
         var vistaActual = 0;
+        var obraActual = null;
+        var focoPrevio = null;
+        var pedido = 0;
+        var historialActivo = false;
 
         // Una obra puede tener varias vistas (la misma pieza en dos imagenes)
         var datosDe = function (el) {
@@ -285,10 +291,14 @@
             };
         };
 
+        // Acepta tanto "imagenes/x.webp" como "x.webp"
+        var rutaGrande = function (nombre) {
+            return nombre.indexOf('imagenes/') === 0 ? nombre : 'imagenes/' + nombre;
+        };
+
         var pintarMiniaturas = function (d) {
             if (!contenedorVistas) return;
             contenedorVistas.innerHTML = '';
-            if (panel) panel.classList.toggle('con-vistas', d.grandes.length > 1);
             if (d.grandes.length < 2) {
                 contenedorVistas.hidden = true;
                 return;
@@ -296,13 +306,14 @@
             d.grandes.forEach(function (grande, j) {
                 var boton = document.createElement('button');
                 boton.type = 'button';
-                boton.className = 'lightbox-vista' + (j === vistaActual ? ' is-activa' : '');
+                boton.className = 'lb-vista' + (j === vistaActual ? ' is-activa' : '');
                 boton.setAttribute('aria-label', 'Vista ' + (j + 1) + ' de ' + d.grandes.length);
                 boton.setAttribute('aria-pressed', j === vistaActual ? 'true' : 'false');
 
                 var mini = document.createElement('img');
                 mini.src = 'imagenes/' + (d.minis[j] || grande.replace(/^imagenes\//, ''));
                 mini.alt = '';
+                mini.loading = 'lazy';
                 boton.appendChild(mini);
 
                 boton.addEventListener('click', function () {
@@ -314,13 +325,30 @@
             contenedorVistas.hidden = false;
         };
 
-        // Pinta la vista actual de la obra abierta
+        // Precarga las obras vecinas para que el cambio sea instantaneo
+        var precargarVecinas = function () {
+            if (!activas.length || activas.length < 2) return;
+            [indice - 1, indice + 1].forEach(function (pos) {
+                var el = activas[(pos + activas.length) % activas.length];
+                if (!el) return;
+                var d = datosDe(el);
+                var pre = new Image();
+                pre.src = rutaGrande(d.grandes[0]);
+            });
+        };
+
         var pintarVista = function () {
             var d = obraActual;
             if (!d) return;
 
-            img.src = 'imagenes/' + d.grandes[vistaActual].replace(/^imagenes\//, '');
+            var url = rutaGrande(d.grandes[vistaActual]);
+            pedido++;
+            img.setAttribute('data-pedido', String(pedido));
+            img.classList.remove('is-visible');
+            if (cargando) cargando.hidden = false;
+            img.src = url;
             img.alt = d.alt;
+
             pie.innerHTML = '';
 
             var fuerte = document.createElement('strong');
@@ -332,23 +360,38 @@
             }
 
             var detalle = document.createElement('span');
-            detalle.textContent = ' ' + partes.join(' · ');
+            detalle.className = 'lb-meta';
+            detalle.textContent = partes.join(' · ');
 
-            var enlace = document.createElement('a');
-            enlace.href = WA + '?text=' + encodeURIComponent(
+            var cta = document.createElement('a');
+            cta.className = 'lb-cta';
+            cta.href = WA + '?text=' + encodeURIComponent(
                 'Hola Edgar, me interesa la obra «' + d.titulo + '». ¿Está disponible?'
             );
-            enlace.target = '_blank';
-            enlace.rel = 'noopener noreferrer';
-            enlace.textContent = 'Consultar por esta obra';
+            cta.target = '_blank';
+            cta.rel = 'noopener noreferrer';
+            cta.textContent = 'Consultar por WhatsApp';
 
             pie.appendChild(fuerte);
             pie.appendChild(detalle);
-            pie.appendChild(document.createElement('br'));
-            pie.appendChild(enlace);
+            pie.appendChild(cta);
 
             pintarMiniaturas(d);
+            precargarVecinas();
         };
+
+        if (img) {
+            img.addEventListener('load', function () {
+                if (img.getAttribute('data-pedido') !== String(pedido)) return;
+                if (cargando) cargando.hidden = true;
+                img.classList.add('is-visible');
+            });
+            img.addEventListener('error', function () {
+                if (img.getAttribute('data-pedido') !== String(pedido)) return;
+                if (cargando) cargando.hidden = true;
+                img.classList.add('is-visible');
+            });
+        }
 
         // Pinta una obra por su posicion en la lista activa
         var pintar = function (i) {
@@ -357,6 +400,9 @@
             obraActual = datosDe(activas[indice]);
             vistaActual = 0;
             pintarVista();
+            if (contador) {
+                contador.textContent = (indice + 1) + ' / ' + activas.length;
+            }
         };
 
         var abrir = function (el, disparador) {
@@ -367,25 +413,55 @@
                 i = tarjetas.indexOf(el);
             }
             focoPrevio = disparador || document.activeElement;
+            lightbox.classList.toggle('solo-una', activas.length <= 1);
             pintar(i);
             lightbox.classList.add('active');
             lightbox.setAttribute('aria-hidden', 'false');
+
+            var barra = window.innerWidth - document.documentElement.clientWidth;
             document.body.style.overflow = 'hidden';
-            setTimeout(function () { btnCerrar.focus(); }, 0);
+            if (barra > 0) document.body.style.paddingRight = barra + 'px';
+
+            try {
+                history.pushState({ lightbox: true }, '');
+                historialActivo = true;
+            } catch (e) {
+                historialActivo = false;
+            }
+
+            window.setTimeout(function () {
+                if (btnCerrar) btnCerrar.focus();
+            }, 0);
         };
 
-        var cerrar = function () {
+        var cerrar = function (desdeHistorial) {
             if (!lightbox.classList.contains('active')) return;
+
             lightbox.classList.remove('active');
             lightbox.setAttribute('aria-hidden', 'true');
+            if (img) img.classList.remove('is-visible');
+            if (cargando) cargando.hidden = true;
+
             document.body.style.overflow = '';
-            img.removeAttribute('src');
+            document.body.style.paddingRight = '';
+
             if (contenedorVistas) {
                 contenedorVistas.hidden = true;
                 contenedorVistas.innerHTML = '';
             }
-            if (focoPrevio && typeof focoPrevio.focus === 'function') focoPrevio.focus();
+
+            if (focoPrevio && typeof focoPrevio.focus === 'function') {
+                try { focoPrevio.focus({ preventScroll: true }); }
+                catch (e) { focoPrevio.focus(); }
+            }
             focoPrevio = null;
+
+            if (historialActivo && !desdeHistorial) {
+                historialActivo = false;
+                try { history.back(); } catch (e) {}
+            } else {
+                historialActivo = false;
+            }
         };
 
         tarjetas.forEach(function (el) {
@@ -396,20 +472,62 @@
             });
         });
 
-        btnCerrar.addEventListener('click', cerrar);
+        if (btnCerrar) btnCerrar.addEventListener('click', function () { cerrar(false); });
         if (btnPrev) btnPrev.addEventListener('click', function () { pintar(indice - 1); });
         if (btnNext) btnNext.addEventListener('click', function () { pintar(indice + 1); });
 
+        // Tocar fuera de la imagen cierra
         lightbox.addEventListener('click', function (e) {
-            if (e.target === lightbox) cerrar();
+            if (e.target === lightbox || e.target === stage || e.target === media) {
+                cerrar(false);
+            }
         });
+
+        // El boton Atras del movil cierra el visor en vez de salir de la pagina
+        window.addEventListener('popstate', function () {
+            if (lightbox.classList.contains('active')) {
+                cerrar(true);
+            }
+            historialActivo = false;
+        });
+
+        // Deslizar: horizontal cambia de obra, hacia abajo cierra
+        var tx = 0, ty = 0, t0 = 0, arrastrando = false;
+        if (stage) {
+            stage.addEventListener('touchstart', function (e) {
+                if (e.touches.length !== 1) { arrastrando = false; return; }
+                arrastrando = true;
+                tx = e.touches[0].clientX;
+                ty = e.touches[0].clientY;
+                t0 = Date.now();
+            }, { passive: true });
+
+            stage.addEventListener('touchend', function (e) {
+                if (!arrastrando) return;
+                arrastrando = false;
+                if (!e.changedTouches || !e.changedTouches.length) return;
+
+                var t = e.changedTouches[0];
+                var dx = t.clientX - tx;
+                var dy = t.clientY - ty;
+                var dt = Date.now() - t0;
+
+                if (dt > 900) return;
+
+                if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    pintar(dx < 0 ? indice + 1 : indice - 1);
+                } else if (dy > 110 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+                    cerrar(false);
+                }
+            }, { passive: true });
+        }
 
         document.addEventListener('keydown', function (e) {
             if (!lightbox.classList.contains('active')) return;
 
             if (e.key === 'Escape') {
                 e.preventDefault();
-                cerrar();
+                cerrar(false);
             } else if (e.key === 'ArrowRight') {
                 e.preventDefault();
                 pintar(indice + 1);
@@ -417,9 +535,16 @@
                 e.preventDefault();
                 pintar(indice - 1);
             } else if (e.key === 'Tab') {
-                var enfocables = [btnCerrar, btnPrev, btnNext].filter(Boolean);
+                var enfocables = Array.prototype.slice.call(
+                    lightbox.querySelectorAll('button, a[href]')
+                ).filter(function (el) {
+                    return !el.disabled && el.getClientRects().length > 0;
+                });
+                if (!enfocables.length) return;
+
                 var primero = enfocables[0];
                 var ultimo = enfocables[enfocables.length - 1];
+
                 if (e.shiftKey && document.activeElement === primero) {
                     e.preventDefault();
                     ultimo.focus();
