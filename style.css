@@ -42,8 +42,8 @@
     --foco: #003773;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
-    --fuente-titulo: 'Martel', Georgia, 'Times New Roman', serif;
-    --fuente-texto: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --fuente-titulo: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --fuente-texto: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Escala tipografica */
     --text-xs: 0.75rem;
