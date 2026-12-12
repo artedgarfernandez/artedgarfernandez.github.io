@@ -64,6 +64,8 @@ main{max-width:1180px;margin:0 auto}
 .rt-head h2{font-family:var(--fuente-titulo);font-weight:400;font-size:1.05rem;color:var(--tinta)}
 .rt-head span{font-size:.68rem;color:var(--apagado)}
 .rt-list{display:flex;flex-direction:column;min-width:0}
+.rt-events{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.45rem}
+.rt-event{font-size:.66rem;color:var(--apagado);border:1px solid var(--linea);border-radius:6px;padding:.12rem .4rem}
 .rt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.8rem;font-size:.82rem;padding:.35rem 0;border-bottom:1px solid var(--linea)}
 .rt-row:last-child{border-bottom:0}
 .rt-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
@@ -147,6 +149,7 @@ main{max-width:1180px;margin:0 auto}
     <div class="rt-panel">
       <div class="rt-head"><h2>Ahora mismo</h2><span id="realtimeLabel">—</span></div>
       <div class="rt-list" id="rtPages"></div>
+      <div class="rt-events" id="rtEvents"></div>
     </div>
   </section>
 
@@ -313,7 +316,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v14';
+  var PANEL_VERSION = 'v15';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -668,6 +671,16 @@ main{max-width:1180px;margin:0 auto}
             row.appendChild(a);
             row.appendChild(b);
             el.appendChild(row);
+          });
+        }
+        var ev = document.getElementById('rtEvents');
+        if (ev) {
+          ev.innerHTML = '';
+          (d.events || []).forEach(function (e) {
+            var chip = document.createElement('span');
+            chip.className = 'rt-event';
+            chip.textContent = (e.name || '') + ' · ' + e.count;
+            ev.appendChild(chip);
           });
         }
         document.getElementById('realtimeLabel').textContent =
@@ -1218,16 +1231,24 @@ async function buildRealtime(env) {
     limit: 5,
     orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }]
   };
+  const eventsReq = {
+    dimensions: [{ name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    limit: 6,
+    orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }]
+  };
 
   const salida = await Promise.all([
     realtimeReport(token, propertyId, totalReq),
     realtimeReport(token, propertyId, pagesReq),
-    realtimeReport(token, propertyId, countriesReq)
+    realtimeReport(token, propertyId, countriesReq),
+    realtimeReport(token, propertyId, eventsReq)
   ]);
 
   const total = salida[0];
   const pages = salida[1];
   const countries = salida[2];
+  const events = salida[3];
 
   const totales = (total.totals && total.totals[0] && total.totals[0].metricValues) ||
     (total.rows && total.rows[0] && total.rows[0].metricValues) || [];
@@ -1241,6 +1262,9 @@ async function buildRealtime(env) {
     }),
     countries: rowsSimple(countries).map(function (x) {
       return { name: x.country, activeUsers: x.activeUsers };
+    }),
+    events: rowsSimple(events).map(function (x) {
+      return { name: x.eventName, count: x.eventCount };
     })
   };
 }
@@ -1249,7 +1273,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v14' };
+  const salida = { propertyId: propertyId, version: 'v15' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
