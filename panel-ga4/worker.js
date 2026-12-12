@@ -256,7 +256,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v11';
+  var PANEL_VERSION = 'v12';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -309,7 +309,7 @@ main{max-width:1180px;margin:0 auto}
       (sub ? '<span class="kpi-sub">' + esc(sub) + '</span>' : '') + '</div>';
   }
 
-  function renderList(elId, items, labelKey, valueKey, formatter) {
+  function renderList(elId, items, labelKey, valueKey, formatter, emptyMsg) {
     var el = document.getElementById(elId);
     if (!el) return;
     el.innerHTML = '';
@@ -318,7 +318,7 @@ main{max-width:1180px;margin:0 auto}
       return v && v !== '(not set)' && v !== '(other)' && v !== 'unknown';
     });
     if (!items.length) {
-      el.innerHTML = '<p class="empty">Sin datos para este periodo.</p>';
+      el.innerHTML = '<p class="empty">' + (emptyMsg || 'Sin datos para este periodo.') + '</p>';
       return;
     }
     var max = 1;
@@ -481,13 +481,13 @@ main{max-width:1180px;margin:0 auto}
     renderList('countries', data.countries, 'country', 'users');
     renderDevices(data.devices || []);
     renderList('events', data.events, 'name', 'count');
-    renderList('cities', data.cities, 'city', 'users');
-    renderList('regions', data.regions, 'region', 'users');
+    renderList('cities', data.cities, 'city', 'users', null, 'Sin datos. Activa «Datos granulares de ubicación y dispositivo» en GA4.');
+    renderList('regions', data.regions, 'region', 'users', null, 'Sin datos. Activa «Datos granulares de ubicación y dispositivo» en GA4.');
     renderList('languages', data.languages, 'name', 'users');
     renderList('returning', data.returning, 'name', 'users');
-    renderList('ages', data.ages, 'name', 'users');
-    renderList('genders', data.genders, 'name', 'users');
-    renderList('models', data.models, 'name', 'users');
+    renderList('ages', data.ages, 'name', 'users', null, 'GA4 no reporta edad con pocos usuarios o sin Google Signals.');
+    renderList('genders', data.genders, 'name', 'users', null, 'GA4 no reporta género con pocos usuarios o sin Google Signals.');
+    renderList('models', data.models, 'name', 'users', null, 'Sin datos. Activa «Datos granulares de ubicación y dispositivo» en GA4.');
     renderList('systems', data.systems, 'name', 'users');
     renderList('browsers', data.browsers, 'name', 'users');
     renderList('resolutions', data.resolutions, 'name', 'users');
@@ -995,7 +995,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v11' };
+  const salida = { propertyId: propertyId, version: 'v12' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
