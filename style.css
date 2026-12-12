@@ -3,42 +3,6 @@
    Rediseño 2026 · dirección cálida y cercana
    ============================================================ */
 
-/* ---------- Fuentes propias ---------- */
-/* Cormorant Garamond (titulos) y Nata Sans (texto). Las dos SIL Open Font License;
-   licencias en fuentes/OFL-Cormorant-Garamond.txt y fuentes/OFL-Nata-Sans.txt.
-   Recortadas al juego de caracteres que usa el sitio. */
-@font-face {
-    font-family: 'Cormorant Garamond';
-    src: url('fuentes/cormorant-garamond-400.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Nata Sans';
-    src: url('fuentes/nata-sans-400.woff2') format('woff2');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Nata Sans';
-    src: url('fuentes/nata-sans-500.woff2') format('woff2');
-    font-weight: 500;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'Nata Sans';
-    src: url('fuentes/nata-sans-600.woff2') format('woff2');
-    font-weight: 600;
-    font-style: normal;
-    font-display: swap;
-}
-
 /* ---------- Tokens: tema claro ---------- */
 /* Minimalismo: blanco de punta a punta, lineas de un pixel y una sola tinta.
    El tema oscuro redefine los MISMOS tokens, asi que ningun componente
@@ -78,8 +42,8 @@
     --foco: #003773;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
-    --fuente-titulo: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-    --fuente-texto: 'Nata Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --fuente-titulo: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fuente-texto: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Escala tipografica */
     --text-xs: 0.75rem;
