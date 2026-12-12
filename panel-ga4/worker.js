@@ -212,7 +212,8 @@ main{max-width:1180px;margin:0 auto}
     var canvas = document.getElementById('trend');
     if (!canvas || typeof Chart === 'undefined') return;
     var labels = trend.map(function (x) {
-      return x.date.slice(6, 8) + '/' + x.date.slice(4, 6);
+      var d = x.date || '';
+      return d.length >= 8 ? d.slice(6, 8) + '/' + d.slice(4, 6) : '';
     });
     var users = trend.map(function (x) { return x.users; });
     var sessions = trend.map(function (x) { return x.sessions; });
@@ -474,29 +475,37 @@ async function buildReport(env, days) {
     const parte = await runBatch(token, propertyId, requests.slice(i, i + 5));
     for (let j = 0; j < parte.length; j++) reports.push(parte[j]);
   }
-  const trend = rowsOf(reports[1]).map(function (x) {
+  // Identifica cada informe por su dimension principal (no depende del orden)
+  const byDim = {};
+  reports.forEach(function (r) {
+    const dims = (r && r.columnHeader && r.columnHeader.dimensionHeader || []).map(function (h) { return h.name; });
+    const key = dims.length ? dims[0] : 'summary';
+    byDim[key] = r;
+  });
+
+  const trend = rowsOf(byDim.date).map(function (x) {
     return { date: x.date, users: x.activeUsers, sessions: x.sessions, views: x.screenPageViews };
   });
-  const pages = rowsOf(reports[2]).map(function (x) {
+  const pages = rowsOf(byDim.pagePath).map(function (x) {
     return { path: x.pagePath, views: x.screenPageViews, users: x.activeUsers };
   });
-  const sources = rowsOf(reports[3]).map(function (x) {
+  const sources = rowsOf(byDim.sessionSourceMedium).map(function (x) {
     return { source: x.sessionSourceMedium, sessions: x.sessions };
   });
-  const countries = rowsOf(reports[4]).map(function (x) {
+  const countries = rowsOf(byDim.country).map(function (x) {
     return { country: x.country, users: x.activeUsers };
   });
-  const devices = rowsOf(reports[5]).map(function (x) {
+  const devices = rowsOf(byDim.deviceCategory).map(function (x) {
     return { device: x.deviceCategory, users: x.activeUsers };
   });
-  const events = rowsOf(reports[6]).map(function (x) {
+  const events = rowsOf(byDim.eventName).map(function (x) {
     return { name: x.eventName, count: x.eventCount };
   });
 
   return {
     days: days,
     generatedAt: new Date().toISOString(),
-    summary: summaryOf(reports[0]),
+    summary: summaryOf(byDim.summary),
     trend: trend,
     pages: pages,
     sources: sources,
