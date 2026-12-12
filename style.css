@@ -108,7 +108,7 @@
     height: 2.3rem;
     padding: 0;
     border: 1px solid var(--linea-fuerte);
-    border-radius: 0;
+    border-radius: var(--radio-s);
     background: transparent;
     color: var(--tinta);
     cursor: pointer;
@@ -253,7 +253,7 @@ summary {
     background: var(--tinta);
     color: var(--texto-inverso);
     padding: 0.65rem 1rem;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     text-decoration: none;
     font-size: var(--text-md);
     transition: top var(--trans);
@@ -282,7 +282,7 @@ summary {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.8rem 1.5rem;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid transparent;
     font-size: var(--text-lg);
     font-weight: 500;
@@ -721,20 +721,21 @@ body.menu-abierto {
     max-width: 320px;
 }
 
-/* Retrato rectangular, sin animacion y con bordes afilados */
+/* Retrato cuadrado, sin animacion y con bordes suavemente curvos */
 .hero-retrato {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 5;
-    border-radius: 0;
+    aspect-ratio: 1;
+    border-radius: var(--radio-s);
+    overflow: hidden;
 }
 
-/* Anillo fino sobre el borde del rectangulo */
+/* Anillo fino sobre el borde del cuadrado */
 .hero-retrato::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid var(--linea-fuerte);
     z-index: 2;
     pointer-events: none;
@@ -745,10 +746,10 @@ body.menu-abierto {
     z-index: 1;
     width: 100%;
     height: 100%;
-    aspect-ratio: 4 / 5;
+    aspect-ratio: 1;
     object-fit: cover;
     object-position: 50% 32%;
-    border-radius: 0;
+    border-radius: var(--radio-s);
 }
 
 .hero-pie {
@@ -827,6 +828,7 @@ body.menu-abierto {
     align-items: center;
     gap: 0.35rem;
     padding: 0.35rem 0.7rem;
+    border-radius: var(--radio-s);
     border: 1px solid transparent;
     background: transparent;
     color: var(--apagado);
@@ -1023,6 +1025,7 @@ body.menu-abierto {
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
+    border-radius: var(--radio-s);
     border: 1px solid var(--linea-fuerte);
     background: transparent;
     color: var(--tinta);
@@ -1676,7 +1679,7 @@ body.menu-abierto {
     width: 2.5rem;
     height: 2.5rem;
     border: 1px solid var(--linea-fuerte);
-    border-radius: 0;
+    border-radius: var(--radio-s);
     color: var(--tinta) !important;
     text-decoration: none;
     transition: background-color var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
@@ -1745,7 +1748,7 @@ body.menu-abierto {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
     color: var(--texto-inverso);
@@ -1837,7 +1840,7 @@ body.menu-abierto {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
     color: var(--texto-inverso);
@@ -1901,7 +1904,7 @@ body.menu-abierto {
     height: 3.1rem;
     padding: 0;
     overflow: hidden;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: none;
     cursor: pointer;
@@ -1954,7 +1957,7 @@ body.menu-abierto {
     gap: 0.4rem;
     margin-top: 0.7rem;
     padding: 0.55rem 1.05rem;
-    border-radius: 0;
+    border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
     font-size: var(--text-md);
