@@ -44,9 +44,10 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
 h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2.5rem);
   color:var(--tinta);line-height:1.1}
 .controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.ranges{display:flex;border:1px solid var(--linea-fuerte);border-radius:var(--radio);overflow:hidden}
-.ranges button{border:0;background:transparent;color:var(--apagado);padding:.45rem .8rem;
-  font-family:inherit;font-size:.78rem;cursor:pointer}
+.ranges{display:flex;border:1px solid var(--linea-fuerte);border-radius:var(--radio);overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:none}
+.ranges::-webkit-scrollbar{display:none}
+.ranges button{border:0;background:transparent;color:var(--apagado);padding:.45rem .7rem;
+  font-family:inherit;font-size:.78rem;cursor:pointer;flex:0 0 auto}
 .ranges button.on{background:var(--acento);color:#fff}
 .refresh{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);
   width:2.4rem;height:2.4rem;border-radius:var(--radio);cursor:pointer;font-size:1.05rem}
@@ -121,6 +122,9 @@ main{max-width:1180px;margin:0 auto}
   </div>
   <div class="controls">
     <div class="ranges" id="ranges">
+      <button type="button" data-preset="hoy">Hoy</button>
+      <button type="button" data-preset="ayer">Ayer</button>
+      <button type="button" data-days="3">3 días</button>
       <button type="button" data-days="7">7 días</button>
       <button type="button" data-days="28" class="on">28 días</button>
       <button type="button" data-days="90">90 días</button>
@@ -221,6 +225,10 @@ main{max-width:1180px;margin:0 auto}
       <div class="card-head"><h2>Fuentes de tráfico</h2></div>
       <div class="list" id="sources"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Campañas</h2></div>
+      <div class="list" id="campaigns"></div>
+    </div>
   </section>
 
   <h2 class="section-title">Contenido</h2>
@@ -245,6 +253,14 @@ main{max-width:1180px;margin:0 auto}
       <div class="card-head"><h2>Horas del día</h2></div>
       <div class="list" id="hours"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Días de la semana</h2></div>
+      <div class="list" id="weekdays"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Meses</h2></div>
+      <div class="list" id="months"></div>
+    </div>
   </section>
 
   <p class="foot" id="foot"></p>
@@ -256,7 +272,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v12';
+  var PANEL_VERSION = 'v13';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -264,6 +280,12 @@ main{max-width:1180px;margin:0 auto}
 
   function todayISO() {
     var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function yesterdayISO() {
+    var d = new Date();
+    d.setDate(d.getDate() - 1);
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
 
@@ -276,6 +298,7 @@ main{max-width:1180px;margin:0 auto}
   }
 
   function fmt(n) { return nf.format(Math.round(n || 0)); }
+  function dec2(n) { return nf.format(Math.round((n || 0) * 100) / 100); }
   function pct(x) { return (Math.round((x || 0) * 1000) / 10) + '%'; }
   function dur(sec) {
     sec = Math.round(sec || 0);
@@ -471,8 +494,10 @@ main{max-width:1180px;margin:0 auto}
       kpi('Sesiones', fmt(s.sessions)) +
       kpi('Con interacción', fmt(s.engagedSessions)) +
       kpi('Páginas vistas', fmt(s.screenPageViews)) +
+      kpi('Páginas/sesión', dec2(s.screenPageViewsPerSession)) +
       kpi('Duración media', dur(s.averageSessionDuration)) +
       kpi('Interacción', pct(s.engagementRate)) +
+      kpi('Eventos clave', fmt(s.keyEvents)) +
       kpi('Rebote', pct(s.bounceRate));
 
     renderTrend(data.trend || []);
@@ -493,8 +518,11 @@ main{max-width:1180px;margin:0 auto}
     renderList('resolutions', data.resolutions, 'name', 'users');
     renderList('platforms', data.platforms, 'name', 'users');
     renderList('channels', data.channels, 'name', 'sessions');
+    renderList('campaigns', data.campaigns, 'name', 'sessions');
     renderList('landing', data.landing, 'path', 'sessions');
     renderList('hours', data.hours, 'hour', 'users');
+    renderList('weekdays', data.weekdays, 'name', 'users');
+    renderList('months', data.months, 'name', 'users');
 
     document.getElementById('foot').textContent =
       'Datos de Google Analytics 4 · panel ' + PANEL_VERSION + ' · actualizado ' +
@@ -555,8 +583,18 @@ main{max-width:1180px;margin:0 auto}
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(rangeButtons, function (x) { x.classList.remove('on'); });
       b.classList.add('on');
+      var preset = b.getAttribute('data-preset');
       var desde = b.getAttribute('data-start');
-      if (desde) {
+      if (preset === 'hoy') {
+        state.start = todayISO();
+        state.end = todayISO();
+        state.days = 0;
+      } else if (preset === 'ayer') {
+        var ayer = yesterdayISO();
+        state.start = ayer;
+        state.end = ayer;
+        state.days = 0;
+      } else if (desde) {
         state.start = desde;
         state.end = todayISO();
         state.days = 0;
@@ -669,8 +707,10 @@ async function buildReport(env, days, start, end) {
         { name: 'sessions' },
         { name: 'engagedSessions' },
         { name: 'screenPageViews' },
+        { name: 'screenPageViewsPerSession' },
         { name: 'averageSessionDuration' },
         { name: 'engagementRate' },
+        { name: 'keyEvents' },
         { name: 'bounceRate' }
       ]
     }),
@@ -797,6 +837,24 @@ async function buildReport(env, days, start, end) {
       metrics: [{ name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
       limit: 5
+    }),
+    req({
+      dimensions: [{ name: 'dayOfWeek' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+      orderBys: [{ dimension: { dimensionName: 'dayOfWeek' } }],
+      limit: 7
+    }),
+    req({
+      dimensions: [{ name: 'month' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ dimension: { dimensionName: 'month' } }],
+      limit: 24
+    }),
+    req({
+      dimensions: [{ name: 'sessionCampaignName' }],
+      metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+      limit: 10
     })
   ];
 
@@ -804,7 +862,8 @@ async function buildReport(env, days, start, end) {
     'resumen', 'tendencia', 'paginas', 'fuentes', 'paises',
     'dispositivos', 'eventos', 'ciudades', 'regiones', 'sistemas',
     'navegadores', 'modelos', 'idiomas', 'resolucion', 'plataforma',
-    'nuevos', 'canales', 'horas', 'landing', 'edad', 'genero'
+    'nuevos', 'canales', 'horas', 'landing', 'edad', 'genero',
+    'diasemana', 'meses', 'campanas'
   ];
 
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
@@ -890,6 +949,29 @@ async function buildReport(env, days, start, end) {
     };
   });
 
+  const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const nombresMes = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+  const weekdays = filas('diasemana').map(function (x) {
+    const n = Number(x.dayOfWeek);
+    return {
+      name: (!isNaN(n) && dias[n]) ? dias[n] : x.dayOfWeek,
+      users: x.activeUsers,
+      sessions: x.sessions
+    };
+  });
+  const months = filas('meses').map(function (x) {
+    const s = String(x.month || '');
+    let nombre = s;
+    if (s.length === 6) {
+      const m = Number(s.slice(4, 6)) - 1;
+      nombre = (nombresMes[m] || s.slice(4, 6)) + ' ' + s.slice(0, 4);
+    }
+    return { name: nombre, users: x.activeUsers };
+  });
+  const campaigns = filas('campanas').map(function (x) {
+    return { name: x.sessionCampaignName, sessions: x.sessions, users: x.activeUsers };
+  });
+
   return {
     days: days,
     range: range,
@@ -926,7 +1008,10 @@ async function buildReport(env, days, start, end) {
     hours: hours,
     landing: landing,
     ages: ages,
-    genders: genders
+    genders: genders,
+    weekdays: weekdays,
+    months: months,
+    campaigns: campaigns
   };
 }
 
@@ -995,7 +1080,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v12' };
+  const salida = { propertyId: propertyId, version: 'v13' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
