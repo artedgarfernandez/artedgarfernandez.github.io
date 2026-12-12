@@ -10,6 +10,29 @@
 
     var WA = 'https://wa.me/584247818447';
 
+    /* ---------------- Eventos personalizados para GA4 ---------------- */
+    function enviarEvento(nombre, params) {
+        if (typeof window.gtag === 'function') {
+            window.gtag('event', nombre, params || {});
+        }
+    }
+
+    document.addEventListener('click', function (e) {
+        var enlace = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!enlace) return;
+        var href = enlace.getAttribute('href') || '';
+        if (href.indexOf('wa.me') !== -1) {
+            enviarEvento('whatsapp_click', {
+                pagina: window.location.pathname,
+                texto: (enlace.getAttribute('aria-label') || enlace.textContent || '').trim().slice(0, 80)
+            });
+        } else if (href.indexOf('mailto:') === 0) {
+            enviarEvento('email_click', { pagina: window.location.pathname });
+        } else if (href.indexOf('tel:') === 0) {
+            enviarEvento('telefono_click', { pagina: window.location.pathname });
+        }
+    });
+
     /* ---------------- Carrusel de la portada ----------------
        Sustituye las tres piezas de respaldo por quince obras al azar.
        Va antes del lightbox para que las fichas nuevas queden enlazadas. */
@@ -415,6 +438,13 @@
             focoPrevio = disparador || document.activeElement;
             lightbox.classList.toggle('solo-una', activas.length <= 1);
             pintar(i);
+            if (obraActual) {
+                enviarEvento('obra_abierta', {
+                    obra: obraActual.titulo,
+                    tecnica: obraActual.tecnica,
+                    medidas: obraActual.medidas
+                });
+            }
             lightbox.classList.add('active');
             lightbox.setAttribute('aria-hidden', 'false');
 
