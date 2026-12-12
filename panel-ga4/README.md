@@ -5,16 +5,21 @@ salen de **Google Analytics 4** (propiedad **531795568**) a través de la API de
 datos, y se muestran en un panel con la tipografía y los colores del sitio.
 
 El panel **no vive en GitHub Pages** (sería público). Vive en un **Cloudflare
-Worker** protegido con usuario y contraseña.
+Worker** con una pantalla de acceso propia (cookie de sesión) y se puede
+**instalar como app (PWA)** en el teléfono.
 
 ---
 
 ## Qué verás
 
-- Usuarios, sesiones, páginas vistas, duración media e interacción.
-- Gráfico de evolución por días.
-- Páginas más vistas, fuentes de tráfico, países, dispositivos y eventos.
-- Selector de 7 / 28 / 90 días y modo claro/oscuro según el sistema.
+- Resumen con 10 métricas y comparación con el periodo anterior.
+- Tiempo real, gráfico de evolución, horas y días de la semana.
+- Audiencia: países, ciudades, regiones, idiomas, edad/género.
+- Tecnología: dispositivos, modelos, sistemas, navegadores, resolución.
+- Adquisición: canales, fuentes, campañas.
+- Contenido: páginas, páginas de entrada, obras más abiertas.
+- Actividad: eventos, enlaces salientes, descargas y búsquedas.
+- Rangos: Hoy, Ayer, 3, 7, 28, 90 días y Todo.
 
 ---
 
@@ -62,6 +67,8 @@ En el Worker: **Settings → Variables and Secrets**. Crea estas entradas:
 | `GA4_PRIVATE_KEY` | Secreto | el `private_key` completo, con BEGIN/END |
 | `DASH_USER` | Secreto | el usuario que tú elijas |
 | `DASH_PASS` | Secreto | la contraseña que tú elijas |
+| `SESSION_SECRET` | Secreto (opcional) | cadena aleatoria para firmar la cookie; si no, se usa `DASH_PASS` |
+| `NTFY_TOPIC` | Secreto | tema privado de ntfy para los avisos |
 
 Guarda y vuelve a **Deploy**.
 
@@ -73,8 +80,33 @@ La URL será algo como:
 https://panel-trafico.TU-SUBDOMINIO.workers.dev
 ```
 
-El navegador pedirá usuario y contraseña (`DASH_USER` / `DASH_PASS`).
-Listo: ahí tienes tu panel.
+Verás la pantalla de acceso: entra con `DASH_USER` / `DASH_PASS`.
+La sesión dura 30 días y abajo tienes «Cerrar sesión».
+
+---
+
+## Instalar como app (PWA)
+
+1. Abre la URL del Worker en **Chrome (Android)**.
+2. Menú **⋮ → Instalar aplicación** (o pulsa el botón **«Instalar»** que aparece en el panel).
+3. Tendrás un icono en la pantalla de inicio; se abre a pantalla completa como una app.
+
+> El login también funciona dentro de la PWA; la sesión dura 30 días.
+
+---
+
+## Avisos de eventos nuevos con ntfy
+
+1. Instala la app **ntfy** (Play Store o F-Droid).
+2. Elige un tema privado y difícil de adivinar, por ejemplo `edgar-panel-7f3k9x`.
+3. En ntfy, **Add subscription** → escribe ese tema → suscribirte.
+4. En Cloudflare, añade el secreto `NTFY_TOPIC` con ese tema.
+5. Crea un **KV namespace**: Workers & Pages → **KV** → **Create namespace** (ej. `panel-ga4`).
+6. En el Worker: **Settings → Bindings → Add → KV namespace** → variable `PANEL_KV` → el namespace.
+7. En el Worker: **Settings → Triggers → Cron** → añade `*/5 * * * *`.
+8. **Deploy**.
+
+Cada 5 minutos el Worker mira los eventos `obra_abierta`, `whatsapp_click`, `email_click` y `telefono_click`; si aumentan, manda un aviso a ntfy. Sin el KV no recuerda el estado anterior y podría repetir avisos.
 
 ---
 
@@ -90,8 +122,8 @@ Listo: ahí tienes tu panel.
 
 ---
 
-## Próximo paso opcional
+## Eventos personalizados
 
-Para ver **obras más abiertas** y **clics de WhatsApp** en el panel, hay que
-enviar eventos personalizados desde el sitio (`obra_abierta`, `whatsapp_click`).
-Se pueden añadir al `script.js` y aparecerán en la tarjeta de Eventos.
+El sitio ya envía `obra_abierta`, `whatsapp_click`, `email_click` y
+`telefono_click`. Para que «Obras más abiertas» se agrupe por título, crea en
+GA4 la dimensión personalizada **Obra** (ámbito evento, parámetro `obra`).
