@@ -16,6 +16,9 @@ const PANEL_HTML = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de tráfico · Edgar Fernández</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#004d91">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -61,6 +64,9 @@ h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2
 .ranges button.on{background:var(--acento);color:#fff}
 .refresh{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);
   width:2.4rem;height:2.4rem;border-radius:var(--radio);cursor:pointer;font-size:1.05rem}
+.install{border:1px solid var(--acento);background:var(--acento);color:#fff;padding:.5rem .7rem;
+  border-radius:var(--radio);font-family:inherit;font-size:.76rem;cursor:pointer;white-space:nowrap}
+.install[hidden]{display:none}
 .ga-link{display:inline-flex;align-items:center;padding:.5rem .8rem;border:1px solid var(--linea-fuerte);
   border-radius:var(--radio);color:var(--tinta);text-decoration:none;font-size:.78rem;white-space:nowrap}
 .ga-link:hover{background:var(--acento);border-color:var(--acento);color:#fff}
@@ -121,6 +127,7 @@ main{max-width:1180px;margin:0 auto}
 .row-bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);opacity:.45}
 .empty{font-size:.84rem;color:var(--apagado);padding:.5rem 0}
 .foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
+.logout{color:var(--apagado);text-decoration:underline;text-underline-offset:2px}
 .loading{position:fixed;right:1rem;bottom:1rem;background:var(--tinta);color:var(--papel);
   padding:.5rem .9rem;border-radius:var(--radio);font-size:.8rem;z-index:9}
 .loading[hidden],.error[hidden],.notice[hidden]{display:none}
@@ -171,6 +178,7 @@ main{max-width:1180px;margin:0 auto}
       <button type="button" data-days="90">90 días</button>
       <button type="button" data-start="2026-04-01">Todo</button>
     </div>
+    <button type="button" class="install" id="install" hidden>Instalar</button>
     <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
     <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">GA4 ↗</a>
   </div>
@@ -350,6 +358,7 @@ main{max-width:1180px;margin:0 auto}
   </section>
 
   <p class="foot" id="foot"></p>
+  <p class="foot"><a class="logout" href="/logout">Cerrar sesión</a></p>
 </main>
 
 <div class="loading" id="loading" hidden>Cargando…</div>
@@ -358,7 +367,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v17';
+  var PANEL_VERSION = 'v18';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -810,6 +819,27 @@ main{max-width:1180px;margin:0 auto}
     });
   });
   document.getElementById('refresh').addEventListener('click', function () { load(); loadRealtime(); loadObras(); });
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  }
+  var deferredInstall = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+    var b = document.getElementById('install');
+    if (b) b.hidden = false;
+  });
+  var installBtn = document.getElementById('install');
+  if (installBtn) {
+    installBtn.addEventListener('click', function () {
+      if (!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function () {
+        deferredInstall = null;
+        installBtn.hidden = true;
+      });
+    });
+  }
   agregarDescripciones();
   load();
   loadRealtime();
@@ -820,15 +850,146 @@ main{max-width:1180px;margin:0 auto}
 </body>
 </html>`;
 
+const ICON_192 = 'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAMAAABlApw1AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAACQUExURQBNkQJOkgRQkwJPkgBLkFuNuLrP4bfN4LvP4XCbwQBMkABKj4Koyf///5+81oCmyJy61J271dPg7GWUvWOSvGWTvD13q7bM3wBMkQBJj7jN4AhSlOvx9rbM4L/S4yFknx1hnh5inhJZmff5++Lr8+Lr8ubu9IquzZ261XihxfX4+/H1+ZO00RhemzFvpjBvpvxCi20AAAAHdElNRQfqDAwXABz5RSlHAAAAJXRFWHRkYXRlOmNyZWF0ZQAyMDI2LTEyLTEyVDIzOjAwOjI3KzAwOjAwtJ5+dQAAACV0RVh0ZGF0ZTptb2RpZnkAMjAyNi0xMi0xMlQyMzowMDoyNyswMDowMMXDxskAAAAodEVYdGRhdGU6dGltZXN0YW1wADIwMjYtMTItMTJUMjM6MDA6MjgrMDA6MDBknpf/AAABRElEQVR42u3bWVLCYBCF0YAoGpxHwBFnUXH/u3MBWvU/JJ0OxTkbyP1ek05VAQAAAAAAAEDBYBhpK3z/aHtnHGd3r44OmOwfRDqMDzgKDTgWIECAAAECBAgQIEDAxgacJAScnp235uIyev8/AVfT2aQts1FCwHgY/lABAnpEQDYB2QRkE5BNQDYB2QRkE5BNQDYB2QRk+xswv+73gVAx4Gbe7wOhYkAz8QdCwQHxXzQECBAgQIAAAQIECBDQ14D4A6FiQKN7oQ4OhIoBje6FOjgQKgas/WsVAQIEZG8SkL1JQPYmAdmbBGRvEpC9SUD2JgHZmxoG3A7qFiUE3N0/tGbxmBDw9PzSmtc3f/IlB6z9v5QCBAgQIECAAAECBOQFvMcHfCw/4yy/wgOm36ufOKtF9P6qqkeRuj79AAAAAAAAANgovwa9fgFMhKGuAAAAAElFTkSuQmCC';
+const ICON_512 = 'iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQMAAADOtka5AAAAIGNIUk0AAHomAACAhAAA+gAAAIDoAAB1MAAA6mAAADqYAAAXcJy6UTwAAAAGUExURQBNkf///wBGheQAAAABYktHRAH/Ai3eAAAAB3RJTUUH6gwMFwAbZyG85AAAACV0RVh0ZGF0ZTpjcmVhdGUAMjAyNi0xMi0xMlQyMzowMDoyNyswMDowMLSefnUAAAAldEVYdGRhdGU6bW9kaWZ5ADIwMjYtMTItMTJUMjM6MDA6MjcrMDA6MDDFw8bJAAAAKHRFWHRkYXRlOnRpbWVzdGFtcAAyMDI2LTEyLTEyVDIzOjAwOjI3KzAwOjAwktbnFgAAAI9JREFUeNrt28sJACAMREE7sP9urExtwN9BkMi88zIFBJKSJEmSJEmSJEmSpF/KbVkFAAAAAAAAAAAAgPBA2e4AAAAAAAAAAAAAAAAAAAAAwBVg1P6QBwAAAAAAAAAAAAAhgHI2BgAAAAAAAAAAAAAAABAXmBbngwIAAAAAAAAAAAAAJEmSJEmSJEmSJD2qA7f9qnvjWxTYAAAAAElFTkSuQmCC';
+
+const SW_JS = "self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});self.addEventListener('fetch',function(e){});";
+
+function loginPage(error) {
+  const mensaje = error ? '<p class="err">Usuario o contraseña incorrectos.</p>' : '';
+  return `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acceso · Panel de tráfico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--papel:#f4f4f4;--superficie:#fff;--tinta:#101010;--tinta-suave:#2e2e2e;--apagado:#6e6e6e;--linea:#e6e6e6;--acento:#004d91;--radio:10px;--fuente-titulo:'Outfit',sans-serif;--fuente-texto:'DM Sans',sans-serif}
+  @media (prefers-color-scheme: dark){:root{--papel:#0d0d0d;--superficie:#151515;--tinta:#f4f4f4;--tinta-suave:#d2d2d2;--apagado:#a3a3a3;--linea:#262626;--acento:#4c8fd8}}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto)}
+  .caja{width:100%;max-width:360px;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1.4rem;box-shadow:0 10px 30px -20px rgba(0,0,0,.35)}
+  .marca{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--apagado);font-weight:600}
+  h1{font-family:var(--fuente-titulo);font-weight:400;font-size:1.6rem;color:var(--tinta);margin:.25rem 0 1.1rem}
+  label{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--apagado);margin:.7rem 0 .3rem}
+  input{width:100%;padding:.65rem .7rem;border:1px solid var(--linea);border-radius:8px;background:var(--papel);color:var(--tinta);font-family:inherit;font-size:.9rem}
+  input:focus{outline:2px solid var(--acento);outline-offset:2px}
+  button{width:100%;margin-top:1rem;padding:.7rem;border:0;border-radius:8px;background:var(--acento);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+  .err{margin-top:.8rem;font-size:.8rem;color:#b3261e}
+  .pie{margin-top:1rem;font-size:.68rem;color:var(--apagado);text-align:center}
+</style>
+</head>
+<body>
+  <form class="caja" method="post" action="/login">
+    <p class="marca">Edgar Fernández · Portafolio</p>
+    <h1>Panel de tráfico</h1>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" name="usuario" autocomplete="username" required>
+    <label for="clave">Contraseña</label>
+    <input id="clave" name="clave" type="password" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+    ${mensaje}
+    <p class="pie">Acceso privado</p>
+  </form>
+</body>
+</html>`;
+}
+
+async function handleLogin(request, env) {
+  if (request.method === 'GET') {
+    return new Response(loginPage(false), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  }
+  if (request.method !== 'POST') return new Response('Método no permitido', { status: 405 });
+  const form = await request.formData();
+  const user = String(form.get('usuario') || '');
+  const pass = String(form.get('clave') || '');
+  if (user === env.DASH_USER && pass === env.DASH_PASS) {
+    const exp = Date.now() + 30 * 24 * 3600 * 1000;
+    const sig = await sign(String(exp), sessionSecret(env));
+    const cookie = 'panel_session=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000';
+    return new Response(null, { status: 302, headers: { Location: '/', 'Set-Cookie': cookie } });
+  }
+  return new Response(loginPage(true), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8' } });
+}
+
+function handleLogout() {
+  return new Response(null, {
+    status: 302,
+    headers: { Location: '/login', 'Set-Cookie': 'panel_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0' }
+  });
+}
+
+function manifestResponse() {
+  const manifest = {
+    name: 'Panel de tráfico · Edgar Fernández',
+    short_name: 'Panel',
+    start_url: '/',
+    scope: '/',
+    display: 'standalone',
+    background_color: '#f4f4f4',
+    theme_color: '#004d91',
+    icons: [
+      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+  return new Response(JSON.stringify(manifest), { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+}
+
+function swResponse() {
+  return new Response(SW_JS, { headers: { 'content-type': 'application/javascript; charset=utf-8', 'cache-control': 'no-store' } });
+}
+
+function iconResponse(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Response(bytes, { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
+}
+
+function sessionSecret(env) {
+  return env.SESSION_SECRET || env.DASH_PASS || 'panel-secreto';
+}
+
+function getCookie(request, name) {
+  const header = request.headers.get('Cookie') || '';
+  const parts = header.split(';');
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i].trim();
+    if (p.indexOf(name + '=') === 0) return decodeURIComponent(p.slice(name.length + 1));
+  }
+  return '';
+}
+
+async function sign(value, secret) {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret || 'panel'),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(value));
+  return b64urlBytes(new Uint8Array(sig));
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    if (!authorized(request, env)) {
-      return new Response('Acceso restringido', {
-        status: 401,
-        headers: { 'WWW-Authenticate': 'Basic realm="Panel privado", charset="UTF-8"' }
-      });
+    if (url.pathname === '/login') return handleLogin(request, env);
+    if (url.pathname === '/logout') return handleLogout();
+    if (url.pathname === '/manifest.webmanifest') return manifestResponse();
+    if (url.pathname === '/sw.js') return swResponse();
+    if (url.pathname === '/icon-192.png') return iconResponse(ICON_192);
+    if (url.pathname === '/icon-512.png') return iconResponse(ICON_512);
+
+    if (!(await authorized(request, env))) {
+      if (url.pathname.startsWith('/api/')) return json({ error: 'No autorizado' }, 401);
+      return Response.redirect(new URL('/login', url).toString(), 302);
     }
 
     if (url.pathname === '/' || url.pathname === '/index.html') {
@@ -874,19 +1035,65 @@ export default {
     }
 
     return new Response('No encontrado', { status: 404 });
+  },
+
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(checkEvents(env));
   }
 };
 
-function authorized(request, env) {
-  const header = request.headers.get('Authorization') || '';
-  if (!header.startsWith('Basic ')) return false;
-  let decoded;
-  try {
-    decoded = atob(header.slice(6));
-  } catch (e) {
-    return false;
+async function authorized(request, env) {
+  const cookie = getCookie(request, 'panel_session');
+  if (!cookie) return false;
+  const parts = cookie.split('.');
+  if (parts.length !== 2) return false;
+  const exp = Number(parts[0]);
+  if (!isFinite(exp) || exp < Date.now()) return false;
+  const expected = await sign(String(exp), sessionSecret(env));
+  return parts[1] === expected;
+}
+
+async function checkEvents(env) {
+  if (!env.NTFY_TOPIC) return;
+  const token = await accessToken(env);
+  const propertyId = env.GA4_PROPERTY_ID || '531795568';
+  const report = await realtimeReport(token, propertyId, {
+    dimensions: [{ name: 'eventName' }],
+    metrics: [{ name: 'eventCount' }],
+    limit: 20
+  });
+  const current = {};
+  rowsSimple(report).forEach(function (x) { current[x.eventName] = x.eventCount; });
+
+  const kv = env.PANEL_KV;
+  let previous = {};
+  if (kv) {
+    const stored = await kv.get('last-events');
+    if (stored) { try { previous = JSON.parse(stored); } catch (e) {} }
   }
-  return Boolean(env.DASH_USER && env.DASH_PASS) && decoded === env.DASH_USER + ':' + env.DASH_PASS;
+
+  const importantes = ['obra_abierta', 'whatsapp_click', 'email_click', 'telefono_click'];
+  const novedades = [];
+  Object.keys(current).forEach(function (name) {
+    if (importantes.indexOf(name) === -1) return;
+    const antes = previous[name] || 0;
+    const ahora = current[name] || 0;
+    if (ahora > antes) novedades.push(name + ' (+' + (ahora - antes) + ')');
+  });
+
+  if (novedades.length) {
+    await fetch('https://ntfy.sh/' + encodeURIComponent(env.NTFY_TOPIC), {
+      method: 'POST',
+      headers: {
+        Title: 'Nuevo evento en tu web',
+        Tags: 'bar_chart',
+        Priority: 'default'
+      },
+      body: novedades.join(' · ')
+    });
+  }
+
+  if (kv) await kv.put('last-events', JSON.stringify(current));
 }
 
 function json(body, status) {
@@ -1355,7 +1562,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v17' };
+  const salida = { propertyId: propertyId, version: 'v18' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
