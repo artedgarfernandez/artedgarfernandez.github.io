@@ -638,20 +638,25 @@ body.menu-abierto {
     font-size: clamp(2.8rem, 6.2vw, 4.8rem);
     line-height: 0.95;
     letter-spacing: -0.02em;
-    margin-bottom: 1rem;
+    margin-bottom: 0;
 }
 
 .hero-nombre span {
     display: block;
 }
 
+/* Bloque de identidad: respira antes del lema y el parrafo */
+.hero-identidad {
+    margin-bottom: 1.2rem;
+}
+
 /* Lema de portada, ahora secundario bajo el nombre */
 .hero-tagline {
     font-family: var(--fuente-titulo);
     font-size: clamp(1.3rem, 2.5vw, 1.85rem);
-    line-height: 1.2;
+    line-height: 1.3;
     color: var(--tinta);
-    margin-bottom: 1rem;
+    margin-bottom: 0.95rem;
 }
 
 /* El enfasis va solo en el color, sin cursiva sintetica. */
@@ -662,34 +667,46 @@ body.menu-abierto {
 
 .hero-lead {
     font-size: var(--text-lead);
+    line-height: 1.65;
     color: var(--tinta-suave);
     max-width: 46ch;
-    margin-bottom: 2rem;
+    margin-bottom: 1.7rem;
 }
 
 .hero-acciones {
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem;
-    margin-bottom: 2.2rem;
+    margin-bottom: 2rem;
 }
 
+/* Especialidades: una sola linea y letra pequena */
 .hero-datos {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.4rem;
-    font-size: var(--text-md);
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0;
+    font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+    letter-spacing: 0.01em;
     color: var(--apagado);
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.hero-datos::-webkit-scrollbar {
+    display: none;
 }
 
 .hero-datos span {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
 }
 
 .hero-datos span + span::before {
     content: '·';
+    margin: 0 0.45rem;
     color: var(--linea-fuerte);
 }
 
@@ -2014,7 +2031,7 @@ body.menu-abierto {
             "datos datos";
         align-items: center;
         column-gap: 1.1rem;
-        row-gap: 1.5rem;
+        row-gap: 1.8rem;
     }
     .hero-texto {
         display: contents;
@@ -2026,18 +2043,20 @@ body.menu-abierto {
     }
     .hero-identidad {
         grid-area: identidad;
+        margin-bottom: 0;
     }
     .hero-identidad .etiqueta {
-        margin-bottom: 0.35rem;
+        margin-bottom: 0.45rem;
     }
     .hero-nombre {
         font-size: clamp(1.6rem, 6.5vw, 2.6rem);
-        line-height: 1;
+        line-height: 1.02;
         margin-bottom: 0;
     }
-    .hero-tagline { grid-area: tagline; }
-    .hero-lead { grid-area: lead; }
-    .hero-acciones { grid-area: acciones; }
+    /* En movil el aire lo da el row-gap del grid, no los margenes */
+    .hero-tagline { grid-area: tagline; margin-bottom: 0; }
+    .hero-lead { grid-area: lead; margin-bottom: 0; }
+    .hero-acciones { grid-area: acciones; margin-bottom: 0; }
     .hero-datos { grid-area: datos; }
     .seccion-cabecera {
         grid-template-columns: 1fr;
@@ -2215,14 +2234,6 @@ body.menu-abierto {
     }
     .hero-acciones .btn {
         flex: 1 1 auto;
-    }
-    /* En móvil los datos del hero van en columna, sin el punto separador */
-    .hero-datos {
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-    .hero-datos span + span::before {
-        content: none;
     }
     .lb-stage {
         padding: 0.2rem 0.55rem;
