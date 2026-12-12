@@ -1938,7 +1938,7 @@ body.menu-abierto {
     .nav {
         position: fixed;
         inset: 0;
-        z-index: 150; /* Por debajo de la cabecera (200) para que su boton de cerrar siga visible */
+        z-index: 1; /* Dentro del contexto de .site-header: queda bajo la marca, el tema y la X (z-index 2) */
         display: flex;
         flex-direction: column;
         justify-content: center;
