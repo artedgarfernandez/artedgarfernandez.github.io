@@ -74,11 +74,13 @@ main{max-width:1180px;margin:0 auto}
 .kpi-label{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);font-weight:600}
 .kpi-value{font-family:var(--fuente-titulo);font-size:clamp(1.3rem,2.6vw,1.8rem);color:var(--tinta);line-height:1.1}
 .kpi-sub{font-size:.72rem;color:var(--apagado)}
+.kpi-delta{font-size:.64rem;color:var(--apagado);line-height:1.3}
 .card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
   padding:1rem;margin-bottom:.9rem;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
 .card-head h2{font-family:var(--fuente-titulo);font-weight:400;font-size:1.05rem;color:var(--tinta)}
 .card-head span{font-size:.72rem;color:var(--apagado)}
+.card-desc{margin:-.35rem 0 .7rem;font-size:.74rem;color:var(--apagado);line-height:1.45}
 .canvas-wrap{position:relative;height:260px;min-width:0}
 .canvas-wrap.small{height:210px}
 .chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
@@ -90,6 +92,10 @@ main{max-width:1180px;margin:0 auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
 .grid .card{margin-bottom:0}
 .list{display:flex;flex-direction:column;min-height:40px}
+.events-help{margin-top:.7rem;font-size:.76rem;color:var(--apagado)}
+.events-help summary{cursor:pointer;padding:.15rem 0}
+.events-help ul{margin:.45rem 0 0;padding-left:1.1rem;display:grid;gap:.2rem}
+.events-help strong{color:var(--tinta-suave)}
 .row{position:relative;display:flex;align-items:center;justify-content:space-between;
   gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--linea);font-size:.84rem}
 .row:last-child{border-bottom:0}
@@ -229,6 +235,11 @@ main{max-width:1180px;margin:0 auto}
       <div class="card-head"><h2>Campañas</h2></div>
       <div class="list" id="campaigns"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Search Console</h2></div>
+      <p class="card-desc">Las búsquedas de Google que traen visitas están en GA4, en Informes → Search Console.</p>
+      <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">Abrir GA4 ↗</a>
+    </div>
   </section>
 
   <h2 class="section-title">Contenido</h2>
@@ -241,6 +252,10 @@ main{max-width:1180px;margin:0 auto}
       <div class="card-head"><h2>Páginas de entrada</h2></div>
       <div class="list" id="landing"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Obras más abiertas</h2></div>
+      <div class="list" id="obras"></div>
+    </div>
   </section>
 
   <h2 class="section-title">Actividad</h2>
@@ -248,6 +263,20 @@ main{max-width:1180px;margin:0 auto}
     <div class="card">
       <div class="card-head"><h2>Eventos</h2></div>
       <div class="list" id="events"></div>
+      <details class="events-help">
+        <summary>¿Qué significa cada evento?</summary>
+        <ul>
+          <li><strong>page_view</strong>: visita a una página.</li>
+          <li><strong>scroll</strong>: llegó al 90% de la página.</li>
+          <li><strong>click</strong>: clic en un enlace saliente.</li>
+          <li><strong>file_download</strong>: descargó un archivo.</li>
+          <li><strong>view_search_results</strong>: usó la búsqueda interna.</li>
+          <li><strong>obra_abierta</strong>: abrió una obra en el visor.</li>
+          <li><strong>whatsapp_click</strong>: pulsó WhatsApp.</li>
+          <li><strong>email_click</strong>: pulsó el correo.</li>
+          <li><strong>telefono_click</strong>: pulsó el teléfono.</li>
+        </ul>
+      </details>
     </div>
     <div class="card">
       <div class="card-head"><h2>Horas del día</h2></div>
@@ -261,6 +290,18 @@ main{max-width:1180px;margin:0 auto}
       <div class="card-head"><h2>Meses</h2></div>
       <div class="list" id="months"></div>
     </div>
+    <div class="card">
+      <div class="card-head"><h2>Enlaces salientes</h2></div>
+      <div class="list" id="outbound"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Descargas</h2></div>
+      <div class="list" id="downloads"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Búsquedas internas</h2></div>
+      <div class="list" id="searches"></div>
+    </div>
   </section>
 
   <p class="foot" id="foot"></p>
@@ -272,7 +313,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v13';
+  var PANEL_VERSION = 'v14';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -300,6 +341,12 @@ main{max-width:1180px;margin:0 auto}
   function fmt(n) { return nf.format(Math.round(n || 0)); }
   function dec2(n) { return nf.format(Math.round((n || 0) * 100) / 100); }
   function pct(x) { return (Math.round((x || 0) * 1000) / 10) + '%'; }
+  function delta(actual, prev) {
+    if (prev === undefined || prev === null || !isFinite(prev) || prev === 0) return '';
+    var d = ((actual - prev) / prev) * 100;
+    if (!isFinite(d)) return '';
+    return (d >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(d)) + '% vs. anterior';
+  }
   function dur(sec) {
     sec = Math.round(sec || 0);
     var m = Math.floor(sec / 60);
@@ -324,6 +371,50 @@ main{max-width:1180px;margin:0 auto}
   function hideError() {
     var el = document.getElementById('error');
     if (el) el.hidden = true;
+  }
+
+  var DESCRIPCIONES = {
+    countries: 'De dónde vienen tus visitantes.',
+    cities: 'Ciudades con más actividad.',
+    regions: 'Regiones o provincias de origen.',
+    languages: 'Idioma configurado en el navegador.',
+    returning: 'Si es su primera visita o si vuelven.',
+    ages: 'Edad (requiere Google Signals).',
+    genders: 'Género (requiere Google Signals).',
+    models: 'Modelo del teléfono o tablet.',
+    systems: 'Sistema operativo del dispositivo.',
+    browsers: 'Navegador usado.',
+    resolutions: 'Tamaño de pantalla.',
+    platforms: 'Web, iOS o Android.',
+    channels: 'Cómo llegaron: orgánico, social, directo…',
+    sources: 'Origen concreto de la visita.',
+    campaigns: 'Campañas con utm_campaign.',
+    pages: 'Páginas con más vistas.',
+    landing: 'Primera página de la sesión.',
+    obras: 'Obras que más se abren en el visor.',
+    events: 'Acciones registradas en el sitio.',
+    hours: 'Franja horaria con más actividad.',
+    weekdays: 'Día de la semana con más actividad.',
+    months: 'Evolución mes a mes.',
+    outbound: 'Enlaces externos que se pulsan.',
+    downloads: 'Archivos que se descargan.',
+    searches: 'Búsquedas dentro del sitio.'
+  };
+
+  function agregarDescripciones() {
+    Array.prototype.forEach.call(document.querySelectorAll('.list[id]'), function (list) {
+      var texto = DESCRIPCIONES[list.id];
+      if (!texto) return;
+      var card = list.closest ? list.closest('.card') : null;
+      if (!card) return;
+      var head = card.querySelector('.card-head');
+      if (!head) return;
+      if (head.nextElementSibling && head.nextElementSibling.className === 'card-desc') return;
+      var p = document.createElement('p');
+      p.className = 'card-desc';
+      p.textContent = texto;
+      head.insertAdjacentElement('afterend', p);
+    });
   }
 
   function kpi(label, value, sub) {
@@ -488,17 +579,21 @@ main{max-width:1180px;margin:0 auto}
       aviso.hidden = true;
     }
     var s = data.summary || {};
+    var p = data.previous || {};
+    var k = function (label, key, fmtFn) {
+      return kpi(label, fmtFn(s[key]), delta(s[key], p[key]));
+    };
     document.getElementById('kpis').innerHTML =
-      kpi('Usuarios', fmt(s.activeUsers)) +
-      kpi('Nuevos', fmt(s.newUsers)) +
-      kpi('Sesiones', fmt(s.sessions)) +
-      kpi('Con interacción', fmt(s.engagedSessions)) +
-      kpi('Páginas vistas', fmt(s.screenPageViews)) +
-      kpi('Páginas/sesión', dec2(s.screenPageViewsPerSession)) +
-      kpi('Duración media', dur(s.averageSessionDuration)) +
-      kpi('Interacción', pct(s.engagementRate)) +
-      kpi('Eventos clave', fmt(s.keyEvents)) +
-      kpi('Rebote', pct(s.bounceRate));
+      k('Usuarios', 'activeUsers', fmt) +
+      k('Nuevos', 'newUsers', fmt) +
+      k('Sesiones', 'sessions', fmt) +
+      k('Con interacción', 'engagedSessions', fmt) +
+      k('Páginas vistas', 'screenPageViews', fmt) +
+      k('Páginas/sesión', 'screenPageViewsPerSession', dec2) +
+      k('Duración media', 'averageSessionDuration', dur) +
+      k('Interacción', 'engagementRate', pct) +
+      k('Eventos clave', 'keyEvents', fmt) +
+      k('Rebote', 'bounceRate', pct);
 
     renderTrend(data.trend || []);
     renderList('pages', data.pages, 'path', 'views');
@@ -523,6 +618,9 @@ main{max-width:1180px;margin:0 auto}
     renderList('hours', data.hours, 'hour', 'users');
     renderList('weekdays', data.weekdays, 'name', 'users');
     renderList('months', data.months, 'name', 'users');
+    renderList('outbound', data.outbound, 'name', 'count');
+    renderList('downloads', data.downloads, 'name', 'count');
+    renderList('searches', data.searches, 'name', 'count');
 
     document.getElementById('foot').textContent =
       'Datos de Google Analytics 4 · panel ' + PANEL_VERSION + ' · actualizado ' +
@@ -578,6 +676,16 @@ main{max-width:1180px;margin:0 auto}
       .catch(function () { /* silencioso: el realtime es opcional */ });
   }
 
+  function loadObras() {
+    fetch('/api/obras', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        renderList('obras', d.items || [], 'name', 'count', null,
+          'Para ver esto, crea en GA4 la dimensión personalizada «Obra» (ámbito evento, parámetro obra).');
+      })
+      .catch(function () {});
+  }
+
   var rangeButtons = document.querySelectorAll('#ranges button');
   Array.prototype.forEach.call(rangeButtons, function (b) {
     b.addEventListener('click', function () {
@@ -606,9 +714,11 @@ main{max-width:1180px;margin:0 auto}
       load();
     });
   });
-  document.getElementById('refresh').addEventListener('click', function () { load(); loadRealtime(); });
+  document.getElementById('refresh').addEventListener('click', function () { load(); loadRealtime(); loadObras(); });
+  agregarDescripciones();
   load();
   loadRealtime();
+  loadObras();
   setInterval(loadRealtime, 30000);
 })();
 </script>
@@ -660,6 +770,14 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/obras') {
+      try {
+        return json(await buildObras(env));
+      } catch (e) {
+        return json({ error: e.message }, 500);
+      }
+    }
+
     return new Response('No encontrado', { status: 404 });
   }
 };
@@ -695,25 +813,38 @@ async function buildReport(env, days, start, end) {
     ? { startDate: start, endDate: fechaValida(end) ? end : 'today' }
     : { startDate: days + 'daysAgo', endDate: 'today' };
 
+  const isoDe = function (d) { return d.toISOString().slice(0, 10); };
+  let prevRange;
+  if (fechaValida(start)) {
+    const s = new Date(start + 'T00:00:00Z');
+    const e = new Date((fechaValida(end) ? end : isoDe(new Date())) + 'T00:00:00Z');
+    const diff = Math.max(1, Math.round((e - s) / 86400000) + 1);
+    const pe = new Date(s.getTime() - 86400000);
+    const ps = new Date(pe.getTime() - (diff - 1) * 86400000);
+    prevRange = { startDate: isoDe(ps), endDate: isoDe(pe) };
+  } else {
+    prevRange = { startDate: (days * 2) + 'daysAgo', endDate: (days + 1) + 'daysAgo' };
+  }
+
   const req = function (extra) {
     return Object.assign({ dateRanges: [range] }, extra);
   };
 
+  const metricsResumen = [
+    { name: 'activeUsers' },
+    { name: 'newUsers' },
+    { name: 'sessions' },
+    { name: 'engagedSessions' },
+    { name: 'screenPageViews' },
+    { name: 'screenPageViewsPerSession' },
+    { name: 'averageSessionDuration' },
+    { name: 'engagementRate' },
+    { name: 'keyEvents' },
+    { name: 'bounceRate' }
+  ];
+
   const requests = [
-    req({
-      metrics: [
-        { name: 'activeUsers' },
-        { name: 'newUsers' },
-        { name: 'sessions' },
-        { name: 'engagedSessions' },
-        { name: 'screenPageViews' },
-        { name: 'screenPageViewsPerSession' },
-        { name: 'averageSessionDuration' },
-        { name: 'engagementRate' },
-        { name: 'keyEvents' },
-        { name: 'bounceRate' }
-      ]
-    }),
+    req({ metrics: metricsResumen }),
     req({
       dimensions: [{ name: 'date' }],
       metrics: [
@@ -855,7 +986,32 @@ async function buildReport(env, days, start, end) {
       metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
       limit: 10
-    })
+    }),
+    req({
+      dimensions: [{ name: 'linkUrl' }],
+      metrics: [{ name: 'eventCount' }],
+      dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'click', matchType: 'EXACT' } } },
+      orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'fileName' }],
+      metrics: [{ name: 'eventCount' }],
+      dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'file_download', matchType: 'EXACT' } } },
+      orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'searchTerm' }],
+      metrics: [{ name: 'eventCount' }],
+      dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'view_search_results', matchType: 'EXACT' } } },
+      orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+      limit: 10
+    }),
+    {
+      dateRanges: [prevRange],
+      metrics: metricsResumen
+    }
   ];
 
   const claves = [
@@ -863,7 +1019,7 @@ async function buildReport(env, days, start, end) {
     'dispositivos', 'eventos', 'ciudades', 'regiones', 'sistemas',
     'navegadores', 'modelos', 'idiomas', 'resolucion', 'plataforma',
     'nuevos', 'canales', 'horas', 'landing', 'edad', 'genero',
-    'diasemana', 'meses', 'campanas'
+    'diasemana', 'meses', 'campanas', 'salientes', 'descargas', 'busquedas', 'anterior'
   ];
 
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
@@ -971,6 +1127,15 @@ async function buildReport(env, days, start, end) {
   const campaigns = filas('campanas').map(function (x) {
     return { name: x.sessionCampaignName, sessions: x.sessions, users: x.activeUsers };
   });
+  const outbound = filas('salientes').map(function (x) {
+    return { name: x.linkUrl, count: x.eventCount };
+  });
+  const downloads = filas('descargas').map(function (x) {
+    return { name: x.fileName, count: x.eventCount };
+  });
+  const searches = filas('busquedas').map(function (x) {
+    return { name: x.searchTerm, count: x.eventCount };
+  });
 
   return {
     days: days,
@@ -989,6 +1154,7 @@ async function buildReport(env, days, start, end) {
       }
     },
     summary: summaryOf(byKey.resumen),
+    previous: summaryOf(byKey.anterior),
     trend: trend,
     pages: pages,
     sources: sources,
@@ -1011,7 +1177,10 @@ async function buildReport(env, days, start, end) {
     genders: genders,
     weekdays: weekdays,
     months: months,
-    campaigns: campaigns
+    campaigns: campaigns,
+    outbound: outbound,
+    downloads: downloads,
+    searches: searches
   };
 }
 
@@ -1080,7 +1249,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v13' };
+  const salida = { propertyId: propertyId, version: 'v14' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
@@ -1126,6 +1295,45 @@ async function buildDiag(env) {
   }
 
   return salida;
+}
+
+async function buildObras(env) {
+  const token = await accessToken(env);
+  const propertyId = env.GA4_PROPERTY_ID || '531795568';
+  const res = await fetch(
+    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':runReport',
+    {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        dateRanges: [{ startDate: '365daysAgo', endDate: 'today' }],
+        dimensions: [{ name: 'customEvent:obra' }],
+        metrics: [{ name: 'eventCount' }],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'eventName',
+            stringFilter: { value: 'obra_abierta', matchType: 'EXACT' }
+          }
+        },
+        orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+        limit: 12
+      })
+    }
+  );
+  const body = await res.json();
+  if (!res.ok) {
+    return {
+      needsDimension: true,
+      items: [],
+      error: body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status
+    };
+  }
+  return {
+    needsDimension: false,
+    items: rowsOf(body).map(function (x) {
+      return { name: x['customEvent:obra'], count: x.eventCount };
+    })
+  };
 }
 
 async function realtimeReport(token, propertyId, request) {
