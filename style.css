@@ -672,6 +672,12 @@ body.menu-abierto {
     display: block;
 }
 
+/* "Artista visual" un poco mas grande que la ubicacion */
+.hero-identidad .etiqueta span:first-child {
+    font-size: clamp(0.82rem, 1.8vw, 0.95rem);
+    letter-spacing: 0.12em;
+}
+
 /* Lema de portada, ahora secundario bajo el nombre */
 .hero-tagline {
     font-family: var(--fuente-titulo);
