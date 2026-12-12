@@ -653,6 +653,10 @@ body.menu-abierto {
     margin-bottom: 1.2rem;
 }
 
+.hero-identidad .etiqueta {
+    margin: 0.7rem 0 0;
+}
+
 /* Lema de portada, ahora secundario bajo el nombre */
 .hero-tagline {
     font-family: var(--fuente-titulo);
@@ -969,6 +973,20 @@ body.menu-abierto {
     font-size: var(--text-md);
     color: var(--apagado);
 }
+/* Cabecera de la seccion Obra: descripcion y controles del carrusel */
+.cabecera-obra {
+    display: grid;
+    gap: 0.7rem;
+}
+
+.cabecera-obra-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
 /* ---------- Carrusel de la portada ---------- */
 .carrusel {
     position: relative;
@@ -1016,7 +1034,7 @@ body.menu-abierto {
     display: flex;
     justify-content: flex-end;
     gap: 0.45rem;
-    margin-top: 0.9rem;
+    margin-top: 0;
 }
 
 .carrusel-flecha {
@@ -1751,7 +1769,7 @@ body.menu-abierto {
     border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
-    color: var(--texto-inverso);
+    color: #fff;
     cursor: pointer;
     transition: background var(--trans), border-color var(--trans);
 }
@@ -1843,7 +1861,7 @@ body.menu-abierto {
     border-radius: var(--radio-s);
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
-    color: var(--texto-inverso);
+    color: #fff;
     cursor: pointer;
     transition: background var(--trans), border-color var(--trans), opacity var(--trans);
 }
@@ -2031,7 +2049,7 @@ body.menu-abierto {
         margin-bottom: 0;
     }
     .hero-identidad .etiqueta {
-        margin-bottom: 0.45rem;
+        margin: 0.45rem 0 0;
     }
     .hero-nombre {
         font-size: clamp(1.25rem, 5.8vw, 2.4rem);
