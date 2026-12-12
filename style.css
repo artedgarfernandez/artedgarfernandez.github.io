@@ -335,15 +335,30 @@ summary {
     z-index: 200;
     background: transparent;
     border-bottom: 1px solid transparent;
-    transition: background-color var(--trans), border-color var(--trans), box-shadow var(--trans);
+    transition: background-color var(--trans), border-color var(--trans);
 }
 
+/* El velo desenfocado vive en un pseudo-elemento, NO en la cabecera.
+   Un backdrop-filter sobre .site-header crearia un bloque contenedor para
+   el menu movil (que es hijo suyo y usa position:fixed); entonces el menu
+   se recortaria al alto de la cabecera. El pseudo no es ancestro del menu,
+   asi que no afecta a su posicionamiento. */
 .site-header.is-scrolled {
+    background: transparent;
+    border-bottom-color: transparent;
+}
+
+.site-header.is-scrolled::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: var(--cabecera-velo);
-    border-bottom-color: var(--linea);
     -webkit-backdrop-filter: blur(14px) saturate(160%);
     backdrop-filter: blur(14px) saturate(160%);
+    border-bottom: 1px solid var(--linea);
     box-shadow: 0 20px 40px -38px rgba(0, 0, 0, 0.55);
+    pointer-events: none;
 }
 
 /* Barra de progreso de lectura */
@@ -1923,7 +1938,7 @@ body.menu-abierto {
     .nav {
         position: fixed;
         inset: 0;
-        z-index: 300; /* Por encima del header (z-index: 200) */
+        z-index: 150; /* Por debajo de la cabecera (200) para que su boton de cerrar siga visible */
         display: flex;
         flex-direction: column;
         justify-content: center;
