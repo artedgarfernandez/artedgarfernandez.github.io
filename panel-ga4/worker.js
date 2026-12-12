@@ -367,7 +367,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v18';
+  var PANEL_VERSION = 'v19';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -986,6 +986,7 @@ export default {
     if (url.pathname === '/sw.js') return swResponse();
     if (url.pathname === '/icon-192.png') return iconResponse(ICON_192);
     if (url.pathname === '/icon-512.png') return iconResponse(ICON_512);
+    if (url.pathname === '/api/watch') return handleWatch(request, env);
 
     if (!(await authorized(request, env))) {
       if (url.pathname.startsWith('/api/')) return json({ error: 'No autorizado' }, 401);
@@ -1041,6 +1042,26 @@ export default {
     ctx.waitUntil(checkEvents(env));
   }
 };
+
+async function handleWatch(request, env) {
+  const url = new URL(request.url);
+  const token = request.headers.get('x-app-token') || url.searchParams.get('token') || '';
+  if (!env.APP_TOKEN || token !== env.APP_TOKEN) return json({ error: 'No autorizado' }, 401);
+  try {
+    const t = await accessToken(env);
+    const propertyId = env.GA4_PROPERTY_ID || '531795568';
+    const report = await realtimeReport(t, propertyId, {
+      dimensions: [{ name: 'eventName' }],
+      metrics: [{ name: 'eventCount' }],
+      limit: 20
+    });
+    const events = {};
+    rowsSimple(report).forEach(function (x) { events[x.eventName] = x.eventCount; });
+    return json({ generatedAt: new Date().toISOString(), events: events });
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
 
 async function authorized(request, env) {
   const cookie = getCookie(request, 'panel_session');
@@ -1562,7 +1583,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v18' };
+  const salida = { propertyId: propertyId, version: 'v19' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
