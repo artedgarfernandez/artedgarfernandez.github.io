@@ -4,12 +4,12 @@
    ============================================================ */
 
 /* ---------- Fuentes propias ---------- */
-/* Yeseva One (titulos) y Nata Sans (texto). Las dos SIL Open Font License;
-   licencias en fuentes/OFL-Yeseva-One.txt y fuentes/OFL-Nata-Sans.txt.
+/* Eagle Lake (titulos) y Nata Sans (texto). Las dos SIL Open Font License;
+   licencias en fuentes/OFL-Eagle-Lake.txt y fuentes/OFL-Nata-Sans.txt.
    Recortadas al juego de caracteres que usa el sitio. */
 @font-face {
-    font-family: 'Yeseva One';
-    src: url('fuentes/yeseva-one-400.woff2') format('woff2');
+    font-family: 'Eagle Lake';
+    src: url('fuentes/eagle-lake-400.woff2') format('woff2');
     font-weight: 400;
     font-style: normal;
     font-display: swap;
@@ -78,7 +78,7 @@
     --foco: #003773;
 
     /* Familias: el unico sitio que hay que tocar para cambiar de tipografia */
-    --fuente-titulo: 'Yeseva One', Georgia, 'Times New Roman', serif;
+    --fuente-titulo: 'Eagle Lake', Georgia, 'Times New Roman', serif;
     --fuente-texto: 'Nata Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
     /* Escala tipografica */
@@ -218,7 +218,7 @@ h1,
 h2,
 h3 {
     font-family: var(--fuente-titulo);
-    /* Changa One solo tiene 400: pedir 500 sintetizaria una negrita falsa */
+    /* Eagle Lake solo tiene 400: pedir 500 sintetizaria una negrita falsa */
     font-weight: 400;
     color: var(--tinta);
     letter-spacing: -0.01em;
@@ -226,15 +226,15 @@ h3 {
 }
 
 h1 {
-    line-height: 1.05;
+    line-height: 1.16;
 }
 
 h2 {
-    line-height: 1.1;
+    line-height: 1.2;
 }
 
 h3 {
-    line-height: 1.15;
+    line-height: 1.22;
 }
 
 p {
@@ -653,12 +653,12 @@ body.menu-abierto {
 }
 
 .hero h1 {
-    /* Titular de portada: Yeseva One pide aire y un tamano generoso */
+    /* Titular de portada: Eagle Lake pide aire y un tamano generoso */
     font-size: clamp(2.3rem, 4.9vw, 3.7rem);
     margin-bottom: 1.2rem;
 }
 
-/* Yeseva One no tiene cursiva: el enfasis va solo en el color, sin inclinar
+/* Eagle Lake no tiene cursiva: el enfasis va solo en el color, sin inclinar
    la letra (una cursiva sintetica deformaria esta fuente). */
 .hero h1 em {
     font-style: normal;
@@ -774,12 +774,11 @@ body.menu-abierto {
 }
 
 .seccion-cabecera {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.2rem 2rem;
     margin-bottom: 2.6rem;
-    flex-wrap: wrap;
 }
 
 .seccion-cabecera h1,
@@ -933,7 +932,9 @@ body.menu-abierto {
 
 .obra-card-velo-titulo {
     display: block;
-    font-family: var(--fuente-titulo);
+    /* En el velo el texto es pequeno: se queda en Nata Sans por legibilidad */
+    font-family: var(--fuente-texto);
+    font-weight: 500;
     font-size: var(--text-md);
     line-height: 1.2;
     margin-bottom: 0.15rem;
@@ -1074,8 +1075,11 @@ body.menu-abierto {
 }
 
 .camino-num {
-    font-family: var(--fuente-titulo);
-    font-size: var(--text-2xl);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
     line-height: 1;
     color: var(--linea-fuerte);
     transition: color var(--trans);
@@ -1120,8 +1124,8 @@ body.menu-abierto {
 .sobre-cita {
     font-family: var(--fuente-titulo);
     font-size: clamp(1.9rem, 4.2vw, 3.2rem);
-    line-height: 1.08;
-    letter-spacing: -0.01em;
+    line-height: 1.18;
+    letter-spacing: -0.005em;
     max-width: 16ch;
     margin-bottom: 2.2rem;
 }
@@ -1196,8 +1200,11 @@ body.menu-abierto {
     position: absolute;
     top: 0;
     left: 0;
-    font-family: var(--fuente-titulo);
-    font-size: var(--text-3xl);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
     color: var(--acento-texto);
     opacity: 0.85;
 }
@@ -1886,6 +1893,9 @@ body.menu-abierto {
     .hero-grid {
         grid-template-columns: 1fr;
         gap: 2.5rem;
+    }
+    .seccion-cabecera {
+        grid-template-columns: 1fr;
     }
     .hero-figura {
         justify-self: center;
