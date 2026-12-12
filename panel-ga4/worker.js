@@ -467,22 +467,13 @@ async function buildReport(env, days) {
   ];
 
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
-  const res = await fetch(
-    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':batchRunReports',
-    {
-      method: 'POST',
-      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
-      body: JSON.stringify({ requests })
-    }
-  );
 
-  const body = await res.json();
-  if (!res.ok) {
-    const msg = body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
-    throw new Error('GA4: ' + msg);
+  // GA4 limita batchRunReports a 5 consultas por lote: se divide en tandas.
+  const reports = [];
+  for (let i = 0; i < requests.length; i += 5) {
+    const parte = await runBatch(token, propertyId, requests.slice(i, i + 5));
+    for (let j = 0; j < parte.length; j++) reports.push(parte[j]);
   }
-
-  const reports = body.reports || [];
   const trend = rowsOf(reports[1]).map(function (x) {
     return { date: x.date, users: x.activeUsers, sessions: x.sessions, views: x.screenPageViews };
   });
@@ -513,6 +504,23 @@ async function buildReport(env, days) {
     devices: devices,
     events: events
   };
+}
+
+async function runBatch(token, propertyId, requests) {
+  const res = await fetch(
+    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':batchRunReports',
+    {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify({ requests: requests })
+    }
+  );
+  const body = await res.json();
+  if (!res.ok) {
+    const msg = body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
+    throw new Error('GA4: ' + msg);
+  }
+  return body.reports || [];
 }
 
 function rowsOf(report) {
