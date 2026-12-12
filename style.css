@@ -603,7 +603,7 @@ body.menu-abierto {
 /* ---------- Hero ---------- */
 .hero {
     position: relative;
-    padding: 4.5rem 0 5.5rem;
+    padding: 4rem 0 4rem;
     overflow: hidden;
     isolation: isolate;
 }
@@ -778,7 +778,7 @@ body.menu-abierto {
 
 /* ---------- Secciones ---------- */
 .seccion {
-    padding: 5.2rem 0;
+    padding: 3.8rem 0;
 }
 
 .seccion--alt {
@@ -790,7 +790,7 @@ body.menu-abierto {
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
     align-items: end;
     gap: 1.2rem 2rem;
-    margin-bottom: 2.6rem;
+    margin-bottom: 2rem;
 }
 
 .seccion-cabecera h1,
@@ -1167,7 +1167,7 @@ body.menu-abierto {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1.2rem 2.5rem;
-    margin: 1rem 0 5rem;
+    margin: 1rem 0 3.4rem;
     padding: 0;
     background: none;
     border: 0;
@@ -1286,8 +1286,8 @@ body.menu-abierto {
 
 /* ---------- Banda de contacto ---------- */
 .banda {
-    margin: 1rem 0 4.5rem;
-    padding: 3rem 2rem;
+    margin: 1rem 0 3.4rem;
+    padding: 2.5rem 2rem;
     background: var(--acento-suave);
     border: 1px solid var(--acento-borde);
     border-radius: var(--radio-l);
@@ -1644,7 +1644,7 @@ body.menu-abierto {
     gap: 0.35rem 1.5rem;
     max-width: var(--env);
     margin: 0 auto;
-    padding: 2.6rem 1.5rem 0.4rem;
+    padding: 2rem 1.5rem 0.4rem;
     padding-left: max(1.5rem, env(safe-area-inset-left));
     padding-right: max(1.5rem, env(safe-area-inset-right));
 }
@@ -1665,7 +1665,7 @@ body.menu-abierto {
 }
 
 .pie-legal {
-    margin-top: 2.4rem;
+    margin-top: 1.8rem;
 }
 
 .pie-legal-interior {
@@ -2062,7 +2062,7 @@ body.menu-abierto {
         grid-template-columns: 1fr;
     }
     .hero {
-        padding: 2.5rem 0 3.5rem;
+        padding: 2.2rem 0 2.6rem;
     }
     .obras {
         columns: 2 190px;
@@ -2202,7 +2202,7 @@ body.menu-abierto {
         columns: 1;
     }
     .banda.banda--fila {
-        padding: 1.5rem 0;
+        padding: 1.2rem 0;
     }
     .carrusel {
         --alto-carrusel: 240px;
@@ -2223,11 +2223,11 @@ body.menu-abierto {
         padding: 1rem 1.1rem 1.4rem;
     }
     .seccion {
-        padding: 3.2rem 0;
+        padding: 2.4rem 0;
     }
     .banda {
-        padding: 2.2rem 1.2rem;
-        margin-bottom: 3.2rem;
+        padding: 2rem 1.2rem;
+        margin-bottom: 2.4rem;
     }
     .banda-acciones .btn {
         width: 100%;
