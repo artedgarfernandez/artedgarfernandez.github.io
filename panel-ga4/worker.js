@@ -90,11 +90,15 @@ main{max-width:1180px;margin:0 auto}
 .foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
 .loading{position:fixed;right:1rem;bottom:1rem;background:var(--tinta);color:var(--papel);
   padding:.5rem .9rem;border-radius:var(--radio);font-size:.8rem;z-index:9}
-.loading[hidden],.error[hidden]{display:none}
+.loading[hidden],.error[hidden],.notice[hidden]{display:none}
 .error{margin:1rem auto;max-width:1180px;background:#ffe9e9;color:#8a1f1f;border:1px solid #f3b6b6;
   padding:.8rem 1rem;border-radius:var(--radio);font-size:.85rem}
+.diag{max-width:1180px;margin:0 auto .6rem;font-size:.7rem;color:var(--apagado);text-align:center;line-height:1.5}
+.notice{margin:1rem auto;max-width:1180px;background:#fff7e6;color:#7a4b00;border:1px solid #f0d59b;
+  padding:.8rem 1rem;border-radius:var(--radio);font-size:.82rem;line-height:1.5}
 @media (prefers-color-scheme: dark){
   .error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
+  .notice{background:#2a2114;color:#f0d59b;border-color:#4a3a20}
 }
 </style>
 </head>
@@ -124,6 +128,7 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
+  <p class="diag" id="diag"></p>
   <section class="kpis" id="kpis"></section>
 
   <section class="card">
@@ -159,6 +164,7 @@ main{max-width:1180px;margin:0 auto}
 
 <div class="loading" id="loading" hidden>Cargando…</div>
 <div class="error" id="error" hidden></div>
+<div class="notice" id="notice" hidden></div>
 
 <script>
 (function () {
@@ -337,10 +343,31 @@ main{max-width:1180px;margin:0 auto}
     } else {
       document.getElementById('rangeLabel').textContent = 'Últimos ' + data.days + ' días';
     }
+    var m = data.meta || {};
+    var filas = m.rows || {};
+    var totalFilas = (filas.trend || 0) + (filas.pages || 0) + (filas.sources || 0) +
+      (filas.countries || 0) + (filas.devices || 0) + (filas.events || 0);
+    document.getElementById('diag').textContent =
+      'Propiedad ' + (m.propertyId || '—') +
+      ' · filas GA4 → tendencia ' + (filas.trend || 0) +
+      ' · páginas ' + (filas.pages || 0) +
+      ' · fuentes ' + (filas.sources || 0) +
+      ' · países ' + (filas.countries || 0) +
+      ' · dispositivos ' + (filas.devices || 0) +
+      ' · eventos ' + (filas.events || 0);
+    var aviso = document.getElementById('notice');
+    if (totalFilas === 0) {
+      aviso.hidden = false;
+      aviso.textContent = 'GA4 no devolvió datos históricos para este rango. El tiempo real sí funciona; GA4 puede tardar hasta 48 h en procesar los informes.';
+    } else {
+      aviso.hidden = true;
+    }
     var s = data.summary || {};
     document.getElementById('kpis').innerHTML =
       kpi('Usuarios', fmt(s.activeUsers)) +
+      kpi('Nuevos', fmt(s.newUsers)) +
       kpi('Sesiones', fmt(s.sessions)) +
+      kpi('Con interacción', fmt(s.engagedSessions)) +
       kpi('Páginas vistas', fmt(s.screenPageViews)) +
       kpi('Duración media', dur(s.averageSessionDuration)) +
       kpi('Interacción', pct(s.engagementRate));
@@ -510,7 +537,9 @@ async function buildReport(env, days, start, end) {
       dateRanges: [range],
       metrics: [
         { name: 'activeUsers' },
+        { name: 'newUsers' },
         { name: 'sessions' },
+        { name: 'engagedSessions' },
         { name: 'screenPageViews' },
         { name: 'averageSessionDuration' },
         { name: 'engagementRate' }
@@ -603,6 +632,18 @@ async function buildReport(env, days, start, end) {
     days: days,
     range: range,
     generatedAt: new Date().toISOString(),
+    meta: {
+      propertyId: propertyId,
+      rows: {
+        summary: (byDim.summary && byDim.summary.rows ? byDim.summary.rows.length : 0),
+        trend: trend.length,
+        pages: pages.length,
+        sources: sources.length,
+        countries: countries.length,
+        devices: devices.length,
+        events: events.length
+      }
+    },
     summary: summaryOf(byDim.summary),
     trend: trend,
     pages: pages,
