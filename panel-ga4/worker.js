@@ -37,8 +37,18 @@ const PANEL_HTML = `<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto);
   -webkit-font-smoothing:antialiased;padding:1.2rem;padding-bottom:3rem}
+.bar{position:sticky;top:0;z-index:20;background:var(--papel);border-bottom:1px solid var(--linea)}
+@supports (backdrop-filter: blur(1px)){
+  .bar{background:color-mix(in srgb, var(--papel) 84%, transparent);backdrop-filter:blur(12px)}
+}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-  max-width:1180px;margin:0 auto 1.1rem;padding-bottom:.7rem;border-bottom:1px solid var(--linea)}
+  max-width:1180px;margin:0 auto;padding:.9rem 1.1rem .45rem}
+.section-nav{display:flex;gap:.35rem;overflow-x:auto;max-width:1180px;margin:0 auto;padding:0 1.1rem .6rem;scrollbar-width:none}
+.section-nav::-webkit-scrollbar{display:none}
+.section-nav a{flex:0 0 auto;text-decoration:none;font-size:.72rem;letter-spacing:.04em;color:var(--apagado);padding:.28rem .55rem;border:1px solid transparent;border-radius:var(--radio)}
+.section-nav a:hover{color:var(--tinta);border-color:var(--linea-fuerte)}
+html{scroll-behavior:smooth}
+[id^="sec-"]{scroll-margin-top:112px}
 .eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--apagado);
   font-weight:600;margin-bottom:.25rem}
 h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2.5rem);
@@ -76,9 +86,13 @@ main{max-width:1180px;margin:0 auto}
 .kpi-label{font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado);font-weight:600}
 .kpi-value{font-family:var(--fuente-titulo);font-size:clamp(1.3rem,2.6vw,1.8rem);color:var(--tinta);line-height:1.1}
 .kpi-sub{font-size:.72rem;color:var(--apagado)}
+.kpi-sub.good{color:#177245}
+.kpi-sub.bad{color:#b3261e}
 .kpi-delta{font-size:.64rem;color:var(--apagado);line-height:1.3}
 .card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
-  padding:1rem;margin-bottom:.9rem;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  padding:1rem;margin-bottom:.9rem;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04);
+  transition:border-color .2s ease, box-shadow .2s ease}
+.card:hover{border-color:var(--linea-fuerte);box-shadow:0 8px 22px -16px rgba(0,0,0,.35)}
 .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.7rem}
 .card-head h2{font-family:var(--fuente-titulo);font-weight:400;font-size:1.05rem;color:var(--tinta)}
 .card-head span{font-size:.72rem;color:var(--apagado)}
@@ -88,8 +102,9 @@ main{max-width:1180px;margin:0 auto}
 .chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:var(--apagado);font-size:.85rem;text-align:center;padding:1rem}
 .chart-empty[hidden]{display:none}
-.section-title{font-family:var(--fuente-titulo);font-weight:400;font-size:1.15rem;color:var(--tinta);
+.section-title{display:flex;align-items:center;gap:.5rem;font-family:var(--fuente-titulo);font-weight:400;font-size:1.15rem;color:var(--tinta);
   max-width:1180px;margin:1.3rem auto .6rem;padding:0 .1rem}
+.section-title::before{content:'';display:inline-block;width:1.4rem;height:2px;background:var(--acento);border-radius:2px}
 .section-title:first-of-type{margin-top:.4rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
 .grid .card{margin-bottom:0}
@@ -119,10 +134,13 @@ main{max-width:1180px;margin:0 auto}
 @media (prefers-color-scheme: dark){
   .error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
   .notice{background:#2a2114;color:#f0d59b;border-color:#4a3a20}
+  .kpi-sub.good{color:#6fcf97}
+  .kpi-sub.bad{color:#ff8a80}
 }
 </style>
 </head>
 <body>
+<div class="bar">
 <header class="top">
   <div>
     <p class="eyebrow">Edgar Fernández · Portafolio</p>
@@ -142,9 +160,18 @@ main{max-width:1180px;margin:0 auto}
     <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">GA4 ↗</a>
   </div>
 </header>
+<nav class="section-nav" aria-label="Secciones del panel">
+  <a href="#sec-resumen">Resumen</a>
+  <a href="#sec-audiencia">Audiencia</a>
+  <a href="#sec-tecnologia">Tecnología</a>
+  <a href="#sec-adquisicion">Adquisición</a>
+  <a href="#sec-contenido">Contenido</a>
+  <a href="#sec-actividad">Actividad</a>
+</nav>
+</div>
 
 <main>
-  <section class="realtime">
+  <section class="realtime" id="sec-resumen">
     <div class="rt-users"><span id="rtUsers">0</span><small>usuarios ahora</small></div>
     <div class="rt-panel">
       <div class="rt-head"><h2>Ahora mismo</h2><span id="realtimeLabel">—</span></div>
@@ -164,7 +191,7 @@ main{max-width:1180px;margin:0 auto}
     <div class="canvas-wrap"><canvas id="trend"></canvas><p class="chart-empty" id="trendEmpty" hidden>Sin datos en este periodo.</p></div>
   </section>
 
-  <h2 class="section-title">Audiencia</h2>
+  <h2 class="section-title" id="sec-audiencia">Audiencia</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Países</h2></div>
@@ -196,7 +223,7 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
-  <h2 class="section-title">Tecnología</h2>
+  <h2 class="section-title" id="sec-tecnologia">Tecnología</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Dispositivos</h2></div>
@@ -224,7 +251,7 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
-  <h2 class="section-title">Adquisición</h2>
+  <h2 class="section-title" id="sec-adquisicion">Adquisición</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Canales</h2></div>
@@ -245,7 +272,7 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
-  <h2 class="section-title">Contenido</h2>
+  <h2 class="section-title" id="sec-contenido">Contenido</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Páginas más vistas</h2></div>
@@ -261,7 +288,7 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
-  <h2 class="section-title">Actividad</h2>
+  <h2 class="section-title" id="sec-actividad">Actividad</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Eventos</h2></div>
@@ -283,11 +310,11 @@ main{max-width:1180px;margin:0 auto}
     </div>
     <div class="card">
       <div class="card-head"><h2>Horas del día</h2></div>
-      <div class="list" id="hours"></div>
+      <div class="canvas-wrap small"><canvas id="hours"></canvas></div>
     </div>
     <div class="card">
       <div class="card-head"><h2>Días de la semana</h2></div>
-      <div class="list" id="weekdays"></div>
+      <div class="canvas-wrap small"><canvas id="weekdays"></canvas></div>
     </div>
     <div class="card">
       <div class="card-head"><h2>Meses</h2></div>
@@ -316,7 +343,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v15';
+  var PANEL_VERSION = 'v16';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -344,11 +371,16 @@ main{max-width:1180px;margin:0 auto}
   function fmt(n) { return nf.format(Math.round(n || 0)); }
   function dec2(n) { return nf.format(Math.round((n || 0) * 100) / 100); }
   function pct(x) { return (Math.round((x || 0) * 1000) / 10) + '%'; }
-  function delta(actual, prev) {
-    if (prev === undefined || prev === null || !isFinite(prev) || prev === 0) return '';
+  function deltaInfo(actual, prev, invert) {
+    if (prev === undefined || prev === null || !isFinite(prev) || prev === 0) return { text: '', cls: '' };
     var d = ((actual - prev) / prev) * 100;
-    if (!isFinite(d)) return '';
-    return (d >= 0 ? '▲ ' : '▼ ') + Math.abs(Math.round(d)) + '% vs. anterior';
+    if (!isFinite(d)) return { text: '', cls: '' };
+    var up = d >= 0;
+    var good = invert ? !up : up;
+    return {
+      text: (up ? '▲ ' : '▼ ') + Math.abs(Math.round(d)) + '% vs. anterior',
+      cls: good ? 'good' : 'bad'
+    };
   }
   function dur(sec) {
     sec = Math.round(sec || 0);
@@ -405,7 +437,7 @@ main{max-width:1180px;margin:0 auto}
   };
 
   function agregarDescripciones() {
-    Array.prototype.forEach.call(document.querySelectorAll('.list[id]'), function (list) {
+    Array.prototype.forEach.call(document.querySelectorAll('.list[id], canvas[id]'), function (list) {
       var texto = DESCRIPCIONES[list.id];
       if (!texto) return;
       var card = list.closest ? list.closest('.card') : null;
@@ -420,10 +452,10 @@ main{max-width:1180px;margin:0 auto}
     });
   }
 
-  function kpi(label, value, sub) {
+  function kpi(label, value, sub, subClass) {
     return '<div class="kpi"><span class="kpi-label">' + esc(label) + '</span>' +
       '<span class="kpi-value">' + esc(value) + '</span>' +
-      (sub ? '<span class="kpi-sub">' + esc(sub) + '</span>' : '') + '</div>';
+      (sub ? '<span class="kpi-sub ' + (subClass || '') + '">' + esc(sub) + '</span>' : '') + '</div>';
   }
 
   function renderList(elId, items, labelKey, valueKey, formatter, emptyMsg) {
@@ -554,6 +586,40 @@ main{max-width:1180px;margin:0 auto}
     });
   }
 
+  var barCharts = {};
+
+  function renderBars(canvasId, items, labelKey, valueKey) {
+    var canvas = document.getElementById(canvasId);
+    if (!canvas || typeof Chart === 'undefined') return;
+    items = (items || []).filter(function (x) {
+      return x[labelKey] && x[labelKey] !== '(not set)' && x[labelKey] !== '(other)';
+    });
+    if (barCharts[canvasId]) { barCharts[canvasId].destroy(); barCharts[canvasId] = null; }
+    if (!items.length) { canvas.style.display = 'none'; return; }
+    canvas.style.display = '';
+    barCharts[canvasId] = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: items.map(function (x) { return x[labelKey]; }),
+        datasets: [{
+          data: items.map(function (x) { return x[valueKey]; }),
+          backgroundColor: '#004d91',
+          borderRadius: 3,
+          maxBarThickness: 18
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0, autoSkip: true } },
+          y: { beginAtZero: true, grid: { color: 'rgba(128,128,128,.14)' }, ticks: { precision: 0, font: { size: 9 } } }
+        }
+      }
+    });
+  }
+
   function render(data) {
     if (data.range && data.range.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.range.startDate)) {
       var fin = data.range.endDate === 'today' ? todayISO() : data.range.endDate;
@@ -583,8 +649,9 @@ main{max-width:1180px;margin:0 auto}
     }
     var s = data.summary || {};
     var p = data.previous || {};
-    var k = function (label, key, fmtFn) {
-      return kpi(label, fmtFn(s[key]), delta(s[key], p[key]));
+    var k = function (label, key, fmtFn, invert) {
+      var d = deltaInfo(s[key], p[key], invert);
+      return kpi(label, fmtFn(s[key]), d.text, d.cls);
     };
     document.getElementById('kpis').innerHTML =
       k('Usuarios', 'activeUsers', fmt) +
@@ -596,7 +663,7 @@ main{max-width:1180px;margin:0 auto}
       k('Duración media', 'averageSessionDuration', dur) +
       k('Interacción', 'engagementRate', pct) +
       k('Eventos clave', 'keyEvents', fmt) +
-      k('Rebote', 'bounceRate', pct);
+      k('Rebote', 'bounceRate', pct, true);
 
     renderTrend(data.trend || []);
     renderList('pages', data.pages, 'path', 'views');
@@ -618,8 +685,8 @@ main{max-width:1180px;margin:0 auto}
     renderList('channels', data.channels, 'name', 'sessions');
     renderList('campaigns', data.campaigns, 'name', 'sessions');
     renderList('landing', data.landing, 'path', 'sessions');
-    renderList('hours', data.hours, 'hour', 'users');
-    renderList('weekdays', data.weekdays, 'name', 'users');
+    renderBars('hours', data.hours, 'hour', 'users');
+    renderBars('weekdays', data.weekdays, 'name', 'users');
     renderList('months', data.months, 'name', 'users');
     renderList('outbound', data.outbound, 'name', 'count');
     renderList('downloads', data.downloads, 'name', 'count');
@@ -1273,7 +1340,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v15' };
+  const salida = { propertyId: propertyId, version: 'v16' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
