@@ -96,6 +96,7 @@ main{max-width:1180px;margin:0 auto}
       <button type="button" data-days="7">7 días</button>
       <button type="button" data-days="28" class="on">28 días</button>
       <button type="button" data-days="90">90 días</button>
+      <button type="button" data-start="2026-04-01">Todo</button>
     </div>
     <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
   </div>
@@ -140,10 +141,23 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var state = { days: 28 };
+  var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
   var nf = new Intl.NumberFormat('es-VE');
+
+  function todayISO() {
+    var d = new Date();
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+
+  function fechaCorta(iso) {
+    var p = String(iso).split('-');
+    if (p.length !== 3) return iso;
+    var meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    var m = parseInt(p[1], 10) - 1;
+    return parseInt(p[2], 10) + ' ' + (meses[m] || p[1]) + ' ' + p[0];
+  }
 
   function fmt(n) { return nf.format(Math.round(n || 0)); }
   function pct(x) { return (Math.round((x || 0) * 1000) / 10) + '%'; }
@@ -295,7 +309,13 @@ main{max-width:1180px;margin:0 auto}
   }
 
   function render(data) {
-    document.getElementById('rangeLabel').textContent = 'Últimos ' + data.days + ' días';
+    if (data.range && data.range.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.range.startDate)) {
+      var fin = data.range.endDate === 'today' ? todayISO() : data.range.endDate;
+      document.getElementById('rangeLabel').textContent =
+        'Del ' + fechaCorta(data.range.startDate) + ' al ' + fechaCorta(fin);
+    } else {
+      document.getElementById('rangeLabel').textContent = 'Últimos ' + data.days + ' días';
+    }
     var s = data.summary || {};
     document.getElementById('kpis').innerHTML =
       kpi('Usuarios', fmt(s.activeUsers)) +
@@ -319,7 +339,10 @@ main{max-width:1180px;margin:0 auto}
   function load() {
     setLoading(true);
     hideError();
-    fetch('/api/data?days=' + state.days, { cache: 'no-store' })
+    var consulta = state.start
+      ? 'start=' + encodeURIComponent(state.start) + '&end=' + encodeURIComponent(state.end || todayISO())
+      : 'days=' + state.days;
+    fetch('/api/data?' + consulta, { cache: 'no-store' })
       .then(function (res) {
         return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
       })
@@ -338,7 +361,16 @@ main{max-width:1180px;margin:0 auto}
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(rangeButtons, function (x) { x.classList.remove('on'); });
       b.classList.add('on');
-      state.days = parseInt(b.getAttribute('data-days'), 10) || 28;
+      var desde = b.getAttribute('data-start');
+      if (desde) {
+        state.start = desde;
+        state.end = todayISO();
+        state.days = 0;
+      } else {
+        state.start = null;
+        state.end = null;
+        state.days = parseInt(b.getAttribute('data-days'), 10) || 28;
+      }
       load();
     });
   });
@@ -368,8 +400,10 @@ export default {
 
     if (url.pathname === '/api/data') {
       const days = clamp(parseInt(url.searchParams.get('days') || '28', 10), 1, 365);
+      const start = url.searchParams.get('start');
+      const end = url.searchParams.get('end');
       try {
-        const data = await buildReport(env, days);
+        const data = await buildReport(env, days, start, end);
         return json(data);
       } catch (e) {
         return json({ error: e.message }, 500);
@@ -404,9 +438,12 @@ function clamp(n, min, max) {
   return Math.min(max, Math.max(min, n));
 }
 
-async function buildReport(env, days) {
+async function buildReport(env, days, start, end) {
   const token = await accessToken(env);
-  const range = { startDate: days + 'daysAgo', endDate: 'today' };
+  const fechaValida = function (f) { return typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f); };
+  const range = fechaValida(start)
+    ? { startDate: start, endDate: fechaValida(end) ? end : 'today' }
+    : { startDate: days + 'daysAgo', endDate: 'today' };
 
   const requests = [
     {
@@ -504,6 +541,7 @@ async function buildReport(env, days) {
 
   return {
     days: days,
+    range: range,
     generatedAt: new Date().toISOString(),
     summary: summaryOf(byDim.summary),
     trend: trend,
