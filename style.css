@@ -108,7 +108,7 @@
     height: 2.3rem;
     padding: 0;
     border: 1px solid var(--linea-fuerte);
-    border-radius: 50%;
+    border-radius: 0;
     background: transparent;
     color: var(--tinta);
     cursor: pointer;
@@ -253,7 +253,7 @@ summary {
     background: var(--tinta);
     color: var(--texto-inverso);
     padding: 0.65rem 1rem;
-    border-radius: 8px;
+    border-radius: 0;
     text-decoration: none;
     font-size: var(--text-md);
     transition: top var(--trans);
@@ -282,7 +282,7 @@ summary {
     justify-content: center;
     gap: 0.5rem;
     padding: 0.8rem 1.5rem;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid transparent;
     font-size: var(--text-lg);
     font-weight: 500;
@@ -631,13 +631,16 @@ body.menu-abierto {
     margin-bottom: 1rem;
 }
 
-/* Nombre a dos filas, junto a la foto */
+/* Nombre en una sola fila, junto a la foto */
 .hero-nombre {
     display: flex;
-    flex-direction: column;
-    font-size: clamp(2.8rem, 6.2vw, 4.8rem);
-    line-height: 0.95;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0.22em;
+    font-size: clamp(2.3rem, 5.4vw, 4.2rem);
+    line-height: 1.05;
     letter-spacing: -0.02em;
+    white-space: nowrap;
     margin-bottom: 0;
 }
 
@@ -710,7 +713,7 @@ body.menu-abierto {
     color: var(--linea-fuerte);
 }
 
-/* Retrato circular, alineado a la izquierda y algo mas pequeno */
+/* Retrato rectangular, alineado a la izquierda */
 .hero-figura {
     margin: 0;
     justify-self: start;
@@ -718,32 +721,20 @@ body.menu-abierto {
     max-width: 320px;
 }
 
+/* Retrato rectangular, sin animacion y con bordes afilados */
 .hero-retrato {
     position: relative;
     width: 100%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    animation: flotar 9s ease-in-out infinite;
+    aspect-ratio: 4 / 5;
+    border-radius: 0;
 }
 
-/* Halo de color detras del circulo */
-.hero-retrato::before {
-    content: '';
-    position: absolute;
-    inset: -8%;
-    border-radius: 50%;
-    background: radial-gradient(circle,
-        color-mix(in srgb, var(--acento) 16%, transparent), transparent 68%);
-    filter: blur(10px);
-    z-index: 0;
-}
-
-/* Anillo fino sobre el borde del circulo */
+/* Anillo fino sobre el borde del rectangulo */
 .hero-retrato::after {
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid var(--linea-fuerte);
     z-index: 2;
     pointer-events: none;
@@ -754,19 +745,10 @@ body.menu-abierto {
     z-index: 1;
     width: 100%;
     height: 100%;
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
     object-position: 50% 32%;
-    border-radius: 50%;
-}
-
-.hero-figura:hover .hero-retrato {
-    animation-play-state: paused;
-}
-
-@keyframes flotar {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    border-radius: 0;
 }
 
 .hero-pie {
@@ -1694,7 +1676,7 @@ body.menu-abierto {
     width: 2.5rem;
     height: 2.5rem;
     border: 1px solid var(--linea-fuerte);
-    border-radius: 50%;
+    border-radius: 0;
     color: var(--tinta) !important;
     text-decoration: none;
     transition: background-color var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
@@ -1763,7 +1745,7 @@ body.menu-abierto {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
     color: var(--texto-inverso);
@@ -1855,7 +1837,7 @@ body.menu-abierto {
     width: 2.75rem;
     height: 2.75rem;
     padding: 0;
-    border-radius: 50%;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: rgba(255, 255, 255, 0.10);
     color: var(--texto-inverso);
@@ -1919,7 +1901,7 @@ body.menu-abierto {
     height: 3.1rem;
     padding: 0;
     overflow: hidden;
-    border-radius: 6px;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.28);
     background: none;
     cursor: pointer;
@@ -1972,7 +1954,7 @@ body.menu-abierto {
     gap: 0.4rem;
     margin-top: 0.7rem;
     padding: 0.55rem 1.05rem;
-    border-radius: 999px;
+    border-radius: 0;
     border: 1px solid rgba(255, 255, 255, 0.35);
     color: #fff;
     font-size: var(--text-md);
@@ -2049,8 +2031,8 @@ body.menu-abierto {
         margin-bottom: 0.45rem;
     }
     .hero-nombre {
-        font-size: clamp(1.6rem, 6.5vw, 2.6rem);
-        line-height: 1.02;
+        font-size: clamp(1.25rem, 5.8vw, 2.4rem);
+        line-height: 1.05;
         margin-bottom: 0;
     }
     /* En movil el aire lo da el row-gap del grid, no los margenes */
