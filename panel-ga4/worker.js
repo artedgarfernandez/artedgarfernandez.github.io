@@ -147,7 +147,7 @@ main{max-width:1180px;margin:0 auto}
 @media (max-width:720px){
   .bar{position:static}
   .top{padding:.6rem .8rem .3rem;gap:.5rem}
-  .eyebrow{display:none}
+  .eyebrow{display:block;font-size:.56rem;letter-spacing:.12em;margin-bottom:.1rem}
   h1{font-size:1.4rem}
   .controls{flex-wrap:nowrap;width:100%;gap:.35rem}
   .ranges{flex:1 1 auto;min-width:0}
@@ -367,7 +367,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v19';
+  var PANEL_VERSION = 'v20';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -1583,7 +1583,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v19' };
+  const salida = { propertyId: propertyId, version: 'v20' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
