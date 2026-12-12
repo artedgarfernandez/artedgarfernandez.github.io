@@ -513,6 +513,14 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/diag') {
+      try {
+        return json(await buildDiag(env));
+      } catch (e) {
+        return json({ error: e.message }, 500);
+      }
+    }
+
     return new Response('No encontrado', { status: 404 });
   }
 };
@@ -729,6 +737,58 @@ async function buildRealtime(env) {
       return { name: x.country, activeUsers: x.activeUsers };
     })
   };
+}
+
+async function buildDiag(env) {
+  const token = await accessToken(env);
+  const propertyId = env.GA4_PROPERTY_ID || '531795568';
+  const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
+  const salida = { propertyId: propertyId };
+
+  try {
+    const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
+    const j = await r.json();
+    salida.property = r.ok
+      ? { displayName: j.displayName, timeZone: j.timeZone, createTime: j.createTime }
+      : { error: j.error && j.error.message };
+  } catch (e) {
+    salida.property = { error: e.message };
+  }
+
+  try {
+    const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId + '/dataStreams', { headers: headers });
+    const j = await r.json();
+    salida.streams = r.ok
+      ? (j.dataStreams || []).map(function (s) {
+          return {
+            name: s.displayName,
+            type: s.type,
+            measurementId: s.webStreamData && s.webStreamData.measurementId
+          };
+        })
+      : { error: j.error && j.error.message };
+  } catch (e) {
+    salida.streams = { error: e.message };
+  }
+
+  try {
+    const r = await fetch('https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':runReport', {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify({
+        dateRanges: [{ startDate: '28daysAgo', endDate: 'today' }],
+        metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }]
+      })
+    });
+    const j = await r.json();
+    salida.historical28d = r.ok
+      ? { rowCount: j.rowCount, totals: j.totals, rows: j.rows }
+      : { error: j.error && j.error.message };
+  } catch (e) {
+    salida.historical28d = { error: e.message };
+  }
+
+  return salida;
 }
 
 async function realtimeReport(token, propertyId, request) {
