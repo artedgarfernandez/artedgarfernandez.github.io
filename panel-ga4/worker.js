@@ -43,13 +43,16 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
   font-weight:600;margin-bottom:.25rem}
 h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2.5rem);
   color:var(--tinta);line-height:1.1}
-.controls{display:flex;align-items:center;gap:.5rem}
+.controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
 .ranges{display:flex;border:1px solid var(--linea-fuerte);border-radius:var(--radio);overflow:hidden}
 .ranges button{border:0;background:transparent;color:var(--apagado);padding:.45rem .8rem;
   font-family:inherit;font-size:.78rem;cursor:pointer}
 .ranges button.on{background:var(--acento);color:#fff}
 .refresh{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);
   width:2.4rem;height:2.4rem;border-radius:var(--radio);cursor:pointer;font-size:1.05rem}
+.ga-link{display:inline-flex;align-items:center;padding:.5rem .8rem;border:1px solid var(--linea-fuerte);
+  border-radius:var(--radio);color:var(--tinta);text-decoration:none;font-size:.78rem;white-space:nowrap}
+.ga-link:hover{background:var(--acento);border-color:var(--acento);color:#fff}
 main{max-width:1180px;margin:0 auto}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-bottom:.9rem}
 .realtime{display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(0,2fr);gap:1.1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem 1.1rem;margin-bottom:.9rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -80,6 +83,9 @@ main{max-width:1180px;margin:0 auto}
 .chart-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:var(--apagado);font-size:.85rem;text-align:center;padding:1rem}
 .chart-empty[hidden]{display:none}
+.section-title{font-family:var(--fuente-titulo);font-weight:400;font-size:1.15rem;color:var(--tinta);
+  max-width:1180px;margin:1.3rem auto .6rem;padding:0 .1rem}
+.section-title:first-of-type{margin-top:.4rem}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
 .grid .card{margin-bottom:0}
 .list{display:flex;flex-direction:column;min-height:40px}
@@ -121,6 +127,7 @@ main{max-width:1180px;margin:0 auto}
       <button type="button" data-start="2026-04-01">Todo</button>
     </div>
     <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
+    <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">GA4 ↗</a>
   </div>
 </header>
 
@@ -144,26 +151,99 @@ main{max-width:1180px;margin:0 auto}
     <div class="canvas-wrap"><canvas id="trend"></canvas><p class="chart-empty" id="trendEmpty" hidden>Sin datos en este periodo.</p></div>
   </section>
 
+  <h2 class="section-title">Audiencia</h2>
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Países</h2></div>
+      <div class="list" id="countries"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Ciudades</h2></div>
+      <div class="list" id="cities"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Regiones</h2></div>
+      <div class="list" id="regions"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Idiomas</h2></div>
+      <div class="list" id="languages"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Nuevos vs recurrentes</h2></div>
+      <div class="list" id="returning"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Edad</h2></div>
+      <div class="list" id="ages"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Género</h2></div>
+      <div class="list" id="genders"></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Tecnología</h2>
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Dispositivos</h2></div>
+      <div class="canvas-wrap small"><canvas id="devices"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Modelos de dispositivo</h2></div>
+      <div class="list" id="models"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Sistemas operativos</h2></div>
+      <div class="list" id="systems"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Navegadores</h2></div>
+      <div class="list" id="browsers"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Resolución de pantalla</h2></div>
+      <div class="list" id="resolutions"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Plataforma</h2></div>
+      <div class="list" id="platforms"></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Adquisición</h2>
+  <section class="grid">
+    <div class="card">
+      <div class="card-head"><h2>Canales</h2></div>
+      <div class="list" id="channels"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Fuentes de tráfico</h2></div>
+      <div class="list" id="sources"></div>
+    </div>
+  </section>
+
+  <h2 class="section-title">Contenido</h2>
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Páginas más vistas</h2></div>
       <div class="list" id="pages"></div>
     </div>
     <div class="card">
-      <div class="card-head"><h2>Fuentes de tráfico</h2></div>
-      <div class="list" id="sources"></div>
+      <div class="card-head"><h2>Páginas de entrada</h2></div>
+      <div class="list" id="landing"></div>
     </div>
-    <div class="card">
-      <div class="card-head"><h2>Países</h2></div>
-      <div class="list" id="countries"></div>
-    </div>
-    <div class="card">
-      <div class="card-head"><h2>Dispositivos</h2></div>
-      <div class="canvas-wrap small"><canvas id="devices"></canvas></div>
-    </div>
+  </section>
+
+  <h2 class="section-title">Actividad</h2>
+  <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Eventos</h2></div>
       <div class="list" id="events"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Horas del día</h2></div>
+      <div class="list" id="hours"></div>
     </div>
   </section>
 
@@ -176,7 +256,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v10';
+  var PANEL_VERSION = 'v11';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -233,7 +313,11 @@ main{max-width:1180px;margin:0 auto}
     var el = document.getElementById(elId);
     if (!el) return;
     el.innerHTML = '';
-    if (!items || !items.length) {
+    items = (items || []).filter(function (x) {
+      var v = x[labelKey];
+      return v && v !== '(not set)' && v !== '(other)' && v !== 'unknown';
+    });
+    if (!items.length) {
       el.innerHTML = '<p class="empty">Sin datos para este periodo.</p>';
       return;
     }
@@ -385,9 +469,11 @@ main{max-width:1180px;margin:0 auto}
       kpi('Usuarios', fmt(s.activeUsers)) +
       kpi('Nuevos', fmt(s.newUsers)) +
       kpi('Sesiones', fmt(s.sessions)) +
+      kpi('Con interacción', fmt(s.engagedSessions)) +
       kpi('Páginas vistas', fmt(s.screenPageViews)) +
       kpi('Duración media', dur(s.averageSessionDuration)) +
-      kpi('Interacción', pct(s.engagementRate));
+      kpi('Interacción', pct(s.engagementRate)) +
+      kpi('Rebote', pct(s.bounceRate));
 
     renderTrend(data.trend || []);
     renderList('pages', data.pages, 'path', 'views');
@@ -395,6 +481,20 @@ main{max-width:1180px;margin:0 auto}
     renderList('countries', data.countries, 'country', 'users');
     renderDevices(data.devices || []);
     renderList('events', data.events, 'name', 'count');
+    renderList('cities', data.cities, 'city', 'users');
+    renderList('regions', data.regions, 'region', 'users');
+    renderList('languages', data.languages, 'name', 'users');
+    renderList('returning', data.returning, 'name', 'users');
+    renderList('ages', data.ages, 'name', 'users');
+    renderList('genders', data.genders, 'name', 'users');
+    renderList('models', data.models, 'name', 'users');
+    renderList('systems', data.systems, 'name', 'users');
+    renderList('browsers', data.browsers, 'name', 'users');
+    renderList('resolutions', data.resolutions, 'name', 'users');
+    renderList('platforms', data.platforms, 'name', 'users');
+    renderList('channels', data.channels, 'name', 'sessions');
+    renderList('landing', data.landing, 'path', 'sessions');
+    renderList('hours', data.hours, 'hour', 'users');
 
     document.getElementById('foot').textContent =
       'Datos de Google Analytics 4 · panel ' + PANEL_VERSION + ' · actualizado ' +
@@ -557,9 +657,12 @@ async function buildReport(env, days, start, end) {
     ? { startDate: start, endDate: fechaValida(end) ? end : 'today' }
     : { startDate: days + 'daysAgo', endDate: 'today' };
 
+  const req = function (extra) {
+    return Object.assign({ dateRanges: [range] }, extra);
+  };
+
   const requests = [
-    {
-      dateRanges: [range],
+    req({
       metrics: [
         { name: 'activeUsers' },
         { name: 'newUsers' },
@@ -567,11 +670,11 @@ async function buildReport(env, days, start, end) {
         { name: 'engagedSessions' },
         { name: 'screenPageViews' },
         { name: 'averageSessionDuration' },
-        { name: 'engagementRate' }
+        { name: 'engagementRate' },
+        { name: 'bounceRate' }
       ]
-    },
-    {
-      dateRanges: [range],
+    }),
+    req({
       dimensions: [{ name: 'date' }],
       metrics: [
         { name: 'activeUsers' },
@@ -580,77 +683,211 @@ async function buildReport(env, days, start, end) {
       ],
       orderBys: [{ dimension: { dimensionName: 'date' } }],
       limit: 400
-    },
-    {
-      dateRanges: [range],
+    }),
+    req({
       dimensions: [{ name: 'pagePath' }],
       metrics: [{ name: 'screenPageViews' }, { name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'screenPageViews' }, desc: true }],
-      limit: 10
-    },
-    {
-      dateRanges: [range],
+      limit: 12
+    }),
+    req({
       dimensions: [{ name: 'sessionSourceMedium' }],
-      metrics: [{ name: 'sessions' }],
+      metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
-      limit: 10
-    },
-    {
-      dateRanges: [range],
+      limit: 12
+    }),
+    req({
       dimensions: [{ name: 'country' }],
-      metrics: [{ name: 'activeUsers' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
       orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
-      limit: 8
-    },
-    {
-      dateRanges: [range],
+      limit: 10
+    }),
+    req({
       dimensions: [{ name: 'deviceCategory' }],
       metrics: [{ name: 'activeUsers' }],
       orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
       limit: 5
-    },
-    {
-      dateRanges: [range],
+    }),
+    req({
       dimensions: [{ name: 'eventName' }],
       metrics: [{ name: 'eventCount' }],
       orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-      limit: 15
-    }
+      limit: 20
+    }),
+    req({
+      dimensions: [{ name: 'city' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'region' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'operatingSystem' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'browser' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'mobileDeviceModel' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'language' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'screenResolution' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'platform' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 6
+    }),
+    req({
+      dimensions: [{ name: 'newVsReturning' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 3
+    }),
+    req({
+      dimensions: [{ name: 'sessionDefaultChannelGroup' }],
+      metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'hour' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }],
+      orderBys: [{ dimension: { dimensionName: 'hour' } }],
+      limit: 24
+    }),
+    req({
+      dimensions: [{ name: 'landingPage' }],
+      metrics: [{ name: 'sessions' }, { name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'sessions' }, desc: true }],
+      limit: 10
+    }),
+    req({
+      dimensions: [{ name: 'userAgeBracket' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 8
+    }),
+    req({
+      dimensions: [{ name: 'userGender' }],
+      metrics: [{ name: 'activeUsers' }],
+      orderBys: [{ metric: { metricName: 'activeUsers' }, desc: true }],
+      limit: 5
+    })
+  ];
+
+  const claves = [
+    'resumen', 'tendencia', 'paginas', 'fuentes', 'paises',
+    'dispositivos', 'eventos', 'ciudades', 'regiones', 'sistemas',
+    'navegadores', 'modelos', 'idiomas', 'resolucion', 'plataforma',
+    'nuevos', 'canales', 'horas', 'landing', 'edad', 'genero'
   ];
 
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
-
-  // GA4 limita batchRunReports a 5 consultas por lote: se divide en tandas.
   const reports = [];
   for (let i = 0; i < requests.length; i += 5) {
     const parte = await runBatch(token, propertyId, requests.slice(i, i + 5));
     for (let j = 0; j < parte.length; j++) reports.push(parte[j]);
   }
-  // Identifica cada informe por su dimension principal (no depende del orden)
-  const byDim = {};
-  reports.forEach(function (r) {
-    const dims = (r && r.dimensionHeaders || []).map(function (h) { return h.name; });
-    const key = dims.length ? dims[0] : 'summary';
-    byDim[key] = r;
+
+  const byKey = {};
+  reports.forEach(function (r, i) {
+    if (claves[i]) byKey[claves[i]] = r;
   });
 
-  const trend = rowsOf(byDim.date).map(function (x) {
+  const filas = function (clave) { return rowsOf(byKey[clave]); };
+
+  const trend = filas('tendencia').map(function (x) {
     return { date: x.date, users: x.activeUsers, sessions: x.sessions, views: x.screenPageViews };
   });
-  const pages = rowsOf(byDim.pagePath).map(function (x) {
+  const pages = filas('paginas').map(function (x) {
     return { path: x.pagePath, views: x.screenPageViews, users: x.activeUsers };
   });
-  const sources = rowsOf(byDim.sessionSourceMedium).map(function (x) {
-    return { source: x.sessionSourceMedium, sessions: x.sessions };
+  const sources = filas('fuentes').map(function (x) {
+    return { source: x.sessionSourceMedium, sessions: x.sessions, users: x.activeUsers };
   });
-  const countries = rowsOf(byDim.country).map(function (x) {
-    return { country: x.country, users: x.activeUsers };
+  const countries = filas('paises').map(function (x) {
+    return { country: x.country, users: x.activeUsers, sessions: x.sessions };
   });
-  const devices = rowsOf(byDim.deviceCategory).map(function (x) {
+  const devices = filas('dispositivos').map(function (x) {
     return { device: x.deviceCategory, users: x.activeUsers };
   });
-  const events = rowsOf(byDim.eventName).map(function (x) {
+  const events = filas('eventos').map(function (x) {
     return { name: x.eventName, count: x.eventCount };
+  });
+  const cities = filas('ciudades').map(function (x) {
+    return { city: x.city, users: x.activeUsers, sessions: x.sessions };
+  });
+  const regions = filas('regiones').map(function (x) {
+    return { region: x.region, users: x.activeUsers };
+  });
+  const systems = filas('sistemas').map(function (x) {
+    return { name: x.operatingSystem, users: x.activeUsers };
+  });
+  const browsers = filas('navegadores').map(function (x) {
+    return { name: x.browser, users: x.activeUsers };
+  });
+  const models = filas('modelos').map(function (x) {
+    return { name: x.mobileDeviceModel, users: x.activeUsers };
+  });
+  const languages = filas('idiomas').map(function (x) {
+    return { name: x.language, users: x.activeUsers };
+  });
+  const resolutions = filas('resolucion').map(function (x) {
+    return { name: x.screenResolution, users: x.activeUsers };
+  });
+  const platforms = filas('plataforma').map(function (x) {
+    return { name: x.platform, users: x.activeUsers };
+  });
+  const returning = filas('nuevos').map(function (x) {
+    return {
+      name: x.newVsReturning === 'new' ? 'Nuevos' : x.newVsReturning === 'returning' ? 'Recurrentes' : x.newVsReturning,
+      users: x.activeUsers,
+      sessions: x.sessions
+    };
+  });
+  const channels = filas('canales').map(function (x) {
+    return { name: x.sessionDefaultChannelGroup, sessions: x.sessions, users: x.activeUsers };
+  });
+  const hours = filas('horas').map(function (x) {
+    const h = String(x.hour || '0');
+    return { hour: (h.length === 1 ? '0' + h : h) + ':00', users: x.activeUsers, sessions: x.sessions };
+  });
+  const landing = filas('landing').map(function (x) {
+    return { path: x.landingPage, sessions: x.sessions, users: x.activeUsers };
+  });
+  const ages = filas('edad').map(function (x) {
+    return { name: x.userAgeBracket, users: x.activeUsers };
+  });
+  const genders = filas('genero').map(function (x) {
+    return {
+      name: x.userGender === 'male' ? 'Hombres' : x.userGender === 'female' ? 'Mujeres' : x.userGender,
+      users: x.activeUsers
+    };
   });
 
   return {
@@ -660,7 +897,7 @@ async function buildReport(env, days, start, end) {
     meta: {
       propertyId: propertyId,
       rows: {
-        summary: (byDim.summary && byDim.summary.rows ? byDim.summary.rows.length : 0),
+        summary: (byKey.resumen && byKey.resumen.rows ? byKey.resumen.rows.length : 0),
         trend: trend.length,
         pages: pages.length,
         sources: sources.length,
@@ -669,13 +906,27 @@ async function buildReport(env, days, start, end) {
         events: events.length
       }
     },
-    summary: summaryOf(byDim.summary),
+    summary: summaryOf(byKey.resumen),
     trend: trend,
     pages: pages,
     sources: sources,
     countries: countries,
     devices: devices,
-    events: events
+    events: events,
+    cities: cities,
+    regions: regions,
+    systems: systems,
+    browsers: browsers,
+    models: models,
+    languages: languages,
+    resolutions: resolutions,
+    platforms: platforms,
+    returning: returning,
+    channels: channels,
+    hours: hours,
+    landing: landing,
+    ages: ages,
+    genders: genders
   };
 }
 
@@ -744,7 +995,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v10' };
+  const salida = { propertyId: propertyId, version: 'v11' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
