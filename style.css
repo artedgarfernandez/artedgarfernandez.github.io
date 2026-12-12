@@ -665,6 +665,11 @@ body.menu-abierto {
 
 .hero-identidad .etiqueta {
     margin: 0.7rem 0 0;
+    line-height: 1.5;
+}
+
+.hero-identidad .etiqueta span {
+    display: block;
 }
 
 /* Lema de portada, ahora secundario bajo el nombre */
