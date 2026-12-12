@@ -111,7 +111,7 @@ Dos familias, **las dos alojadas en el propio sitio** (`fuentes/`), declaradas e
 
 | Token | Familia | Dónde se usa | Pesos |
 |---|---|---|---|
-| `--fuente-titulo` | **Eagle Lake** | Titulares, marca, citas y titulos de fila | 400 |
+| `--fuente-titulo` | **Cormorant Garamond** | Titulares, marca, citas y titulos de fila | 400 |
 | `--fuente-texto` | **Nata Sans** | Cuerpo, fichas, navegación, botones, etiquetas y numerales | 400 · 500 · 600 |
 
 Cambiar de tipografía es tocar esos dos tokens y los `@font-face`. No escribas `font-family` con el
@@ -119,23 +119,23 @@ nombre de la familia en un componente: usa el token.
 
 Detalles que conviene no romper:
 
-- **Eagle Lake solo tiene el peso 400.** Los titulares no deben pedir 500 ni 600: el navegador
-  fabricaría una negrita falsa. La jerarquía se resuelve con tamaño y color.
-- **Eagle Lake tampoco tiene cursiva.** Por eso el énfasis del titular del hero
-  (`.hero h1 em`) va solo en color; una cursiva sintética deformaría esta fuente.
-- Eagle Lake tiene descendentes y rasgos muy largos: los titulares van con interlineado 1,16–1,22.
-  Bajarlo menos hace que la «y» y la «g» toquen la línea siguiente.
-- **Los numerales no van en Eagle Lake.** En esta fuente el 0 y el 1 se leen como «o» y «l»
-  (01 parecía «ol»), así que los contadores van en Nata Sans con cifras tabulares.
-- Eagle Lake no trae flechas (`→`, `↑`). No pasa nada: esos glifos salen en Nata Sans, que sí las
-  tiene y es la familia del texto donde aparecen.
+- **Solo se carga el peso 400 de Cormorant Garamond.** Los titulares no deben pedir 500 ni 600: el
+  navegador fabricaría una negrita falsa. La jerarquía se resuelve con tamaño y color.
+- **No se carga la cursiva.** Por eso el énfasis del titular del hero (`.hero h1 em`) va solo en
+  color; una cursiva sintética deformaría esta fuente.
+- Cormorant Garamond tiene rasgos altos y mucho contraste: los titulares van con interlineado
+  1,16–1,22. Bajarlo menos hace que las letras se toquen entre líneas.
+- **Los numerales no van en Cormorant Garamond.** Esta fuente usa cifras de estilo antiguo (el 3,
+  el 4 y el 9 bajan de la línea), así que los contadores van en Nata Sans con cifras tabulares.
+- Cormorant Garamond no trae flechas (`→`, `↑`). No pasa nada: esos glifos salen en Nata Sans, que
+  sí las tiene y es la familia del texto donde aparecen.
 - Los `.woff2` están **recortados al juego de caracteres del sitio** (ASCII + Latin-1 + comillas,
   guiones y flechas). Si algún día se añade texto en otro alfabeto, hay que regenerarlos con el
   script de subsetting o volver a la versión completa.
-- Se precargan `eagle-lake-400.woff2` y `nata-sans-400.woff2`: son las que pintan lo primero.
+- Se precargan `cormorant-garamond-400.woff2` y `nata-sans-400.woff2`: son las que pintan lo primero.
 
-Peso total de tipografía: **73 KB** y **cero peticiones a Google Fonts**. Las licencias están en
-`fuentes/OFL-Eagle-Lake.txt` y `fuentes/OFL-Nata-Sans.txt` (ambas SIL Open Font License).
+Peso total de tipografía: **69 KB** y **cero peticiones a Google Fonts**. Las licencias están en
+`fuentes/OFL-Cormorant-Garamond.txt` y `fuentes/OFL-Nata-Sans.txt` (ambas SIL Open Font License).
 
 ## Temas: claro y oscuro
 
