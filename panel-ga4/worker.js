@@ -176,6 +176,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
+  var PANEL_VERSION = 'v10';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -396,7 +397,7 @@ main{max-width:1180px;margin:0 auto}
     renderList('events', data.events, 'name', 'count');
 
     document.getElementById('foot').textContent =
-      'Datos de Google Analytics 4 · actualizado ' +
+      'Datos de Google Analytics 4 · panel ' + PANEL_VERSION + ' · actualizado ' +
       new Date(data.generatedAt).toLocaleString('es-VE');
   }
 
@@ -743,7 +744,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId };
+  const salida = { propertyId: propertyId, version: 'v10' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
