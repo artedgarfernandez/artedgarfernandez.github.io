@@ -69,6 +69,7 @@ En el Worker: **Settings → Variables and Secrets**. Crea estas entradas:
 | `DASH_PASS` | Secreto | la contraseña que tú elijas |
 | `SESSION_SECRET` | Secreto (opcional) | cadena aleatoria para firmar la cookie; si no, se usa `DASH_PASS` |
 | `NTFY_TOPIC` | Secreto | tema privado de ntfy para los avisos |
+| `APP_TOKEN` | Secreto | token que usa la APK para consultar `/api/watch` |
 
 Guarda y vuelve a **Deploy**.
 
@@ -92,6 +93,19 @@ La sesión dura 30 días y abajo tienes «Cerrar sesión».
 3. Tendrás un icono en la pantalla de inicio; se abre a pantalla completa como una app.
 
 > El login también funciona dentro de la PWA; la sesión dura 30 días.
+
+---
+
+## APK de Android (avisos dentro de la app)
+
+La APK `panel-trafico.apk` abre el panel y cada ~15 min consulta `/api/watch` para avisar de eventos nuevos. Usa **JobScheduler** (sin servicio permanente).
+
+1. Añade en Cloudflare el secreto **`APP_TOKEN`** con el token que está embebido en la APK.
+2. Instala la APK en el teléfono (permite «instalar apps desconocidas»).
+3. Abre la app, inicia sesión y acepta las notificaciones.
+4. Para que Android no retrase los avisos: **Ajustes → Apps → Panel de tráfico → Batería → Sin restricciones**.
+
+> El primer chequeo puede avisar del estado actual; después solo avisa cuando aumentan los eventos. El sistema puede retrasar el job en modo Doze; la app no mantiene un servicio permanente.
 
 ---
 
