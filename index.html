@@ -46,7 +46,7 @@
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=20261213h">
+    <link rel="stylesheet" href="style.css?v=20261213i">
 
     <script type="application/ld+json">
     {
@@ -131,8 +131,8 @@
 
                 <div class="hero-texto">
                     <div class="hero-identidad">
-                        <p class="etiqueta">San Cristóbal, Venezuela</p>
                         <h1 class="hero-nombre"><span>Edgar</span><span>Fernández</span></h1>
+                        <p class="etiqueta">San Cristóbal, Venezuela</p>
                     </div>
                     <p class="hero-tagline">Pinto la figura humana y la <em>luz</em>.</p>
                     <p class="hero-lead">
@@ -158,11 +158,19 @@
                 <div class="seccion-cabecera reveal">
                     <div>
                         <p class="etiqueta">Obra</p>
-                        <h2>Quince piezas al azar</h2>
+                        <h2>Una mirada a las obras</h2>
                     </div>
-                    <div>
+                    <div class="cabecera-obra">
                         <p>En cada visita verás una selección distinta: retrato, figura y paisaje, dibujo y pintura.</p>
-                        <a class="enlace-flecha" href="obra.html">Ver la obra completa &rarr;</a>
+                        <div class="cabecera-obra-acciones">
+                            <a class="enlace-flecha" href="obra.html">Ver la obra completa &rarr;</a>
+                            <div class="carrusel-flechas">
+                                <button class="carrusel-flecha" type="button" data-carrusel-prev
+                                        aria-label="Obras anteriores" disabled>&larr;</button>
+                                <button class="carrusel-flecha" type="button" data-carrusel-next
+                                        aria-label="Obras siguientes">&rarr;</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -219,13 +227,6 @@
                                 </span>
                             </span>
                         </a>
-                    </div>
-
-                    <div class="carrusel-flechas">
-                        <button class="carrusel-flecha" type="button" data-carrusel-prev
-                                aria-label="Obras anteriores" disabled>&larr;</button>
-                        <button class="carrusel-flecha" type="button" data-carrusel-next
-                                aria-label="Obras siguientes">&rarr;</button>
                     </div>
                 </div>
             </div>
