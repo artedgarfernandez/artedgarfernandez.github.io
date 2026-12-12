@@ -137,6 +137,21 @@ main{max-width:1180px;margin:0 auto}
   .kpi-sub.good{color:#6fcf97}
   .kpi-sub.bad{color:#ff8a80}
 }
+@media (max-width:720px){
+  .bar{position:static}
+  .top{padding:.6rem .8rem .3rem;gap:.5rem}
+  .eyebrow{display:none}
+  h1{font-size:1.4rem}
+  .controls{flex-wrap:nowrap;width:100%;gap:.35rem}
+  .ranges{flex:1 1 auto;min-width:0}
+  .ranges button{padding:.32rem .5rem;font-size:.7rem}
+  .refresh{width:2.1rem;height:2.1rem;flex:0 0 auto}
+  .ga-link{padding:.42rem .55rem;font-size:0;flex:0 0 auto}
+  .ga-link::after{content:'↗';font-size:.95rem}
+  .section-nav{padding:0 .8rem .45rem}
+  .section-nav a{font-size:.68rem;padding:.24rem .45rem}
+  [id^="sec-"]{scroll-margin-top:12px}
+}
 </style>
 </head>
 <body>
@@ -343,7 +358,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v16';
+  var PANEL_VERSION = 'v17';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -1340,7 +1355,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v16' };
+  const salida = { propertyId: propertyId, version: 'v17' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
