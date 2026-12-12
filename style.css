@@ -631,15 +631,31 @@ body.menu-abierto {
     margin-bottom: 1rem;
 }
 
-.hero h1 {
-    /* Titular de portada: Cormorant Garamond pide aire y un tamano generoso */
-    font-size: clamp(2.3rem, 4.9vw, 3.7rem);
-    margin-bottom: 1.2rem;
+/* Nombre a dos filas, junto a la foto */
+.hero-nombre {
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(2.8rem, 6.2vw, 4.8rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    margin-bottom: 1rem;
 }
 
-/* No se carga la cursiva: el enfasis va solo en el color, sin inclinar
-   la letra (una cursiva sintetica deformaria esta fuente). */
-.hero h1 em {
+.hero-nombre span {
+    display: block;
+}
+
+/* Lema de portada, ahora secundario bajo el nombre */
+.hero-tagline {
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.3rem, 2.5vw, 1.85rem);
+    line-height: 1.2;
+    color: var(--tinta);
+    margin-bottom: 1rem;
+}
+
+/* El enfasis va solo en el color, sin cursiva sintetica. */
+.hero-tagline em {
     font-style: normal;
     color: var(--acento-texto);
 }
@@ -677,12 +693,12 @@ body.menu-abierto {
     color: var(--linea-fuerte);
 }
 
-/* Retrato circular, a la izquierda */
+/* Retrato circular, alineado a la izquierda y algo mas pequeno */
 .hero-figura {
     margin: 0;
-    justify-self: center;
+    justify-self: start;
     width: 100%;
-    max-width: 400px;
+    max-width: 320px;
 }
 
 .hero-retrato {
@@ -1877,8 +1893,8 @@ body.menu-abierto {
         grid-template-columns: 1fr;
     }
     .hero-figura {
-        justify-self: center;
-        max-width: 320px;
+        justify-self: start;
+        max-width: 260px;
     }
     .hero {
         padding: 2.5rem 0 3.5rem;
