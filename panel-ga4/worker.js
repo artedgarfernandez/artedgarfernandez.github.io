@@ -628,7 +628,7 @@ async function buildReport(env, days, start, end) {
   // Identifica cada informe por su dimension principal (no depende del orden)
   const byDim = {};
   reports.forEach(function (r) {
-    const dims = (r && r.columnHeader && r.columnHeader.dimensionHeader || []).map(function (h) { return h.name; });
+    const dims = (r && r.dimensionHeaders || []).map(function (h) { return h.name; });
     const key = dims.length ? dims[0] : 'summary';
     byDim[key] = r;
   });
@@ -825,9 +825,8 @@ function rowsSimple(report) {
 
 function rowsOf(report) {
   if (!report) return [];
-  const dims = (report.columnHeader && report.columnHeader.dimensionHeader || []).map(function (h) { return h.name; });
-  const mets = (report.columnHeader && report.columnHeader.metricHeader &&
-    report.columnHeader.metricHeader.metricHeaderEntries || []).map(function (h) { return h.name; });
+  const dims = (report.dimensionHeaders || []).map(function (h) { return h.name; });
+  const mets = (report.metricHeaders || []).map(function (h) { return h.name; });
   return (report.rows || []).map(function (row) {
     const o = {};
     dims.forEach(function (d, i) {
@@ -842,8 +841,7 @@ function rowsOf(report) {
 
 function summaryOf(report) {
   if (!report) return {};
-  const mets = (report.columnHeader && report.columnHeader.metricHeader &&
-    report.columnHeader.metricHeader.metricHeaderEntries || []).map(function (h) { return h.name; });
+  const mets = (report.metricHeaders || []).map(function (h) { return h.name; });
   const values = (report.totals && report.totals[0] && report.totals[0].metricValues) ||
     (report.rows && report.rows[0] && report.rows[0].metricValues) || [];
   const o = {};
