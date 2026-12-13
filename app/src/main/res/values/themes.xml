@@ -19,4 +19,23 @@
         <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowBackground">@color/fondo</item>
     </style>
+    <style name="Theme.Panel.Light" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/acento</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/acento_oscuro</item>
+        <item name="colorOnPrimaryContainer">#FFFFFF</item>
+        <item name="colorSurface">#FFFFFF</item>
+        <item name="colorOnSurface">#0E1116</item>
+        <item name="colorSurfaceVariant">#F1F3F5</item>
+        <item name="colorOnSurfaceVariant">#5F6B7A</item>
+        <item name="colorOutline">#E3E6EA</item>
+        <item name="android:colorBackground">#F6F7F9</item>
+        <item name="android:fontFamily">@font/dm_sans_regular</item>
+        <item name="fontFamily">@font/dm_sans_regular</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowBackground">#F6F7F9</item>
+    </style>
 </resources>

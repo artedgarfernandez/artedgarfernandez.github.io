@@ -33,16 +33,14 @@ import android.widget.TimePicker;
 import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
-    private static final int FONDO = Ui.FONDO;
-    private static final int TARJETA = Ui.TARJETA;
-    private static final int BORDE = Ui.BORDE;
-    private static final int TEXTO = Ui.TEXTO;
-    private static final int SUAVE = Ui.SUAVE;
-    private static final int ACENTO = Ui.ACENTO;
-    private static final int BOTON = Ui.ACENTO_OSCURO;
+    private static int FONDO = Ui.FONDO;
+    private static int TARJETA = Ui.TARJETA;
+    private static int BORDE = Ui.BORDE;
+    private static int TEXTO = Ui.TEXTO;
+    private static int SUAVE = Ui.SUAVE;
+    private static int ACENTO = Ui.ACENTO;
+    private static int BOTON = Ui.ACENTO_OSCURO;
 
-    private TextView estado;
-    private Switch swServicio;
     private Switch swSilencio;
     private Switch swResumen;
     private Button btnDesde;
@@ -58,6 +56,9 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.aplicarTema(this);
+        FONDO = Ui.FONDO; TARJETA = Ui.TARJETA; BORDE = Ui.BORDE;
+        TEXTO = Ui.TEXTO; SUAVE = Ui.SUAVE; ACENTO = Ui.ACENTO; BOTON = Ui.ACENTO_OSCURO;
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
@@ -73,7 +74,10 @@ public class SettingsActivity extends Activity {
         atras.setText("‹");
         atras.setTextColor(ACENTO);
         atras.setTextSize(30);
-        atras.setPadding(0, 0, dp(10), dp(2));
+        atras.setGravity(Gravity.CENTER);
+        atras.setMinWidth(dp(48));
+        atras.setMinHeight(dp(48));
+        atras.setPadding(0, 0, dp(8), 0);
         atras.setContentDescription("Volver");
         atras.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -129,7 +133,8 @@ public class SettingsActivity extends Activity {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
                 Ajustes.setTema(SettingsActivity.this, pos == 1 ? "claro" : pos == 2 ? "oscuro" : "sistema");
-                Toast.makeText(SettingsActivity.this, "El tema se aplica al abrir el panel", Toast.LENGTH_SHORT).show();
+                Toast.makeText(SettingsActivity.this, "Tema aplicado", Toast.LENGTH_SHORT).show();
+                recreate();
             }
             @Override
             public void onNothingSelected(AdapterView<?> parent) { }
@@ -347,13 +352,21 @@ public class SettingsActivity extends Activity {
             }
         });
         separador(cardAcerca);
+        boton(cardAcerca, "Cerrar sesión", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    android.webkit.CookieManager.getInstance().removeAllCookies(null);
+                    android.webkit.CookieManager.getInstance().flush();
+                } catch (Exception e) { }
+                Intent i = new Intent(SettingsActivity.this, MainActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(i);
+                finish();
+            }
+        });
+        separador(cardAcerca);
 
-        LinearLayout cardEstado = tarjeta(raiz, "Estado");
-        estado = new TextView(this);
-        estado.setTextColor(SUAVE);
-        estado.setTextSize(12);
-        estado.setLineSpacing(dp(3), 1f);
-        cardEstado.addView(estado);
 
         TextView pie = new TextView(this);
         pie.setText("Tráfico web · " + BuildConfig.VERSION_NAME);
@@ -366,7 +379,6 @@ public class SettingsActivity extends Activity {
         setContentView(scroll);
         actualizarSilencio();
         actualizarResumen();
-        actualizarEstado();
     }
 
     private CompoundButton.OnCheckedChangeListener avisoListener(final String evento) {
@@ -483,10 +495,6 @@ public class SettingsActivity extends Activity {
         return b;
     }
 
-    private void actualizarEstado() {
-        if (estado == null) return;
-        estado.setText("Push FCM activo · las notificaciones llegan aunque cierres la app");
-    }
 
     private void actualizarSilencio() {
         boolean activo = Ajustes.silencioActivo(this);
@@ -668,7 +676,6 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (swServicio != null) swServicio.setChecked(true);
         if (swSilencio != null) swSilencio.setChecked(Ajustes.silencioActivo(this));
         if (swResumen != null) swResumen.setChecked(Ajustes.resumenActivo(this));
         if (swAlerta != null) swAlerta.setChecked(Ajustes.alertaActiva(this));
@@ -679,6 +686,5 @@ public class SettingsActivity extends Activity {
         }
         actualizarSilencio();
         actualizarResumen();
-        actualizarEstado();
     }
 }

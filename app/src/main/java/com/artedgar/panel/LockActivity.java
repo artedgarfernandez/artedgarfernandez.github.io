@@ -30,6 +30,7 @@ public class LockActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.aplicarTema(this);
 
         if (!Ajustes.bloqueoActivo(this) || !Ajustes.tienePin(this)) {
             abrir();

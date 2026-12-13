@@ -19,9 +19,7 @@ public class SplashActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
-        getWindow().setStatusBarColor(Ui.FONDO);
-        getWindow().setNavigationBarColor(Ui.FONDO);
+        Ui.aplicarTema(this);
 
         FrameLayout raiz = new FrameLayout(this);
         raiz.setBackground(new GradientDrawable(

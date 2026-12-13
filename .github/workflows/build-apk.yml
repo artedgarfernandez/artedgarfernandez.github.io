@@ -37,7 +37,7 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: panel-trafico-v4.6
+          name: panel-trafico-v4.7
           path: app/build/outputs/apk/release/*.apk
 
   release:
@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: panel-trafico-v4.6
+          name: panel-trafico-v4.7
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v4.6 >/dev/null 2>&1 || gh release create v4.6 --title "Tráfico web v4.6" --notes "Modo app sin cabecera duplicada y tema claro/oscuro del panel."
-          gh release upload v4.6 dist/*.apk --clobber
+          gh release view v4.7 >/dev/null 2>&1 || gh release create v4.7 --title "Tráfico web v4.7" --notes "Tema claro nativo, Ajustes limpios y cierre de sesión."
+          gh release upload v4.7 dist/*.apk --clobber

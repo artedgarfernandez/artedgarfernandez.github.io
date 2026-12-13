@@ -47,6 +47,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.aplicarTema(this);
         try { PanelWatch.crearCanal(this); } catch (Exception e) { }
         try {
             iniciar();
@@ -60,12 +61,6 @@ public class MainActivity extends Activity {
         ventana.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
         ventana.setStatusBarColor(Color.TRANSPARENT);
         ventana.setNavigationBarColor(Color.TRANSPARENT);
-        ventana.getDecorView().setSystemUiVisibility(
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        );
-
         LinearLayout contenedor = new LinearLayout(this);
         contenedor.setOrientation(LinearLayout.VERTICAL);
         contenedor.setBackgroundColor(Ui.FONDO);

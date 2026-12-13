@@ -22,18 +22,21 @@ import java.text.DateFormat;
 import java.util.Date;
 
 public class HistorialActivity extends Activity {
-    private static final int FONDO = Ui.FONDO;
-    private static final int TARJETA = Ui.TARJETA;
-    private static final int BORDE = Ui.BORDE;
-    private static final int TEXTO = Ui.TEXTO;
-    private static final int SUAVE = Ui.SUAVE;
-    private static final int ACENTO = Ui.ACENTO;
+    private static int FONDO = Ui.FONDO;
+    private static int TARJETA = Ui.TARJETA;
+    private static int BORDE = Ui.BORDE;
+    private static int TEXTO = Ui.TEXTO;
+    private static int SUAVE = Ui.SUAVE;
+    private static int ACENTO = Ui.ACENTO;
 
     private LinearLayout lista;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Ui.aplicarTema(this);
+        FONDO = Ui.FONDO; TARJETA = Ui.TARJETA; BORDE = Ui.BORDE;
+        TEXTO = Ui.TEXTO; SUAVE = Ui.SUAVE; ACENTO = Ui.ACENTO;
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
@@ -50,7 +53,10 @@ public class HistorialActivity extends Activity {
         atras.setText("‹");
         atras.setTextColor(ACENTO);
         atras.setTextSize(30);
-        atras.setPadding(0, 0, dp(10), dp(2));
+        atras.setGravity(Gravity.CENTER);
+        atras.setMinWidth(dp(48));
+        atras.setMinHeight(dp(48));
+        atras.setPadding(0, 0, dp(8), 0);
         atras.setContentDescription("Volver");
         atras.setOnClickListener(new View.OnClickListener() {
             @Override
