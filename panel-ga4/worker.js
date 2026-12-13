@@ -154,8 +154,18 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .row-bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);opacity:.45}
 .empty{font-size:.84rem;color:var(--apagado);padding:.5rem 0}
 .foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
-.loading{position:fixed;right:1rem;bottom:1rem;background:var(--tinta);color:var(--papel);
-  padding:.5rem .9rem;border-radius:var(--radio);font-size:.8rem;z-index:9}
+.loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;align-items:center;gap:.7rem;
+  padding:.8rem 1.15rem;border-radius:999px;background:var(--superficie);background:color-mix(in srgb,var(--superficie) 88%,transparent);
+  border:1px solid var(--linea);box-shadow:0 18px 48px -24px rgba(0,0,0,.5);font-family:var(--fuente-texto);font-size:.8rem;color:var(--tinta);
+  backdrop-filter:blur(14px);animation:loadingIn .22s ease}
+.loading-spinner{position:relative;width:1.25rem;height:1.25rem;flex:0 0 auto}
+.loading-spinner::before,.loading-spinner::after{content:'';position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--acento);animation:girar .8s linear infinite}
+.loading-spinner::after{inset:3px;border-top-color:var(--acento-claro);animation-duration:1.15s;animation-direction:reverse}
+.loading::after{content:'';position:absolute;inset:0;border-radius:999px;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.18) 45%,transparent 65%);
+  background-size:220% 100%;animation:barrido 1.6s ease-in-out infinite;pointer-events:none}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes barrido{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes loadingIn{from{opacity:0;transform:translate(-50%,-46%) scale(.96)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .loading[hidden],.error[hidden],.notice[hidden]{display:none}
 .error{margin:1rem auto;max-width:1158px;width:calc(100% - var(--lado) * 2);background:#ffe9e9;color:#8a1f1f;border:1px solid #f3b6b6;
   padding:.8rem 1rem;border-radius:var(--radio);font-size:.85rem}
@@ -599,7 +609,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <p class="foot" id="foot"></p>
 </main>
 
-<div class="loading" id="loading" hidden>Cargando…</div>
+<div class="loading" id="loading" role="status" aria-live="polite" hidden>
+  <span class="loading-spinner" aria-hidden="true"></span>
+  <span>Cargando datos</span>
+</div>
 <div class="error" id="error" hidden></div>
 <div class="notice" id="notice" hidden></div>
 <div class="flotantes" aria-label="Acciones del panel">
@@ -607,13 +620,13 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
   <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
   <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
-  <a class="cerrar" href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión">⏻</a>
+  <a class="cerrar" href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></a>
   <button type="button" class="subir" id="arriba" title="Volver arriba" aria-label="Volver arriba" disabled>↑</button>
 </div>
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v37';
+  var PANEL_VERSION = 'v38';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -2284,7 +2297,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v37' };
+  const salida = { propertyId: propertyId, version: 'v38' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
