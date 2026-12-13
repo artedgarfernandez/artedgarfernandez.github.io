@@ -633,7 +633,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v39';
+  var PANEL_VERSION = 'v40';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1398,7 +1398,7 @@ const ICON_512 = 'iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQMAAADOtka5AAAAIGNIUk0AAHomAA
 const SW_JS = "self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});self.addEventListener('fetch',function(e){});";
 
 function loginPage(error) {
-  const mensaje = error ? '<p class="err">Usuario o contraseña incorrectos.</p>' : '';
+  const mensaje = error ? '<p class="err" role="alert">Usuario o contraseña incorrectos.</p>' : '';
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1409,43 +1409,117 @@ function loginPage(error) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{--papel:#f4f4f4;--superficie:#fff;--tinta:#101010;--tinta-suave:#2e2e2e;--apagado:#6e6e6e;--linea:#e6e6e6;--acento:#004d91;--radio:10px;--fuente-titulo:'Outfit',sans-serif;--fuente-texto:'DM Sans',sans-serif}
-  :root[data-theme="dark"]{--papel:#0d0d0d;--superficie:#151515;--tinta:#f4f4f4;--tinta-suave:#d2d2d2;--apagado:#a3a3a3;--linea:#262626;--acento:#4c8fd8}
+  :root{
+    --fondo:#050505; --fondo-2:#1b1b1b; --superficie:rgba(20,20,20,.78); --borde:rgba(255,255,255,.11);
+    --texto:#f4f7fb; --suave:rgba(244,247,251,.62); --apagado:rgba(244,247,251,.42);
+    --acento:#004d91; --acento-claro:#4c8fd8; --radio:16px;
+    --fuente-titulo:'Outfit',system-ui,sans-serif; --fuente-texto:'DM Sans',system-ui,sans-serif;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto)}
-  .caja{width:100%;max-width:360px;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1.4rem;box-shadow:0 10px 30px -20px rgba(0,0,0,.35)}
-  .marca{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--apagado);font-weight:600}
-  h1{font-family:var(--fuente-titulo);font-weight:400;font-size:1.6rem;color:var(--tinta);margin:.25rem 0 1.1rem}
-  label{display:block;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--apagado);margin:.7rem 0 .3rem}
-  input{width:100%;padding:.65rem .7rem;border:1px solid var(--linea);border-radius:8px;background:var(--papel);color:var(--tinta);font-family:inherit;font-size:.9rem}
-  input:focus{outline:2px solid var(--acento);outline-offset:2px}
-  button{width:100%;margin-top:1rem;padding:.7rem;border:0;border-radius:8px;background:var(--acento);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
-  .err{margin-top:.8rem;font-size:.8rem;color:#b3261e}
-  :root[data-theme="dark"] .err{color:#ff8a80}
-  .pie{margin-top:1rem;font-size:.68rem;color:var(--apagado);text-align:center}
+  html,body{min-height:100%}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;overflow-x:hidden;position:relative;
+    background:radial-gradient(circle at 18% 12%, rgba(255,255,255,.07), transparent 45%),
+               radial-gradient(circle at 82% 88%, rgba(120,120,120,.08), transparent 45%),
+               linear-gradient(135deg,var(--fondo) 0%,#111 55%,var(--fondo-2) 100%);
+    color:var(--texto);font-family:var(--fuente-texto)}
+  body::before{content:'';position:fixed;inset:-20%;pointer-events:none;z-index:0;
+    background:radial-gradient(circle at 50% 40%, rgba(76,143,216,.10), transparent 55%);
+    filter:blur(60px);animation:aurora 16s ease-in-out infinite alternate}
+  @keyframes aurora{from{transform:translate3d(-1%,0,0) scale(1)}to{transform:translate3d(1%,2%,0) scale(1.06)}}
+  .acceso{width:100%;max-width:380px;position:relative;z-index:1}
+  .marca{font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:var(--suave);font-weight:600;margin-bottom:.35rem}
+  h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.9rem,5vw,2.35rem);line-height:1.05;color:#fff}
+  .sub{font-size:.82rem;color:var(--suave);line-height:1.55;margin:.55rem 0 1.1rem}
+  .caja{background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);padding:1.35rem;
+    box-shadow:0 30px 70px -35px rgba(0,0,0,.9);backdrop-filter:blur(18px)}
+  label{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--suave);font-weight:600;margin:.75rem 0 .35rem}
+  input{width:100%;padding:.72rem .8rem;border:1px solid var(--borde);border-radius:10px;background:rgba(0,0,0,.35);
+    color:#fff;font-family:inherit;font-size:1rem;transition:border-color .18s,box-shadow .18s}
+  input::placeholder{color:rgba(255,255,255,.28)}
+  input:focus{outline:none;border-color:var(--acento-claro);box-shadow:0 0 0 3px rgba(76,143,216,.16)}
+  input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 1000px #111 inset;transition:background-color 9999s}
+  .campo-clave{position:relative}
+  .campo-clave input{padding-right:2.8rem}
+  .ver{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:2.1rem;height:2.1rem;border:0;background:transparent;
+    color:var(--suave);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .ver:hover{color:#fff;background:rgba(255,255,255,.07)}
+  .ver:focus-visible{outline:2px solid var(--acento-claro);outline-offset:1px}
+  .aviso{margin:.45rem 0 0;font-size:.7rem;color:#f0c674}
+  .aviso[hidden]{display:none}
+  .entrar{width:100%;margin-top:1.05rem;padding:.78rem;border:0;border-radius:10px;
+    background:linear-gradient(135deg,#005aa8,#004d91);color:#fff;font-family:inherit;font-size:.9rem;font-weight:700;
+    letter-spacing:.02em;cursor:pointer;transition:filter .18s,transform .18s;display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+  .entrar:hover{filter:brightness(1.12)}
+  .entrar:active{transform:translateY(1px)}
+  .entrar:disabled{opacity:.65;cursor:default;filter:none}
+  .spinner{width:1rem;height:1rem;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    animation:girar .7s linear infinite;display:none}
+  .entrar.cargando .spinner{display:inline-block}
+  @keyframes girar{to{transform:rotate(360deg)}}
+  .err{margin:.8rem 0 0;padding:.65rem .75rem;border:1px solid rgba(255,138,128,.3);border-radius:10px;
+    background:rgba(255,80,80,.1);color:#ffb3ad;font-size:.78rem;line-height:1.45}
+  .pie{margin:.9rem 0 0;font-size:.66rem;color:var(--apagado);text-align:center;line-height:1.5}
+  .pie a{color:var(--suave);text-decoration:underline;text-underline-offset:2px}
+  .pie a:hover{color:#fff}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
 </style>
-<script>
-(function(){
-  try {
-    var g = localStorage.getItem('panel-tema');
-    var t = g === 'light' || g === 'dark' ? g : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-theme', t);
-  } catch (e) {}
-})();
-</script>
 </head>
 <body>
-  <form class="caja" method="post" action="/login">
+  <main class="acceso">
     <p class="marca">Edgar Fernández · Portafolio</p>
     <h1>Tráfico web</h1>
-    <label for="usuario">Usuario</label>
-    <input id="usuario" name="usuario" autocomplete="username" required>
-    <label for="clave">Contraseña</label>
-    <input id="clave" name="clave" type="password" autocomplete="current-password" required>
-    <button type="submit">Entrar</button>
-    ${mensaje}
-    <p class="pie">Acceso privado</p>
-  </form>
+    <p class="sub">Acceso privado al panel de estadísticas.</p>
+    <form class="caja" method="post" action="/login" id="form-acceso">
+      <label for="usuario">Usuario</label>
+      <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="80" required autofocus>
+      <label for="clave">Contraseña</label>
+      <div class="campo-clave">
+        <input id="clave" name="clave" type="password" autocomplete="current-password" maxlength="128" required aria-describedby="mayus">
+        <button type="button" class="ver" id="ver" aria-label="Mostrar contraseña" aria-pressed="false"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+      </div>
+      <p class="aviso" id="mayus" hidden>Bloq Mayús está activado.</p>
+      <button type="submit" class="entrar" id="entrar"><span class="spinner" aria-hidden="true"></span><span id="texto-entrar">Entrar</span></button>
+      ${mensaje}
+    </form>
+    <p class="pie">Acceso privado · <a href="https://artedgarfernandez.github.io/">Volver al portafolio</a></p>
+  </main>
+  <script>
+    (function () {
+      var clave = document.getElementById('clave');
+      var ver = document.getElementById('ver');
+      var form = document.getElementById('form-acceso');
+      var entrar = document.getElementById('entrar');
+      var texto = document.getElementById('texto-entrar');
+      var mayus = document.getElementById('mayus');
+      if (ver && clave) {
+        ver.addEventListener('click', function () {
+          var mostrar = clave.type === 'password';
+          clave.type = mostrar ? 'text' : 'password';
+          ver.setAttribute('aria-pressed', mostrar ? 'true' : 'false');
+          ver.setAttribute('aria-label', mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña');
+          clave.focus();
+        });
+      }
+      if (clave && mayus) {
+        var revisar = function (e) {
+          var activo = e.getModifierState && e.getModifierState('CapsLock');
+          mayus.hidden = !activo;
+        };
+        clave.addEventListener('keydown', revisar);
+        clave.addEventListener('keyup', revisar);
+      }
+      if (form && entrar) {
+        form.addEventListener('submit', function () {
+          if (!form.checkValidity()) return;
+          entrar.disabled = true;
+          entrar.classList.add('cargando');
+          if (texto) texto.textContent = 'Entrando…';
+        });
+      }
+    })();
+  </script>
 </body>
 </html>`;
 }
@@ -1481,8 +1555,8 @@ function manifestResponse() {
     start_url: '/',
     scope: '/',
     display: 'standalone',
-    background_color: '#f4f4f4',
-    theme_color: '#004d91',
+    background_color: '#050505',
+    theme_color: '#050505',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
@@ -2306,7 +2380,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v39' };
+  const salida = { propertyId: propertyId, version: 'v40' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
