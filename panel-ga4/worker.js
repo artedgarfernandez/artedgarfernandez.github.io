@@ -55,7 +55,7 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
 .section-nav a{flex:0 0 auto;text-decoration:none;font-size:.72rem;letter-spacing:.04em;color:var(--apagado);padding:.28rem .55rem;border:1px solid transparent;border-radius:var(--radio)}
 .section-nav a:hover{color:var(--tinta);border-color:var(--linea-fuerte)}
 html{scroll-behavior:smooth}
-[id^="sec-"]{scroll-margin-top:112px}
+[id^="sec-"]{scroll-margin-top:132px}
 .eyebrow{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--apagado);
   font-weight:600;margin-bottom:.25rem}
 .report-meta{font-size:.7rem;color:var(--apagado);margin:.25rem 0 0}
@@ -78,7 +78,7 @@ h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.7rem,4vw,2
 .ga-link{display:inline-flex;align-items:center;padding:.5rem .8rem;border:1px solid var(--linea-fuerte);
   border-radius:var(--radio);color:var(--tinta);text-decoration:none;font-size:.78rem;white-space:nowrap}
 .ga-link:hover{background:var(--acento);border-color:var(--acento);color:#fff}
-main{max-width:1180px;margin:0 auto}
+main{max-width:1180px;margin:0 auto;padding-top:1.1rem}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-bottom:.9rem}
 .realtime{display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(0,2fr);gap:1.1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem 1.1rem;margin-bottom:.9rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .rt-users{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.15rem;padding:.2rem 1rem;border-right:1px solid var(--linea);min-width:0}
@@ -270,6 +270,8 @@ main{max-width:1180px;margin:0 auto}
       ? guardado
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', tema);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', tema === 'dark' ? '#0d0d0d' : '#f4f4f4');
   } catch (e) {}
 })();
 </script>
@@ -570,7 +572,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v31';
+  var PANEL_VERSION = 'v32';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -682,7 +684,7 @@ main{max-width:1180px;margin:0 auto}
   }
 
   var AYUDAS = {
-    'Usuarios': 'Personas únicas que visitaron el sitio en el periodo.',
+    'Usuarios únicos': 'Personas únicas que visitaron el sitio en el periodo.',
     'Nuevos': 'Usuarios que llegaron por primera vez.',
     'Sesiones': 'Visitas activas; una misma persona puede abrir varias.',
     'Con interacción': 'Sesiones de más de 10 s, con conversión o con 2+ páginas.',
@@ -762,7 +764,7 @@ main{max-width:1180px;margin:0 auto}
         labels: labels,
         datasets: [
           {
-            label: 'Usuarios',
+            label: 'Usuarios únicos',
             data: users,
             borderColor: '#004d91',
             backgroundColor: grad,
@@ -878,12 +880,19 @@ main{max-width:1180px;margin:0 auto}
   function renderInsights(data) {
     var el = document.getElementById('insights');
     if (!el) return;
-    var s = data.summary || {};
-    var p = data.previous || {};
     var items = [];
 
-    var d = deltaInfo(s.activeUsers, p.activeUsers, false);
-    items.push({ kicker: 'Usuarios', valor: fmt(s.activeUsers), sub: d.text || 'en el periodo' });
+    var mejor = null;
+    (data.trend || []).forEach(function (x) {
+      if (!mejor || (x.users || 0) > (mejor.users || 0)) mejor = x;
+    });
+    if (mejor && mejor.date) {
+      var fechaMejor = String(mejor.date);
+      var fechaBonita = fechaMejor.length === 8
+        ? fechaMejor.slice(6, 8) + '/' + fechaMejor.slice(4, 6)
+        : fechaMejor;
+      items.push({ kicker: 'Mejor día', valor: fechaBonita, sub: fmt(mejor.users) + ' usuarios' });
+    }
 
     var paises = data.countries || [];
     if (paises.length && paises[0].name && paises[0].name !== '(not set)') {
@@ -938,7 +947,7 @@ main{max-width:1180px;margin:0 auto}
 
     var s = ultimoData.summary || {};
     linea(['Métrica', 'Valor']);
-    linea(['Usuarios', s.activeUsers]);
+    linea(['Usuarios únicos', s.activeUsers]);
     linea(['Nuevos', s.newUsers]);
     linea(['Sesiones', s.sessions]);
     linea(['Con interacción', s.engagedSessions]);
@@ -977,7 +986,7 @@ main{max-width:1180px;margin:0 auto}
 
   function renderSparklines(trend) {
     var tarjetas = document.querySelectorAll('#kpis .kpi');
-    var claves = { 'Usuarios': 'users', 'Sesiones': 'sessions', 'Páginas vistas': 'views' };
+    var claves = { 'Usuarios únicos': 'users', 'Sesiones': 'sessions', 'Páginas vistas': 'views' };
     Array.prototype.forEach.call(tarjetas, function (card) {
       var etiqueta = card.querySelector('.kpi-label');
       if (!etiqueta) return;
@@ -1038,7 +1047,7 @@ main{max-width:1180px;margin:0 auto}
       return kpi(label, fmtFn(s[key]), d.text, d.cls);
     };
     document.getElementById('kpis').innerHTML =
-      k('Usuarios', 'activeUsers', fmt) +
+      k('Usuarios únicos', 'activeUsers', fmt) +
       k('Nuevos', 'newUsers', fmt) +
       k('Sesiones', 'sessions', fmt) +
       k('Con interacción', 'engagedSessions', fmt) +
@@ -1085,12 +1094,21 @@ main{max-width:1180px;margin:0 auto}
 
   function mostrarEsqueletos() {
     var k = document.getElementById('kpis');
-    if (!k || k.querySelector('.kpi')) return;
-    var html = '';
-    for (var i = 0; i < 10; i++) {
-      html += '<div class="kpi esqueleto"><span class="sk sk-label"></span><span class="sk sk-value"></span><span class="sk sk-sub"></span></div>';
+    if (k && !k.querySelector('.kpi')) {
+      var html = '';
+      for (var i = 0; i < 10; i++) {
+        html += '<div class="kpi esqueleto"><span class="sk sk-label"></span><span class="sk sk-value"></span><span class="sk sk-sub"></span></div>';
+      }
+      k.innerHTML = html;
     }
-    k.innerHTML = html;
+    var ins = document.getElementById('insights');
+    if (ins && !ins.querySelector('.insight')) {
+      var h = '';
+      for (var j = 0; j < 6; j++) {
+        h += '<div class="insight esqueleto"><span class="sk sk-label"></span><span class="sk sk-value"></span><span class="sk sk-sub"></span></div>';
+      }
+      ins.innerHTML = h;
+    }
   }
 
   function load() {
@@ -1121,6 +1139,8 @@ main{max-width:1180px;margin:0 auto}
         showError(msg);
         var k = document.getElementById('kpis');
         if (k) k.innerHTML = '<div class="kpi-error">' + esc(msg) + '</div>';
+        var ins = document.getElementById('insights');
+        if (ins) ins.innerHTML = '';
       })
       .finally(function () { setLoading(false); });
   }
@@ -1345,7 +1365,7 @@ function loginPage(error) {
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{--papel:#f4f4f4;--superficie:#fff;--tinta:#101010;--tinta-suave:#2e2e2e;--apagado:#6e6e6e;--linea:#e6e6e6;--acento:#004d91;--radio:10px;--fuente-titulo:'Outfit',sans-serif;--fuente-texto:'DM Sans',sans-serif}
-  @media (prefers-color-scheme: dark){:root{--papel:#0d0d0d;--superficie:#151515;--tinta:#f4f4f4;--tinta-suave:#d2d2d2;--apagado:#a3a3a3;--linea:#262626;--acento:#4c8fd8}}
+  :root[data-theme="dark"]{--papel:#0d0d0d;--superficie:#151515;--tinta:#f4f4f4;--tinta-suave:#d2d2d2;--apagado:#a3a3a3;--linea:#262626;--acento:#4c8fd8}
   *{box-sizing:border-box;margin:0;padding:0}
   body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto)}
   .caja{width:100%;max-width:360px;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1.4rem;box-shadow:0 10px 30px -20px rgba(0,0,0,.35)}
@@ -1356,8 +1376,18 @@ function loginPage(error) {
   input:focus{outline:2px solid var(--acento);outline-offset:2px}
   button{width:100%;margin-top:1rem;padding:.7rem;border:0;border-radius:8px;background:var(--acento);color:#fff;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
   .err{margin-top:.8rem;font-size:.8rem;color:#b3261e}
+  :root[data-theme="dark"] .err{color:#ff8a80}
   .pie{margin-top:1rem;font-size:.68rem;color:var(--apagado);text-align:center}
 </style>
+<script>
+(function(){
+  try {
+    var g = localStorage.getItem('panel-tema');
+    var t = g === 'light' || g === 'dark' ? g : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
   <form class="caja" method="post" action="/login">
@@ -2231,7 +2261,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v31' };
+  const salida = { propertyId: propertyId, version: 'v32' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
