@@ -37,6 +37,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".WelcomeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".HoyActivity"
             android:exported="false" />
 

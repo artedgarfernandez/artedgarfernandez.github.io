@@ -18,6 +18,14 @@ public final class Ajustes {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static boolean onboardingVisto(Context c) {
+        return p(c).getBoolean("onboarding_visto", false);
+    }
+
+    public static void setOnboardingVisto(Context c, boolean v) {
+        p(c).edit().putBoolean("onboarding_visto", v).apply();
+    }
+
     public static boolean servicio(Context c) {
         return p(c).getBoolean("servicio", true);
     }

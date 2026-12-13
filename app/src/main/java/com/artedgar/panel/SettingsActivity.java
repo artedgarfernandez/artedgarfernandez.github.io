@@ -319,6 +319,13 @@ public class SettingsActivity extends Activity {
             }
         });
         separador(cardAcerca);
+        boton(cardAcerca, "Ver introducción", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(SettingsActivity.this, WelcomeActivity.class));
+            }
+        });
+        separador(cardAcerca);
 
         LinearLayout cardEstado = tarjeta(raiz, "Estado");
         estado = new TextView(this);
