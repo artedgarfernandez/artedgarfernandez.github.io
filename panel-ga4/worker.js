@@ -367,7 +367,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v21';
+  var PANEL_VERSION = 'v22';
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -987,6 +987,7 @@ export default {
     if (url.pathname === '/icon-192.png') return iconResponse(ICON_192);
     if (url.pathname === '/icon-512.png') return iconResponse(ICON_512);
     if (url.pathname === '/api/watch') return handleWatch(request, env);
+    if (url.pathname === '/api/widget') return handleWidget(request, env);
 
     if (!(await authorized(request, env))) {
       if (url.pathname.startsWith('/api/')) return json({ error: 'No autorizado' }, 401);
@@ -1096,6 +1097,34 @@ async function handleWatch(request, env) {
     });
 
     return json({ generatedAt: new Date().toISOString(), events: events, detalles: detalles });
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+async function handleWidget(request, env) {
+  const url = new URL(request.url);
+  const token = request.headers.get('x-app-token') || url.searchParams.get('token') || '';
+  if (!env.APP_TOKEN || token !== env.APP_TOKEN) return json({ error: 'No autorizado' }, 401);
+  try {
+    const t = await accessToken(env);
+    const propertyId = env.GA4_PROPERTY_ID || '531795568';
+    const rt = await realtimeReport(t, propertyId, { metrics: [{ name: 'activeUsers' }] });
+    const hoy = await runReport(t, propertyId, {
+      dateRanges: [{ startDate: 'today', endDate: 'today' }],
+      metrics: [{ name: 'activeUsers' }, { name: 'sessions' }, { name: 'screenPageViews' }]
+    });
+    const now = rowsSimple(rt)[0] || {};
+    const day = rowsSimple(hoy)[0] || {};
+    return json({
+      generatedAt: new Date().toISOString(),
+      now: { activeUsers: Number(now.activeUsers || 0) },
+      today: {
+        users: Number(day.activeUsers || 0),
+        sessions: Number(day.sessions || 0),
+        views: Number(day.screenPageViews || 0)
+      }
+    });
   } catch (e) {
     return json({ error: e.message }, 500);
   }
@@ -1621,7 +1650,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v21' };
+  const salida = { propertyId: propertyId, version: 'v22' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
@@ -1706,6 +1735,23 @@ async function buildObras(env) {
       return { name: x['customEvent:obra'], count: x.eventCount };
     })
   };
+}
+
+async function runReport(token, propertyId, request) {
+  const res = await fetch(
+    'https://analyticsdata.googleapis.com/v1beta/properties/' + propertyId + ':runReport',
+    {
+      method: 'POST',
+      headers: { authorization: 'Bearer ' + token, 'content-type': 'application/json' },
+      body: JSON.stringify(request)
+    }
+  );
+  const body = await res.json();
+  if (!res.ok) {
+    const msg = body && body.error && body.error.message ? body.error.message : 'HTTP ' + res.status;
+    throw new Error(msg);
+  }
+  return body;
 }
 
 async function realtimeReport(token, propertyId, request) {
