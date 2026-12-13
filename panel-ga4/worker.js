@@ -144,6 +144,40 @@ main{max-width:1180px;margin:0 auto}
   .kpi-sub.good{color:#6fcf97}
   .kpi-sub.bad{color:#ff8a80}
 }
+.insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.7rem;max-width:1180px;margin:0 auto .9rem}
+.insight{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:.9rem 1rem;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:border-color .2s,box-shadow .2s}
+.insight:hover{border-color:var(--linea-fuerte);box-shadow:0 8px 22px -16px rgba(0,0,0,.35)}
+.insight-kicker{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado)}
+.insight strong{display:block;font-family:var(--fuente-titulo);font-weight:400;font-size:1.15rem;color:var(--tinta);margin:.15rem 0;overflow-wrap:anywhere}
+.insight-sub{font-size:.72rem;color:var(--apagado)}
+.section-nav a.activo{color:var(--tinta);border-color:var(--linea-fuerte);background:var(--superficie)}
+.csv{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);padding:.5rem .65rem;border-radius:var(--radio);font-family:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap}
+.csv:hover{border-color:var(--acento);color:var(--acento)}
+.datos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem;max-width:1180px;margin:0 auto}
+.datos-card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem}
+.datos-card h3{font-family:var(--fuente-titulo);font-weight:400;font-size:1rem;color:var(--tinta);margin:0 0 .5rem}
+.datos-card p,.datos-card li{font-size:.78rem;color:var(--tinta-suave);line-height:1.5}
+.datos-card ul{margin:.3rem 0 0;padding-left:1.1rem}
+.datos-card li{margin-bottom:.25rem}
+.datos-card strong{color:var(--tinta)}
+.datos-card code{font-size:.72rem;color:var(--tinta);background:var(--papel);padding:.08rem .28rem;border-radius:4px}
+.tabla-wrap{max-width:1180px;margin:.9rem auto 0;overflow-x:auto;border:1px solid var(--linea);border-radius:var(--radio);background:var(--superficie)}
+.tabla{width:100%;border-collapse:collapse;font-size:.74rem}
+.tabla th{text-align:left;padding:.6rem .7rem;color:var(--apagado);font-weight:600;border-bottom:1px solid var(--linea);white-space:nowrap}
+.tabla td{padding:.55rem .7rem;border-bottom:1px solid var(--linea);color:var(--tinta-suave);vertical-align:top}
+.tabla tr:last-child td{border-bottom:0}
+.tabla code{font-size:.72rem;color:var(--tinta);background:var(--papel);padding:.1rem .3rem;border-radius:4px}
+.badge{display:inline-block;font-size:.58rem;letter-spacing:.06em;text-transform:uppercase;padding:.12rem .35rem;border-radius:4px;white-space:nowrap}
+.badge-auto{background:#e8f0f8;color:#004d91}
+.badge-custom{background:#fdeee8;color:#b3401e}
+.datos-nota{max-width:1180px;margin:.9rem auto 0;font-size:.74rem;color:var(--apagado);line-height:1.55}
+.datos-nota a{color:var(--acento)}
+@keyframes aparecer{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.kpi-value{animation:aparecer .35s ease}
+@media (prefers-color-scheme: dark){
+  .badge-auto{background:#12283d;color:#8fc3f0}
+  .badge-custom{background:#3a1f14;color:#f0a58a}
+}
 @media (max-width:720px){
   .bar{position:static}
   .top{padding:.6rem .8rem .3rem;gap:.5rem}
@@ -158,6 +192,8 @@ main{max-width:1180px;margin:0 auto}
   .section-nav{padding:0 .8rem .45rem}
   .section-nav a{font-size:.68rem;padding:.24rem .45rem}
   [id^="sec-"]{scroll-margin-top:12px}
+  .insights{grid-template-columns:1fr 1fr}
+  .datos-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -179,6 +215,7 @@ main{max-width:1180px;margin:0 auto}
       <button type="button" data-start="2026-04-01">Todo</button>
     </div>
     <button type="button" class="install" id="install" hidden>Instalar</button>
+    <button type="button" class="csv" id="exportar" title="Descargar datos en CSV">CSV</button>
     <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
     <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">GA4 ↗</a>
   </div>
@@ -190,6 +227,7 @@ main{max-width:1180px;margin:0 auto}
   <a href="#sec-adquisicion">Adquisición</a>
   <a href="#sec-contenido">Contenido</a>
   <a href="#sec-actividad">Actividad</a>
+  <a href="#sec-datos">Datos</a>
 </nav>
 </div>
 
@@ -208,6 +246,7 @@ main{max-width:1180px;margin:0 auto}
     <p class="diag" id="diag"></p>
   </details>
   <section class="kpis" id="kpis"></section>
+  <section class="insights" id="insights" aria-label="Resumen automático"></section>
 
   <section class="card">
     <div class="card-head"><h2>Evolución</h2><span id="rangeLabel"></span></div>
@@ -357,6 +396,72 @@ main{max-width:1180px;margin:0 auto}
     </div>
   </section>
 
+  <h2 class="section-title" id="sec-datos">Datos y eventos</h2>
+  <section class="datos-grid">
+    <article class="datos-card">
+      <h3>Visitas y navegación</h3>
+      <ul>
+        <li><strong>page_view</strong>: cada página que se carga.</li>
+        <li><strong>session_start</strong>: cuando empieza una sesión.</li>
+        <li><strong>first_visit</strong>: primera vez de un usuario.</li>
+        <li><strong>scroll</strong>: llegó al 90% de la página.</li>
+        <li><strong>click</strong>: clic en un enlace saliente.</li>
+        <li><strong>file_download</strong>: descarga de un archivo.</li>
+        <li><strong>view_search_results</strong>: búsqueda interna.</li>
+      </ul>
+    </article>
+    <article class="datos-card">
+      <h3>Interacción con tu obra</h3>
+      <ul>
+        <li><strong>obra_abierta</strong>: abren una obra en el visor. Parámetros: <code>obra</code>, <code>tecnica</code>, <code>medidas</code>.</li>
+        <li><strong>whatsapp_click</strong>: pulsan WhatsApp. Parámetros: <code>pagina</code>, <code>texto</code>.</li>
+        <li><strong>email_click</strong>: pulsan tu correo.</li>
+        <li><strong>telefono_click</strong>: pulsan el teléfono.</li>
+      </ul>
+    </article>
+    <article class="datos-card">
+      <h3>Audiencia y tecnología</h3>
+      <ul>
+        <li><strong>País, ciudad y región</strong>: ubicación aproximada por IP.</li>
+        <li><strong>Idioma</strong>: el del navegador.</li>
+        <li><strong>Dispositivo, modelo y sistema</strong>: móvil, tablet o escritorio.</li>
+        <li><strong>Navegador y resolución</strong>: con qué y en qué pantalla.</li>
+        <li><strong>Edad y género</strong>: solo si Google Signals está activo y hay suficientes usuarios.</li>
+      </ul>
+    </article>
+    <article class="datos-card">
+      <h3>Adquisición</h3>
+      <ul>
+        <li><strong>Canal</strong>: orgánico, social, directo, referido…</li>
+        <li><strong>Fuente</strong>: Google, Instagram, enlace directo…</li>
+        <li><strong>Campaña</strong>: parámetros <code>utm_campaign</code>.</li>
+        <li><strong>Página de entrada</strong>: primera página de la sesión.</li>
+      </ul>
+    </article>
+  </section>
+
+  <div class="tabla-wrap">
+    <table class="tabla">
+      <thead>
+        <tr><th>Evento</th><th>Cuándo se envía</th><th>Parámetros</th><th>Tipo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>page_view</code></td><td>Cada página que se carga</td><td>—</td><td><span class="badge badge-auto">Automático</span></td></tr>
+        <tr><td><code>session_start</code></td><td>Al iniciar una sesión</td><td>—</td><td><span class="badge badge-auto">Automático</span></td></tr>
+        <tr><td><code>first_visit</code></td><td>Primera visita de un usuario</td><td>—</td><td><span class="badge badge-auto">Automático</span></td></tr>
+        <tr><td><code>scroll</code></td><td>Al llegar al 90% de la página</td><td>—</td><td><span class="badge badge-auto">Medición mejorada</span></td></tr>
+        <tr><td><code>click</code></td><td>Clic en un enlace saliente</td><td><code>link_url</code></td><td><span class="badge badge-auto">Medición mejorada</span></td></tr>
+        <tr><td><code>file_download</code></td><td>Descarga de un archivo</td><td><code>file_name</code></td><td><span class="badge badge-auto">Medición mejorada</span></td></tr>
+        <tr><td><code>view_search_results</code></td><td>Uso de la búsqueda interna</td><td><code>search_term</code></td><td><span class="badge badge-auto">Medición mejorada</span></td></tr>
+        <tr><td><code>obra_abierta</code></td><td>Abren una obra en el visor</td><td><code>obra</code>, <code>tecnica</code>, <code>medidas</code></td><td><span class="badge badge-custom">Personalizado</span></td></tr>
+        <tr><td><code>whatsapp_click</code></td><td>Pulsan el botón de WhatsApp</td><td><code>pagina</code>, <code>texto</code></td><td><span class="badge badge-custom">Personalizado</span></td></tr>
+        <tr><td><code>email_click</code></td><td>Pulsan el correo</td><td><code>pagina</code></td><td><span class="badge badge-custom">Personalizado</span></td></tr>
+        <tr><td><code>telefono_click</code></td><td>Pulsan el teléfono</td><td><code>pagina</code></td><td><span class="badge badge-custom">Personalizado</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="datos-nota">Estos datos se envían a <strong>Google Analytics 4</strong> (propiedad 531795568) mediante <code>gtag.js</code> y el panel solo los lee con una cuenta de servicio. No se recopilan nombres, correos, teléfonos ni el contenido de los mensajes: los clics solo registran que ocurrieron. El sitio avisa del uso de cookies analíticas; puedes ampliar la información en la <a href="https://artedgarfernandez.github.io/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
+
   <p class="foot" id="foot"></p>
   <p class="foot"><a class="logout" href="/logout">Cerrar sesión</a></p>
 </main>
@@ -367,7 +472,8 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v23';
+  var PANEL_VERSION = 'v24';
+  var ultimoData = null;
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
   var deviceChart = null;
@@ -476,8 +582,22 @@ main{max-width:1180px;margin:0 auto}
     });
   }
 
+  var AYUDAS = {
+    'Usuarios': 'Personas únicas que visitaron el sitio en el periodo.',
+    'Nuevos': 'Usuarios que llegaron por primera vez.',
+    'Sesiones': 'Visitas activas; una misma persona puede abrir varias.',
+    'Con interacción': 'Sesiones de más de 10 s, con conversión o con 2+ páginas.',
+    'Páginas vistas': 'Total de páginas cargadas.',
+    'Páginas/sesión': 'Promedio de páginas vistas por sesión.',
+    'Duración media': 'Tiempo medio que dura una sesión.',
+    'Interacción': 'Porcentaje de sesiones con interacción.',
+    'Eventos clave': 'Acciones marcadas como clave en GA4.',
+    'Rebote': 'Sesiones sin interacción.'
+  };
+
   function kpi(label, value, sub, subClass) {
-    return '<div class="kpi"><span class="kpi-label">' + esc(label) + '</span>' +
+    var ayuda = AYUDAS[label] || '';
+    return '<div class="kpi"' + (ayuda ? ' title="' + esc(ayuda) + '"' : '') + '><span class="kpi-label">' + esc(label) + '</span>' +
       '<span class="kpi-value">' + esc(value) + '</span>' +
       (sub ? '<span class="kpi-sub ' + (subClass || '') + '">' + esc(sub) + '</span>' : '') + '</div>';
   }
@@ -644,7 +764,115 @@ main{max-width:1180px;margin:0 auto}
     });
   }
 
+  function nombreDispositivo(d) {
+    if (d === 'desktop') return 'Escritorio';
+    if (d === 'mobile') return 'Móvil';
+    if (d === 'tablet') return 'Tablet';
+    return d || '—';
+  }
+
+  function renderInsights(data) {
+    var el = document.getElementById('insights');
+    if (!el) return;
+    var s = data.summary || {};
+    var p = data.previous || {};
+    var items = [];
+
+    var d = deltaInfo(s.activeUsers, p.activeUsers, false);
+    items.push({ kicker: 'Usuarios', valor: fmt(s.activeUsers), sub: d.text || 'en el periodo' });
+
+    var paises = data.countries || [];
+    if (paises.length && paises[0].name && paises[0].name !== '(not set)') {
+      items.push({ kicker: 'País principal', valor: paises[0].name, sub: fmt(paises[0].users) + ' usuarios' });
+    }
+
+    var paginas = data.pages || [];
+    if (paginas.length && paginas[0].path) {
+      items.push({ kicker: 'Página top', valor: paginas[0].path, sub: fmt(paginas[0].views) + ' vistas' });
+    }
+
+    var canales = data.channels || [];
+    if (canales.length && canales[0].name) {
+      items.push({ kicker: 'Canal top', valor: canales[0].name, sub: fmt(canales[0].sessions) + ' sesiones' });
+    }
+
+    var dispositivos = data.devices || [];
+    if (dispositivos.length && dispositivos[0].device) {
+      var total = 0;
+      for (var i = 0; i < dispositivos.length; i++) total += dispositivos[i].users || 0;
+      var pct = total ? Math.round((dispositivos[0].users / total) * 100) : 0;
+      items.push({ kicker: 'Dispositivo', valor: nombreDispositivo(dispositivos[0].device), sub: pct + '% de usuarios' });
+    }
+
+    var eventos = data.events || [];
+    if (eventos.length && eventos[0].name) {
+      items.push({ kicker: 'Evento top', valor: eventos[0].name, sub: fmt(eventos[0].count) + ' veces' });
+    }
+
+    el.innerHTML = items.map(function (x) {
+      return '<article class="insight">' +
+        '<span class="insight-kicker">' + esc(x.kicker) + '</span>' +
+        '<strong title="' + esc(x.valor) + '">' + esc(x.valor) + '</strong>' +
+        '<span class="insight-sub">' + esc(x.sub) + '</span>' +
+        '</article>';
+    }).join('');
+  }
+
+  function descargarCSV() {
+    if (!ultimoData) return;
+    var lineas = [];
+
+    function csv(v) {
+      var s = String(v == null ? '' : v);
+      if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      return s;
+    }
+
+    function linea(a) {
+      lineas.push(a.map(csv).join(','));
+    }
+
+    var s = ultimoData.summary || {};
+    linea(['Métrica', 'Valor']);
+    linea(['Usuarios', s.activeUsers]);
+    linea(['Nuevos', s.newUsers]);
+    linea(['Sesiones', s.sessions]);
+    linea(['Con interacción', s.engagedSessions]);
+    linea(['Páginas vistas', s.screenPageViews]);
+    linea(['Páginas por sesión', s.screenPageViewsPerSession]);
+    linea(['Duración media', s.averageSessionDuration]);
+    linea(['Interacción', s.engagementRate]);
+    linea(['Eventos clave', s.keyEvents]);
+    linea(['Rebote', s.bounceRate]);
+
+    lineas.push('');
+    linea(['País', 'Usuarios']);
+    (ultimoData.countries || []).forEach(function (x) { linea([x.name, x.users]); });
+
+    lineas.push('');
+    linea(['Página', 'Vistas']);
+    (ultimoData.pages || []).forEach(function (x) { linea([x.path, x.views]); });
+
+    lineas.push('');
+    linea(['Canal', 'Sesiones']);
+    (ultimoData.channels || []).forEach(function (x) { linea([x.name, x.sessions]); });
+
+    lineas.push('');
+    linea(['Evento', 'Veces']);
+    (ultimoData.events || []).forEach(function (x) { linea([x.name, x.count]); });
+
+    var blob = new Blob(['\uFEFF' + lineas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'panel-trafico-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
   function render(data) {
+    ultimoData = data;
     if (data.range && data.range.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.range.startDate)) {
       var fin = data.range.endDate === 'today' ? todayISO() : data.range.endDate;
       document.getElementById('rangeLabel').textContent =
@@ -689,6 +917,7 @@ main{max-width:1180px;margin:0 auto}
       k('Eventos clave', 'keyEvents', fmt) +
       k('Rebote', 'bounceRate', pct, true);
 
+    renderInsights(data);
     renderTrend(data.trend || []);
     renderList('pages', data.pages, 'path', 'views');
     renderList('sources', data.sources, 'source', 'sessions');
@@ -840,6 +1069,29 @@ main{max-width:1180px;margin:0 auto}
       });
     });
   }
+  var exportar = document.getElementById('exportar');
+  if (exportar) exportar.addEventListener('click', descargarCSV);
+
+  (function activarNavegacion() {
+    var enlaces = document.querySelectorAll('.section-nav a');
+    if (!enlaces.length || !('IntersectionObserver' in window)) return;
+    var mapa = {};
+    Array.prototype.forEach.call(enlaces, function (a) {
+      mapa[a.getAttribute('href').replace('#', '')] = a;
+    });
+    var observador = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        Array.prototype.forEach.call(enlaces, function (a) { a.classList.remove('activo'); });
+        var a = mapa[e.target.id];
+        if (a) a.classList.add('activo');
+      });
+    }, { rootMargin: '-130px 0px -65% 0px', threshold: 0 });
+    Array.prototype.forEach.call(document.querySelectorAll('[id^="sec-"]'), function (s) {
+      observador.observe(s);
+    });
+  })();
+
   agregarDescripciones();
   load();
   loadRealtime();
@@ -1690,7 +1942,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v23' };
+  const salida = { propertyId: propertyId, version: 'v24' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
