@@ -18,8 +18,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="PANEL DE TRÁFICO"
-            android:textColor="#a3a3a3"
+            android:text="TRÁFICO WEB"
+            android:textColor="#9aa4b2"
             android:textSize="9sp"
             android:letterSpacing="0.1" />
 
@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—"
-            android:textColor="#f4f4f4"
+            android:textColor="#f4f7fb"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ahora"
-            android:textColor="#a3a3a3"
+            android:textColor="#9aa4b2"
             android:textSize="10sp"
             android:paddingLeft="5dp"
             android:paddingBottom="3dp" />
@@ -65,7 +65,7 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="Hoy: —"
-            android:textColor="#f4f4f4"
+            android:textColor="#f4f7fb"
             android:textSize="11sp"
             android:gravity="end"
             android:paddingBottom="2dp" />
@@ -76,7 +76,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Actualizando…"
-        android:textColor="#a3a3a3"
+        android:textColor="#9aa4b2"
         android:textSize="8sp"
         android:paddingTop="1dp" />
 </LinearLayout>

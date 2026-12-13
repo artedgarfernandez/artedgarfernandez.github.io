@@ -18,8 +18,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="PANEL DE TRÁFICO"
-            android:textColor="#a3a3a3"
+            android:text="TRÁFICO WEB"
+            android:textColor="#9aa4b2"
             android:textSize="10sp"
             android:letterSpacing="0.1" />
 
@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="—"
-            android:textColor="#f4f4f4"
+            android:textColor="#f4f7fb"
             android:textSize="34sp"
             android:textStyle="bold" />
 
@@ -54,7 +54,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="ahora"
-            android:textColor="#a3a3a3"
+            android:textColor="#9aa4b2"
             android:textSize="11sp"
             android:paddingLeft="6dp"
             android:paddingBottom="4dp" />
@@ -65,7 +65,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Hoy: — visitas · — sesiones"
-        android:textColor="#f4f4f4"
+        android:textColor="#f4f7fb"
         android:textSize="13sp"
         android:paddingTop="6dp" />
 
@@ -74,7 +74,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="— páginas vistas"
-        android:textColor="#a3a3a3"
+        android:textColor="#9aa4b2"
         android:textSize="12sp"
         android:paddingTop="2dp" />
 
@@ -83,7 +83,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Actualizando…"
-        android:textColor="#a3a3a3"
+        android:textColor="#9aa4b2"
         android:textSize="9sp"
         android:paddingTop="4dp" />
 </LinearLayout>

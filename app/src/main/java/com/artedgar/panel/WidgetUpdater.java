@@ -68,6 +68,7 @@ public final class WidgetUpdater {
     }
 
     private static void mostrar(Context ctx, int ahora, int users, int sesiones, int views, String actualizado) {
+        Ui.aplicarTema(ctx);
         AppWidgetManager man = AppWidgetManager.getInstance(ctx);
         ComponentName comp = new ComponentName(ctx, PanelWidget.class);
         int[] ids = man.getAppWidgetIds(comp);
@@ -79,6 +80,8 @@ public final class WidgetUpdater {
         int idVistas = ctx.getResources().getIdentifier("widget_vistas", "id", ctx.getPackageName());
         int idAct = ctx.getResources().getIdentifier("widget_actualizado", "id", ctx.getPackageName());
         int idRefresh = ctx.getResources().getIdentifier("widget_refresh", "id", ctx.getPackageName());
+        int idTitulo = ctx.getResources().getIdentifier("widget_titulo", "id", ctx.getPackageName());
+        int idAhoraLabel = ctx.getResources().getIdentifier("widget_ahora_label", "id", ctx.getPackageName());
 
         boolean error = ahora < 0;
 
@@ -95,7 +98,15 @@ public final class WidgetUpdater {
             if (layout == 0) continue;
 
             RemoteViews rv = new RemoteViews(ctx.getPackageName(), layout);
-            if (idAhora != 0) rv.setTextViewText(idAhora, error ? "—" : String.valueOf(ahora));
+            if (raiz != 0) rv.setInt(raiz, "setBackgroundColor", Ui.TARJETA);
+            if (idTitulo != 0) rv.setTextColor(idTitulo, Ui.SUAVE);
+            if (idAhoraLabel != 0) rv.setTextColor(idAhoraLabel, Ui.SUAVE);
+            if (idAct != 0) rv.setTextColor(idAct, Ui.SUAVE);
+            if (idRefresh != 0) rv.setTextColor(idRefresh, Ui.ACENTO);
+            if (idAhora != 0) {
+                rv.setTextViewText(idAhora, error ? "—" : String.valueOf(ahora));
+                rv.setTextColor(idAhora, Ui.TEXTO);
+            }
 
             String textoHoy;
             if (error) {
@@ -105,10 +116,14 @@ public final class WidgetUpdater {
             } else {
                 textoHoy = "Hoy: " + users + " visitas";
             }
-            if (idHoy != 0) rv.setTextViewText(idHoy, textoHoy);
+            if (idHoy != 0) {
+                rv.setTextViewText(idHoy, textoHoy);
+                rv.setTextColor(idHoy, Ui.TEXTO);
+            }
 
             if (idVistas != 0) {
                 rv.setTextViewText(idVistas, error ? "— páginas vistas" : views + " páginas vistas");
+                rv.setTextColor(idVistas, Ui.SUAVE);
             }
             if (idAct != 0) rv.setTextViewText(idAct, actualizado);
 
