@@ -1,0 +1,22 @@
+name: Deploy panel Worker
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'panel-ga4/worker.js'
+      - 'panel-ga4/wrangler.toml'
+      - '.github/workflows/deploy-panel.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy with Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: panel-ga4
+          command: deploy
