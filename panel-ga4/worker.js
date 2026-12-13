@@ -132,13 +132,20 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   max-width:1180px;margin:1.3rem auto .6rem;padding:0 .1rem}
 .section-title::before{content:'';display:inline-block;width:1.4rem;height:2px;background:var(--acento);border-radius:2px}
 .section-title:first-of-type{margin-top:.4rem}
+.acordeon-seccion{border-top:1px solid var(--linea);margin:0 0 .7rem}
+.acordeon-seccion:first-of-type{border-top:0}
+.acordeon-seccion > summary.acordeon-titulo{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.95rem .1rem;
+  font-family:var(--fuente-titulo);font-weight:400;font-size:1.12rem;color:var(--tinta)}
+.acordeon-seccion > summary.acordeon-titulo::-webkit-details-marker{display:none}
+.acordeon-seccion > summary.acordeon-titulo::before{content:'';display:inline-block;width:1.4rem;height:2px;background:var(--acento);border-radius:2px;flex:0 0 auto}
+.acordeon-seccion > summary.acordeon-titulo::after{content:'+';margin-left:auto;font-size:1.15rem;line-height:1;color:var(--apagado);font-family:var(--fuente-texto)}
+.acordeon-seccion[open] > summary.acordeon-titulo::after{content:'–'}
+.acordeon-seccion > summary.acordeon-titulo:hover{color:var(--acento)}
+.acordeon-seccion .seccion-cuerpo{padding:0 0 .5rem}
+.acordeon-seccion .seccion-cuerpo .card:last-child{margin-bottom:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem}
 .grid .card{margin-bottom:0}
 .list{display:flex;flex-direction:column;min-height:40px}
-.events-help{margin-top:.7rem;font-size:.76rem;color:var(--apagado)}
-.events-help summary{cursor:pointer;padding:.15rem 0}
-.events-help ul{margin:.45rem 0 0;padding-left:1.1rem;display:grid;gap:.2rem}
-.events-help strong{color:var(--tinta-suave)}
 .row{position:relative;display:flex;align-items:center;justify-content:space-between;
   gap:1rem;padding:.5rem 0;border-bottom:1px solid var(--linea);font-size:.84rem}
 .row:last-child{border-bottom:0}
@@ -274,6 +281,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   .section-nav{padding:.35rem var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
+  .acordeon-seccion > summary.acordeon-titulo{font-size:1.02rem;padding:.8rem .1rem}
   [id^="sec-"]{scroll-margin-top:12px}
   .insights{grid-template-columns:1fr 1fr}
   .datos-grid{grid-template-columns:1fr}
@@ -326,7 +334,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 </div>
 
 <main>
-  <section class="realtime" id="sec-resumen">
+  <details class="acordeon-seccion" id="sec-resumen" open>
+    <summary class="acordeon-titulo">Resumen</summary>
+    <div class="seccion-cuerpo">
+  <section class="realtime">
     <div class="rt-users"><span id="rtUsers">0</span><small>usuarios ahora</small></div>
     <div class="rt-panel">
       <div class="rt-head"><h2>Ahora mismo</h2><span id="realtimeLabel">—</span></div>
@@ -343,7 +354,12 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     <div class="canvas-wrap"><canvas id="trend"></canvas><p class="chart-empty" id="trendEmpty" hidden>Sin datos en este periodo.</p></div>
   </section>
 
-  <h2 class="section-title" id="sec-audiencia">Audiencia</h2>
+    </div>
+  </details>
+
+  <details class="acordeon-seccion" id="sec-audiencia">
+    <summary class="acordeon-titulo">Audiencia</summary>
+    <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Países</h2></div>
@@ -375,7 +391,12 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
   </section>
 
-  <h2 class="section-title" id="sec-tecnologia">Tecnología</h2>
+    </div>
+  </details>
+
+  <details class="acordeon-seccion" id="sec-tecnologia">
+    <summary class="acordeon-titulo">Tecnología</summary>
+    <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Dispositivos</h2></div>
@@ -403,7 +424,12 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
   </section>
 
-  <h2 class="section-title" id="sec-adquisicion">Adquisición</h2>
+    </div>
+  </details>
+
+  <details class="acordeon-seccion" id="sec-adquisicion">
+    <summary class="acordeon-titulo">Adquisición</summary>
+    <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Canales</h2></div>
@@ -424,7 +450,12 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
   </section>
 
-  <h2 class="section-title" id="sec-contenido">Contenido</h2>
+    </div>
+  </details>
+
+  <details class="acordeon-seccion" id="sec-contenido">
+    <summary class="acordeon-titulo">Contenido</summary>
+    <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Páginas más vistas</h2></div>
@@ -440,25 +471,16 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
   </section>
 
-  <h2 class="section-title" id="sec-actividad">Actividad</h2>
+    </div>
+  </details>
+
+  <details class="acordeon-seccion" id="sec-actividad">
+    <summary class="acordeon-titulo">Actividad</summary>
+    <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
       <div class="card-head"><h2>Eventos</h2></div>
       <div class="list" id="events"></div>
-      <details class="events-help">
-        <summary>¿Qué significa cada evento?</summary>
-        <ul>
-          <li><strong>page_view</strong>: visita a una página.</li>
-          <li><strong>scroll</strong>: llegó al 90% de la página.</li>
-          <li><strong>click</strong>: clic en un enlace saliente.</li>
-          <li><strong>file_download</strong>: descargó un archivo.</li>
-          <li><strong>view_search_results</strong>: usó la búsqueda interna.</li>
-          <li><strong>obra_abierta</strong>: abrió una obra en el visor.</li>
-          <li><strong>whatsapp_click</strong>: pulsó WhatsApp.</li>
-          <li><strong>email_click</strong>: pulsó el correo.</li>
-          <li><strong>telefono_click</strong>: pulsó el teléfono.</li>
-        </ul>
-      </details>
     </div>
     <div class="card">
       <div class="card-head"><h2>Horas del día</h2></div>
@@ -485,6 +507,9 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       <div class="list" id="searches"></div>
     </div>
   </section>
+
+    </div>
+  </details>
 
   <h2 class="section-title" id="sec-datos">Datos y eventos</h2>
   <section class="datos-pro">
@@ -592,7 +617,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v35';
+  var PANEL_VERSION = 'v36';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1279,6 +1304,17 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     });
   })();
 
+  (function abrirSecciones() {
+    var enlaces = document.querySelectorAll('.section-nav a');
+    Array.prototype.forEach.call(enlaces, function (a) {
+      a.addEventListener('click', function () {
+        var id = (a.getAttribute('href') || '').replace('#', '');
+        var destino = id ? document.getElementById(id) : null;
+        if (destino && destino.tagName === 'DETAILS') destino.open = true;
+      });
+    });
+  })();
+
   (function filtrosDatos() {
     var botones = document.querySelectorAll('#filtrosEventos .filtro');
     if (!botones.length) return;
@@ -1328,6 +1364,18 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
     });
   }
+
+  var seccionesAcordeon = document.querySelectorAll('.acordeon-seccion');
+  Array.prototype.forEach.call(seccionesAcordeon, function (det) {
+    det.addEventListener('toggle', function () {
+      if (!det.open) return;
+      if (trendChart) trendChart.resize();
+      if (deviceChart) deviceChart.resize();
+      Object.keys(barCharts).forEach(function (k) {
+        if (barCharts[k]) barCharts[k].resize();
+      });
+    });
+  });
 
   agregarDescripciones();
   load();
@@ -2253,7 +2301,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v35' };
+  const salida = { propertyId: propertyId, version: 'v36' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
