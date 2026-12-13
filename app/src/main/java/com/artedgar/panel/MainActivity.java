@@ -110,25 +110,8 @@ public class MainActivity extends Activity {
         contenedor.addView(raiz, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        nav = new BottomNavigationView(this);
+        nav = Navegacion.crear(this, R.id.nav_panel);
         nav.setBackgroundColor(Ui.SUPERFICIE);
-        nav.inflateMenu(R.menu.menu_bottom);
-        nav.setSelectedItemId(R.id.nav_panel);
-        nav.setOnItemSelectedListener(new BottomNavigationView.OnItemSelectedListener() {
-            @Override
-            public boolean onNavigationItemSelected(MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.nav_historial) {
-                    startActivity(new Intent(MainActivity.this, HistorialActivity.class));
-                    return true;
-                }
-                if (id == R.id.nav_ajustes) {
-                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
-                    return true;
-                }
-                return id == R.id.nav_panel;
-            }
-        });
         contenedor.addView(nav, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 

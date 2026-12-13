@@ -27,7 +27,7 @@ import java.util.Locale;
 
 public final class PanelWatch {
     private static final String CHANNEL = "panel_eventos";
-    private static final String BASE = "https://panel-trafico.artedgarfernandez.workers.dev/";
+    public static final String BASE = "https://panel-trafico.artedgarfernandez.workers.dev/";
     private static final String WATCH_URL = BASE + "api/watch";
     private static final String URL_RESUMEN = BASE + "api/summary";
 

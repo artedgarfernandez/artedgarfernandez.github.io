@@ -60,7 +60,7 @@ public class SplashActivity extends Activity {
             public void run() {
                 if (isFinishing()) return;
                 Class<?> destino = Ajustes.bloqueoActivo(SplashActivity.this) && Ajustes.tienePin(SplashActivity.this)
-                        ? LockActivity.class : MainActivity.class;
+                        ? LockActivity.class : HoyActivity.class;
                 startActivity(new Intent(SplashActivity.this, destino));
                 overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
                 finish();
