@@ -322,7 +322,7 @@ public final class PanelWatch {
             b = new Notification.Builder(ctx);
         }
 
-        b.setSmallIcon(android.R.drawable.stat_notify_chat)
+        b.setSmallIcon(R.drawable.ic_notificacion)
                 .setContentTitle(titulo)
                 .setContentText(texto)
                 .setContentIntent(pi)
