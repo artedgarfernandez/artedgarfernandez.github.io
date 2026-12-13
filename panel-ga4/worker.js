@@ -76,15 +76,15 @@ html{scroll-behavior:smooth}
 .ranges button:last-child{border-right:0}
 .ranges button:hover{background:rgba(255,255,255,.08);color:#fff}
 .ranges button.on{background:#f4f4f4;color:#0b0b0b}
-.flotantes{position:fixed;right:4.4rem;bottom:1.25rem;z-index:30;display:flex;align-items:center;gap:.4rem}
-.flotantes .refresh,.flotantes .tema,.flotantes .ga-link,.flotantes .install{
-  width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--linea-fuerte);background:var(--superficie);
+.flotantes{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:.4rem;
+  padding:.4rem .5rem;border-radius:999px;background:var(--superficie);background:color-mix(in srgb,var(--superficie) 86%,transparent);
+  border:1px solid var(--linea);box-shadow:0 10px 30px -18px rgba(0,0,0,.5);backdrop-filter:blur(12px)}
+.flotantes > *{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--linea);background:var(--superficie);
   color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;
-  cursor:pointer;text-decoration:none;box-shadow:0 8px 22px -14px rgba(0,0,0,.5);
-  transition:border-color .16s,color .16s,transform .16s}
-.flotantes .refresh:hover,.flotantes .tema:hover,.flotantes .ga-link:hover,.flotantes .install:hover{
-  border-color:var(--acento);color:var(--acento);transform:translateY(-1px)}
-.flotantes .install[hidden]{display:none}
+  cursor:pointer;text-decoration:none;flex:0 0 auto;transition:border-color .16s,color .16s,transform .16s}
+.flotantes > *:hover{border-color:var(--acento);color:var(--acento);transform:translateY(-1px)}
+.flotantes > *:disabled{opacity:.35;cursor:default;transform:none}
+.flotantes .ajustes-app[hidden]{display:none}
 main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-bottom:.9rem}
 .realtime{display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(0,2fr);gap:1.1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem 1.1rem;margin-bottom:.9rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -154,7 +154,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .row-bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);opacity:.45}
 .empty{font-size:.84rem;color:var(--apagado);padding:.5rem 0}
 .foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
-.logout{color:var(--apagado);text-decoration:underline;text-underline-offset:2px}
 .loading{position:fixed;right:1rem;bottom:1rem;background:var(--tinta);color:var(--papel);
   padding:.5rem .9rem;border-radius:var(--radio);font-size:.8rem;z-index:9}
 .loading[hidden],.error[hidden],.notice[hidden]{display:none}
@@ -255,11 +254,8 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .sk-value{width:70%;height:22px;margin-bottom:7px}
 .sk-sub{width:40%;height:7px}
 @keyframes brillo{from{background-position:200% 0}to{background-position:-200% 0}}
-.arriba{position:fixed;left:1rem;bottom:1rem;z-index:30;width:2.4rem;height:2.4rem;border-radius:50%;
   border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);cursor:pointer;
   box-shadow:0 8px 24px -12px rgba(0,0,0,.4);font-size:1rem;display:inline-flex;align-items:center;justify-content:center}
-.arriba:hover{border-color:var(--acento);color:var(--acento)}
-.arriba[hidden]{display:none}
 :focus-visible{outline:2px solid var(--acento);outline-offset:2px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
@@ -276,8 +272,8 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   .top h1{font-size:1.22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .ranges{height:2.3rem}
   .ranges button{font-size:.58rem}
-  .flotantes{right:4.2rem;bottom:1.25rem;gap:.35rem}
-  .flotantes .refresh,.flotantes .tema,.flotantes .ga-link,.flotantes .install{width:2.4rem;height:2.4rem;font-size:.95rem}
+  .flotantes{bottom:1rem;gap:.3rem;padding:.35rem .4rem}
+  .flotantes > *{width:2.35rem;height:2.35rem;font-size:.95rem}
   .section-nav{padding:.35rem var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
@@ -601,23 +597,23 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
   <p class="foot" id="foot"></p>
-  <p class="foot"><a class="logout" href="/logout">Cerrar sesión</a></p>
 </main>
 
 <div class="loading" id="loading" hidden>Cargando…</div>
 <div class="error" id="error" hidden></div>
 <div class="notice" id="notice" hidden></div>
 <div class="flotantes" aria-label="Acciones del panel">
-  <button type="button" class="install" id="install" title="Instalar app" aria-label="Instalar app" hidden>↓</button>
+  <button type="button" class="ajustes-app" id="abrirAjustes" title="Ajustes" aria-label="Ajustes" hidden>⚙</button>
   <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
   <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
   <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
+  <a class="cerrar" href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión">⏻</a>
+  <button type="button" class="subir" id="arriba" title="Volver arriba" aria-label="Volver arriba" disabled>↑</button>
 </div>
-<button type="button" class="arriba" id="arriba" title="Volver arriba" aria-label="Volver arriba" hidden>↑</button>
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v36';
+  var PANEL_VERSION = 'v37';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1263,23 +1259,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
   }
-  var deferredInstall = null;
-  window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault();
-    deferredInstall = e;
-    var b = document.getElementById('install');
-    if (b) b.hidden = false;
-  });
-  var installBtn = document.getElementById('install');
-  if (installBtn) {
-    installBtn.addEventListener('click', function () {
-      if (!deferredInstall) return;
-      deferredInstall.prompt();
-      deferredInstall.userChoice.then(function () {
-        deferredInstall = null;
-        installBtn.hidden = true;
-      });
-    });
+  var btnAjustes = document.getElementById('abrirAjustes');
+  if (btnAjustes && window.PanelAndroid && typeof window.PanelAndroid.abrirAjustes === 'function') {
+    btnAjustes.hidden = false;
+    btnAjustes.addEventListener('click', function () { window.PanelAndroid.abrirAjustes(); });
   }
   var exportar = document.getElementById('exportar');
   if (exportar) exportar.addEventListener('click', descargarCSV);
@@ -1355,7 +1338,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   var arriba = document.getElementById('arriba');
   if (arriba) {
     var actualizarArriba = function () {
-      arriba.hidden = window.scrollY < 600;
+      arriba.disabled = window.scrollY < 600;
     };
     window.addEventListener('scroll', actualizarArriba, { passive: true });
     actualizarArriba();
@@ -2301,7 +2284,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v36' };
+  const salida = { propertyId: propertyId, version: 'v37' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
