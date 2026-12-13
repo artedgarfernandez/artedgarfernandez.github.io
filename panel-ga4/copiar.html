@@ -20,18 +20,18 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 20px;
     background: radial-gradient(circle at 50% 0%, #1b1b1b, var(--fondo) 70%);
     color: var(--texto);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
   .caja {
     width: 100%;
-    max-width: 420px;
+    max-width: 520px;
     background: var(--tarjeta);
     border: 1px solid var(--borde);
     border-radius: 18px;
-    padding: 24px;
+    padding: 22px;
     box-shadow: 0 20px 60px -30px rgba(0, 0, 0, .8);
   }
   .marca {
@@ -42,7 +42,7 @@
     font-weight: 700;
   }
   h1 {
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     margin: 6px 0 6px;
   }
@@ -50,42 +50,65 @@
     font-size: 13px;
     color: var(--suave);
     line-height: 1.5;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
   button {
     width: 100%;
     border: 0;
     border-radius: 12px;
-    padding: 16px;
+    padding: 14px;
     background: var(--boton);
     color: #fff;
     font-family: inherit;
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
   }
-  button:disabled { opacity: .7; }
+  button:disabled { opacity: .6; }
   button.secundario {
-    margin-top: 10px;
+    margin-top: 8px;
     background: transparent;
     border: 1px solid var(--borde);
     color: var(--acento);
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
   }
   #estado {
     min-height: 20px;
-    margin-top: 14px;
-    font-size: 13px;
+    margin: 12px 0 4px;
+    font-size: 12px;
     line-height: 1.5;
     color: var(--suave);
   }
   #estado.ok { color: #8fd8b0; }
   #estado.error { color: #ff8a80; }
+  textarea {
+    width: 100%;
+    height: 190px;
+    margin-top: 6px;
+    padding: 10px;
+    background: #0b0b0b;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    color: #d2d2d2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 10px;
+    line-height: 1.45;
+    resize: vertical;
+    white-space: pre;
+    overflow: auto;
+  }
+  a.enlace {
+    display: block;
+    margin-top: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--acento);
+  }
   ol {
-    margin: 18px 0 0;
+    margin: 16px 0 0;
     padding-left: 20px;
-    font-size: 13px;
+    font-size: 12px;
     line-height: 1.7;
     color: var(--suave);
   }
@@ -95,21 +118,23 @@
     border: 1px solid var(--borde);
     border-radius: 4px;
     padding: 1px 5px;
-    font-size: 12px;
+    font-size: 11px;
     color: var(--texto);
   }
-  a { color: var(--acento); }
 </style>
 </head>
 <body>
   <main class="caja">
     <p class="marca">Panel de tráfico</p>
     <h1>Copiar Worker</h1>
-    <p class="sub">Un toque para copiar el código más reciente. Luego solo tienes que pegarlo en Cloudflare.</p>
+    <p class="sub">El código se carga aquí abajo. Puedes copiarlo con el botón o seleccionarlo a mano.</p>
 
-    <button id="copiar" type="button">Copiar código</button>
-    <button id="abrir" class="secundario" type="button">Abrir Cloudflare</button>
-    <p id="estado">Pulsa «Copiar código» y sigue los pasos.</p>
+    <button id="copiar" type="button" disabled>Copiar código</button>
+    <button id="seleccionar" class="secundario" type="button" disabled>Seleccionar todo</button>
+    <p id="estado">Cargando código…</p>
+
+    <textarea id="codigo" readonly spellcheck="false" aria-label="Código del Worker"></textarea>
+    <a id="bruto" class="enlace" href="https://raw.githubusercontent.com/artedgarfernandez/artedgarfernandez.github.io/main/panel-ga4/worker.js" target="_blank" rel="noopener">Abrir código en bruto</a>
 
     <ol>
       <li><strong>Copiar código</strong> aquí.</li>
@@ -121,39 +146,48 @@
   <script>
     (function () {
       var boton = document.getElementById('copiar');
-      var abrir = document.getElementById('abrir');
+      var seleccionar = document.getElementById('seleccionar');
       var estado = document.getElementById('estado');
+      var codigo = document.getElementById('codigo');
       var URL_CODIGO = 'worker.js?t=' + Date.now();
-      var URL_RAW = 'https://raw.githubusercontent.com/artedgarfernandez/artedgarfernandez.github.io/main/panel-ga4/worker.js';
 
       function mensaje(texto, clase) {
         estado.textContent = texto;
         estado.className = clase || '';
       }
 
-      boton.addEventListener('click', async function () {
-        boton.disabled = true;
-        boton.textContent = 'Copiando…';
-        mensaje('Descargando el código más reciente…');
-        try {
-          var res = await fetch(URL_CODIGO, { cache: 'no-store' });
+      fetch(URL_CODIGO, { cache: 'no-store' })
+        .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
-          var texto = await res.text();
-          if (!texto || texto.length < 1000) throw new Error('El código llegó vacío');
-          await navigator.clipboard.writeText(texto);
-          boton.textContent = '¡Copiado!';
-          mensaje('✅ Código copiado. Abre Cloudflare, entra en Edit code, borra todo y pega.', 'ok');
-        } catch (e) {
-          boton.textContent = 'Copiar código';
-          mensaje('No se pudo copiar automáticamente. Abriendo el código para copiarlo a mano…', 'error');
-          window.open(URL_RAW, '_blank');
-        } finally {
+          return res.text();
+        })
+        .then(function (texto) {
+          codigo.value = texto;
           boton.disabled = false;
+          seleccionar.disabled = false;
+          mensaje('Código cargado (' + texto.length + ' caracteres). Pulsa «Copiar código» o «Seleccionar todo».', 'ok');
+        })
+        .catch(function (e) {
+          mensaje('No se pudo cargar el código aquí. Usa «Abrir código en bruto».', 'error');
+        });
+
+      boton.addEventListener('click', async function () {
+        if (!codigo.value) return;
+        try {
+          await navigator.clipboard.writeText(codigo.value);
+          boton.textContent = '¡Copiado!';
+          mensaje('✅ Copiado. Abre Cloudflare, entra en Edit code, borra todo y pega.', 'ok');
+        } catch (e) {
+          codigo.focus();
+          codigo.select();
+          mensaje('Selecciona el texto y pulsa «Copiar» en el menú del teléfono.', 'error');
         }
       });
 
-      abrir.addEventListener('click', function () {
-        window.open('https://dash.cloudflare.com/', '_blank');
+      seleccionar.addEventListener('click', function () {
+        codigo.focus();
+        codigo.select();
+        mensaje('Texto seleccionado. Pulsa «Copiar» en el menú del teléfono.', 'ok');
       });
     })();
   </script>
