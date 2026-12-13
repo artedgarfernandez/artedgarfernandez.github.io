@@ -15,7 +15,7 @@ const PANEL_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Panel de tráfico · Edgar Fernández</title>
+<title>Tráfico web · Edgar Fernández</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#050505">
 <link rel="apple-touch-icon" href="/icon-192.png">
@@ -49,15 +49,13 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
 @supports (backdrop-filter: blur(1px)){
   .bar{background:linear-gradient(135deg,rgba(5,5,5,.95),rgba(27,27,27,.92));backdrop-filter:blur(14px)}
 }
-.top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
-  max-width:1180px;margin:0 auto;padding:1rem var(--lado) .55rem}
-.cabecera-marca{display:flex;align-items:center;gap:.8rem;min-width:0}
-.marca-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3a3a3a,#0a0a0a);
-  border:1px solid rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;
-  font-family:var(--fuente-titulo);font-size:.85rem;letter-spacing:.03em;flex:0 0 auto;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
-.marca-texto{min-width:0}
-.section-nav{display:flex;gap:.3rem;overflow-x:auto;max-width:1180px;margin:0 auto;padding:0 var(--lado) .65rem;scrollbar-width:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:1rem;
+  max-width:1180px;margin:0 auto;padding:1.15rem var(--lado) .85rem}
+.cabecera-centro{grid-column:2;text-align:center;min-width:0}
+.cabecera-hueco{grid-column:3}
+.report-meta{justify-self:start;align-self:start;margin:.1rem 0 0;max-width:100%;font-size:.66rem;
+  color:rgba(244,247,251,.58);line-height:1.4}
+.section-nav{display:flex;gap:.3rem;overflow-x:auto;max-width:1180px;margin:0 auto;padding:.35rem var(--lado) .65rem;scrollbar-width:none}
 .section-nav::-webkit-scrollbar{display:none}
 .section-nav a{flex:0 0 auto;text-decoration:none;font-size:.72rem;letter-spacing:.04em;color:rgba(244,247,251,.62);
   padding:.42rem .68rem;border:1px solid transparent;border-radius:8px;transition:background .18s,color .18s,border-color .18s}
@@ -65,12 +63,11 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
 .section-nav a.activo{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}
 html{scroll-behavior:smooth}
 [id^="sec-"]{scroll-margin-top:172px}
-.eyebrow{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,247,251,.5);font-weight:600;margin-bottom:.25rem}
-.report-meta{font-size:.68rem;color:rgba(244,247,251,.55);margin:.25rem 0 0}
-.top h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.55rem,3.2vw,2.35rem);
-  color:#f4f7fb;line-height:1.05}
-.acciones{display:flex;align-items:center;gap:.35rem;flex:0 0 auto}
-.rango-fila{width:100%;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);
+.eyebrow{font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(244,247,251,.52);
+  font-weight:600;margin:0 0 .35rem;text-align:center}
+.top h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.45rem,3vw,2.05rem);
+  color:#f4f7fb;line-height:1.1;text-align:center;margin:0}
+.rango-fila{margin-top:.4rem;width:100%;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);
   background:rgba(255,255,255,.03)}
 .ranges{display:flex;width:100%;height:2.6rem;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden}
 .ranges button{flex:1 1 0;width:auto;min-width:0;height:100%;border:0;border-right:1px solid rgba(255,255,255,.08);
@@ -79,12 +76,15 @@ html{scroll-behavior:smooth}
 .ranges button:last-child{border-right:0}
 .ranges button:hover{background:rgba(255,255,255,.08);color:#fff}
 .ranges button.on{background:#f4f4f4;color:#0b0b0b}
-.refresh,.tema,.ga-link,.install{
-  width:3.2rem;height:2.4rem;flex:0 0 3.2rem;display:inline-flex;align-items:center;justify-content:center;
-  border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.05);color:#f4f7fb;
-  font-family:inherit;font-size:1rem;cursor:pointer;text-decoration:none;transition:background .16s,border-color .16s,color .16s}
-.refresh:hover,.tema:hover,.ga-link:hover,.install:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.24);color:#fff}
-.install[hidden]{display:none}
+.flotantes{position:fixed;right:4.4rem;bottom:1.25rem;z-index:30;display:flex;align-items:center;gap:.4rem}
+.flotantes .refresh,.flotantes .tema,.flotantes .ga-link,.flotantes .install{
+  width:2.6rem;height:2.6rem;border-radius:50%;border:1px solid var(--linea-fuerte);background:var(--superficie);
+  color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;
+  cursor:pointer;text-decoration:none;box-shadow:0 8px 22px -14px rgba(0,0,0,.5);
+  transition:border-color .16s,color .16s,transform .16s}
+.flotantes .refresh:hover,.flotantes .tema:hover,.flotantes .ga-link:hover,.flotantes .install:hover{
+  border-color:var(--acento);color:var(--acento);transform:translateY(-1px)}
+.flotantes .install[hidden]{display:none}
 main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-bottom:.9rem}
 .realtime{display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(0,2fr);gap:1.1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem 1.1rem;margin-bottom:.9rem;box-shadow:0 1px 2px rgba(0,0,0,.04)}
@@ -153,9 +153,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .loading[hidden],.error[hidden],.notice[hidden]{display:none}
 .error{margin:1rem auto;max-width:1158px;width:calc(100% - var(--lado) * 2);background:#ffe9e9;color:#8a1f1f;border:1px solid #f3b6b6;
   padding:.8rem 1rem;border-radius:var(--radio);font-size:.85rem}
-.diag-box{max-width:1180px;margin:0 auto .7rem;font-size:.72rem;color:var(--apagado)}
-.diag-box summary{cursor:pointer;padding:.15rem 0;color:var(--apagado)}
-.diag-box .diag{margin:.35rem 0 0;line-height:1.6;font-size:.7rem;color:var(--apagado);text-align:left}
 .notice{margin:1rem auto;max-width:1158px;width:calc(100% - var(--lado) * 2);background:#fff7e6;color:#7a4b00;border:1px solid #f0d59b;
   padding:.8rem 1rem;border-radius:var(--radio);font-size:.82rem;line-height:1.5}
 :root[data-theme="dark"] .error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
@@ -169,16 +166,25 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .insight-kicker{display:block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--apagado)}
 .insight strong{display:block;font-family:var(--fuente-titulo);font-weight:400;font-size:1.15rem;color:var(--tinta);margin:.15rem 0;overflow-wrap:anywhere}
 .insight-sub{font-size:.72rem;color:var(--apagado)}
-.section-nav a.activo{color:var(--tinta);border-color:var(--linea-fuerte);background:var(--superficie)}
 .csv{border:1px solid var(--linea-fuerte);background:var(--superficie);color:var(--tinta);padding:.5rem .65rem;border-radius:var(--radio);font-family:inherit;font-size:.72rem;cursor:pointer;white-space:nowrap}
 .csv:hover{border-color:var(--acento);color:var(--acento)}
-.datos-pro{max-width:1180px;margin:0 auto}
-.datos-cabecera{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:.8rem}
+.datos-pro{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:.7rem}
+.datos-cabecera{display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap;margin-bottom:0}
+.acordeon-datos{border:1px solid var(--linea);border-radius:var(--radio);background:var(--superficie);overflow:hidden}
+.acordeon-guia{order:2}
+.acordeon-eventos{order:1}
+.acordeon-privacidad{order:3}
+.acordeon-datos summary{cursor:pointer;list-style:none;padding:.85rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;
+  font-family:var(--fuente-titulo);font-size:.98rem;color:var(--tinta)}
+.acordeon-datos summary::-webkit-details-marker{display:none}
+.acordeon-datos summary::after{content:'+';font-size:1.1rem;line-height:1;color:var(--apagado);font-family:var(--fuente-texto)}
+.acordeon-datos[open] summary::after{content:'–'}
+.acordeon-datos[open] summary{border-bottom:1px solid var(--linea)}
+.acordeon-datos .datos-panel{padding:1rem}
+.acordeon-datos .datos-lista{border:0;border-radius:0;padding:0;background:transparent}
+.acordeon-datos .tabla-wrap{border:0;border-radius:0;margin:0}
+.acordeon-datos .datos-privacidad{border:0;border-left:3px solid var(--acento);border-radius:0;padding:.1rem 0 .1rem 1rem;background:transparent}
 .datos-intro{margin:0;font-size:.8rem;color:var(--apagado);line-height:1.5;max-width:520px}
-.datos-tabs{display:flex;gap:.2rem;background:var(--superficie);border:1px solid var(--linea);border-radius:10px;padding:.2rem}
-.datos-tab{border:0;background:transparent;color:var(--apagado);font-family:inherit;font-size:.72rem;padding:.38rem .6rem;border-radius:7px;cursor:pointer;white-space:nowrap}
-.datos-tab:hover{color:var(--tinta)}
-.datos-tab.on{background:var(--papel);color:var(--tinta);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .datos-panel{animation:aparecer .25s ease}
 .datos-filtros{display:flex;gap:.35rem;flex-wrap:wrap;margin:.2rem 0 .7rem}
 .filtro{border:1px solid var(--linea);background:var(--superficie);color:var(--apagado);font-family:inherit;font-size:.7rem;padding:.3rem .55rem;border-radius:999px;cursor:pointer}
@@ -255,18 +261,17 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   :root{--lado:.8rem}
   body{padding:0 0 2.4rem}
   .bar{position:static}
-  .top{position:relative;padding:.75rem var(--lado) .4rem;gap:.55rem;align-items:center}
-  .cabecera-marca{padding-right:8.2rem;gap:.55rem}
-  .marca-logo{width:34px;height:34px;border-radius:10px;font-size:.8rem}
-  .eyebrow{display:block;font-size:.54rem;letter-spacing:.12em;margin-bottom:.15rem}
-  .top h1{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .report-meta{font-size:.64rem}
-  .acciones{position:absolute;right:var(--lado);top:50%;transform:translateY(-50%);gap:.3rem}
-  .refresh,.tema,.ga-link{width:2.4rem;height:2.2rem;flex:0 0 2.4rem;font-size:.9rem;border-radius:8px}
-  .install{display:none!important}
-  .ranges{height:2.2rem}
+  .top{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1rem var(--lado) .7rem}
+  .report-meta{order:0;align-self:flex-start;margin:0 0 .1rem;font-size:.6rem}
+  .cabecera-centro{order:1;width:100%;text-align:center}
+  .cabecera-hueco{display:none}
+  .eyebrow{font-size:.54rem;letter-spacing:.16em;margin-bottom:.25rem}
+  .top h1{font-size:1.22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ranges{height:2.3rem}
   .ranges button{font-size:.58rem}
-  .section-nav{padding:0 var(--lado) .5rem;gap:.2rem}
+  .flotantes{right:4.2rem;bottom:1.25rem;gap:.35rem}
+  .flotantes .refresh,.flotantes .tema,.flotantes .ga-link,.flotantes .install{width:2.4rem;height:2.4rem;font-size:.95rem}
+  .section-nav{padding:.35rem var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
   [id^="sec-"]{scroll-margin-top:12px}
@@ -291,20 +296,12 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 <body>
 <div class="bar">
 <header class="top">
-  <div class="cabecera-marca">
-    <div class="marca-logo" aria-hidden="true">EF</div>
-    <div class="marca-texto">
-      <p class="eyebrow">Edgar Fernández · Portafolio</p>
-      <h1>Panel de tráfico</h1>
-      <p class="report-meta" id="reportMeta">Cargando…</p>
-    </div>
+  <p class="report-meta" id="reportMeta">Cargando…</p>
+  <div class="cabecera-centro">
+    <p class="eyebrow">Tráfico web</p>
+    <h1>Edgar Fernández - Portafolio</h1>
   </div>
-  <div class="acciones">
-    <button type="button" class="install" id="install" title="Instalar app" aria-label="Instalar app" hidden>↓</button>
-    <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
-    <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
-    <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
-  </div>
+  <div class="cabecera-hueco" aria-hidden="true"></div>
 </header>
 <div class="rango-fila">
   <div class="ranges" id="ranges">
@@ -338,10 +335,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
   </section>
 
-  <details class="diag-box">
-    <summary>Detalles técnicos</summary>
-    <p class="diag" id="diag"></p>
-  </details>
   <section class="kpis" id="kpis"></section>
   <section class="insights" id="insights" aria-label="Resumen automático"></section>
 
@@ -496,16 +489,13 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <h2 class="section-title" id="sec-datos">Datos y eventos</h2>
   <section class="datos-pro">
     <div class="datos-cabecera">
-      <p class="datos-intro">Todo lo que se mide en tu web, explicado de forma clara.</p>
-      <div class="datos-tabs" role="tablist" aria-label="Secciones de datos">
-        <button type="button" class="datos-tab on" data-tab="guia">Guía rápida</button>
-        <button type="button" class="datos-tab" data-tab="eventos">Eventos</button>
-        <button type="button" class="datos-tab" data-tab="privacidad">Privacidad</button>
-      </div>
+      <p class="datos-intro">Todo lo que se mide en tu web, explicado de forma clara. Abre cada apartado.</p>
       <button type="button" class="csv" id="exportar">Descargar CSV</button>
     </div>
 
-    <div class="datos-panel" id="tab-guia">
+    <details class="acordeon-datos acordeon-guia">
+      <summary>Guía rápida</summary>
+      <div class="datos-panel" id="tab-guia">
       <div class="datos-lista">
         <div class="dato-fila">
           <span class="dato-icono" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></svg></span>
@@ -536,10 +526,13 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
           </div>
         </div>
       </div>
-      <p class="datos-pie">Los detalles técnicos de cada evento están en la pestaña <strong>Eventos</strong>.</p>
-    </div>
+      <p class="datos-pie">Los detalles técnicos de cada evento están en el acordeón <strong>Eventos</strong>.</p>
+      </div>
+    </details>
 
-    <div class="datos-panel" id="tab-eventos" hidden>
+    <details class="acordeon-datos acordeon-eventos" open>
+      <summary>Eventos</summary>
+      <div class="datos-panel" id="tab-eventos">
       <div class="datos-filtros" id="filtrosEventos">
         <button type="button" class="filtro on" data-filtro="todos">Todos</button>
         <button type="button" class="filtro" data-filtro="auto">Automáticos</button>
@@ -567,15 +560,19 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
         </table>
       </div>
     </div>
+    </details>
 
-    <div class="datos-panel" id="tab-privacidad" hidden>
+    <details class="acordeon-datos acordeon-privacidad">
+      <summary>Privacidad</summary>
+      <div class="datos-panel" id="tab-privacidad">
       <div class="datos-privacidad">
         <h3>Privacidad y transparencia</h3>
         <p>Los datos se envían a <strong>Google Analytics 4</strong> (propiedad 531795568) mediante <code>gtag.js</code>. El panel solo los lee con una cuenta de servicio.</p>
         <p>No se recopilan nombres, correos, teléfonos ni el contenido de los mensajes. Los clics solo registran que ocurrieron.</p>
         <p class="datos-pie">Más información en la <a href="https://artedgarfernandez.github.io/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</p>
       </div>
-    </div>
+      </div>
+    </details>
   </section>
 
   <p class="foot" id="foot"></p>
@@ -585,11 +582,17 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 <div class="loading" id="loading" hidden>Cargando…</div>
 <div class="error" id="error" hidden></div>
 <div class="notice" id="notice" hidden></div>
+<div class="flotantes" aria-label="Acciones del panel">
+  <button type="button" class="install" id="install" title="Instalar app" aria-label="Instalar app" hidden>↓</button>
+  <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
+  <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
+  <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
+</div>
 <button type="button" class="arriba" id="arriba" title="Volver arriba" aria-label="Volver arriba" hidden>↑</button>
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v34';
+  var PANEL_VERSION = 'v35';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1042,14 +1045,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     var filas = m.rows || {};
     var totalFilas = (filas.trend || 0) + (filas.pages || 0) + (filas.sources || 0) +
       (filas.countries || 0) + (filas.devices || 0) + (filas.events || 0);
-    document.getElementById('diag').textContent =
-      'Propiedad ' + (m.propertyId || '—') +
-      ' · filas GA4 → tendencia ' + (filas.trend || 0) +
-      ' · páginas ' + (filas.pages || 0) +
-      ' · fuentes ' + (filas.sources || 0) +
-      ' · países ' + (filas.countries || 0) +
-      ' · dispositivos ' + (filas.devices || 0) +
-      ' · eventos ' + (filas.events || 0);
     var aviso = document.getElementById('notice');
     if (totalFilas === 0) {
       aviso.hidden = false;
@@ -1284,26 +1279,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     });
   })();
 
-  (function tabsDatos() {
-    var tabs = document.querySelectorAll('.datos-tab');
-    if (!tabs.length) return;
-    var paneles = {
-      guia: document.getElementById('tab-guia'),
-      eventos: document.getElementById('tab-eventos'),
-      privacidad: document.getElementById('tab-privacidad')
-    };
-    Array.prototype.forEach.call(tabs, function (t) {
-      t.addEventListener('click', function () {
-        Array.prototype.forEach.call(tabs, function (x) { x.classList.remove('on'); });
-        t.classList.add('on');
-        var elegido = t.getAttribute('data-tab');
-        Object.keys(paneles).forEach(function (k) {
-          if (paneles[k]) paneles[k].hidden = k !== elegido;
-        });
-      });
-    });
-  })();
-
   (function filtrosDatos() {
     var botones = document.querySelectorAll('#filtrosEventos .filtro');
     if (!botones.length) return;
@@ -1376,7 +1351,7 @@ function loginPage(error) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acceso · Panel de tráfico</title>
+<title>Acceso · Tráfico web</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -1409,7 +1384,7 @@ function loginPage(error) {
 <body>
   <form class="caja" method="post" action="/login">
     <p class="marca">Edgar Fernández · Portafolio</p>
-    <h1>Panel de tráfico</h1>
+    <h1>Tráfico web</h1>
     <label for="usuario">Usuario</label>
     <input id="usuario" name="usuario" autocomplete="username" required>
     <label for="clave">Contraseña</label>
@@ -1448,7 +1423,7 @@ function handleLogout() {
 
 function manifestResponse() {
   const manifest = {
-    name: 'Panel de tráfico · Edgar Fernández',
+    name: 'Tráfico web · Edgar Fernández',
     short_name: 'Panel',
     start_url: '/',
     scope: '/',
@@ -2278,7 +2253,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v34' };
+  const salida = { propertyId: propertyId, version: 'v35' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
