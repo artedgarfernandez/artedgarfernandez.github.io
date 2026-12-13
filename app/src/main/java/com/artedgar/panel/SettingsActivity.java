@@ -33,13 +33,13 @@ import android.widget.TimePicker;
 import android.widget.Toast;
 
 public class SettingsActivity extends Activity {
-    private static final int FONDO = Color.parseColor("#0d0d0d");
-    private static final int TARJETA = Color.parseColor("#151515");
-    private static final int BORDE = Color.parseColor("#262626");
-    private static final int TEXTO = Color.parseColor("#f4f4f4");
-    private static final int SUAVE = Color.parseColor("#a3a3a3");
-    private static final int ACENTO = Color.parseColor("#4c8fd8");
-    private static final int BOTON = Color.parseColor("#004d91");
+    private static final int FONDO = Ui.FONDO;
+    private static final int TARJETA = Ui.TARJETA;
+    private static final int BORDE = Ui.BORDE;
+    private static final int TEXTO = Ui.TEXTO;
+    private static final int SUAVE = Ui.SUAVE;
+    private static final int ACENTO = Ui.ACENTO;
+    private static final int BOTON = Ui.ACENTO_OSCURO;
 
     private TextView estado;
     private Switch swServicio;
@@ -74,6 +74,7 @@ public class SettingsActivity extends Activity {
         atras.setTextColor(ACENTO);
         atras.setTextSize(30);
         atras.setPadding(0, 0, dp(10), dp(2));
+        atras.setContentDescription("Volver");
         atras.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -86,7 +87,7 @@ public class SettingsActivity extends Activity {
         titulo.setText("Ajustes");
         titulo.setTextColor(TEXTO);
         titulo.setTextSize(26);
-        titulo.setTypeface(Typeface.DEFAULT_BOLD);
+        titulo.setTypeface(Ui.titulo(this));
         cabecera.addView(titulo);
         raiz.addView(cabecera);
 
@@ -97,11 +98,23 @@ public class SettingsActivity extends Activity {
         sub.setPadding(0, dp(2), 0, dp(18));
         raiz.addView(sub);
 
-        LinearLayout cardServicio = tarjeta(raiz, "Notificaciones");
-        swServicio = switchFila(cardServicio, "Push en segundo plano",
-                "FCM: llegan aunque cierres la app", true, null);
-        if (swServicio != null) swServicio.setEnabled(false);
-        separador(cardServicio);
+        LinearLayout cardNotif = tarjeta(raiz, "Notificaciones");
+        TextView notifInfo = new TextView(this);
+        notifInfo.setText("Las notificaciones llegan por FCM aunque cierres la app.");
+        notifInfo.setTextColor(SUAVE);
+        notifInfo.setTextSize(12);
+        notifInfo.setTypeface(Ui.texto(this));
+        notifInfo.setPadding(0, dp(8), 0, dp(10));
+        cardNotif.addView(notifInfo);
+        separador(cardNotif);
+        boton(cardNotif, "Enviar notificación de prueba", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PanelWatch.probarNotificacion(SettingsActivity.this);
+                Toast.makeText(SettingsActivity.this, "Prueba enviada", Toast.LENGTH_SHORT).show();
+            }
+        });
+        separador(cardNotif);
 
         LinearLayout cardAvisos = tarjeta(raiz, "Avisos");
         switchFila(cardAvisos, "Visitas a la web", "Cuando alguien entra a tu web",
@@ -284,6 +297,29 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        LinearLayout cardAcerca = tarjeta(raiz, "Acerca de");
+        TextView version = new TextView(this);
+        version.setText("Tráfico web " + BuildConfig.VERSION_NAME);
+        version.setTextColor(TEXTO);
+        version.setTextSize(14);
+        version.setTypeface(Ui.texto(this));
+        cardAcerca.addView(version);
+        TextView acerca = new TextView(this);
+        acerca.setText("Panel privado de tráfico web de Edgar Fernández.");
+        acerca.setTextColor(SUAVE);
+        acerca.setTextSize(12);
+        acerca.setTypeface(Ui.texto(this));
+        acerca.setPadding(0, dp(4), 0, dp(10));
+        cardAcerca.addView(acerca);
+        separador(cardAcerca);
+        boton(cardAcerca, "Ver portafolio", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/")));
+            }
+        });
+        separador(cardAcerca);
+
         LinearLayout cardEstado = tarjeta(raiz, "Estado");
         estado = new TextView(this);
         estado.setTextColor(SUAVE);
@@ -292,7 +328,7 @@ public class SettingsActivity extends Activity {
         cardEstado.addView(estado);
 
         TextView pie = new TextView(this);
-        pie.setText("Panel de tráfico · v4.1");
+        pie.setText("Tráfico web · " + BuildConfig.VERSION_NAME);
         pie.setTextColor(SUAVE);
         pie.setTextSize(11);
         pie.setGravity(Gravity.CENTER);

@@ -49,7 +49,11 @@ public final class PanelWatch {
     }
 
     public static void notificarFcm(Context ctx, String titulo, String texto) {
-        notificar(ctx, titulo, texto, null);
+        notificarFcm(ctx, titulo, texto, null);
+    }
+
+    public static void notificarFcm(Context ctx, String titulo, String texto, String seccion) {
+        notificar(ctx, titulo, texto, null, seccion);
     }
 
     public static void registrarToken(Context ctx, String token) {
@@ -270,11 +274,35 @@ public final class PanelWatch {
         notificar(ctx, "Notificación de prueba", "Si ves esto, los avisos están funcionando.");
     }
 
+    public static void probarNotificacion(Context ctx) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection c = null;
+                try {
+                    c = (HttpURLConnection) new URL(BASE + "api/test-push").openConnection();
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(20000);
+                    c.setRequestProperty("Accept", "application/json");
+                    ponerCookie(c);
+                    c.getResponseCode();
+                    c.disconnect();
+                } catch (Exception e) {
+                    if (c != null) c.disconnect();
+                }
+            }
+        }).start();
+    }
+
     private static void notificar(Context ctx, String titulo, String texto) {
-        notificar(ctx, titulo, texto, null);
+        notificar(ctx, titulo, texto, null, null);
     }
 
     private static void notificar(Context ctx, String titulo, String texto, String imagenUrl) {
+        notificar(ctx, titulo, texto, imagenUrl, null);
+    }
+
+    private static void notificar(Context ctx, String titulo, String texto, String imagenUrl, String seccion) {
         Historial.agregar(ctx, titulo, texto);
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -283,6 +311,7 @@ public final class PanelWatch {
         }
 
         Intent i = new Intent(ctx, LockActivity.class);
+        if (seccion != null) i.putExtra("panel_seccion", seccion);
         PendingIntent pi = PendingIntent.getActivity(ctx, 0, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 

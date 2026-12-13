@@ -22,12 +22,12 @@ import java.text.DateFormat;
 import java.util.Date;
 
 public class HistorialActivity extends Activity {
-    private static final int FONDO = Color.parseColor("#0d0d0d");
-    private static final int TARJETA = Color.parseColor("#151515");
-    private static final int BORDE = Color.parseColor("#262626");
-    private static final int TEXTO = Color.parseColor("#f4f4f4");
-    private static final int SUAVE = Color.parseColor("#a3a3a3");
-    private static final int ACENTO = Color.parseColor("#4c8fd8");
+    private static final int FONDO = Ui.FONDO;
+    private static final int TARJETA = Ui.TARJETA;
+    private static final int BORDE = Ui.BORDE;
+    private static final int TEXTO = Ui.TEXTO;
+    private static final int SUAVE = Ui.SUAVE;
+    private static final int ACENTO = Ui.ACENTO;
 
     private LinearLayout lista;
 
@@ -51,6 +51,7 @@ public class HistorialActivity extends Activity {
         atras.setTextColor(ACENTO);
         atras.setTextSize(30);
         atras.setPadding(0, 0, dp(10), dp(2));
+        atras.setContentDescription("Volver");
         atras.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -63,7 +64,7 @@ public class HistorialActivity extends Activity {
         titulo.setText("Historial");
         titulo.setTextColor(TEXTO);
         titulo.setTextSize(26);
-        titulo.setTypeface(Typeface.DEFAULT_BOLD);
+        titulo.setTypeface(Ui.titulo(this));
         titulo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         cabecera.addView(titulo);
 

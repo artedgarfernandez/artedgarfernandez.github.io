@@ -20,13 +20,13 @@ public class SplashActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        getWindow().setStatusBarColor(Color.parseColor("#2b2b2b"));
-        getWindow().setNavigationBarColor(Color.parseColor("#050505"));
+        getWindow().setStatusBarColor(Ui.FONDO);
+        getWindow().setNavigationBarColor(Ui.FONDO);
 
         FrameLayout raiz = new FrameLayout(this);
         raiz.setBackground(new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.parseColor("#2b2b2b"), Color.parseColor("#050505")}));
+                new int[]{Ui.SUPERFICIE, Ui.FONDO}));
 
         LinearLayout centro = new LinearLayout(this);
         centro.setOrientation(LinearLayout.VERTICAL);
@@ -45,7 +45,7 @@ public class SplashActivity extends Activity {
         LinearLayout.LayoutParams lpPb = new LinearLayout.LayoutParams(dp(28), dp(28));
         lpPb.setMargins(0, dp(30), 0, 0);
         pb.setLayoutParams(lpPb);
-        pb.getIndeterminateDrawable().setColorFilter(Color.parseColor("#bdbdbd"), PorterDuff.Mode.SRC_IN);
+        pb.getIndeterminateDrawable().setColorFilter(Ui.SUAVE, PorterDuff.Mode.SRC_IN);
         centro.addView(pb);
 
         FrameLayout.LayoutParams lpCentro = new FrameLayout.LayoutParams(
@@ -65,7 +65,7 @@ public class SplashActivity extends Activity {
                 overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
                 finish();
             }
-        }, 900);
+        }, 600);
     }
 
     private int dp(int v) {

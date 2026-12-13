@@ -35,7 +35,9 @@ public class PanelMessagingService extends FirebaseMessagingService {
         }
 
         if (permitido && !cuerpo.isEmpty()) {
-            PanelWatch.notificarFcm(this, titulo, cuerpo);
+            String seccion = "resumen".equals(evento) ? "sec-resumen" : "sec-actividad";
+            if ("alerta".equals(evento) || "prueba".equals(evento)) seccion = "sec-resumen";
+            PanelWatch.notificarFcm(this, titulo, cuerpo, seccion);
             WidgetUpdater.actualizar(this);
         }
     }
