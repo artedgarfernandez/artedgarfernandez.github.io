@@ -476,7 +476,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v27';
+  var PANEL_VERSION = 'v28';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -829,7 +829,7 @@ main{max-width:1180px;margin:0 auto}
 
     function csv(v) {
       var s = String(v == null ? '' : v);
-      if (/[",\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+      if (/[",\\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
       return s;
     }
 
@@ -866,7 +866,7 @@ main{max-width:1180px;margin:0 auto}
     linea(['Evento', 'Veces']);
     (ultimoData.events || []).forEach(function (x) { linea([x.name, x.count]); });
 
-    var blob = new Blob(['\uFEFF' + lineas.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    var blob = new Blob(['\\uFEFF' + lineas.join('\\n')], { type: 'text/csv;charset=utf-8;' });
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'panel-trafico-' + new Date().toISOString().slice(0, 10) + '.csv';
@@ -878,7 +878,7 @@ main{max-width:1180px;margin:0 auto}
 
   function render(data) {
     ultimoData = data;
-    if (data.range && data.range.startDate && /^\d{4}-\d{2}-\d{2}$/.test(data.range.startDate)) {
+    if (data.range && data.range.startDate && /^\\d{4}-\\d{2}-\\d{2}$/.test(data.range.startDate)) {
       var fin = data.range.endDate === 'today' ? todayISO() : data.range.endDate;
       document.getElementById('rangeLabel').textContent =
         'Del ' + fechaCorta(data.range.startDate) + ' al ' + fechaCorta(fin);
@@ -2022,7 +2022,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v27' };
+  const salida = { propertyId: propertyId, version: 'v28' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
