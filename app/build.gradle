@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+android {
+    namespace 'com.artedgar.panel'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.artedgar.panel'
+        minSdk 23
+        targetSdk 34
+        versionCode 22
+        versionName '4.0'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: '../panel.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'panel123'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'panel'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'panel123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.firebase:firebase-messaging:24.1.0'
+}

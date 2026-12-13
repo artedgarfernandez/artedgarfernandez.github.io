@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_raiz"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="8dp"
+    android:background="@drawable/widget_fondo">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/widget_titulo"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PANEL DE TRÁFICO"
+            android:textColor="#a3a3a3"
+            android:textSize="9sp"
+            android:letterSpacing="0.1" />
+
+        <TextView
+            android:id="@+id/widget_refresh"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="↻"
+            android:textColor="#4c8fd8"
+            android:textSize="16sp"
+            android:padding="2dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="bottom"
+        android:paddingTop="2dp">
+
+        <TextView
+            android:id="@+id/widget_ahora"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="—"
+            android:textColor="#f4f4f4"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_ahora_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="ahora"
+            android:textColor="#a3a3a3"
+            android:textSize="10sp"
+            android:paddingLeft="5dp"
+            android:paddingBottom="3dp" />
+
+        <TextView
+            android:id="@+id/widget_hoy"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Hoy: —"
+            android:textColor="#f4f4f4"
+            android:textSize="11sp"
+            android:gravity="end"
+            android:paddingBottom="2dp" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/widget_actualizado"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Actualizando…"
+        android:textColor="#a3a3a3"
+        android:textSize="8sp"
+        android:paddingTop="1dp" />
+</LinearLayout>

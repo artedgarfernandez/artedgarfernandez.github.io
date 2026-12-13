@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "845954741478",
+    "project_id": "panel-trafico-44b54",
+    "storage_bucket": "panel-trafico-44b54.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:845954741478:android:b01a3ffcc7e8a3cb033727",
+        "android_client_info": {
+          "package_name": "com.artedgar.panel"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD53QGJixoEezfy8Z8e8dUquov54suiYeU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
