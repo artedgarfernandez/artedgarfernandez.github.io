@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Copiar Worker · Panel</title>
+<title>Copiar Worker por partes · Panel</title>
 <style>
   :root {
     --fondo: #0d0d0d;
@@ -41,17 +41,8 @@
     color: var(--suave);
     font-weight: 700;
   }
-  h1 {
-    font-size: 23px;
-    font-weight: 700;
-    margin: 6px 0 6px;
-  }
-  .sub {
-    font-size: 13px;
-    color: var(--suave);
-    line-height: 1.5;
-    margin-bottom: 16px;
-  }
+  h1 { font-size: 23px; font-weight: 700; margin: 6px 0; }
+  .sub { font-size: 13px; color: var(--suave); line-height: 1.5; margin-bottom: 16px; }
   button {
     width: 100%;
     border: 0;
@@ -84,7 +75,7 @@
   #estado.error { color: #ff8a80; }
   textarea {
     width: 100%;
-    height: 190px;
+    height: 150px;
     margin-top: 6px;
     padding: 10px;
     background: #0b0b0b;
@@ -106,7 +97,7 @@
     color: var(--acento);
   }
   ol {
-    margin: 16px 0 0;
+    margin: 14px 0 0;
     padding-left: 20px;
     font-size: 12px;
     line-height: 1.7;
@@ -126,68 +117,105 @@
 <body>
   <main class="caja">
     <p class="marca">Panel de tráfico</p>
-    <h1>Copiar Worker</h1>
-    <p class="sub">El código se carga aquí abajo. Puedes copiarlo con el botón o seleccionarlo a mano.</p>
+    <h1>Copiar por partes</h1>
+    <p class="sub">El editor de Cloudflare corta los pegados grandes. Aquí el código se divide en partes de ~18 KB; las pegas una tras otra.</p>
 
-    <button id="copiar" type="button" disabled>Copiar código</button>
-    <button id="seleccionar" class="secundario" type="button" disabled>Seleccionar todo</button>
+    <button id="copiar" type="button" disabled>Cargando…</button>
+    <button id="reiniciar" class="secundario" type="button" disabled>Volver a la parte 1</button>
     <p id="estado">Cargando código…</p>
 
-    <textarea id="codigo" readonly spellcheck="false" aria-label="Código del Worker"></textarea>
-    <a id="bruto" class="enlace" href="https://raw.githubusercontent.com/artedgarfernandez/artedgarfernandez.github.io/main/panel-ga4/worker.js" target="_blank" rel="noopener">Abrir código en bruto</a>
+    <textarea id="trozo" readonly spellcheck="false" aria-label="Parte actual del código"></textarea>
+    <a class="enlace" href="worker.js" download="worker.js">Descargar worker.js completo</a>
 
     <ol>
-      <li><strong>Copiar código</strong> aquí.</li>
-      <li><strong>Abrir Cloudflare</strong> → <code>panel-trafico</code> → <strong>Edit code</strong>.</li>
-      <li>Selecciona todo (<code>Ctrl+A</code>), pega y pulsa <strong>Deploy</strong>.</li>
+      <li>En Cloudflare, selecciona todo y <strong>borra</strong> el código viejo.</li>
+      <li>Copia la <strong>parte 1</strong> y pégala.</li>
+      <li>Vuelve aquí, copia la <strong>parte 2</strong> y pégala <strong>al final</strong>.</li>
+      <li>Repite hasta la última parte.</li>
+      <li>Pulsa <strong>Deploy</strong>.</li>
     </ol>
   </main>
 
   <script>
     (function () {
       var boton = document.getElementById('copiar');
-      var seleccionar = document.getElementById('seleccionar');
+      var reiniciar = document.getElementById('reiniciar');
       var estado = document.getElementById('estado');
-      var codigo = document.getElementById('codigo');
-      var URL_CODIGO = 'worker.js?t=' + Date.now();
+      var trozo = document.getElementById('trozo');
+      var partes = [];
+      var indice = 0;
+      var TAM = 18000;
 
       function mensaje(texto, clase) {
         estado.textContent = texto;
         estado.className = clase || '';
       }
 
-      fetch(URL_CODIGO, { cache: 'no-store' })
+      function dividir(texto) {
+        var salida = [];
+        var i = 0;
+        while (i < texto.length) {
+          var fin = Math.min(i + TAM, texto.length);
+          if (fin < texto.length) {
+            var corte = texto.lastIndexOf('\n', fin);
+            if (corte <= i) corte = fin - 1;
+            fin = corte + 1;
+          }
+          salida.push(texto.slice(i, fin));
+          i = fin;
+        }
+        return salida;
+      }
+
+      function pintar() {
+        if (!partes.length) return;
+        var actual = partes[indice];
+        trozo.value = actual;
+        boton.disabled = false;
+        boton.textContent = 'Copiar parte ' + (indice + 1) + ' de ' + partes.length;
+        mensaje('Parte ' + (indice + 1) + ' de ' + partes.length + ' · ' + actual.length + ' caracteres. Pégala y vuelve por la siguiente.', '');
+        reiniciar.disabled = indice === 0;
+      }
+
+      fetch('worker.js?t=' + Date.now(), { cache: 'no-store' })
         .then(function (res) {
           if (!res.ok) throw new Error('HTTP ' + res.status);
           return res.text();
         })
         .then(function (texto) {
-          codigo.value = texto;
-          boton.disabled = false;
-          seleccionar.disabled = false;
-          mensaje('Código cargado (' + texto.length + ' caracteres). Pulsa «Copiar código» o «Seleccionar todo».', 'ok');
+          partes = dividir(texto);
+          indice = 0;
+          pintar();
         })
-        .catch(function (e) {
-          mensaje('No se pudo cargar el código aquí. Usa «Abrir código en bruto».', 'error');
+        .catch(function () {
+          mensaje('No se pudo cargar el código. Usa «Descargar worker.js completo».', 'error');
         });
 
       boton.addEventListener('click', async function () {
-        if (!codigo.value) return;
+        if (!partes.length) return;
+        var actual = partes[indice];
         try {
-          await navigator.clipboard.writeText(codigo.value);
-          boton.textContent = '¡Copiado!';
-          mensaje('✅ Copiado. Abre Cloudflare, entra en Edit code, borra todo y pega.', 'ok');
+          await navigator.clipboard.writeText(actual);
         } catch (e) {
-          codigo.focus();
-          codigo.select();
-          mensaje('Selecciona el texto y pulsa «Copiar» en el menú del teléfono.', 'error');
+          trozo.focus();
+          trozo.select();
+          mensaje('No se pudo copiar solo. Usa «Seleccionar todo» y Copiar del menú.', 'error');
+          return;
+        }
+        if (indice < partes.length - 1) {
+          indice++;
+          pintar();
+          mensaje('Parte ' + indice + ' copiada. Pégala al final en Cloudflare y vuelve por la parte ' + (indice + 1) + '.', 'ok');
+        } else {
+          boton.disabled = true;
+          boton.textContent = 'Todo copiado';
+          mensaje('✅ Última parte copiada. Pégala y pulsa Deploy en Cloudflare.', 'ok');
         }
       });
 
-      seleccionar.addEventListener('click', function () {
-        codigo.focus();
-        codigo.select();
-        mensaje('Texto seleccionado. Pulsa «Copiar» en el menú del teléfono.', 'ok');
+      reiniciar.addEventListener('click', function () {
+        indice = 0;
+        pintar();
       });
     })();
   </script>
