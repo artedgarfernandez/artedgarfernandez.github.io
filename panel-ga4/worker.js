@@ -80,8 +80,9 @@ html{scroll-behavior:smooth}
   padding:.4rem .5rem;border-radius:999px;background:var(--superficie);background:color-mix(in srgb,var(--superficie) 86%,transparent);
   border:1px solid var(--linea);box-shadow:0 10px 30px -18px rgba(0,0,0,.5);backdrop-filter:blur(12px)}
 .flotantes > *{width:2.5rem;height:2.5rem;border-radius:50%;border:1px solid var(--linea);background:var(--superficie);
-  color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:1rem;
+  color:var(--tinta);display:inline-flex;align-items:center;justify-content:center;font-family:inherit;font-size:1.05rem;
   cursor:pointer;text-decoration:none;flex:0 0 auto;transition:border-color .16s,color .16s,transform .16s}
+.flotantes > * svg{width:1.05rem;height:1.05rem;display:block}
 .flotantes > *:hover{border-color:var(--acento);color:var(--acento);transform:translateY(-1px)}
 .flotantes > *:disabled{opacity:.35;cursor:default;transform:none}
 .flotantes .ajustes-app[hidden]{display:none}
@@ -154,6 +155,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .row-bar{position:absolute;left:0;bottom:-1px;height:2px;background:var(--acento);opacity:.45}
 .empty{font-size:.84rem;color:var(--apagado);padding:.5rem 0}
 .foot{text-align:center;font-size:.72rem;color:var(--apagado);margin:1.2rem 0}
+.velo{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.55);backdrop-filter:blur(2px);
+  clip-path:circle(0 at 50% 50%);animation:veloExpand .5s cubic-bezier(.16,1,.3,1) forwards;pointer-events:auto}
+.velo[hidden]{display:none}
+@keyframes veloExpand{from{clip-path:circle(0 at 50% 50%);opacity:0}to{clip-path:circle(150vmax at 50% 50%);opacity:1}}
 .loading{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;display:flex;align-items:center;gap:.7rem;
   padding:.8rem 1.15rem;border-radius:999px;background:var(--superficie);background:color-mix(in srgb,var(--superficie) 88%,transparent);
   border:1px solid var(--linea);box-shadow:0 18px 48px -24px rgba(0,0,0,.5);font-family:var(--fuente-texto);font-size:.8rem;color:var(--tinta);
@@ -284,6 +289,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   .ranges button{font-size:.58rem}
   .flotantes{bottom:1rem;gap:.3rem;padding:.35rem .4rem}
   .flotantes > *{width:2.35rem;height:2.35rem;font-size:.95rem}
+  .flotantes > * svg{width:.95rem;height:.95rem}
   .section-nav{padding:.35rem var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
@@ -609,6 +615,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <p class="foot" id="foot"></p>
 </main>
 
+<div class="velo" id="velo" aria-hidden="true" hidden></div>
 <div class="loading" id="loading" role="status" aria-live="polite" hidden>
   <span class="loading-spinner" aria-hidden="true"></span>
   <span>Cargando datos</span>
@@ -620,13 +627,13 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
   <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
   <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
-  <a class="cerrar" href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></a>
+  <a class="cerrar" href="/logout" title="Cerrar sesión" aria-label="Cerrar sesión"><svg viewBox="2 2 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></a>
   <button type="button" class="subir" id="arriba" title="Volver arriba" aria-label="Volver arriba" disabled>↑</button>
 </div>
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v38';
+  var PANEL_VERSION = 'v39';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -680,7 +687,9 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   }
   function setLoading(on) {
     var el = document.getElementById('loading');
+    var velo = document.getElementById('velo');
     if (el) el.hidden = !on;
+    if (velo) velo.hidden = !on;
   }
   function showError(msg) {
     var el = document.getElementById('error');
@@ -2297,7 +2306,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v38' };
+  const salida = { propertyId: propertyId, version: 'v39' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
