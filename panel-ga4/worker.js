@@ -476,7 +476,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v25';
+  var PANEL_VERSION = 'v26';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
@@ -1248,8 +1248,12 @@ export default {
     if (url.pathname === '/api/watch') return handleWatch(request, env);
     if (url.pathname === '/api/widget') return handleWidget(request, env);
     if (url.pathname === '/api/summary') return handleSummary(request, env);
+    if (url.pathname === '/api/rt-diag') return handleRtDiag(request, env);
 
-    if (!(await authorized(request, env))) {
+    const appToken = url.searchParams.get('token') || request.headers.get('x-app-token') || '';
+    const appOk = env.APP_TOKEN && appToken === env.APP_TOKEN &&
+      (url.pathname === '/api/data' || url.pathname === '/api/obras' || url.pathname === '/api/diag');
+    if (!appOk && !(await authorized(request, env))) {
       if (url.pathname.startsWith('/api/')) return json({ error: 'No autorizado' }, 401);
       return Response.redirect(new URL('/login', url).toString(), 302);
     }
@@ -1336,7 +1340,29 @@ async function handleWatch(request, env) {
       conObra.dimensions.push({ name: 'customEvent:obra' });
       report = await realtimeReport(t, propertyId, conObra);
     } catch (e) {
-      report = await realtimeReport(t, propertyId, base);
+      report = await realtimeReport(t, propertyId, {
+        dimensions: [{ name: 'eventName' }],
+        metrics: [{ name: 'eventCount' }],
+        limit: 20
+      });
+    }
+
+    let obras = null;
+    try {
+      obras = await realtimeReport(t, propertyId, {
+        dimensions: [{ name: 'customEvent:obra' }],
+        metrics: [{ name: 'eventCount' }],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'eventName',
+            stringFilter: { value: 'obra_abierta', matchType: 'EXACT' }
+          }
+        },
+        orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+        limit: 5
+      });
+    } catch (e) {
+      obras = null;
     }
 
     const events = {};
@@ -1355,6 +1381,20 @@ async function handleWatch(request, env) {
         };
       }
     });
+
+    if (obras) {
+      const filasObra = rowsSimple(obras);
+      if (filasObra.length) {
+        const top = filasObra[0];
+        detalles.obra_abierta = {
+          pagina: '',
+          pais: '',
+          dispositivo: '',
+          obra: top['customEvent:obra'] || '',
+          cantidad: Number(top.eventCount || 0)
+        };
+      }
+    }
 
     return json({ generatedAt: new Date().toISOString(), events: events, detalles: detalles });
   } catch (e) {
@@ -1385,6 +1425,37 @@ async function handleWidget(request, env) {
         views: Number(day.screenPageViews || 0)
       }
     });
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+async function handleRtDiag(request, env) {
+  const url = new URL(request.url);
+  const token = request.headers.get('x-app-token') || url.searchParams.get('token') || '';
+  if (!env.APP_TOKEN || token !== env.APP_TOKEN) return json({ error: 'No autorizado' }, 401);
+  try {
+    const t = await accessToken(env);
+    const propertyId = env.GA4_PROPERTY_ID || '531795568';
+    const combos = [
+      { nombre: 'simple', req: { dimensions: [{ name: 'eventName' }], metrics: [{ name: 'eventCount' }], limit: 5 } },
+      { nombre: 'event+page', req: { dimensions: [{ name: 'eventName' }, { name: 'unifiedScreenName' }], metrics: [{ name: 'eventCount' }], limit: 5 } },
+      { nombre: 'event+country', req: { dimensions: [{ name: 'eventName' }, { name: 'country' }], metrics: [{ name: 'eventCount' }], limit: 5 } },
+      { nombre: 'event+device', req: { dimensions: [{ name: 'eventName' }, { name: 'deviceCategory' }], metrics: [{ name: 'eventCount' }], limit: 5 } },
+      { nombre: 'event+obra', req: { dimensions: [{ name: 'eventName' }, { name: 'customEvent:obra' }], metrics: [{ name: 'eventCount' }], limit: 5 } },
+      { nombre: 'page-only', req: { dimensions: [{ name: 'unifiedScreenName' }, { name: 'country' }, { name: 'deviceCategory' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'page_view', matchType: 'EXACT' } } }, limit: 5 } },
+      { nombre: 'obra-only', req: { dimensions: [{ name: 'customEvent:obra' }], metrics: [{ name: 'eventCount' }], dimensionFilter: { filter: { fieldName: 'eventName', stringFilter: { value: 'obra_abierta', matchType: 'EXACT' } } }, limit: 5 } }
+    ];
+    const salida = [];
+    for (let i = 0; i < combos.length; i++) {
+      try {
+        const r = await realtimeReport(t, propertyId, combos[i].req);
+        salida.push({ nombre: combos[i].nombre, ok: true, filas: rowsSimple(r).length });
+      } catch (e) {
+        salida.push({ nombre: combos[i].nombre, ok: false, error: e.message });
+      }
+    }
+    return json(salida);
   } catch (e) {
     return json({ error: e.message }, 500);
   }
@@ -1949,7 +2020,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v25' };
+  const salida = { propertyId: propertyId, version: 'v26' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
