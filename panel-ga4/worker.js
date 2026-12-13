@@ -633,7 +633,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v40';
+  var PANEL_VERSION = 'v41';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1404,12 +1404,13 @@ function loginPage(error) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#050505">
 <title>Acceso · Tráfico web</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
+  :root{color-scheme:dark;
     --fondo:#050505; --fondo-2:#1b1b1b; --superficie:rgba(20,20,20,.78); --borde:rgba(255,255,255,.11);
     --texto:#f4f7fb; --suave:rgba(244,247,251,.62); --apagado:rgba(244,247,251,.42);
     --acento:#004d91; --acento-claro:#4c8fd8; --radio:16px;
@@ -1538,7 +1539,7 @@ async function handleLogin(request, env) {
     const cookie = 'panel_session=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000';
     return new Response(null, { status: 302, headers: { Location: '/', 'Set-Cookie': cookie } });
   }
-  return new Response(loginPage(true), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8' } });
+  return new Response(loginPage(true), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 function handleLogout() {
@@ -2380,7 +2381,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v40' };
+  const salida = { propertyId: propertyId, version: 'v41' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
