@@ -95,6 +95,7 @@ main{max-width:1180px;margin:0 auto}
 .kpi-sub.good{color:#177245}
 .kpi-sub.bad{color:#b3261e}
 .kpi-delta{font-size:.64rem;color:var(--apagado);line-height:1.3}
+.kpi-error{grid-column:1/-1;background:var(--superficie);border:1px solid #f3b6b6;color:#8a1f1f;border-radius:var(--radio);padding:1rem;font-size:.8rem;line-height:1.5}
 .card{background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);
   padding:1rem;margin-bottom:.9rem;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04);
   transition:border-color .2s ease, box-shadow .2s ease}
@@ -140,6 +141,7 @@ main{max-width:1180px;margin:0 auto}
   padding:.8rem 1rem;border-radius:var(--radio);font-size:.82rem;line-height:1.5}
 @media (prefers-color-scheme: dark){
   .error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
+  .kpi-error{background:#2a1414;color:#f3b6b6;border-color:#4a2020}
   .notice{background:#2a2114;color:#f0d59b;border-color:#4a3a20}
   .kpi-sub.good{color:#6fcf97}
   .kpi-sub.bad{color:#ff8a80}
@@ -161,6 +163,7 @@ main{max-width:1180px;margin:0 auto}
 .datos-card li{margin-bottom:.25rem}
 .datos-card strong{color:var(--tinta)}
 .datos-card code{font-size:.72rem;color:var(--tinta);background:var(--papel);padding:.08rem .28rem;border-radius:4px}
+.datos-acciones{max-width:1180px;margin:.6rem auto 0;display:flex;justify-content:flex-end}
 .tabla-wrap{max-width:1180px;margin:.9rem auto 0;overflow-x:auto;border:1px solid var(--linea);border-radius:var(--radio);background:var(--superficie)}
 .tabla{width:100%;border-collapse:collapse;font-size:.74rem}
 .tabla th{text-align:left;padding:.6rem .7rem;color:var(--apagado);font-weight:600;border-bottom:1px solid var(--linea);white-space:nowrap}
@@ -215,7 +218,6 @@ main{max-width:1180px;margin:0 auto}
       <button type="button" data-start="2026-04-01">Todo</button>
     </div>
     <button type="button" class="install" id="install" hidden>Instalar</button>
-    <button type="button" class="csv" id="exportar" title="Descargar datos en CSV">CSV</button>
     <button type="button" class="refresh" id="refresh" title="Actualizar">↻</button>
     <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" target="_blank" rel="noopener">GA4 ↗</a>
   </div>
@@ -440,6 +442,8 @@ main{max-width:1180px;margin:0 auto}
     </article>
   </section>
 
+  <div class="datos-acciones"><button type="button" class="csv" id="exportar">Descargar CSV</button></div>
+
   <div class="tabla-wrap">
     <table class="tabla">
       <thead>
@@ -472,7 +476,7 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v24';
+  var PANEL_VERSION = 'v25';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
@@ -917,7 +921,7 @@ main{max-width:1180px;margin:0 auto}
       k('Eventos clave', 'keyEvents', fmt) +
       k('Rebote', 'bounceRate', pct, true);
 
-    renderInsights(data);
+    try { renderInsights(data); } catch (e) { if (window.console) console.error(e); }
     renderTrend(data.trend || []);
     renderList('pages', data.pages, 'path', 'views');
     renderList('sources', data.sources, 'source', 'sessions');
@@ -965,7 +969,10 @@ main{max-width:1180px;margin:0 auto}
         render(r.body);
       })
       .catch(function (e) {
-        showError('No se pudieron cargar los datos: ' + e.message);
+        var msg = 'No se pudieron cargar los datos: ' + e.message;
+        showError(msg);
+        var k = document.getElementById('kpis');
+        if (k) k.innerHTML = '<div class="kpi-error">' + esc(msg) + '</div>';
       })
       .finally(function () { setLoading(false); });
   }
@@ -1942,7 +1949,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v24' };
+  const salida = { propertyId: propertyId, version: 'v25' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
