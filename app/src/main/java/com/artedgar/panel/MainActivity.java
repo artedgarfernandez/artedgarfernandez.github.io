@@ -149,8 +149,12 @@ public class MainActivity extends Activity {
             }
         }
 
-        programarComprobacion(this);
-        if (Ajustes.servicio(this)) WatchService.iniciar(this);
+        try { WatchService.detener(this); } catch (Exception e) { }
+        try {
+            JobScheduler js = (JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
+            js.cancel(JOB_ID);
+            js.cancel(JOB_ID + 1);
+        } catch (Exception e) { }
     }
 
     private void mostrarError(Throwable e) {

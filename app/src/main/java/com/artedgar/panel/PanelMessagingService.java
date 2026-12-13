@@ -19,17 +19,24 @@ public class PanelMessagingService extends FirebaseMessagingService {
 
     @Override
     public void onMessageReceived(RemoteMessage message) {
-        String titulo = "Panel de tráfico";
-        String cuerpo = "";
-        if (message.getNotification() != null) {
-            if (message.getNotification().getTitle() != null) titulo = message.getNotification().getTitle();
-            if (message.getNotification().getBody() != null) cuerpo = message.getNotification().getBody();
+        String evento = message.getData().get("evento");
+        String titulo = message.getData().get("titulo");
+        String cuerpo = message.getData().get("cuerpo");
+        if (titulo == null || titulo.isEmpty()) titulo = "Panel de tráfico";
+        if (cuerpo == null) cuerpo = "";
+
+        boolean permitido;
+        if ("prueba".equals(evento)) {
+            permitido = true;
+        } else if ("resumen".equals(evento)) {
+            permitido = Ajustes.resumenActivo(this) && !Ajustes.enSilencio(this);
+        } else {
+            permitido = (evento == null || Ajustes.aviso(this, evento)) && !Ajustes.enSilencio(this);
         }
-        if (cuerpo.isEmpty() && message.getData().containsKey("body")) {
-            cuerpo = message.getData().get("body");
-        }
-        if (!cuerpo.isEmpty()) {
+
+        if (permitido && !cuerpo.isEmpty()) {
             PanelWatch.notificarFcm(this, titulo, cuerpo);
+            WidgetUpdater.actualizar(this);
         }
     }
 }

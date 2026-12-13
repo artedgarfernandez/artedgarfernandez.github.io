@@ -37,7 +37,7 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: panel-trafico-v4.0
+          name: panel-trafico-v4.1
           path: app/build/outputs/apk/release/*.apk
 
   release:
@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: panel-trafico-v4.0
+          name: panel-trafico-v4.1
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v4.0 >/dev/null 2>&1 || gh release create v4.0 --title "Panel de tráfico v4.0" --notes "FCM push, sesion por cookie y panel v47."
-          gh release upload v4.0 dist/*.apk --clobber
+          gh release view v4.1 >/dev/null 2>&1 || gh release create v4.1 --title "Panel de tráfico v4.1" --notes "FCM push con filtros y No molestar, sin polling. Panel v49."
+          gh release upload v4.1 dist/*.apk --clobber

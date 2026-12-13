@@ -97,46 +97,11 @@ public class SettingsActivity extends Activity {
         sub.setPadding(0, dp(2), 0, dp(18));
         raiz.addView(sub);
 
-        LinearLayout cardServicio = tarjeta(raiz, "Servicio");
-        swServicio = switchFila(cardServicio, "Vigilancia en segundo plano",
-                "Revisa eventos aunque cierres la app", Ajustes.servicio(this),
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton b, boolean activo) {
-                        Ajustes.setServicio(SettingsActivity.this, activo);
-                        if (activo) WatchService.iniciar(SettingsActivity.this);
-                        else WatchService.detener(SettingsActivity.this);
-                        actualizarEstado();
-                    }
-                });
+        LinearLayout cardServicio = tarjeta(raiz, "Notificaciones");
+        swServicio = switchFila(cardServicio, "Push en segundo plano",
+                "FCM: llegan aunque cierres la app", true, null);
+        if (swServicio != null) swServicio.setEnabled(false);
         separador(cardServicio);
-
-        LinearLayout filaIntervalo = filaBase(cardServicio, "Comprobar cada", "Frecuencia de las consultas");
-        spIntervalo = new Spinner(this);
-        ArrayAdapter<String> ad = new ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_dropdown_item,
-                new String[]{"2 min", "5 min", "15 min"});
-        spIntervalo.setAdapter(ad);
-        final int[] valores = {2, 5, 15};
-        int actual = Ajustes.intervalo(this);
-        spIntervalo.setSelection(actual == 5 ? 1 : actual == 15 ? 2 : 0);
-        spIntervalo.setLayoutParams(new LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT));
-        spIntervalo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                if (primeraIntervalo) {
-                    primeraIntervalo = false;
-                    return;
-                }
-                Ajustes.setIntervalo(SettingsActivity.this, valores[pos]);
-                if (Ajustes.servicio(SettingsActivity.this)) WatchService.reiniciar(SettingsActivity.this);
-                actualizarEstado();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
-        });
-        filaIntervalo.addView(spIntervalo);
 
         LinearLayout cardAvisos = tarjeta(raiz, "Avisos");
         switchFila(cardAvisos, "Visitas a la web", "Cuando alguien entra a tu web",
@@ -155,7 +120,7 @@ public class SettingsActivity extends Activity {
                 Ajustes.aviso(this, "telefono_click"), avisoListener("telefono_click"));
 
         LinearLayout cardResumen = tarjeta(raiz, "Resumen diario");
-        swResumen = switchFila(cardResumen, "Resumen cada día", "Un aviso con lo de ayer",
+        swResumen = switchFila(cardResumen, "Resumen cada día", "Un aviso con lo de ayer · 08:00",
                 Ajustes.resumenActivo(this), new CompoundButton.OnCheckedChangeListener() {
                     @Override
                     public void onCheckedChanged(CompoundButton b, boolean activo) {
@@ -164,7 +129,8 @@ public class SettingsActivity extends Activity {
                     }
                 });
         separador(cardResumen);
-        LinearLayout filaResumen = filaBase(cardResumen, "Hora del resumen", "Cuándo quieres recibirlo");
+        LinearLayout filaResumen = filaBase(cardResumen, "Hora del resumen", "Lo envía el servidor a las 08:00");
+        filaResumen.setVisibility(View.GONE);
         btnHoraResumen = botonSecundario(Ajustes.hora(Ajustes.resumenHora(this)));
         btnHoraResumen.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -326,7 +292,7 @@ public class SettingsActivity extends Activity {
         cardEstado.addView(estado);
 
         TextView pie = new TextView(this);
-        pie.setText("Panel de tráfico · v2.7");
+        pie.setText("Panel de tráfico · v4.1");
         pie.setTextColor(SUAVE);
         pie.setTextSize(11);
         pie.setGravity(Gravity.CENTER);
@@ -455,10 +421,7 @@ public class SettingsActivity extends Activity {
 
     private void actualizarEstado() {
         if (estado == null) return;
-        String s = (Ajustes.servicio(this) ? "Servicio activo" : "Servicio detenido")
-                + " · cada " + Ajustes.intervalo(this) + " min\n"
-                + "Última comprobación: " + Ajustes.ultimoChequeo(this);
-        estado.setText(s);
+        estado.setText("Push FCM activo · las notificaciones llegan aunque cierres la app");
     }
 
     private void actualizarSilencio() {
@@ -641,7 +604,7 @@ public class SettingsActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (swServicio != null) swServicio.setChecked(Ajustes.servicio(this));
+        if (swServicio != null) swServicio.setChecked(true);
         if (swSilencio != null) swSilencio.setChecked(Ajustes.silencioActivo(this));
         if (swResumen != null) swResumen.setChecked(Ajustes.resumenActivo(this));
         if (swAlerta != null) swAlerta.setChecked(Ajustes.alertaActiva(this));
