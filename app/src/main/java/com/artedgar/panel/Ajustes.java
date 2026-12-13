@@ -18,6 +18,14 @@ public final class Ajustes {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    public static String tema(Context c) {
+        return p(c).getString("tema", "sistema");
+    }
+
+    public static void setTema(Context c, String v) {
+        p(c).edit().putString("tema", v).apply();
+    }
+
     public static boolean onboardingVisto(Context c) {
         return p(c).getBoolean("onboarding_visto", false);
     }

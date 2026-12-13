@@ -116,6 +116,27 @@ public class SettingsActivity extends Activity {
         });
         separador(cardNotif);
 
+        LinearLayout cardTema = tarjeta(raiz, "Apariencia");
+        LinearLayout filaTema = filaBase(cardTema, "Tema del panel", "Sistema, claro u oscuro");
+        final Spinner spTema = new Spinner(this);
+        ArrayAdapter<String> adTema = new ArrayAdapter<String>(this,
+                android.R.layout.simple_spinner_dropdown_item,
+                new String[]{"Sistema", "Claro", "Oscuro"});
+        spTema.setAdapter(adTema);
+        String temaActual = Ajustes.tema(this);
+        spTema.setSelection("claro".equals(temaActual) ? 1 : "oscuro".equals(temaActual) ? 2 : 0);
+        spTema.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                Ajustes.setTema(SettingsActivity.this, pos == 1 ? "claro" : pos == 2 ? "oscuro" : "sistema");
+                Toast.makeText(SettingsActivity.this, "El tema se aplica al abrir el panel", Toast.LENGTH_SHORT).show();
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) { }
+        });
+        filaTema.addView(spTema);
+        separador(cardTema);
+
         LinearLayout cardAvisos = tarjeta(raiz, "Avisos");
         switchFila(cardAvisos, "Visitas a la web", "Cuando alguien entra a tu web",
                 Ajustes.aviso(this, "page_view"), avisoListener("page_view"));

@@ -152,6 +152,7 @@ public class MainActivity extends Activity {
                 try {
                     android.webkit.CookieManager.getInstance().flush();
                 } catch (Exception e) { }
+                aplicarTemaPanel();
                 try {
                     com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
@@ -199,9 +200,19 @@ public class MainActivity extends Activity {
 
     private void abrirPanel(String seccion) {
         if (web == null) return;
-        String url = PANEL_URL;
+        String url = PANEL_URL + "?app=1";
         if (seccion != null && seccion.startsWith("sec-")) url += "#" + seccion;
         web.loadUrl(url);
+    }
+
+    private void aplicarTemaPanel() {
+        if (web == null) return;
+        String tema = Ajustes.tema(this);
+        String js;
+        if ("claro".equals(tema)) js = "aplicarTema('light')";
+        else if ("oscuro".equals(tema)) js = "aplicarTema('dark')";
+        else js = "aplicarTema(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')";
+        try { web.evaluateJavascript(js, null); } catch (Exception e) { }
     }
 
     private void compartir() {
@@ -222,6 +233,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (nav != null) nav.setSelectedItemId(R.id.nav_panel);
+        aplicarTemaPanel();
     }
 
     private void mostrarError(Throwable e) {
