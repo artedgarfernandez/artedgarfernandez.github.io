@@ -156,6 +156,7 @@ public class HistorialActivity extends Activity {
         bg.setStroke(dp(1), BORDE);
         card.setBackground(bg);
         card.setPadding(dp(16), dp(12), dp(16), dp(14));
+        card.setContentDescription(titulo + ". " + texto);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(10));

@@ -79,6 +79,7 @@ public class WelcomeActivity extends Activity {
         puntos.setTextSize(11);
         puntos.setTypeface(Ui.texto(this));
         puntos.setGravity(Gravity.CENTER);
+        puntos.setContentDescription("Paso 1 de 3");
         puntos.setPadding(0, dp(18), 0, dp(12));
         raiz.addView(puntos);
 
@@ -127,6 +128,7 @@ public class WelcomeActivity extends Activity {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < PAGINAS.length; i++) sb.append(i == paso ? "● " : "○ ");
         puntos.setText(sb.toString().trim());
+        puntos.setContentDescription("Paso " + (paso + 1) + " de " + PAGINAS.length);
         siguiente.setText(paso == PAGINAS.length - 1 ? "Empezar" : "Siguiente");
     }
 

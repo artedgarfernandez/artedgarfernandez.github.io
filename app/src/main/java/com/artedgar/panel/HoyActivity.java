@@ -36,6 +36,7 @@ public class HoyActivity extends Activity {
     private LinearLayout kpis;
     private TextView ahoraNum;
     private LinearLayout ahoraLista;
+    private Button reintentar;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -80,6 +81,20 @@ public class HoyActivity extends Activity {
         estado.setText("Cargando…");
         raiz.addView(estado);
 
+        reintentar = new Button(this);
+        reintentar.setText("Reintentar");
+        reintentar.setAllCaps(false);
+        reintentar.setTextColor(Color.WHITE);
+        reintentar.setBackground(Ui.fondo(Ui.ACENTO_OSCURO, dp(10)));
+        reintentar.setVisibility(View.GONE);
+        reintentar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { cargar(); }
+        });
+        LinearLayout.LayoutParams lpr = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lpr.topMargin = dp(8);
+        raiz.addView(reintentar, lpr);
+
         kpis = new LinearLayout(this);
         kpis.setOrientation(LinearLayout.VERTICAL);
         kpis.setPadding(0, dp(10), 0, 0);
@@ -88,6 +103,7 @@ public class HoyActivity extends Activity {
         LinearLayout cardAhora = tarjeta(raiz, "Ahora mismo");
         ahoraNum = new TextView(this);
         ahoraNum.setText("—");
+        ahoraNum.setContentDescription("Usuarios activos ahora");
         ahoraNum.setTextColor(Ui.TEXTO);
         ahoraNum.setTextSize(30);
         ahoraNum.setTypeface(Ui.titulo(this));
@@ -120,6 +136,10 @@ public class HoyActivity extends Activity {
 
     private void cargar() {
         estado.setText("Cargando…");
+        if (reintentar != null) reintentar.setVisibility(View.GONE);
+        kpis.removeAllViews();
+        addRow(kpi("Visitantes", "—", "hoy"), kpi("Sesiones", "—", "hoy"));
+        addRow(kpi("Meta", "—", "hoy"), kpi("Conversión", "—", "de visitas"));
         new Thread(() -> {
             try {
                 JSONObject data = api("/api/data?days=1");
@@ -127,7 +147,10 @@ public class HoyActivity extends Activity {
                 JSONObject real = api("/api/realtime");
                 ui.post(() -> pintar(data, goal, real));
             } catch (Exception e) {
-                ui.post(() -> estado.setText("No se pudo cargar. Abre el panel e inicia sesión."));
+                ui.post(() -> {
+                    estado.setText("No se pudo cargar. Revisa tu conexión o abre el panel para iniciar sesión.");
+                    if (reintentar != null) reintentar.setVisibility(View.VISIBLE);
+                });
             }
         }).start();
     }
@@ -235,6 +258,7 @@ public class HoyActivity extends Activity {
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(12), dp(11), dp(12), dp(11));
         c.setBackground(Ui.fondo(Ui.TARJETA, dp(14)));
+        c.setContentDescription(label + ": " + value + (sub == null || sub.isEmpty() ? "" : ", " + sub));
         TextView l = new TextView(this);
         l.setText(label);
         l.setTextColor(Ui.SUAVE);

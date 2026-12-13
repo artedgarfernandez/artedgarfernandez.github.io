@@ -457,6 +457,7 @@ public class SettingsActivity extends Activity {
         LinearLayout fila = filaBase(card, titulo, sub);
         Switch sw = new Switch(this);
         sw.setChecked(activo);
+        sw.setContentDescription(titulo);
         sw.setOnCheckedChangeListener(listener);
         fila.addView(sw);
         return sw;
