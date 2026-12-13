@@ -26,7 +26,7 @@ public final class Navegacion {
                     return true;
                 }
                 if (id == R.id.nav_historial) {
-                    a.startActivity(new Intent(a, HistorialActivity.class));
+                    if (!(a instanceof HistorialActivity)) a.startActivity(new Intent(a, HistorialActivity.class));
                     return true;
                 }
                 if (id == R.id.nav_ajustes) {

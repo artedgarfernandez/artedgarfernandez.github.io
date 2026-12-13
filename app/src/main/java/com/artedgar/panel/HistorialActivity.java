@@ -4,16 +4,18 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
+import android.view.WindowInsets;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,12 +24,7 @@ import java.text.DateFormat;
 import java.util.Date;
 
 public class HistorialActivity extends Activity {
-    private static int FONDO = Ui.FONDO;
-    private static int TARJETA = Ui.TARJETA;
-    private static int BORDE = Ui.BORDE;
-    private static int TEXTO = Ui.TEXTO;
-    private static int SUAVE = Ui.SUAVE;
-    private static int ACENTO = Ui.ACENTO;
+    private static int FONDO, TARJETA, BORDE, TEXTO, SUAVE, ACENTO;
 
     private LinearLayout lista;
 
@@ -38,81 +35,77 @@ public class HistorialActivity extends Activity {
         FONDO = Ui.FONDO; TARJETA = Ui.TARJETA; BORDE = Ui.BORDE;
         TEXTO = Ui.TEXTO; SUAVE = Ui.SUAVE; ACENTO = Ui.ACENTO;
 
+        LinearLayout cont = new LinearLayout(this);
+        cont.setOrientation(LinearLayout.VERTICAL);
+        cont.setBackgroundColor(FONDO);
+        cont.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+                return insets;
+            }
+        });
+
+        MaterialToolbar barra = new MaterialToolbar(this);
+        barra.setBackgroundColor(FONDO);
+        barra.setTitle("Historial");
+        barra.setTitleTextColor(TEXTO);
+        barra.setNavigationIcon(R.drawable.ic_back);
+        barra.setNavigationContentDescription("Volver");
+        barra.setNavigationOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
+        barra.inflateMenu(R.menu.menu_historial);
+        barra.setOnMenuItemClickListener(new MaterialToolbar.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(android.view.MenuItem item) {
+                if (item.getItemId() == R.id.accion_vaciar) {
+                    confirmarVaciar();
+                    return true;
+                }
+                return false;
+            }
+        });
+        cont.addView(barra, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
+
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setPadding(dp(20), dp(24), dp(20), dp(32));
+        raiz.setPadding(dp(16), dp(8), dp(16), dp(24));
         scroll.addView(raiz);
-
-        LinearLayout cabecera = new LinearLayout(this);
-        cabecera.setOrientation(LinearLayout.HORIZONTAL);
-        cabecera.setGravity(Gravity.CENTER_VERTICAL);
-
-        TextView atras = new TextView(this);
-        atras.setText("‹");
-        atras.setTextColor(ACENTO);
-        atras.setTextSize(30);
-        atras.setGravity(Gravity.CENTER);
-        atras.setMinWidth(dp(48));
-        atras.setMinHeight(dp(48));
-        atras.setPadding(0, 0, dp(8), 0);
-        atras.setContentDescription("Volver");
-        atras.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
-        cabecera.addView(atras);
-
-        TextView titulo = new TextView(this);
-        titulo.setText("Historial");
-        titulo.setTextColor(TEXTO);
-        titulo.setTextSize(26);
-        titulo.setTypeface(Ui.titulo(this));
-        titulo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        cabecera.addView(titulo);
-
-        Button vaciar = new Button(this);
-        vaciar.setText("Vaciar");
-        vaciar.setAllCaps(false);
-        vaciar.setTextColor(ACENTO);
-        vaciar.setTextSize(13);
-        vaciar.setBackgroundColor(Color.TRANSPARENT);
-        vaciar.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                new AlertDialog.Builder(HistorialActivity.this)
-                        .setTitle("Vaciar historial")
-                        .setMessage("¿Borrar todos los avisos guardados?")
-                        .setPositiveButton("Vaciar", new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                Historial.vaciar(HistorialActivity.this);
-                                pintar();
-                            }
-                        })
-                        .setNegativeButton("Cancelar", null)
-                        .show();
-            }
-        });
-        cabecera.addView(vaciar);
-        raiz.addView(cabecera);
-
-        TextView sub = new TextView(this);
-        sub.setText("Últimos avisos recibidos");
-        sub.setTextColor(SUAVE);
-        sub.setTextSize(12);
-        sub.setPadding(0, dp(2), 0, dp(16));
-        raiz.addView(sub);
 
         lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
         raiz.addView(lista);
 
-        setContentView(scroll);
+        cont.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        BottomNavigationView nav = Navegacion.crear(this, R.id.nav_historial);
+        nav.setBackgroundColor(Ui.SUPERFICIE);
+        cont.addView(nav, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
+
+        setContentView(cont);
         pintar();
+    }
+
+    private void confirmarVaciar() {
+        new AlertDialog.Builder(this)
+                .setTitle("Vaciar historial")
+                .setMessage("¿Borrar todos los avisos guardados?")
+                .setPositiveButton("Vaciar", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        Historial.vaciar(HistorialActivity.this);
+                        pintar();
+                    }
+                })
+                .setNegativeButton("Cancelar", null)
+                .show();
     }
 
     private void pintar() {
@@ -120,12 +113,29 @@ public class HistorialActivity extends Activity {
         JSONArray arr = Historial.lista(this);
 
         if (arr.length() == 0) {
-            TextView vacio = new TextView(this);
-            vacio.setText("Todavía no hay avisos.\nCuando llegue uno, aparecerá aquí.");
-            vacio.setTextColor(SUAVE);
-            vacio.setTextSize(13);
+            LinearLayout vacio = new LinearLayout(this);
+            vacio.setOrientation(LinearLayout.VERTICAL);
             vacio.setGravity(Gravity.CENTER);
-            vacio.setPadding(0, dp(40), 0, dp(40));
+            vacio.setPadding(dp(24), dp(64), dp(24), dp(64));
+
+            TextView titulo = new TextView(this);
+            titulo.setText("Sin avisos todavía");
+            titulo.setTextColor(TEXTO);
+            titulo.setTextSize(18);
+            titulo.setTypeface(Ui.titulo(this));
+            titulo.setGravity(Gravity.CENTER);
+            vacio.addView(titulo);
+
+            TextView sub = new TextView(this);
+            sub.setText("Cuando llegue una visita, una obra abierta o un clic de WhatsApp, aparecerá aquí.");
+            sub.setTextColor(SUAVE);
+            sub.setTextSize(13);
+            sub.setTypeface(Ui.texto(this));
+            sub.setGravity(Gravity.CENTER);
+            sub.setLineSpacing(dp(3), 1f);
+            sub.setPadding(0, dp(8), 0, 0);
+            vacio.addView(sub);
+
             lista.addView(vacio);
             return;
         }
@@ -142,10 +152,10 @@ public class HistorialActivity extends Activity {
         card.setOrientation(LinearLayout.VERTICAL);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(TARJETA);
-        bg.setCornerRadius(dp(14));
+        bg.setCornerRadius(dp(16));
         bg.setStroke(dp(1), BORDE);
         card.setBackground(bg);
-        card.setPadding(dp(16), dp(12), dp(16), dp(12));
+        card.setPadding(dp(16), dp(12), dp(16), dp(14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.setMargins(0, 0, 0, dp(10));
@@ -156,28 +166,30 @@ public class HistorialActivity extends Activity {
                 .format(new Date(t)));
         hora.setTextColor(SUAVE);
         hora.setTextSize(10);
+        hora.setTypeface(Ui.texto(this));
         card.addView(hora);
 
         TextView t1 = new TextView(this);
         t1.setText(titulo);
         t1.setTextColor(TEXTO);
-        t1.setTextSize(14);
-        t1.setTypeface(Typeface.DEFAULT_BOLD);
-        t1.setPadding(0, dp(3), 0, 0);
+        t1.setTextSize(15);
+        t1.setTypeface(Ui.titulo(this));
+        t1.setPadding(0, dp(4), 0, 0);
         card.addView(t1);
 
         TextView t2 = new TextView(this);
         t2.setText(texto);
-        t2.setTextColor(Color.parseColor("#d2d2d2"));
+        t2.setTextColor(SUAVE);
         t2.setTextSize(13);
+        t2.setTypeface(Ui.texto(this));
         t2.setLineSpacing(dp(2), 1f);
-        t2.setPadding(0, dp(3), 0, 0);
+        t2.setPadding(0, dp(4), 0, 0);
         card.addView(t2);
 
         return card;
     }
 
     private int dp(int v) {
-        return (int) (getResources().getDisplayMetrics().density * v);
+        return Ui.dp(this, v);
     }
 }
