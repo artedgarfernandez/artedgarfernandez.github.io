@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copiar Worker · Panel</title>
+<style>
+  :root {
+    --fondo: #0d0d0d;
+    --tarjeta: #151515;
+    --borde: #262626;
+    --texto: #f4f4f4;
+    --suave: #a3a3a3;
+    --acento: #4c8fd8;
+    --boton: #004d91;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 0%, #1b1b1b, var(--fondo) 70%);
+    color: var(--texto);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .caja {
+    width: 100%;
+    max-width: 420px;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 20px 60px -30px rgba(0, 0, 0, .8);
+  }
+  .marca {
+    font-size: 10px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--suave);
+    font-weight: 700;
+  }
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 6px 0 6px;
+  }
+  .sub {
+    font-size: 13px;
+    color: var(--suave);
+    line-height: 1.5;
+    margin-bottom: 20px;
+  }
+  button {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 16px;
+    background: var(--boton);
+    color: #fff;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:disabled { opacity: .7; }
+  button.secundario {
+    margin-top: 10px;
+    background: transparent;
+    border: 1px solid var(--borde);
+    color: var(--acento);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  #estado {
+    min-height: 20px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--suave);
+  }
+  #estado.ok { color: #8fd8b0; }
+  #estado.error { color: #ff8a80; }
+  ol {
+    margin: 18px 0 0;
+    padding-left: 20px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--suave);
+  }
+  ol strong { color: var(--texto); }
+  code {
+    background: #0b0b0b;
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 12px;
+    color: var(--texto);
+  }
+  a { color: var(--acento); }
+</style>
+</head>
+<body>
+  <main class="caja">
+    <p class="marca">Panel de tráfico</p>
+    <h1>Copiar Worker</h1>
+    <p class="sub">Un toque para copiar el código más reciente. Luego solo tienes que pegarlo en Cloudflare.</p>
+
+    <button id="copiar" type="button">Copiar código</button>
+    <button id="abrir" class="secundario" type="button">Abrir Cloudflare</button>
+    <p id="estado">Pulsa «Copiar código» y sigue los pasos.</p>
+
+    <ol>
+      <li><strong>Copiar código</strong> aquí.</li>
+      <li><strong>Abrir Cloudflare</strong> → <code>panel-trafico</code> → <strong>Edit code</strong>.</li>
+      <li>Selecciona todo (<code>Ctrl+A</code>), pega y pulsa <strong>Deploy</strong>.</li>
+    </ol>
+  </main>
+
+  <script>
+    (function () {
+      var boton = document.getElementById('copiar');
+      var abrir = document.getElementById('abrir');
+      var estado = document.getElementById('estado');
+      var URL_CODIGO = 'worker.js?t=' + Date.now();
+      var URL_RAW = 'https://raw.githubusercontent.com/artedgarfernandez/artedgarfernandez.github.io/main/panel-ga4/worker.js';
+
+      function mensaje(texto, clase) {
+        estado.textContent = texto;
+        estado.className = clase || '';
+      }
+
+      boton.addEventListener('click', async function () {
+        boton.disabled = true;
+        boton.textContent = 'Copiando…';
+        mensaje('Descargando el código más reciente…');
+        try {
+          var res = await fetch(URL_CODIGO, { cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          var texto = await res.text();
+          if (!texto || texto.length < 1000) throw new Error('El código llegó vacío');
+          await navigator.clipboard.writeText(texto);
+          boton.textContent = '¡Copiado!';
+          mensaje('✅ Código copiado. Abre Cloudflare, entra en Edit code, borra todo y pega.', 'ok');
+        } catch (e) {
+          boton.textContent = 'Copiar código';
+          mensaje('No se pudo copiar automáticamente. Abriendo el código para copiarlo a mano…', 'error');
+          window.open(URL_RAW, '_blank');
+        } finally {
+          boton.disabled = false;
+        }
+      });
+
+      abrir.addEventListener('click', function () {
+        window.open('https://dash.cloudflare.com/', '_blank');
+      });
+    })();
+  </script>
+</body>
+</html>
