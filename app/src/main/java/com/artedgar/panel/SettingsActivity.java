@@ -129,10 +129,17 @@ public class SettingsActivity extends Activity {
         spTema.setAdapter(adTema);
         String temaActual = Ajustes.tema(this);
         spTema.setSelection("claro".equals(temaActual) ? 1 : "oscuro".equals(temaActual) ? 2 : 0);
+        final boolean[] primeraTema = {true};
         spTema.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                Ajustes.setTema(SettingsActivity.this, pos == 1 ? "claro" : pos == 2 ? "oscuro" : "sistema");
+                if (primeraTema[0]) {
+                    primeraTema[0] = false;
+                    return;
+                }
+                String nuevo = pos == 1 ? "claro" : pos == 2 ? "oscuro" : "sistema";
+                if (nuevo.equals(Ajustes.tema(SettingsActivity.this))) return;
+                Ajustes.setTema(SettingsActivity.this, nuevo);
                 Toast.makeText(SettingsActivity.this, "Tema aplicado", Toast.LENGTH_SHORT).show();
                 recreate();
             }
