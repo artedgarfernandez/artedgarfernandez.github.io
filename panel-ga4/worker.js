@@ -17,7 +17,7 @@ const PANEL_HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de tráfico · Edgar Fernández</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#07111f">
+<meta name="theme-color" content="#050505">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -38,21 +38,21 @@ const PANEL_HTML = `<!DOCTYPE html>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-texto);
   -webkit-font-smoothing:antialiased;padding:0 0 3rem}
-.bar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#07111f 0%,#0b2038 55%,#0f2c4a 100%);
-  border-bottom:1px solid rgba(255,255,255,.08);overflow:hidden}
+.bar{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,#050505 0%,#101010 55%,#1b1b1b 100%);
+  border-bottom:1px solid rgba(255,255,255,.1);overflow:hidden}
 .bar::before{content:'';position:absolute;left:-10%;right:-10%;top:-70%;height:240px;pointer-events:none;z-index:0;
-  background:radial-gradient(circle at 16% 32%, rgba(76,143,216,.24), transparent 58%),
-             radial-gradient(circle at 84% 18%, rgba(228,87,46,.14), transparent 55%);
+  background:radial-gradient(circle at 16% 32%, rgba(255,255,255,.06), transparent 58%),
+             radial-gradient(circle at 84% 18%, rgba(160,160,160,.08), transparent 55%);
   filter:blur(30px);animation:aurora 14s ease-in-out infinite alternate}
 .bar > *{position:relative;z-index:1}
 @keyframes aurora{from{transform:translate3d(-2%,0,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
 @supports (backdrop-filter: blur(1px)){
-  .bar{background:linear-gradient(135deg,rgba(7,17,31,.94),rgba(15,44,74,.9));backdrop-filter:blur(14px)}
+  .bar{background:linear-gradient(135deg,rgba(5,5,5,.95),rgba(27,27,27,.92));backdrop-filter:blur(14px)}
 }
 .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
   max-width:1180px;margin:0 auto;padding:1rem var(--lado) .55rem}
 .cabecera-marca{display:flex;align-items:center;gap:.8rem;min-width:0}
-.marca-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#1d5a8f,#0a1b2e);
+.marca-logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#3a3a3a,#0a0a0a);
   border:1px solid rgba(255,255,255,.16);color:#fff;display:flex;align-items:center;justify-content:center;
   font-family:var(--fuente-titulo);font-size:.85rem;letter-spacing:.03em;flex:0 0 auto;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
@@ -64,21 +64,21 @@ body{background:var(--papel);color:var(--tinta-suave);font-family:var(--fuente-t
 .section-nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .section-nav a.activo{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14)}
 html{scroll-behavior:smooth}
-[id^="sec-"]{scroll-margin-top:132px}
+[id^="sec-"]{scroll-margin-top:172px}
 .eyebrow{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(244,247,251,.5);font-weight:600;margin-bottom:.25rem}
 .report-meta{font-size:.68rem;color:rgba(244,247,251,.55);margin:.25rem 0 0}
 .top h1{font-family:var(--fuente-titulo);font-weight:400;font-size:clamp(1.55rem,3.2vw,2.35rem);
   color:#f4f7fb;line-height:1.05}
-.controls{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
-.ranges{display:flex;border:0;border-radius:9px;overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:none;
-  height:2.4rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13);background:rgba(255,255,255,.05)}
-.ranges::-webkit-scrollbar{display:none}
-.ranges button{flex:0 0 3.2rem;width:3.2rem;height:100%;border:0;border-right:1px solid rgba(255,255,255,.08);
-  background:transparent;color:rgba(244,247,251,.7);padding:0;font-family:inherit;font-size:.68rem;cursor:pointer;
-  transition:background .16s,color .16s}
+.acciones{display:flex;align-items:center;gap:.35rem;flex:0 0 auto}
+.rango-fila{width:100%;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08);
+  background:rgba(255,255,255,.03)}
+.ranges{display:flex;width:100%;height:2.6rem;border:0;border-radius:0;box-shadow:none;background:transparent;overflow:hidden}
+.ranges button{flex:1 1 0;width:auto;min-width:0;height:100%;border:0;border-right:1px solid rgba(255,255,255,.08);
+  background:transparent;color:rgba(244,247,251,.7);padding:0;font-family:inherit;font-size:.7rem;cursor:pointer;
+  white-space:nowrap;transition:background .16s,color .16s}
 .ranges button:last-child{border-right:0}
-.ranges button:hover{background:rgba(255,255,255,.09);color:#fff}
-.ranges button.on{background:#fff;color:#0b2038}
+.ranges button:hover{background:rgba(255,255,255,.08);color:#fff}
+.ranges button.on{background:#f4f4f4;color:#0b0b0b}
 .refresh,.tema,.ga-link,.install{
   width:3.2rem;height:2.4rem;flex:0 0 3.2rem;display:inline-flex;align-items:center;justify-content:center;
   border:1px solid rgba(255,255,255,.13);border-radius:9px;background:rgba(255,255,255,.05);color:#f4f7fb;
@@ -255,16 +255,17 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   :root{--lado:.8rem}
   body{padding:0 0 2.4rem}
   .bar{position:static}
-  .top{padding:.75rem var(--lado) .4rem;gap:.55rem;align-items:center}
-  .cabecera-marca{gap:.6rem}
-  .marca-logo{width:36px;height:36px;border-radius:10px;font-size:.8rem}
+  .top{position:relative;padding:.75rem var(--lado) .4rem;gap:.55rem;align-items:center}
+  .cabecera-marca{padding-right:8.2rem;gap:.55rem}
+  .marca-logo{width:34px;height:34px;border-radius:10px;font-size:.8rem}
   .eyebrow{display:block;font-size:.54rem;letter-spacing:.12em;margin-bottom:.15rem}
-  .top h1{font-size:1.35rem}
+  .top h1{font-size:1.3rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .report-meta{font-size:.64rem}
-  .controls{flex-wrap:nowrap;width:100%;gap:.3rem}
-  .ranges{flex:1 1 auto;min-width:0;height:2.1rem}
-  .ranges button{flex:0 0 2.9rem;width:2.9rem;font-size:.62rem}
-  .refresh,.tema,.ga-link,.install{width:2.9rem;height:2.1rem;flex:0 0 2.9rem;font-size:.92rem;border-radius:8px}
+  .acciones{position:absolute;right:var(--lado);top:50%;transform:translateY(-50%);gap:.3rem}
+  .refresh,.tema,.ga-link{width:2.4rem;height:2.2rem;flex:0 0 2.4rem;font-size:.9rem;border-radius:8px}
+  .install{display:none!important}
+  .ranges{height:2.2rem}
+  .ranges button{font-size:.58rem}
   .section-nav{padding:0 var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
@@ -282,7 +283,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
     document.documentElement.setAttribute('data-theme', tema);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#07111f');
+    if (meta) meta.setAttribute('content', '#050505');
   } catch (e) {}
 })();
 </script>
@@ -298,22 +299,24 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       <p class="report-meta" id="reportMeta">Cargando…</p>
     </div>
   </div>
-  <div class="controls">
-    <div class="ranges" id="ranges">
-      <button type="button" data-preset="hoy">Hoy</button>
-      <button type="button" data-preset="ayer">Ayer</button>
-      <button type="button" data-days="3">3 días</button>
-      <button type="button" data-days="7">7 días</button>
-      <button type="button" data-days="28" class="on">28 días</button>
-      <button type="button" data-days="90">90 días</button>
-      <button type="button" data-start="2026-04-01">Todo</button>
-    </div>
+  <div class="acciones">
     <button type="button" class="install" id="install" title="Instalar app" aria-label="Instalar app" hidden>↓</button>
     <button type="button" class="tema" id="tema" title="Cambiar tema" aria-label="Cambiar tema">☾</button>
     <button type="button" class="refresh" id="refresh" title="Actualizar" aria-label="Actualizar">↻</button>
     <a class="ga-link" href="https://analytics.google.com/analytics/web/#/a390381588p531795568/reports/intelligenthome" title="Abrir GA4" aria-label="Abrir GA4" target="_blank" rel="noopener">↗</a>
   </div>
 </header>
+<div class="rango-fila">
+  <div class="ranges" id="ranges">
+    <button type="button" data-preset="hoy">Hoy</button>
+    <button type="button" data-preset="ayer">Ayer</button>
+    <button type="button" data-days="3">3 días</button>
+    <button type="button" data-days="7">7 días</button>
+    <button type="button" data-days="28" class="on">28 días</button>
+    <button type="button" data-days="90">90 días</button>
+    <button type="button" data-start="2026-04-01">Todo</button>
+  </div>
+</div>
 <nav class="section-nav" aria-label="Secciones del panel">
   <a href="#sec-resumen">Resumen</a>
   <a href="#sec-audiencia">Audiencia</a>
@@ -586,7 +589,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v33';
+  var PANEL_VERSION = 'v34';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1275,7 +1278,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
         var a = mapa[e.target.id];
         if (a) a.classList.add('activo');
       });
-    }, { rootMargin: '-130px 0px -65% 0px', threshold: 0 });
+    }, { rootMargin: '-170px 0px -60% 0px', threshold: 0 });
     Array.prototype.forEach.call(document.querySelectorAll('[id^="sec-"]'), function (s) {
       observador.observe(s);
     });
@@ -1325,7 +1328,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       botonTema.title = t === 'dark' ? 'Cambiar a claro' : 'Cambiar a oscuro';
     }
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', '#07111f');
+    if (meta) meta.setAttribute('content', '#050505');
   }
   pintarTema();
   if (botonTema) {
@@ -2275,7 +2278,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v33' };
+  const salida = { propertyId: propertyId, version: 'v34' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
