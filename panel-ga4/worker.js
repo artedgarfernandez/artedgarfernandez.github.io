@@ -476,7 +476,8 @@ main{max-width:1180px;margin:0 auto}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v26';
+  var PANEL_VERSION = 'v27';
+  var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
   var trendChart = null;
@@ -957,12 +958,20 @@ main{max-width:1180px;margin:0 auto}
   function load() {
     setLoading(true);
     hideError();
-    var consulta = state.start
+    var consulta = (state.start
       ? 'start=' + encodeURIComponent(state.start) + '&end=' + encodeURIComponent(state.end || todayISO())
-      : 'days=' + state.days;
-    fetch('/api/data?' + consulta, { cache: 'no-store' })
+      : 'days=' + state.days) + '&token=' + encodeURIComponent(TOKEN_APP);
+    fetch('/api/data?' + consulta, { cache: 'no-store', credentials: 'same-origin' })
       .then(function (res) {
-        return res.json().then(function (body) { return { ok: res.ok, status: res.status, body: body }; });
+        return res.text().then(function (txt) {
+          var body;
+          try {
+            body = JSON.parse(txt);
+          } catch (e) {
+            body = { error: 'El servidor devolvió una página en vez de datos. Puede que la sesión haya caducado.' };
+          }
+          return { ok: res.ok, status: res.status, body: body };
+        });
       })
       .then(function (r) {
         if (!r.ok || r.body.error) throw new Error(r.body.error || 'HTTP ' + r.status);
@@ -1017,7 +1026,7 @@ main{max-width:1180px;margin:0 auto}
   }
 
   function loadObras() {
-    fetch('/api/obras', { cache: 'no-store' })
+    fetch('/api/obras?token=' + encodeURIComponent(TOKEN_APP), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         renderList('obras', d.items || [], 'name', 'count', null,
@@ -1249,6 +1258,7 @@ export default {
     if (url.pathname === '/api/widget') return handleWidget(request, env);
     if (url.pathname === '/api/summary') return handleSummary(request, env);
     if (url.pathname === '/api/rt-diag') return handleRtDiag(request, env);
+    if (url.pathname === '/api/ultima-obra') return handleUltimaObra(request, env);
 
     const appToken = url.searchParams.get('token') || request.headers.get('x-app-token') || '';
     const appOk = env.APP_TOKEN && appToken === env.APP_TOKEN &&
@@ -1319,7 +1329,6 @@ async function handleWatch(request, env) {
     const base = {
       dimensions: [
         { name: 'eventName' },
-        { name: 'unifiedScreenName' },
         { name: 'country' },
         { name: 'deviceCategory' }
       ],
@@ -1336,33 +1345,13 @@ async function handleWatch(request, env) {
 
     let report;
     try {
-      const conObra = JSON.parse(JSON.stringify(base));
-      conObra.dimensions.push({ name: 'customEvent:obra' });
-      report = await realtimeReport(t, propertyId, conObra);
+      report = await realtimeReport(t, propertyId, base);
     } catch (e) {
       report = await realtimeReport(t, propertyId, {
         dimensions: [{ name: 'eventName' }],
         metrics: [{ name: 'eventCount' }],
         limit: 20
       });
-    }
-
-    let obras = null;
-    try {
-      obras = await realtimeReport(t, propertyId, {
-        dimensions: [{ name: 'customEvent:obra' }],
-        metrics: [{ name: 'eventCount' }],
-        dimensionFilter: {
-          filter: {
-            fieldName: 'eventName',
-            stringFilter: { value: 'obra_abierta', matchType: 'EXACT' }
-          }
-        },
-        orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
-        limit: 5
-      });
-    } catch (e) {
-      obras = null;
     }
 
     const events = {};
@@ -1381,20 +1370,6 @@ async function handleWatch(request, env) {
         };
       }
     });
-
-    if (obras) {
-      const filasObra = rowsSimple(obras);
-      if (filasObra.length) {
-        const top = filasObra[0];
-        detalles.obra_abierta = {
-          pagina: '',
-          pais: '',
-          dispositivo: '',
-          obra: top['customEvent:obra'] || '',
-          cantidad: Number(top.eventCount || 0)
-        };
-      }
-    }
 
     return json({ generatedAt: new Date().toISOString(), events: events, detalles: detalles });
   } catch (e) {
@@ -1456,6 +1431,33 @@ async function handleRtDiag(request, env) {
       }
     }
     return json(salida);
+  } catch (e) {
+    return json({ error: e.message }, 500);
+  }
+}
+
+async function handleUltimaObra(request, env) {
+  const url = new URL(request.url);
+  const token = request.headers.get('x-app-token') || url.searchParams.get('token') || '';
+  if (!env.APP_TOKEN || token !== env.APP_TOKEN) return json({ error: 'No autorizado' }, 401);
+  try {
+    const t = await accessToken(env);
+    const propertyId = env.GA4_PROPERTY_ID || '531795568';
+    const r = await runReport(t, propertyId, {
+      dateRanges: [{ startDate: 'today', endDate: 'today' }],
+      dimensions: [{ name: 'customEvent:obra' }],
+      metrics: [{ name: 'eventCount' }],
+      dimensionFilter: {
+        filter: {
+          fieldName: 'eventName',
+          stringFilter: { value: 'obra_abierta', matchType: 'EXACT' }
+        }
+      },
+      orderBys: [{ metric: { metricName: 'eventCount' }, desc: true }],
+      limit: 1
+    });
+    const filas = rowsSimple(r);
+    return json({ obra: filas.length ? (filas[0]['customEvent:obra'] || '') : '' });
   } catch (e) {
     return json({ error: e.message }, 500);
   }
@@ -2020,7 +2022,7 @@ async function buildDiag(env) {
   const token = await accessToken(env);
   const propertyId = env.GA4_PROPERTY_ID || '531795568';
   const headers = { authorization: 'Bearer ' + token, 'content-type': 'application/json' };
-  const salida = { propertyId: propertyId, version: 'v26' };
+  const salida = { propertyId: propertyId, version: 'v27' };
 
   try {
     const r = await fetch('https://analyticsadmin.googleapis.com/v1beta/properties/' + propertyId, { headers: headers });
