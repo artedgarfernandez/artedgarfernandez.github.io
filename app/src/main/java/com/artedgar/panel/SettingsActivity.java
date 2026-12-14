@@ -19,6 +19,7 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
@@ -62,6 +63,13 @@ public class SettingsActivity extends Activity {
 
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
+        scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override
+            public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                v.setPadding(0, insets.getSystemWindowInsetTop(), 0, insets.getSystemWindowInsetBottom());
+                return insets;
+            }
+        });
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setPadding(dp(20), dp(24), dp(20), dp(32));
@@ -281,24 +289,6 @@ public class SettingsActivity extends Activity {
         cardSilencio.addView(botonesHoras);
 
         LinearLayout cardSistema = tarjeta(raiz, "Sistema");
-        boton(cardSistema, "Historial de avisos", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                startActivity(new Intent(SettingsActivity.this, HistorialActivity.class));
-            }
-        });
-        boton(cardSistema, "Probar notificación", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                if (Build.VERSION.SDK_INT >= 24 && !nm.areNotificationsEnabled()) {
-                    Toast.makeText(SettingsActivity.this, "Activa las notificaciones primero", Toast.LENGTH_LONG).show();
-                    return;
-                }
-                PanelWatch.probar(SettingsActivity.this);
-                Toast.makeText(SettingsActivity.this, "Notificación enviada", Toast.LENGTH_SHORT).show();
-            }
-        });
         boton(cardSistema, "Permiso de notificaciones", new View.OnClickListener() {
             @Override
             public void onClick(View v) {

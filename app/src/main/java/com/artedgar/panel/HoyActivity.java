@@ -131,6 +131,11 @@ public class HoyActivity extends Activity {
         cont.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         setContentView(cont);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
         cargar();
     }
 
@@ -315,8 +320,8 @@ public class HoyActivity extends Activity {
     private void compartir() {
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, "Tráfico web · " + PanelWatch.BASE);
-        startActivity(Intent.createChooser(i, "Compartir panel"));
+        i.putExtra(Intent.EXTRA_TEXT, "Portafolio de Edgar Fernández · https://artedgarfernandez.github.io/");
+        startActivity(Intent.createChooser(i, "Compartir portafolio"));
     }
 
     private int dp(int v) {

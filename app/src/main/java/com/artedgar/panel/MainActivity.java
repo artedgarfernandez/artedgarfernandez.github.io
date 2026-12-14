@@ -213,8 +213,8 @@ public class MainActivity extends Activity {
     private void compartir() {
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, "Tráfico web · " + PANEL_URL);
-        startActivity(Intent.createChooser(i, "Compartir panel"));
+        i.putExtra(Intent.EXTRA_TEXT, "Portafolio de Edgar Fernández · https://artedgarfernandez.github.io/");
+        startActivity(Intent.createChooser(i, "Compartir portafolio"));
     }
 
     @Override
