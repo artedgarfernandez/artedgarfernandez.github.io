@@ -2414,3 +2414,45 @@ body.menu-abierto {
 @media (max-width: 700px) {
     .obras-relacionadas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Lightbox: enlace a la ficha completa */
+.lb-ficha {
+    display: inline-block;
+    margin-top: 0.55rem;
+    font-size: var(--text-sm);
+    color: var(--acento-velo);
+    text-underline-offset: 3px;
+}
+.lb-ficha:hover { color: #fff; }
+
+/* Contacto: aviso de obra y ayuda */
+.contacto-obra {
+    display: inline-block;
+    margin: 0.8rem 0 0;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--acento-borde);
+    border-radius: var(--radio-s);
+    background: var(--acento-suave);
+    color: var(--acento-texto);
+    font-size: 0.82rem;
+}
+.contacto-ayuda {
+    margin-top: 0.7rem;
+    font-size: 0.82rem;
+    color: var(--apagado);
+}
+.contacto-ayuda a {
+    color: var(--acento-texto);
+    text-underline-offset: 3px;
+}
+.obra-detalle-ayuda {
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--apagado);
+}
+.obra-detalle-ayuda a {
+    color: var(--acento-texto);
+    text-underline-offset: 3px;
+}
+
+.contacto-obra[hidden]{display:none}

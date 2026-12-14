@@ -229,7 +229,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261214b">
+    <link rel="stylesheet" href="../style.css?v=20261214c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -266,9 +266,10 @@ ${header}
                         <p class="obra-detalle-meta">${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}</p>
                         <p class="obra-detalle-desc">${esc(desc)}</p>
                         <div class="obra-detalle-acciones">
-                            <a class="btn btn--primario" href="../contacto.html">Consultar por esta obra</a>
+                            <a class="btn btn--primario" href="../contacto.html?obra=${encodeURIComponent(o.t)}">Consultar por esta obra</a>
                             <a class="btn btn--contorno" href="../obra.html">Volver a la galería</a>
                         </div>
+                        <p class="obra-detalle-ayuda">¿Dudas antes de escribir? <a href="../faq.html">Preguntas frecuentes</a></p>
                     </div>
                 </div>
 
@@ -279,7 +280,7 @@ ${header}
 
 ${footer}
 
-    <script src="../script.js?v=20261214b"></script>
+    <script src="../script.js?v=20261214c"></script>
 </body>
 </html>
 `;
@@ -337,7 +338,7 @@ ${temaScript}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214b">
+    <link rel="stylesheet" href="style.css?v=20261214c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -368,7 +369,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261214b"></script>
+    <script src="script.js?v=20261214c"></script>
 </body>
 </html>
 `;

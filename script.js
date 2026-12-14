@@ -46,6 +46,7 @@
             enlace.className = 'obra-card';
             enlace.href = o.slug ? 'obras/' + o.slug + '.html' : 'imagenes/' + o.g;
             enlace.setAttribute('data-imagen', 'imagenes/' + o.g);
+            if (o.slug) enlace.setAttribute('data-pagina', 'obras/' + o.slug + '.html');
             enlace.setAttribute('data-obra', '');
             enlace.setAttribute('data-titulo', o.t);
             enlace.setAttribute('data-tecnica', o.te);
@@ -311,6 +312,7 @@
                 titulo: el.getAttribute('data-titulo') || '',
                 tecnica: el.getAttribute('data-tecnica') || '',
                 medidas: el.getAttribute('data-medidas') || '',
+                pagina: el.getAttribute('data-pagina') || '',
                 alt: imagen ? imagen.getAttribute('alt') : ''
             };
         };
@@ -399,6 +401,13 @@
             pie.appendChild(fuerte);
             pie.appendChild(detalle);
             pie.appendChild(cta);
+            if (d.pagina) {
+                var ficha = document.createElement('a');
+                ficha.className = 'lb-ficha';
+                ficha.href = d.pagina;
+                ficha.textContent = 'Ver ficha de la obra';
+                pie.appendChild(ficha);
+            }
 
             pintarMiniaturas(d);
             precargarVecinas();
@@ -657,5 +666,26 @@
         } else {
             window.location.replace(destino);
         }
+    }
+})();
+
+/* ---------------- Prefill de contacto desde una obra ---------------- */
+(function () {
+    var params;
+    try { params = new URLSearchParams(location.search); } catch (e) { return; }
+    var obra = params.get('obra');
+    if (!obra) return;
+
+    var mensaje = 'Hola Edgar, vi tu portafolio y me interesa la obra «' + obra + '». ¿Está disponible?';
+    Array.prototype.forEach.call(document.querySelectorAll('a[href*="wa.me/584247818447"]'), function (a) {
+        a.href = 'https://wa.me/584247818447?text=' + encodeURIComponent(mensaje);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('a[href^="mailto:Artedgarfernandez@gmail.com"]'), function (a) {
+        a.href = 'mailto:Artedgarfernandez@gmail.com?subject=' + encodeURIComponent('Consulta sobre «' + obra + '»');
+    });
+    var aviso = document.getElementById('contactoObra');
+    if (aviso) {
+        aviso.hidden = false;
+        aviso.textContent = 'Consulta sobre la obra «' + obra + '»';
     }
 })();

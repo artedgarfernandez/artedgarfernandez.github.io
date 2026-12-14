@@ -1,0 +1,52 @@
+# Informe UX — primera pasada
+
+## Cómo lo enfoqué
+
+Antes de tocar colores, revisé los recorridos reales:
+
+1. Home → Obra → ficha de obra → contacto.
+2. Home → Servicios → contacto.
+3. Home → Sobre mí.
+4. Contacto → WhatsApp/correo.
+
+Busqué fricción, claridad de llamadas a la acción, navegación móvil, accesibilidad y consistencia entre las páginas nuevas y las antiguas.
+
+## Problemas detectados y corregidos
+
+### 1. Las fichas de obra no se podían abrir desde la galería
+- El clic en una obra abre el lightbox y no había enlace visible a la ficha.
+- Las páginas individuales solo se alcanzaban por SEO o abriendo el enlace en otra pestaña.
+- **Corrección:** el lightbox ahora muestra **“Ver ficha de la obra”** y lleva a la página completa.
+
+### 2. “Consultar por esta obra” llevaba a un contacto genérico
+- El botón de la ficha no mencionaba la obra.
+- **Corrección:** el botón lleva a `contacto.html?obra=Título`.
+- En contacto:
+  - Aparece un aviso: “Consulta sobre la obra «…»”.
+  - Los enlaces de WhatsApp y correo se rellenan con el título de la obra.
+  - El enlace del lightbox a WhatsApp ya lo hacía.
+
+### 3. La FAQ no aparecía en los puntos de decisión
+- Solo estaba en el pie.
+- **Corrección:**
+  - Enlace a FAQ en la ficha de obra, junto al botón de consulta.
+  - Enlace a FAQ en la sección de preguntas de Servicios.
+  - Enlace a FAQ en Contacto.
+
+### 4. Caché de CSS/JS
+- Se subió la versión de `style.css` y `script.js` a `20261214c` en todas las páginas para que los cambios se vean sin borrar caché.
+
+## Siguientes pasos de UX/diseño
+
+1. **Home:** jerarquía y selección de obras destacadas; clarificar las tres acciones (ver obra, encargar, clases).
+2. **Móvil:** revisar menú, filtros, lightbox, botones y tamaños táctiles.
+3. **Accesibilidad:** teclado, foco, contraste y lectores de pantalla.
+4. **Galería:** filtros con estado en la URL y una ruta clara a la ficha.
+5. **Confianza:** proceso, disponibilidad, testimonios y reseñas (requiere contenido).
+6. **Medición:** eventos de clic en “Consultar”, “Ver ficha”, WhatsApp y correo.
+
+## Comprobado
+
+- Las 42 fichas regeneradas con el botón de contacto con obra y el enlace a FAQ.
+- `style.css` y `script.js` en versión `c`.
+- La FAQ usa la versión `c`.
