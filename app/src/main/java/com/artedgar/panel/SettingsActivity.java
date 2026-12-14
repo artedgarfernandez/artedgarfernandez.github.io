@@ -301,6 +301,8 @@ public class SettingsActivity extends Activity {
         nav = Navegacion.crear(this, "ajustes");
         FrameLayout.LayoutParams lpNav = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        lpNav.leftMargin = dp(12);
+        lpNav.rightMargin = dp(12);
         area.addView(nav, lpNav);
         contenedor.addView(area, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));

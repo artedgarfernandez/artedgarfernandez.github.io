@@ -132,6 +132,8 @@ public class MainActivity extends Activity {
 
         FrameLayout.LayoutParams lpNav = new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM);
+        lpNav.leftMargin = dp(12);
+        lpNav.rightMargin = dp(12);
         raiz.addView(nav, lpNav);
 
         progreso = new ProgressBar(this);

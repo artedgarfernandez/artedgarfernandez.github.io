@@ -16,10 +16,19 @@ public final class Navegacion {
     public static LinearLayout crear(final Activity a, String activo) {
         LinearLayout barra = new LinearLayout(a);
         barra.setOrientation(LinearLayout.HORIZONTAL);
-        barra.setBackgroundColor(Color.TRANSPARENT);
+        boolean claro = Ui.esClaro(a);
+        int arriba = claro ? Color.argb(198, 255, 255, 255) : Color.argb(186, 16, 16, 16);
+        int abajo = claro ? Color.argb(235, 255, 255, 255) : Color.argb(228, 16, 16, 16);
+        int borde = claro ? Color.argb(38, 0, 0, 0) : Color.argb(60, 255, 255, 255);
+        GradientDrawable glass = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{arriba, abajo});
+        glass.setCornerRadius(Ui.dp(a, 26));
+        glass.setStroke(Ui.dp(a, 1), borde);
+        barra.setBackground(glass);
+        barra.setElevation(Ui.dp(a, 10));
         barra.setGravity(Gravity.CENTER);
         barra.setContentDescription("Acciones y navegación");
-        barra.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 10));
+        barra.setPadding(Ui.dp(a, 8), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 8));
 
         add(barra, a, R.drawable.ic_panel, "Panel", "panel", activo);
         add(barra, a, R.drawable.ic_history, "Historial", "historial", activo);
@@ -54,15 +63,14 @@ public final class Navegacion {
         TextView tv = new TextView(a);
         tv.setText(texto);
         tv.setTextSize(10);
-        tv.setTextColor(sel ? Ui.ACENTO : Ui.SUAVE);
+        tv.setTextColor(sel ? Ui.ACENTO : Ui.TEXTO);
         tv.setTypeface(Ui.texto(a));
         tv.setGravity(Gravity.CENTER);
         tv.setPadding(0, Ui.dp(a, 3), 0, 0);
         item.addView(tv);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(Ui.dp(a, 4), 0, Ui.dp(a, 4), 0);
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         item.setLayoutParams(lp);
 
         item.setOnClickListener(new View.OnClickListener() {
