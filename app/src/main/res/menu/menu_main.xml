@@ -6,9 +6,4 @@
         android:icon="@drawable/ic_refresh"
         android:title="Actualizar"
         app:showAsAction="ifRoom" />
-    <item
-        android:id="@+id/accion_ajustes"
-        android:icon="@drawable/ic_settings"
-        android:title="Ajustes"
-        app:showAsAction="ifRoom" />
 </menu>

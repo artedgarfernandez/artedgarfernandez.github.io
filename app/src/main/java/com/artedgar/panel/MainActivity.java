@@ -89,10 +89,6 @@ public class MainActivity extends Activity {
                     if (web != null) web.reload();
                     return true;
                 }
-                if (id == R.id.accion_ajustes) {
-                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
-                    return true;
-                }
                 return false;
             }
         });
