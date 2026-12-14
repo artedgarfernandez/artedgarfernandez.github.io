@@ -14,7 +14,6 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import com.google.android.material.appbar.MaterialToolbar;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,6 +25,7 @@ public class HistorialActivity extends Activity {
     private static int FONDO, TARJETA, BORDE, TEXTO, SUAVE, ACENTO;
 
     private LinearLayout lista;
+    private ScrollView scroll;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,35 +46,37 @@ public class HistorialActivity extends Activity {
             }
         });
 
-        MaterialToolbar barra = new MaterialToolbar(this);
-        barra.setBackgroundColor(FONDO);
-        barra.setTitle("Historial");
-        barra.setTitleTextColor(TEXTO);
-        barra.setNavigationIcon(R.drawable.ic_back);
-        barra.setNavigationContentDescription("Volver");
-        barra.setNavigationOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
-        });
-        barra.inflateMenu(R.menu.menu_historial);
-        barra.setOnMenuItemClickListener(new MaterialToolbar.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(android.view.MenuItem item) {
-                if (item.getItemId() == R.id.accion_vaciar) {
-                    confirmarVaciar();
-                    return true;
-                }
-                return false;
-            }
-        });
-        cont.addView(barra, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
-
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setPadding(dp(16), dp(8), dp(16), dp(24));
         scroll.addView(raiz);
+
+        LinearLayout cabecera = new LinearLayout(this);
+        cabecera.setOrientation(LinearLayout.HORIZONTAL);
+        cabecera.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView titulo = new TextView(this);
+        titulo.setText("Historial");
+        titulo.setTextColor(TEXTO);
+        titulo.setTextSize(26);
+        titulo.setTypeface(Ui.titulo(this));
+        titulo.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        cabecera.addView(titulo);
+
+        TextView vaciar = new TextView(this);
+        vaciar.setText("Vaciar");
+        vaciar.setTextColor(ACENTO);
+        vaciar.setTextSize(12);
+        vaciar.setTypeface(Ui.texto(this));
+        vaciar.setPadding(dp(12), dp(12), 0, dp(12));
+        vaciar.setContentDescription("Vaciar historial");
+        vaciar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { confirmarVaciar(); }
+        });
+        cabecera.addView(vaciar);
+        raiz.addView(cabecera);
 
         lista = new LinearLayout(this);
         lista.setOrientation(LinearLayout.VERTICAL);
@@ -89,6 +91,14 @@ public class HistorialActivity extends Activity {
 
         setContentView(cont);
         pintar();
+    }
+
+    public void refrescarLista() {
+        pintar();
+    }
+
+    public void subirLista() {
+        if (scroll != null) scroll.smoothScrollTo(0, 0);
     }
 
     private void confirmarVaciar() {

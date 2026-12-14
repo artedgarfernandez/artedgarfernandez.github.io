@@ -32,7 +32,6 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
-import com.google.android.material.appbar.MaterialToolbar;
 
 public class SettingsActivity extends Activity {
     private static int FONDO = Ui.FONDO;
@@ -49,6 +48,7 @@ public class SettingsActivity extends Activity {
     private Button btnHasta;
     private Switch swBloqueo;
     private boolean actualizando = false;
+    private ScrollView scroll;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,19 +69,20 @@ public class SettingsActivity extends Activity {
             }
         });
 
-        MaterialToolbar barra = new MaterialToolbar(this);
-        barra.setBackgroundColor(FONDO);
-        barra.setTitle("Ajustes");
-        barra.setTitleTextColor(TEXTO);
-        contenedor.addView(barra, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
-
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
         raiz.setPadding(dp(20), dp(8), dp(20), dp(24));
         scroll.addView(raiz);
+
+        TextView titulo = new TextView(this);
+        titulo.setText("Ajustes");
+        titulo.setTextColor(TEXTO);
+        titulo.setTextSize(26);
+        titulo.setTypeface(Ui.titulo(this));
+        titulo.setPadding(0, dp(4), 0, dp(14));
+        raiz.addView(titulo);
 
         LinearLayout cardNotif = tarjeta(raiz, "Notificaciones");
         TextView notifInfo = new TextView(this);
@@ -301,6 +302,14 @@ public class SettingsActivity extends Activity {
 
         setContentView(contenedor);
         actualizarSilencio();
+    }
+
+    public void refrescarAjustes() {
+        recreate();
+    }
+
+    public void subirAjustes() {
+        if (scroll != null) scroll.smoothScrollTo(0, 0);
     }
 
     private CompoundButton.OnCheckedChangeListener avisoListener(final String evento) {

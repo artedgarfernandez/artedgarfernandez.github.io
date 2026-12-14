@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -28,14 +27,12 @@ import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import com.google.android.material.appbar.MaterialToolbar;
 
 public class MainActivity extends Activity {
     private WebView web;
     private ProgressBar progreso;
     private FrameLayout raiz;
     private View errorOverlay;
-    private MaterialToolbar barra;
     private LinearLayout nav;
 
     @Override
@@ -70,25 +67,6 @@ public class MainActivity extends Activity {
                 return insets;
             }
         });
-
-        barra = new MaterialToolbar(this);
-        barra.setBackgroundColor(Ui.FONDO);
-        barra.setTitle("Tráfico web");
-        barra.setTitleTextColor(Ui.TEXTO);
-        barra.inflateMenu(R.menu.menu_main);
-        barra.setOnMenuItemClickListener(new MaterialToolbar.OnMenuItemClickListener() {
-            @Override
-            public boolean onMenuItemClick(MenuItem item) {
-                int id = item.getItemId();
-                if (id == R.id.accion_refrescar) {
-                    if (web != null) web.reload();
-                    return true;
-                }
-                return false;
-            }
-        });
-        contenedor.addView(barra, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
 
         raiz = new FrameLayout(this);
         raiz.setBackgroundColor(Ui.FONDO);
@@ -174,6 +152,18 @@ public class MainActivity extends Activity {
             }
         }
 
+    }
+
+    public void refrescarPanel() {
+        if (web == null) return;
+        web.evaluateJavascript(
+                "(function(){var b=document.getElementById('refresh');" +
+                "if(b){b.click();}else{location.reload();}})()", null);
+    }
+
+    public void subirPanel() {
+        if (web == null) return;
+        web.evaluateJavascript("window.scrollTo({top:0,behavior:'smooth'})", null);
     }
 
     private void abrirPanel(String seccion) {
