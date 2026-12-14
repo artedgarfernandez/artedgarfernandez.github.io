@@ -50,3 +50,12 @@ Busqué fricción, claridad de llamadas a la acción, navegación móvil, accesi
 - Las 42 fichas regeneradas con el botón de contacto con obra y el enlace a FAQ.
 - `style.css` y `script.js` en versión `c`.
 - La FAQ usa la versión `c`.
+
+## Corrección posterior: fichas en toda la galería
+
+- Se detectó que `obra.html` tenía las 42 tarjetas en HTML estático con `href` a la imagen y sin `data-pagina`; el botón “Ver ficha” del lightbox no aparecía ahí.
+- Ahora las **42 tarjetas** de la galería:
+  - Enlazan a `obras/<slug>.html`.
+  - Tienen `data-imagen` (para el lightbox) y `data-pagina` (para “Ver ficha”).
+- Las 3 tarjetas de respaldo de la home también apuntan a su ficha.
+- Verificado: 42/42 obras con página, 42/42 con botón de contacto que incluye el título, 42/42 con FAQ y relacionadas.
