@@ -177,7 +177,7 @@ public class LockActivity extends Activity {
 
     private void abrir() {
         String seccion = getIntent().getStringExtra("panel_seccion");
-        Intent destino = new Intent(this, seccion != null ? MainActivity.class : HoyActivity.class);
+        Intent destino = new Intent(this, MainActivity.class);
         if (seccion != null) destino.putExtra("panel_seccion", seccion);
         startActivity(destino);
         overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);

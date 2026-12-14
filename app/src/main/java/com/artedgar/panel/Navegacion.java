@@ -18,7 +18,6 @@ public final class Navegacion {
         barra.setBackgroundColor(Ui.SUPERFICIE);
         barra.setGravity(Gravity.CENTER_VERTICAL);
         barra.setContentDescription("Navegación principal");
-        add(barra, a, R.drawable.ic_home, "Hoy", "hoy", activo);
         add(barra, a, R.drawable.ic_panel, "Panel", "panel", activo);
         add(barra, a, R.drawable.ic_history, "Historial", "historial", activo);
         add(barra, a, R.drawable.ic_settings, "Ajustes", "ajustes", activo);
@@ -51,9 +50,7 @@ public final class Navegacion {
         item.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                if (id.equals("hoy")) {
-                    if (!(a instanceof HoyActivity)) a.startActivity(new Intent(a, HoyActivity.class));
-                } else if (id.equals("panel")) {
+                if (id.equals("panel")) {
                     if (!(a instanceof MainActivity)) a.startActivity(new Intent(a, MainActivity.class));
                 } else if (id.equals("historial")) {
                     if (!(a instanceof HistorialActivity)) a.startActivity(new Intent(a, HistorialActivity.class));
