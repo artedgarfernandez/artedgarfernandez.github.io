@@ -20,7 +20,7 @@ En la app móvil aparecía el dock web de 5 acciones además de la barra nativa.
 ## Verificación
 
 - `node --check` y `check-panel`: OK.
-- `/health` → `{"ok":true,"version":"v83","db":true,"fcm":true}`.
+- `/health` → `{"ok":true,"version":"v82","db":true,"fcm":true}`.
 
 ## Prueba
 
