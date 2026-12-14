@@ -11,8 +11,8 @@ android {
         applicationId 'com.artedgar.panel'
         minSdk 23
         targetSdk 34
-        versionCode 40
-        versionName '5.8'
+        versionCode 41
+        versionName '5.9'
     }
 
     signingConfigs {
@@ -42,4 +42,5 @@ android {
 dependencies {
     implementation 'com.google.firebase:firebase-messaging:24.1.0'
     implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.core:core:1.12.0'
 }

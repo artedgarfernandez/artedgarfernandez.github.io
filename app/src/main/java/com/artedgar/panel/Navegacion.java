@@ -17,6 +17,7 @@ public final class Navegacion {
         barra.setBackgroundColor(Ui.FONDO);
         barra.setGravity(Gravity.CENTER);
         barra.setContentDescription("Acciones y navegación");
+        barra.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 10));
 
         add(barra, a, R.drawable.ic_panel, "Panel", "panel", activo);
         add(barra, a, R.drawable.ic_history, "Historial", "historial", activo);

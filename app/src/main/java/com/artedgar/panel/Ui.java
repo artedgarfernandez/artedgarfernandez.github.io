@@ -8,6 +8,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.View;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import androidx.core.content.res.ResourcesCompat;
 
@@ -71,6 +74,16 @@ public final class Ui {
         a.getWindow().setStatusBarColor(Color.TRANSPARENT);
         a.getWindow().setNavigationBarColor(Color.TRANSPARENT);
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
+        ocultarNavegacion(a);
+    }
+
+    public static void ocultarNavegacion(Activity a) {
+        try {
+            WindowInsetsControllerCompat c = WindowCompat.getInsetsController(
+                    a.getWindow(), a.getWindow().getDecorView());
+            c.hide(WindowInsetsCompat.Type.navigationBars());
+            c.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        } catch (Exception e) { }
     }
 
     public static int dp(Context c, int v) {
