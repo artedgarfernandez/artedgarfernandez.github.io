@@ -176,6 +176,7 @@ for (const o of obras) {
   const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
   const breadJson = JSON.stringify(bread).replace(/</g, '\\u003c');
   const alt = o.alt || (o.t + ' — ' + o.te);
+  const local800 = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
   const porCategoria = obras.filter(function (x) { return x.slug !== o.slug && x.c === o.c; });
   const otras = obras.filter(function (x) { return x.slug !== o.slug && x.c !== o.c; });
   const relacionadas = porCategoria.concat(otras).slice(0, 3);
@@ -223,6 +224,11 @@ for (const o of obras) {
 
 ${temaScript}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" as="image" href="../imagenes/${local800}"
+          ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
     <link rel="stylesheet" href="../style.css?v=20261214b">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
@@ -249,7 +255,7 @@ ${header}
 
                 <div class="obra-detalle reveal">
                     <figure class="obra-detalle-figura">
-                        <img src="../imagenes/${o.g}"
+                        <img src="../imagenes/${local800}"
                              ${srcset ? `srcset="${srcset}" sizes="(max-width: 800px) 100vw, 55vw"` : ''}
                              width="${o.w || 800}" height="${o.h || 800}"
                              alt="${esc(alt)}" fetchpriority="high" decoding="async">
@@ -328,6 +334,9 @@ const faqHtml = `<!DOCTYPE html>
 
 ${temaScript}
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261214b">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
