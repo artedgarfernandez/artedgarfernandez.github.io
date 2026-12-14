@@ -19,26 +19,25 @@ public final class Navegacion {
         boolean claro = Ui.esClaro(a);
         int arriba = claro ? Color.argb(198, 255, 255, 255) : Color.argb(186, 16, 16, 16);
         int abajo = claro ? Color.argb(235, 255, 255, 255) : Color.argb(228, 16, 16, 16);
-        int borde = claro ? Color.argb(38, 0, 0, 0) : Color.argb(60, 255, 255, 255);
         GradientDrawable glass = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM, new int[]{arriba, abajo});
         glass.setCornerRadius(Ui.dp(a, 22));
-        glass.setStroke(Ui.dp(a, 1), borde);
         barra.setBackground(glass);
         barra.setElevation(Ui.dp(a, 10));
         barra.setGravity(Gravity.CENTER);
         barra.setContentDescription("Acciones y navegación");
         barra.setPadding(Ui.dp(a, 8), Ui.dp(a, 6), Ui.dp(a, 8), Ui.dp(a, 8));
 
-        add(barra, a, R.drawable.ic_panel, "Panel", "panel", activo);
-        add(barra, a, R.drawable.ic_history, "Historial", "historial", activo);
-        add(barra, a, R.drawable.ic_settings, "Ajustes", "ajustes", activo);
-        add(barra, a, R.drawable.ic_refresh, "Refrescar", "refrescar", activo);
-        add(barra, a, R.drawable.ic_up, "Volver arriba", "subir", activo);
+        add(barra, a, R.drawable.ic_panel, "Panel", "panel", activo, true);
+        add(barra, a, R.drawable.ic_history, "Historial", "historial", activo, true);
+        add(barra, a, R.drawable.ic_settings, "Ajustes", "ajustes", activo, true);
+        boolean accionesPanel = "panel".equals(activo);
+        add(barra, a, R.drawable.ic_refresh, "Refrescar", "refrescar", activo, accionesPanel);
+        add(barra, a, R.drawable.ic_up, "Subir", "subir", activo, accionesPanel);
         return barra;
     }
 
-    private static void add(LinearLayout barra, final Activity a, int icono, String texto, final String id, String activo) {
+    private static void add(LinearLayout barra, final Activity a, int icono, String texto, final String id, String activo, boolean habilitado) {
         boolean sel = id.equals(activo);
 
         LinearLayout item = new LinearLayout(a);
@@ -68,6 +67,13 @@ public final class Navegacion {
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
         item.setLayoutParams(lp);
 
+        if (!habilitado) {
+            item.setEnabled(false);
+            item.setAlpha(0.35f);
+            iv.setColorFilter(Ui.SUAVE);
+            tv.setTextColor(Ui.SUAVE);
+            item.setContentDescription(texto + ", no disponible");
+        } else {
         item.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -88,6 +94,7 @@ public final class Navegacion {
                 }
             }
         });
+        }
         barra.addView(item);
     }
 
