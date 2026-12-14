@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.View;
+import android.view.WindowInsets;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -75,6 +76,14 @@ public final class Ui {
         a.getWindow().setNavigationBarColor(Color.TRANSPARENT);
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
         ocultarNavegacion(a);
+    }
+
+    public static void aplicarInsets(View v, WindowInsets insets) {
+        WindowInsetsCompat ci = WindowInsetsCompat.toWindowInsetsCompat(insets, v);
+        int bottom = ci.isVisible(WindowInsetsCompat.Type.navigationBars())
+                ? insets.getSystemWindowInsetBottom() : 0;
+        v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                insets.getSystemWindowInsetRight(), bottom);
     }
 
     public static void ocultarNavegacion(Activity a) {

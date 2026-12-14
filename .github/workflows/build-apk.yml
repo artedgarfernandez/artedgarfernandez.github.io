@@ -37,7 +37,7 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: panel-trafico-v5.9
+          name: panel-trafico-v5.10
           path: app/build/outputs/apk/release/*.apk
 
   release:
@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: panel-trafico-v5.9
+          name: panel-trafico-v5.10
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v5.9 >/dev/null 2>&1 || gh release create v5.9 --title "Tráfico web v5.9" --notes "Barra de navegación de Android oculta; control total de la app."
-          gh release upload v5.9 dist/*.apk --clobber
+          gh release view v5.10 >/dev/null 2>&1 || gh release create v5.10 --title "Tráfico web v5.10" --notes "Barra Android oculta y fila de 5 iconos al fondo real."
+          gh release upload v5.10 dist/*.apk --clobber
