@@ -103,6 +103,9 @@ public class MainActivity extends Activity {
                 if (progreso != null) progreso.setVisibility(View.GONE);
                 boolean login = url != null && url.contains("/login");
                 if (nav != null) nav.setVisibility(login ? View.GONE : View.VISIBLE);
+                web.evaluateJavascript("!!document.getElementById('form-acceso')", value -> {
+                    if (nav != null && "true".equals(value)) nav.setVisibility(View.GONE);
+                });
                 if (errorOverlay != null && raiz != null) {
                     raiz.removeView(errorOverlay);
                     errorOverlay = null;
@@ -338,6 +341,24 @@ public class MainActivity extends Activity {
     }
 
     public class PanelBridge {
+        @JavascriptInterface
+        public void ocultarBarra() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (nav != null) nav.setVisibility(View.GONE);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void mostrarBarra() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (nav != null) nav.setVisibility(View.VISIBLE);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void abrirAjustes() {
             runOnUiThread(new Runnable() {
