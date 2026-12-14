@@ -2,6 +2,7 @@ package com.artedgar.panel;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -14,7 +15,7 @@ public final class Navegacion {
     public static LinearLayout crear(final Activity a, String activo) {
         LinearLayout barra = new LinearLayout(a);
         barra.setOrientation(LinearLayout.HORIZONTAL);
-        barra.setBackgroundColor(Ui.FONDO);
+        barra.setBackgroundColor(Color.TRANSPARENT);
         barra.setGravity(Gravity.CENTER);
         barra.setContentDescription("Acciones y navegación");
         barra.setPadding(0, Ui.dp(a, 6), 0, Ui.dp(a, 10));
