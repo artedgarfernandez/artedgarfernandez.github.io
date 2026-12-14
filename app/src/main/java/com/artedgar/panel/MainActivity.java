@@ -58,7 +58,8 @@ public class MainActivity extends Activity {
         contenedor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                Ui.aplicarInsets(v, insets);
+                int fondo = Ui.aplicarInsets(v, insets);
+                if (nav != null) nav.setTranslationY(-(fondo + dp(8)));
                 return insets;
             }
         });
@@ -69,8 +70,6 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         nav = Navegacion.crear(this, "panel");
-        contenedor.addView(nav, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         web = new WebView(this);
         web.setBackgroundColor(Ui.FONDO);
@@ -110,6 +109,7 @@ public class MainActivity extends Activity {
                     android.webkit.CookieManager.getInstance().flush();
                 } catch (Exception e) { }
                 aplicarTemaPanel();
+                web.evaluateJavascript("document.body.style.paddingBottom='150px';", null);
                 try {
                     com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
@@ -129,6 +129,10 @@ public class MainActivity extends Activity {
         raiz.addView(web, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
+
+        FrameLayout.LayoutParams lpNav = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64), Gravity.BOTTOM);
+        raiz.addView(nav, lpNav);
 
         progreso = new ProgressBar(this);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(72, 72);

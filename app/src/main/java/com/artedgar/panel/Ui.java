@@ -71,16 +71,17 @@ public final class Ui {
         if (claro && Build.VERSION.SDK_INT >= 23) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
         if (claro && Build.VERSION.SDK_INT >= 26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
         a.getWindow().setStatusBarColor(Color.TRANSPARENT);
-        a.getWindow().setNavigationBarColor(FONDO);
+        a.getWindow().setNavigationBarColor(Color.TRANSPARENT);
         a.getWindow().getDecorView().setSystemUiVisibility(flags);
     }
 
-    public static void aplicarInsets(View v, WindowInsets insets) {
+    public static int aplicarInsets(View v, WindowInsets insets) {
         WindowInsetsCompat ci = WindowInsetsCompat.toWindowInsetsCompat(insets, v);
         int bottom = ci.isVisible(WindowInsetsCompat.Type.navigationBars())
                 ? insets.getSystemWindowInsetBottom() : 0;
         v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), bottom);
+                insets.getSystemWindowInsetRight(), 0);
+        return bottom;
     }
 
 

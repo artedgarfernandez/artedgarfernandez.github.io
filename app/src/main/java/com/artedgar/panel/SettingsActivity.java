@@ -25,6 +25,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -49,6 +50,7 @@ public class SettingsActivity extends Activity {
     private Switch swBloqueo;
     private boolean actualizando = false;
     private ScrollView scroll;
+    private LinearLayout nav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +65,8 @@ public class SettingsActivity extends Activity {
         contenedor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                Ui.aplicarInsets(v, insets);
+                int fondo = Ui.aplicarInsets(v, insets);
+                if (nav != null) nav.setTranslationY(-(fondo + dp(8)));
                 return insets;
             }
         });
@@ -72,7 +75,7 @@ public class SettingsActivity extends Activity {
         scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setPadding(dp(20), dp(8), dp(20), dp(24));
+        raiz.setPadding(dp(20), dp(8), dp(20), dp(150));
         scroll.addView(raiz);
 
         TextView titulo = new TextView(this);
@@ -292,12 +295,15 @@ public class SettingsActivity extends Activity {
         pie.setPadding(0, dp(14), 0, 0);
         raiz.addView(pie);
 
-        contenedor.addView(scroll, new LinearLayout.LayoutParams(
+        FrameLayout area = new FrameLayout(this);
+        area.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        nav = Navegacion.crear(this, "ajustes");
+        FrameLayout.LayoutParams lpNav = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64), Gravity.BOTTOM);
+        area.addView(nav, lpNav);
+        contenedor.addView(area, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        LinearLayout nav = Navegacion.crear(this, "ajustes");
-        contenedor.addView(nav, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         setContentView(contenedor);
         actualizarSilencio();

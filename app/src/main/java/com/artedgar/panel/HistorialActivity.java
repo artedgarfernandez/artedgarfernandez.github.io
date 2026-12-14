@@ -10,6 +10,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -26,6 +27,7 @@ public class HistorialActivity extends Activity {
 
     private LinearLayout lista;
     private ScrollView scroll;
+    private LinearLayout nav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,7 +42,8 @@ public class HistorialActivity extends Activity {
         cont.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                Ui.aplicarInsets(v, insets);
+                int fondo = Ui.aplicarInsets(v, insets);
+                if (nav != null) nav.setTranslationY(-(fondo + dp(8)));
                 return insets;
             }
         });
@@ -49,7 +52,7 @@ public class HistorialActivity extends Activity {
         scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setPadding(dp(16), dp(8), dp(16), dp(24));
+        raiz.setPadding(dp(16), dp(8), dp(16), dp(150));
         scroll.addView(raiz);
 
         LinearLayout cabecera = new LinearLayout(this);
@@ -81,12 +84,15 @@ public class HistorialActivity extends Activity {
         lista.setOrientation(LinearLayout.VERTICAL);
         raiz.addView(lista);
 
-        cont.addView(scroll, new LinearLayout.LayoutParams(
+        FrameLayout area = new FrameLayout(this);
+        area.addView(scroll, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        nav = Navegacion.crear(this, "historial");
+        FrameLayout.LayoutParams lpNav = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64), Gravity.BOTTOM);
+        area.addView(nav, lpNav);
+        cont.addView(area, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        LinearLayout nav = Navegacion.crear(this, "historial");
-        cont.addView(nav, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         setContentView(cont);
         pintar();
