@@ -5,9 +5,7 @@ import android.content.SharedPreferences;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.text.DateFormat;
 import java.util.Calendar;
-import java.util.Date;
 
 public final class Ajustes {
     private static final String PREFS = "panel_ajustes";
@@ -34,21 +32,9 @@ public final class Ajustes {
         p(c).edit().putBoolean("onboarding_visto", v).apply();
     }
 
-    public static boolean servicio(Context c) {
-        return p(c).getBoolean("servicio", true);
-    }
 
-    public static void setServicio(Context c, boolean v) {
-        p(c).edit().putBoolean("servicio", v).apply();
-    }
 
-    public static int intervalo(Context c) {
-        return p(c).getInt("intervalo", 2);
-    }
 
-    public static void setIntervalo(Context c, int v) {
-        p(c).edit().putInt("intervalo", v).apply();
-    }
 
     public static boolean aviso(Context c, String evento) {
         return p(c).getBoolean(claveAviso(evento), true);
@@ -99,45 +85,15 @@ public final class Ajustes {
         p(c).edit().putBoolean("resumen_activo", v).apply();
     }
 
-    public static int resumenHora(Context c) {
-        return p(c).getInt("resumen_hora", 21 * 60);
-    }
 
-    public static void setResumenHora(Context c, int v) {
-        p(c).edit().putInt("resumen_hora", v).apply();
-    }
 
-    public static String ultimoResumen(Context c) {
-        return p(c).getString("ultimo_resumen", "");
-    }
 
-    public static void setUltimoResumen(Context c, String fecha) {
-        p(c).edit().putString("ultimo_resumen", fecha).apply();
-    }
 
-    public static boolean alertaActiva(Context c) {
-        return p(c).getBoolean("alerta_activa", false);
-    }
 
-    public static void setAlertaActiva(Context c, boolean v) {
-        p(c).edit().putBoolean("alerta_activa", v).apply();
-    }
 
-    public static int alertaUmbral(Context c) {
-        return p(c).getInt("alerta_umbral", 10);
-    }
 
-    public static void setAlertaUmbral(Context c, int v) {
-        p(c).edit().putInt("alerta_umbral", v).apply();
-    }
 
-    public static long ultimaAlerta(Context c) {
-        return p(c).getLong("ultima_alerta", 0);
-    }
 
-    public static void setUltimaAlerta(Context c, long v) {
-        p(c).edit().putLong("ultima_alerta", v).apply();
-    }
 
     public static boolean bloqueoActivo(Context c) {
         return p(c).getBoolean("bloqueo", false);
@@ -196,20 +152,7 @@ public final class Ajustes {
         return ahora >= ini || ahora < fin;
     }
 
-    public static void marcarChequeo(Context c, String resultado) {
-        p(c).edit()
-                .putLong("ultimo_chequeo", System.currentTimeMillis())
-                .putString("ultimo_resultado", resultado)
-                .apply();
-    }
 
-    public static String ultimoChequeo(Context c) {
-        long t = p(c).getLong("ultimo_chequeo", 0);
-        String r = p(c).getString("ultimo_resultado", "");
-        if (t == 0) return "Todavía sin comprobaciones";
-        String fecha = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(new Date(t));
-        return fecha + (r.isEmpty() ? "" : " · " + r);
-    }
 
     public static String hora(int minutos) {
         int h = minutos / 60;

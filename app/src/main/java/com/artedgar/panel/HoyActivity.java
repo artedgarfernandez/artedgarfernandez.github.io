@@ -10,7 +10,6 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
-import android.webkit.CookieManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -21,10 +20,6 @@ import com.google.android.material.appbar.MaterialToolbar;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
@@ -115,9 +110,6 @@ public class HoyActivity extends Activity {
         boton(cardAcciones, "Abrir panel", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(HoyActivity.this, MainActivity.class)); }
         });
-        boton(cardAcciones, "Ajustes", new View.OnClickListener() {
-            @Override public void onClick(View v) { startActivity(new Intent(HoyActivity.this, SettingsActivity.class)); }
-        });
 
         cont.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
@@ -140,24 +132,27 @@ public class HoyActivity extends Activity {
         addRow(kpi("Visitantes", "—", "hoy"), kpi("Sesiones", "—", "hoy"));
         addRow(kpi("Meta", "—", "hoy"), kpi("Conversión", "—", "de visitas"));
         new Thread(() -> {
-            try {
-                JSONObject data = null;
-                try { data = api("/api/data?days=1"); } catch (Exception e) { }
-                JSONObject widget = null;
-                try { widget = api("/api/widget"); } catch (Exception e) { }
-                if (data == null && widget == null) throw new Exception("sin datos");
-                JSONObject goal = null;
-                try { goal = api("/api/goal"); } catch (Exception e) { }
-                JSONObject real = null;
-                try { real = api("/api/realtime"); } catch (Exception e) { }
-                final JSONObject d = data, w = widget, g = goal, r = real;
-                ui.post(() -> pintar(d, w, g, r));
-            } catch (Exception e) {
+            JSONObject data = null, widget = null, goal = null, real = null;
+            Api.Error fallo = null;
+            try { data = Api.getJson("api/data?days=1"); }
+            catch (Api.Error e) { fallo = e; } catch (Exception e) { }
+            try { widget = Api.getJson("api/widget"); }
+            catch (Api.Error e) { if (fallo == null) fallo = e; } catch (Exception e) { }
+            try { goal = Api.getJson("api/goal"); } catch (Exception e) { }
+            try { real = Api.getJson("api/realtime"); } catch (Exception e) { }
+
+            if (data == null && widget == null) {
+                final Api.Error f = fallo;
+                final boolean sinSesion = f != null && f.sinSesion();
                 ui.post(() -> {
-                    estado.setText("No se pudo cargar. Revisa tu conexión o abre el panel para iniciar sesión.");
+                    if (sinSesion) estado.setText("Sesión no disponible. Abre el panel e inicia sesión.");
+                    else estado.setText("Sin conexión. Revisa tu red e inténtalo de nuevo.");
                     if (reintentar != null) reintentar.setVisibility(View.VISIBLE);
                 });
+                return;
             }
+            final JSONObject d = data, w = widget, g = goal, r = real;
+            ui.post(() -> pintar(d, w, g, r));
         }).start();
     }
 
@@ -193,79 +188,6 @@ public class HoyActivity extends Activity {
         if (pages == null || pages.length() == 0) {
             TextView t = new TextView(this);
             t.setText(ahora == 0 ? "Sin usuarios activos ahora." : "Actividad reciente en el panel.");
-            t.setTextColor(Ui.SUAVE);
-            t.setTextSize(12);
-            t.setTypeface(Ui.texto(this));
-            ahoraLista.addView(t);
-        } else {
-            for (int i = 0; i < pages.length(); i++) {
-                JSONObject p = pages.optJSONObject(i);
-                if (p == null) continue;
-                TextView t = new TextView(this);
-                t.setText("· " + p.optString("page") + "   " + p.optInt("users"));
-                t.setTextColor(Ui.SUAVE);
-                t.setTextSize(12);
-                t.setTypeface(Ui.texto(this));
-                t.setPadding(0, dp(2), 0, dp(2));
-                ahoraLista.addView(t);
-            }
-        }
-    }
-
-    private JSONObject api(String ruta) throws Exception {
-        HttpURLConnection c = (HttpURLConnection) new URL(PanelWatch.BASE + ruta).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(20000);
-        c.setRequestProperty("Accept", "application/json");
-        String cookie = CookieManager.getInstance().getCookie(PanelWatch.BASE);
-        if (cookie != null) c.setRequestProperty("Cookie", cookie);
-        int code = c.getResponseCode();
-        if (code != 200) {
-            c.disconnect();
-            throw new Exception("HTTP " + code);
-        }
-        BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-        StringBuilder sb = new StringBuilder();
-        String line;
-        while ((line = r.readLine()) != null) sb.append(line);
-        r.close();
-        c.disconnect();
-        return new JSONObject(sb.toString());
-    }
-
-    private void pintar(JSONObject data, JSONObject goal, JSONObject real) {
-        JSONObject s = data.optJSONObject("summary");
-        if (s == null) s = new JSONObject();
-        int usuarios = s.optInt("activeUsers");
-        int sesiones = s.optInt("sessions");
-        String meta = goal.optString("evento", "whatsapp_click");
-        JSONArray evs = data.optJSONArray("events");
-        int metaCount = 0;
-        int vistas = 0;
-        if (evs != null) {
-            for (int i = 0; i < evs.length(); i++) {
-                JSONObject e = evs.optJSONObject(i);
-                if (e == null) continue;
-                String nombre = e.optString("name");
-                int count = e.optInt("count");
-                if ("page_view".equals(nombre)) vistas = count;
-                if (meta.equals(nombre)) metaCount = count;
-            }
-        }
-        double conv = vistas > 0 ? metaCount * 100.0 / vistas : 0;
-        estado.setText("Actualizado " + new SimpleDateFormat("HH:mm", Locale.getDefault()).format(new Date()) + " · hoy");
-
-        kpis.removeAllViews();
-        addRow(kpi("Visitantes", String.valueOf(usuarios), "hoy"), kpi("Sesiones", String.valueOf(sesiones), "hoy"));
-        addRow(kpi("Meta · " + nombre(meta), String.valueOf(metaCount), "hoy"),
-                kpi("Conversión", String.format(Locale.getDefault(), "%.1f%%", conv), "de visitas"));
-
-        ahoraNum.setText(String.valueOf(real.optInt("activeUsers")));
-        ahoraLista.removeAllViews();
-        JSONArray pages = real.optJSONArray("pages");
-        if (pages == null || pages.length() == 0) {
-            TextView t = new TextView(this);
-            t.setText("Sin usuarios activos ahora.");
             t.setTextColor(Ui.SUAVE);
             t.setTextSize(12);
             t.setTypeface(Ui.texto(this));

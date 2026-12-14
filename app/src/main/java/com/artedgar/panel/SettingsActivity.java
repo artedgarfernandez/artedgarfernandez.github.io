@@ -46,12 +46,7 @@ public class SettingsActivity extends Activity {
     private Switch swResumen;
     private Button btnDesde;
     private Button btnHasta;
-    private Button btnHoraResumen;
     private Switch swBloqueo;
-    private Switch swAlerta;
-    private Spinner spUmbral;
-    private Spinner spIntervalo;
-    private boolean primeraIntervalo = true;
     private boolean actualizando = false;
 
     @Override
@@ -179,63 +174,9 @@ public class SettingsActivity extends Activity {
                     @Override
                     public void onCheckedChanged(CompoundButton b, boolean activo) {
                         Ajustes.setResumenActivo(SettingsActivity.this, activo);
-                        actualizarResumen();
                     }
                 });
-        separador(cardResumen);
-        LinearLayout filaResumen = filaBase(cardResumen, "Hora del resumen", "Lo envía el servidor a las 08:00");
-        filaResumen.setVisibility(View.GONE);
-        btnHoraResumen = botonSecundario(Ajustes.hora(Ajustes.resumenHora(this)));
-        btnHoraResumen.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                new TimePickerDialog(SettingsActivity.this, new TimePickerDialog.OnTimeSetListener() {
-                    @Override
-                    public void onTimeSet(TimePicker view, int h, int m) {
-                        Ajustes.setResumenHora(SettingsActivity.this, h * 60 + m);
-                        actualizarResumen();
-                    }
-                }, Ajustes.resumenHora(SettingsActivity.this) / 60,
-                        Ajustes.resumenHora(SettingsActivity.this) % 60, true).show();
-            }
-        });
-        filaResumen.addView(btnHoraResumen);
 
-        LinearLayout cardAlerta = tarjeta(raiz, "Alerta de tráfico");
-        swAlerta = switchFila(cardAlerta, "Avisar si hay mucho tráfico",
-                "Cuando se supere el umbral", Ajustes.alertaActiva(this),
-                new CompoundButton.OnCheckedChangeListener() {
-                    @Override
-                    public void onCheckedChanged(CompoundButton b, boolean activo) {
-                        Ajustes.setAlertaActiva(SettingsActivity.this, activo);
-                    }
-                });
-        separador(cardAlerta);
-        LinearLayout filaUmbral = filaBase(cardAlerta, "Umbral", "Visitas en los últimos 30 min");
-        spUmbral = new Spinner(this);
-        ArrayAdapter<String> adUmbral = new ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_dropdown_item,
-                new String[]{"5 visitas", "10 visitas", "20 visitas", "50 visitas"});
-        spUmbral.setAdapter(adUmbral);
-        final int[] umbrales = {5, 10, 20, 50};
-        int actualUmbral = Ajustes.alertaUmbral(this);
-        spUmbral.setSelection(actualUmbral == 5 ? 0 : actualUmbral == 20 ? 2 : actualUmbral == 50 ? 3 : 1);
-        spUmbral.setLayoutParams(new LinearLayout.LayoutParams(dp(110), ViewGroup.LayoutParams.WRAP_CONTENT));
-        final boolean[] primeraUmbral = {true};
-        spUmbral.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
-                if (primeraUmbral[0]) {
-                    primeraUmbral[0] = false;
-                    return;
-                }
-                Ajustes.setAlertaUmbral(SettingsActivity.this, umbrales[pos]);
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) { }
-        });
-        filaUmbral.addView(spUmbral);
 
         LinearLayout cardSilencio = tarjeta(raiz, "Horas de silencio");
         swSilencio = switchFila(cardSilencio, "No molestar", "Los avisos no suenan en ese horario",
@@ -375,7 +316,6 @@ public class SettingsActivity extends Activity {
 
         setContentView(scroll);
         actualizarSilencio();
-        actualizarResumen();
     }
 
     private CompoundButton.OnCheckedChangeListener avisoListener(final String evento) {
@@ -508,14 +448,6 @@ public class SettingsActivity extends Activity {
         }
     }
 
-    private void actualizarResumen() {
-        if (btnHoraResumen != null) {
-            btnHoraResumen.setText(Ajustes.hora(Ajustes.resumenHora(this)));
-            boolean activo = Ajustes.resumenActivo(this);
-            btnHoraResumen.setEnabled(activo);
-            btnHoraResumen.setAlpha(activo ? 1f : 0.45f);
-        }
-    }
 
     private EditText campoPin() {
         EditText e = new EditText(this);
@@ -676,13 +608,11 @@ public class SettingsActivity extends Activity {
         super.onResume();
         if (swSilencio != null) swSilencio.setChecked(Ajustes.silencioActivo(this));
         if (swResumen != null) swResumen.setChecked(Ajustes.resumenActivo(this));
-        if (swAlerta != null) swAlerta.setChecked(Ajustes.alertaActiva(this));
         if (swBloqueo != null) {
             actualizando = true;
             swBloqueo.setChecked(Ajustes.bloqueoActivo(this));
             actualizando = false;
         }
         actualizarSilencio();
-        actualizarResumen();
     }
 }

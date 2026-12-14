@@ -10,46 +10,19 @@ import android.widget.RemoteViews;
 
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 public final class WidgetUpdater {
-    private static final String BASE = "https://panel-trafico.artedgarfernandez.workers.dev/";
-    private static final String URL = BASE + "api/widget";
-
     private WidgetUpdater() { }
 
     public static void actualizar(final Context ctx) {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                HttpURLConnection c = null;
                 try {
-                    c = (HttpURLConnection) new URL(URL).openConnection();
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(20000);
-                    c.setRequestProperty("Accept", "application/json");
-                    try {
-                        String cookie = android.webkit.CookieManager.getInstance().getCookie(BASE);
-                        if (cookie != null && cookie.length() > 0) c.setRequestProperty("Cookie", cookie);
-                    } catch (Exception e) { }
-                    if (c.getResponseCode() != 200) {
-                        mostrar(ctx, -1, 0, 0, 0, "Sin conexión");
-                        return;
-                    }
-
-                    StringBuilder sb = new StringBuilder();
-                    BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream()));
-                    String linea;
-                    while ((linea = r.readLine()) != null) sb.append(linea);
-                    r.close();
-
-                    JSONObject json = new JSONObject(sb.toString());
+                    JSONObject json = Api.getJson("api/widget");
                     JSONObject now = json.optJSONObject("now");
                     JSONObject today = json.optJSONObject("today");
                     int ahora = now != null ? now.optInt("activeUsers", 0) : 0;
@@ -60,8 +33,6 @@ public final class WidgetUpdater {
                     mostrar(ctx, ahora, users, sesiones, views, hora);
                 } catch (Exception e) {
                     mostrar(ctx, -1, 0, 0, 0, "Sin conexión");
-                } finally {
-                    if (c != null) c.disconnect();
                 }
             }
         }).start();

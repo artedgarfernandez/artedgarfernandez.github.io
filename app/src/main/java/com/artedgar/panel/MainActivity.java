@@ -1,9 +1,6 @@
 package com.artedgar.panel;
 
 import android.app.Activity;
-import android.app.job.JobInfo;
-import android.app.job.JobScheduler;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -34,8 +31,6 @@ import android.widget.TextView;
 import com.google.android.material.appbar.MaterialToolbar;
 
 public class MainActivity extends Activity {
-    private static final String PANEL_URL = "https://panel-trafico.artedgarfernandez.workers.dev/";
-    private static final int JOB_ID = 1701;
     private WebView web;
     private ProgressBar progreso;
     private FrameLayout raiz;
@@ -179,17 +174,11 @@ public class MainActivity extends Activity {
             }
         }
 
-        try { WatchService.detener(this); } catch (Exception e) { }
-        try {
-            JobScheduler js = (JobScheduler) getSystemService(Context.JOB_SCHEDULER_SERVICE);
-            js.cancel(JOB_ID);
-            js.cancel(JOB_ID + 1);
-        } catch (Exception e) { }
     }
 
     private void abrirPanel(String seccion) {
         if (web == null) return;
-        String url = PANEL_URL + "?app=1";
+        String url = Api.BASE + "?app=1";
         if (seccion != null && seccion.startsWith("sec-")) url += "#" + seccion;
         web.loadUrl(url);
     }
@@ -343,23 +332,6 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
         } catch (Exception e) { }
         return true;
-    }
-
-    public static void programarComprobacion(Context ctx) {
-        try {
-            JobScheduler js = (JobScheduler) ctx.getSystemService(Context.JOB_SCHEDULER_SERVICE);
-            ComponentName comp = new ComponentName(ctx, CheckJobService.class);
-            JobInfo.Builder b = new JobInfo.Builder(JOB_ID, comp)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setPeriodic(15 * 60 * 1000)
-                    .setPersisted(true);
-            js.schedule(b.build());
-
-            JobInfo.Builder ahora = new JobInfo.Builder(JOB_ID + 1, comp)
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .setOverrideDeadline(1000);
-            js.schedule(ahora.build());
-        } catch (Exception e) { }
     }
 
     @Override
