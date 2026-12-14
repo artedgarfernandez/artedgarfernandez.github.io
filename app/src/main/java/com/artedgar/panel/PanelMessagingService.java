@@ -25,8 +25,11 @@ public class PanelMessagingService extends FirebaseMessagingService {
         if (titulo == null || titulo.isEmpty()) titulo = "Panel de tráfico";
         if (cuerpo == null) cuerpo = "";
 
+        boolean tecnico = "1".equals(message.getData().get("tecnico")) || "alerta".equals(evento);
         boolean permitido;
-        if ("prueba".equals(evento)) {
+        if (tecnico) {
+            permitido = !Ajustes.enSilencio(this);
+        } else if ("prueba".equals(evento)) {
             permitido = true;
         } else if ("resumen".equals(evento)) {
             permitido = Ajustes.resumenActivo(this) && !Ajustes.enSilencio(this);
@@ -35,9 +38,13 @@ public class PanelMessagingService extends FirebaseMessagingService {
         }
 
         if (permitido && !cuerpo.isEmpty()) {
-            String seccion = "resumen".equals(evento) ? "sec-resumen" : "sec-actividad";
-            if ("alerta".equals(evento) || "prueba".equals(evento)) seccion = "sec-resumen";
-            PanelWatch.notificarFcm(this, titulo, cuerpo, seccion);
+            if (tecnico) {
+                PanelWatch.notificarFcmTecnico(this, titulo, cuerpo);
+            } else {
+                String seccion = "resumen".equals(evento) ? "sec-resumen" : "sec-actividad";
+                if ("prueba".equals(evento)) seccion = "sec-resumen";
+                PanelWatch.notificarFcm(this, titulo, cuerpo, seccion);
+            }
             WidgetUpdater.actualizar(this);
         }
     }

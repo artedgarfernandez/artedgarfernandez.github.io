@@ -32,7 +32,11 @@ public final class PanelWatch {
     }
 
     public static void notificarFcm(Context ctx, String titulo, String texto, String seccion) {
-        notificar(ctx, titulo, texto, null, seccion);
+        notificar(ctx, titulo, texto, null, seccion, true);
+    }
+
+    public static void notificarFcmTecnico(Context ctx, String titulo, String texto) {
+        notificar(ctx, titulo, texto, null, "sec-resumen", false);
     }
 
     public static void registrarToken(Context ctx, String token) {
@@ -59,8 +63,8 @@ public final class PanelWatch {
         }).start();
     }
 
-    private static void notificar(Context ctx, String titulo, String texto, String imagenUrl, String seccion) {
-        Historial.agregar(ctx, titulo, texto);
+    private static void notificar(Context ctx, String titulo, String texto, String imagenUrl, String seccion, boolean guardar) {
+        if (guardar) Historial.agregar(ctx, titulo, texto);
         NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Eventos del panel", NotificationManager.IMPORTANCE_DEFAULT);
