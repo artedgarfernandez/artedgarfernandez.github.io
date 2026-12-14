@@ -22,7 +22,7 @@ public final class Navegacion {
         int borde = claro ? Color.argb(38, 0, 0, 0) : Color.argb(60, 255, 255, 255);
         GradientDrawable glass = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM, new int[]{arriba, abajo});
-        glass.setCornerRadius(Ui.dp(a, 26));
+        glass.setCornerRadius(Ui.dp(a, 22));
         glass.setStroke(Ui.dp(a, 1), borde);
         barra.setBackground(glass);
         barra.setElevation(Ui.dp(a, 10));
@@ -47,17 +47,12 @@ public final class Navegacion {
         item.setContentDescription(texto);
         item.setClickable(true);
         item.setFocusable(true);
+        item.setPadding(0, Ui.dp(a, 3), 0, Ui.dp(a, 2));
 
         ImageView iv = new ImageView(a);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(Ui.SUPERFICIE);
-        bg.setStroke(Ui.dp(a, 1), sel ? Ui.ACENTO : Ui.BORDE);
-        iv.setBackground(bg);
         iv.setImageResource(icono);
         iv.setColorFilter(sel ? Ui.ACENTO : Ui.TEXTO);
-        iv.setPadding(Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12), Ui.dp(a, 12));
-        iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(a, 46), Ui.dp(a, 46)));
+        iv.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(a, 24), Ui.dp(a, 24)));
         item.addView(iv);
 
         TextView tv = new TextView(a);
