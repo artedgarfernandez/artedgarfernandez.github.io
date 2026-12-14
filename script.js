@@ -44,7 +44,8 @@
         var tarjetaCarrusel = function (o) {
             var enlace = document.createElement('a');
             enlace.className = 'obra-card';
-            enlace.href = 'imagenes/' + o.g;
+            enlace.href = o.slug ? 'obras/' + o.slug + '.html' : 'imagenes/' + o.g;
+            enlace.setAttribute('data-imagen', 'imagenes/' + o.g);
             enlace.setAttribute('data-obra', '');
             enlace.setAttribute('data-titulo', o.t);
             enlace.setAttribute('data-tecnica', o.te);
@@ -305,7 +306,7 @@
             var vistas = el.getAttribute('data-vistas');
             var minis = el.getAttribute('data-vistas-mini');
             return {
-                grandes: vistas ? vistas.split('|') : [el.getAttribute('href')],
+                grandes: vistas ? vistas.split('|') : [el.getAttribute('data-imagen') || el.getAttribute('href')],
                 minis: minis ? minis.split('|') : [],
                 titulo: el.getAttribute('data-titulo') || '',
                 tecnica: el.getAttribute('data-tecnica') || '',

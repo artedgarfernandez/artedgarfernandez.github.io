@@ -1,39 +1,502 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
     <url>
         <loc>https://artedgarfernandez.github.io/</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
         <priority>1.0</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/obra.html</loc>
-        <lastmod>2026-12-10</lastmod>
+        <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.9</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/sobre-mi.html</loc>
-        <lastmod>2026-12-10</lastmod>
-        <changefreq>yearly</changefreq>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/servicios.html</loc>
-        <lastmod>2026-12-10</lastmod>
-        <changefreq>yearly</changefreq>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/contacto.html</loc>
-        <lastmod>2026-12-10</lastmod>
-        <changefreq>yearly</changefreq>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.7</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/privacidad.html</loc>
-        <lastmod>2026-12-10</lastmod>
-        <changefreq>yearly</changefreq>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
         <priority>0.2</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/la-tregua-del-pensamiento.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/la-tregua-del-pensamiento-1400.webp</image:loc>
+            <image:title>La tregua del Pensamiento</image:title>
+            <image:caption>La tregua del Pensamiento — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/misterioso-conocimiento.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/misterioso-conocimiento-1400.webp</image:loc>
+            <image:title>Misterioso conocimiento</image:title>
+            <image:caption>Misterioso conocimiento — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-azulada.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-azulada-1400.webp</image:loc>
+            <image:title>Nahiara Azulada</image:title>
+            <image:caption>Nahiara Azulada — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/soledad-no-deseada.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/soledad-no-deseada-1052.webp</image:loc>
+            <image:title>Soledad no deseada</image:title>
+            <image:caption>Soledad no deseada — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/romero-santa-cruz-de-mora.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/romero-1400.webp</image:loc>
+            <image:title>Romero, Santa Cruz de Mora</image:title>
+            <image:caption>Romero, Santa Cruz de Mora — acrílico sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-i.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-i-1400.webp</image:loc>
+            <image:title>Autorretrato I</image:title>
+            <image:caption>Autorretrato I — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-ii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-ii-1400.webp</image:loc>
+            <image:title>Autorretrato II</image:title>
+            <image:caption>Autorretrato II — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-iii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-iii-1400.webp</image:loc>
+            <image:title>Autorretrato III</image:title>
+            <image:caption>Autorretrato III — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-iv.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-iv-1400.webp</image:loc>
+            <image:title>Autorretrato IV</image:title>
+            <image:caption>Autorretrato IV — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-v.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-v-1080.webp</image:loc>
+            <image:title>Autorretrato V</image:title>
+            <image:caption>Autorretrato V — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-vi.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-vi-1080.webp</image:loc>
+            <image:title>Autorretrato VI</image:title>
+            <image:caption>Autorretrato VI — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-vii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-vii-1080.webp</image:loc>
+            <image:title>Autorretrato VII</image:title>
+            <image:caption>Autorretrato VII — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-viii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-viii-1080.webp</image:loc>
+            <image:title>Autorretrato VIII</image:title>
+            <image:caption>Autorretrato VIII — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-ix.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-ix-1080.webp</image:loc>
+            <image:title>Autorretrato IX</image:title>
+            <image:caption>Autorretrato IX — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-x.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-x-1080.webp</image:loc>
+            <image:title>Autorretrato X</image:title>
+            <image:caption>Autorretrato X — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-i.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-i-1080.webp</image:loc>
+            <image:title>Nahiara I</image:title>
+            <image:caption>Nahiara I — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-ii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-ii-1-1080.webp</image:loc>
+            <image:title>Nahiara II</image:title>
+            <image:caption>Nahiara II — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-iii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-iii-1080.webp</image:loc>
+            <image:title>Nahiara III</image:title>
+            <image:caption>Nahiara III — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-iv.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-iv-1080.webp</image:loc>
+            <image:title>Nahiara IV</image:title>
+            <image:caption>Nahiara IV — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-v.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-v-1080.webp</image:loc>
+            <image:title>Nahiara V</image:title>
+            <image:caption>Nahiara V — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-vi.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-vi-1080.webp</image:loc>
+            <image:title>Nahiara VI</image:title>
+            <image:caption>Nahiara VI — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-vii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-vii-1400.webp</image:loc>
+            <image:title>Nahiara VII</image:title>
+            <image:caption>Nahiara VII — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-viii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-viii-1080.webp</image:loc>
+            <image:title>Nahiara VIII</image:title>
+            <image:caption>Nahiara VIII — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-ix.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-ix-1080.webp</image:loc>
+            <image:title>Nahiara IX</image:title>
+            <image:caption>Nahiara IX — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-x.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-x-1080.webp</image:loc>
+            <image:title>Nahiara X</image:title>
+            <image:caption>Nahiara X — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-xi.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-xi-1080.webp</image:loc>
+            <image:title>Nahiara XI</image:title>
+            <image:caption>Nahiara XI — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-xii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-xii-1-1080.webp</image:loc>
+            <image:title>Nahiara XII</image:title>
+            <image:caption>Nahiara XII — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/mujer-en-una-silla.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/mujer-en-una-silla-1-1080.webp</image:loc>
+            <image:title>Mujer en una silla</image:title>
+            <image:caption>Mujer en una silla — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/abuelo-de-alvana.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/abuelo-de-alvana-1080.webp</image:loc>
+            <image:title>Abuelo de Alvana</image:title>
+            <image:caption>Abuelo de Alvana — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/ali.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/ali-1080.webp</image:loc>
+            <image:title>Ali</image:title>
+            <image:caption>Ali — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/andres-y-alvana-i.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/andres-y-alvana-i-1080.webp</image:loc>
+            <image:title>Andrés y Alvana I</image:title>
+            <image:caption>Andrés y Alvana I — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/andres-y-alvana-ii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/andres-y-alvana-ii-1080.webp</image:loc>
+            <image:title>Andrés y Alvana II</image:title>
+            <image:caption>Andrés y Alvana II — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/andres-y-su-bebe.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/andres-y-su-bebe-1080.webp</image:loc>
+            <image:title>Andrés y su bebé</image:title>
+            <image:caption>Andrés y su bebé — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/bebe.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/bebe-1080.webp</image:loc>
+            <image:title>Bebé</image:title>
+            <image:caption>Bebé — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/edgar-de-nino.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/edgar-de-nino-1080.webp</image:loc>
+            <image:title>Edgar de niño</image:title>
+            <image:caption>Edgar de niño — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/paulin-7-anos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/paulin-7-anos-1080.webp</image:loc>
+            <image:title>Paulin, 7 años</image:title>
+            <image:caption>Paulin, 7 años — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/socci.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/socci-1400.webp</image:loc>
+            <image:title>Socci</image:title>
+            <image:caption>Socci — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/bacon.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/bacon-1080.webp</image:loc>
+            <image:title>Bacon</image:title>
+            <image:caption>Bacon — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/buho.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/buho-1080.webp</image:loc>
+            <image:title>Búho</image:title>
+            <image:caption>Búho — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/diseno-de-dibujos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/diseno-dibujos-1080.webp</image:loc>
+            <image:title>Diseño de dibujos</image:title>
+            <image:caption>Diseño de dibujos — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/dos-enamorados.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/dos-enamorados-1-1080.webp</image:loc>
+            <image:title>Dos enamorados</image:title>
+            <image:caption>Dos enamorados — dibujo sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/mis-manos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/mis-manos-1-1080.webp</image:loc>
+            <image:title>Mis manos</image:title>
+            <image:caption>Mis manos — dibujo sobre papel</image:caption>
+        </image:image>
     </url>
 </urlset>

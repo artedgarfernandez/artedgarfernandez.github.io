@@ -2251,3 +2251,73 @@ body.menu-abierto {
         text-align: left;
     }
 }
+/* ============================================================
+   Detalle de obra (generado por auditoria/generar-obras.mjs)
+   ============================================================ */
+.migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-bottom: 1rem;
+    font-size: 0.72rem;
+    color: var(--apagado);
+}
+.migas a {
+    color: var(--apagado);
+    text-decoration: none;
+}
+.migas a:hover { color: var(--tinta); }
+.migas span[aria-current] { color: var(--tinta); }
+
+.obra-detalle {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2.2rem;
+    align-items: start;
+}
+.obra-detalle-figura {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radio-l);
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.obra-detalle-figura img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.obra-detalle-info { padding-top: 0.2rem; }
+.obra-detalle-info h1 {
+    margin: 0.2rem 0 0.6rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    color: var(--tinta);
+}
+.obra-detalle-meta {
+    margin-bottom: 1rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    color: var(--apagado);
+}
+.obra-detalle-desc {
+    max-width: 52ch;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: var(--tinta-suave);
+}
+.obra-detalle-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.4rem;
+}
+@media (max-width: 800px) {
+    .obra-detalle {
+        grid-template-columns: 1fr;
+        gap: 1.2rem;
+    }
+}
