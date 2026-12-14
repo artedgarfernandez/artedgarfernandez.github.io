@@ -37,7 +37,7 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: panel-trafico-v5.5
+          name: panel-trafico-v5.6
           path: app/build/outputs/apk/release/*.apk
 
   release:
@@ -47,11 +47,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: panel-trafico-v5.5
+          name: panel-trafico-v5.6
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v5.5 >/dev/null 2>&1 || gh release create v5.5 --title "Tráfico web v5.5" --notes "Fase 0-1: Api única, Hoy con sesión y sin polling muerto."
-          gh release upload v5.5 dist/*.apk --clobber
+          gh release view v5.6 >/dev/null 2>&1 || gh release create v5.6 --title "Tráfico web v5.6" --notes "Fase 2: Ajustes con toolbar y barra inferior."
+          gh release upload v5.6 dist/*.apk --clobber

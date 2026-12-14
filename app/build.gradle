@@ -11,8 +11,8 @@ android {
         applicationId 'com.artedgar.panel'
         minSdk 23
         targetSdk 34
-        versionCode 37
-        versionName '5.5'
+        versionCode 38
+        versionName '5.6'
     }
 
     signingConfigs {

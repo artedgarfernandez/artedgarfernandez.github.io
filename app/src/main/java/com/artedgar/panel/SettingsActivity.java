@@ -32,6 +32,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.TimePicker;
 import android.widget.Toast;
+import com.google.android.material.appbar.MaterialToolbar;
 
 public class SettingsActivity extends Activity {
     private static int FONDO = Ui.FONDO;
@@ -56,54 +57,31 @@ public class SettingsActivity extends Activity {
         FONDO = Ui.FONDO; TARJETA = Ui.TARJETA; BORDE = Ui.BORDE;
         TEXTO = Ui.TEXTO; SUAVE = Ui.SUAVE; ACENTO = Ui.ACENTO; BOTON = Ui.ACENTO_OSCURO;
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(FONDO);
-        scroll.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+        LinearLayout contenedor = new LinearLayout(this);
+        contenedor.setOrientation(LinearLayout.VERTICAL);
+        contenedor.setBackgroundColor(FONDO);
+        contenedor.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
             @Override
             public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                v.setPadding(0, insets.getSystemWindowInsetTop(), 0, insets.getSystemWindowInsetBottom());
+                v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
                 return insets;
             }
         });
+
+        MaterialToolbar barra = new MaterialToolbar(this);
+        barra.setBackgroundColor(FONDO);
+        barra.setTitle("Ajustes");
+        barra.setTitleTextColor(TEXTO);
+        contenedor.addView(barra, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(FONDO);
         LinearLayout raiz = new LinearLayout(this);
         raiz.setOrientation(LinearLayout.VERTICAL);
-        raiz.setPadding(dp(20), dp(24), dp(20), dp(32));
+        raiz.setPadding(dp(20), dp(8), dp(20), dp(24));
         scroll.addView(raiz);
-
-        LinearLayout cabecera = new LinearLayout(this);
-        cabecera.setOrientation(LinearLayout.HORIZONTAL);
-        cabecera.setGravity(Gravity.CENTER_VERTICAL);
-        TextView atras = new TextView(this);
-        atras.setText("‹");
-        atras.setTextColor(ACENTO);
-        atras.setTextSize(30);
-        atras.setGravity(Gravity.CENTER);
-        atras.setMinWidth(dp(48));
-        atras.setMinHeight(dp(48));
-        atras.setPadding(0, 0, dp(8), 0);
-        atras.setContentDescription("Volver");
-        atras.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                finish();
-            }
-        });
-        cabecera.addView(atras);
-
-        TextView titulo = new TextView(this);
-        titulo.setText("Ajustes");
-        titulo.setTextColor(TEXTO);
-        titulo.setTextSize(26);
-        titulo.setTypeface(Ui.titulo(this));
-        cabecera.addView(titulo);
-        raiz.addView(cabecera);
-
-        TextView sub = new TextView(this);
-        sub.setText("Panel de tráfico · Edgar Fernández");
-        sub.setTextColor(SUAVE);
-        sub.setTextSize(12);
-        sub.setPadding(0, dp(2), 0, dp(18));
-        raiz.addView(sub);
 
         LinearLayout cardNotif = tarjeta(raiz, "Notificaciones");
         TextView notifInfo = new TextView(this);
@@ -314,7 +292,14 @@ public class SettingsActivity extends Activity {
         pie.setPadding(0, dp(14), 0, 0);
         raiz.addView(pie);
 
-        setContentView(scroll);
+        contenedor.addView(scroll, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout nav = Navegacion.crear(this, "ajustes");
+        contenedor.addView(nav, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
+
+        setContentView(contenedor);
         actualizarSilencio();
     }
 

@@ -58,7 +58,7 @@ public final class Navegacion {
                 } else if (id.equals("historial")) {
                     if (!(a instanceof HistorialActivity)) a.startActivity(new Intent(a, HistorialActivity.class));
                 } else if (id.equals("ajustes")) {
-                    a.startActivity(new Intent(a, SettingsActivity.class));
+                    if (!(a instanceof SettingsActivity)) a.startActivity(new Intent(a, SettingsActivity.class));
                 }
             }
         });
