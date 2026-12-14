@@ -101,6 +101,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 if (progreso != null) progreso.setVisibility(View.GONE);
+                boolean login = url != null && url.contains("/login");
+                if (nav != null) nav.setVisibility(login ? View.GONE : View.VISIBLE);
                 if (errorOverlay != null && raiz != null) {
                     raiz.removeView(errorOverlay);
                     errorOverlay = null;
@@ -109,7 +111,7 @@ public class MainActivity extends Activity {
                     android.webkit.CookieManager.getInstance().flush();
                 } catch (Exception e) { }
                 aplicarTemaPanel();
-                web.evaluateJavascript("document.body.style.paddingBottom='150px';", null);
+                if (!login) web.evaluateJavascript("document.body.style.paddingBottom='150px';", null);
                 try {
                     com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
@@ -135,6 +137,7 @@ public class MainActivity extends Activity {
         lpNav.leftMargin = dp(12);
         lpNav.rightMargin = dp(12);
         raiz.addView(nav, lpNav);
+        nav.setVisibility(View.GONE);
 
         progreso = new ProgressBar(this);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(72, 72);
