@@ -2321,3 +2321,96 @@ body.menu-abierto {
         gap: 1.2rem;
     }
 }
+
+/* ============================================================
+   Obras relacionadas y preguntas frecuentes
+   ============================================================ */
+.obras-relacionadas {
+    margin-top: 2.5rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--linea);
+}
+.obras-relacionadas h2 {
+    margin: 0 0 0.7rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: 1.1rem;
+    color: var(--tinta);
+}
+.obras-relacionadas-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.7rem;
+}
+.obra-relacionada {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+}
+.obra-relacionada img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+    transition: opacity var(--trans), transform 0.55s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.obra-relacionada:hover img {
+    transform: scale(1.02);
+}
+.obra-relacionada span {
+    display: block;
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--tinta);
+}
+.obra-relacionada small {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--apagado);
+}
+
+.faq-lista {
+    max-width: 820px;
+    border-top: 1px solid var(--linea);
+}
+.faq-item {
+    border-bottom: 1px solid var(--linea);
+}
+.faq-item summary {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+    list-style: none;
+    cursor: pointer;
+    font-family: var(--fuente-titulo);
+    font-size: 1.05rem;
+    color: var(--tinta);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after {
+    content: '+';
+    color: var(--apagado);
+    font-size: 1.15rem;
+    line-height: 1;
+}
+.faq-item[open] summary::after { content: '−'; }
+.faq-respuesta {
+    padding: 0 0 1rem;
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--tinta-suave);
+    max-width: 70ch;
+}
+.faq-cta {
+    margin-top: 1.4rem;
+    font-size: 0.85rem;
+    color: var(--apagado);
+}
+
+@media (max-width: 700px) {
+    .obras-relacionadas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

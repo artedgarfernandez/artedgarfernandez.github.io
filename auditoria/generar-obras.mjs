@@ -106,6 +106,7 @@ const footer = `    <footer class="site-footer">
                     <li><a href="../obra.html">Obra</a></li>
                     <li><a href="../sobre-mi.html">Sobre mí</a></li>
                     <li><a href="../servicios.html">Servicios</a></li>
+                    <li><a href="../faq.html">Preguntas frecuentes</a></li>
                 </ul>
             </nav>
 
@@ -175,6 +176,18 @@ for (const o of obras) {
   const ldJson = JSON.stringify(ld).replace(/</g, '\\u003c');
   const breadJson = JSON.stringify(bread).replace(/</g, '\\u003c');
   const alt = o.alt || (o.t + ' — ' + o.te);
+  const porCategoria = obras.filter(function (x) { return x.slug !== o.slug && x.c === o.c; });
+  const otras = obras.filter(function (x) { return x.slug !== o.slug && x.c !== o.c; });
+  const relacionadas = porCategoria.concat(otras).slice(0, 3);
+  const relHtml = relacionadas.map(function (r) {
+    const mini = r.s && r.s.length ? r.s[0][0] : r.g;
+    const mini2 = r.s && r.s.length > 1 ? r.s[1][0] : null;
+    const rset = mini2 ? `../imagenes/${mini} 400w, ../imagenes/${mini2} 800w` : '';
+    return '<a class="obra-relacionada" href="' + r.slug + '.html">' +
+      '<img src="../imagenes/' + mini + '"' + (rset ? ' srcset="' + rset + '" sizes="220px"' : '') +
+      ' width="' + (r.w || 800) + '" height="' + (r.h || 800) + '" alt="' + esc(r.alt || (r.t + ' — ' + r.te)) + '" loading="lazy" decoding="async">' +
+      '<span>' + esc(r.t) + '</span><small>' + esc(r.te) + '</small></a>';
+  }).join('');
   const srcset = o.s && o.s.length
     ? o.s.map(p => `../imagenes/${p[0]} ${p[1]}w`).join(', ')
     : '';
@@ -211,6 +224,13 @@ for (const o of obras) {
 ${temaScript}
 
     <link rel="stylesheet" href="../style.css?v=20261214b">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-2WDPK6LZJT', { anonymize_ip: true });
+    </script>
     <script type="application/ld+json">${ldJson}</script>
     <script type="application/ld+json">${breadJson}</script>
 </head>
@@ -245,6 +265,8 @@ ${header}
                         </div>
                     </div>
                 </div>
+
+                ${relHtml ? '<section class="obras-relacionadas"><h2>Otras obras</h2><div class="obras-relacionadas-grid">' + relHtml + '</div></section>' : ''}
             </div>
         </section>
     </main>
@@ -260,9 +282,92 @@ ${footer}
 
 fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
 
+const faqs = [
+  { q: '¿Cómo encargo una obra?', a: 'Escríbeme desde la página de contacto o por WhatsApp con la idea, las medidas aproximadas y el plazo. Te propongo una solución y un presupuesto; el trabajo empieza cuando apruebas la propuesta.' },
+  { q: '¿Cuánto tarda un encargo?', a: 'Depende del formato y la técnica. Un retrato puede llevar varias semanas. El plazo se acuerda antes de empezar y se ajusta al calendario del taller.' },
+  { q: '¿Qué técnicas utilizas?', a: 'Trabajo óleo, acrílico, grafito y carboncillo, además de técnicas mixtas. La técnica se elige según la obra y el resultado que buscas.' },
+  { q: '¿Las obras son originales?', a: 'Sí. Cada pieza es una obra original y firmada. No vendo copias de una obra original salvo que se acuerde expresamente una edición.' },
+  { q: '¿Haces envíos?', a: 'Se pueden coordinar envíos nacionales e internacionales. El embalaje y el coste dependen del tamaño de la obra y del destino; se cotiza antes de enviar.' },
+  { q: '¿Das clases de dibujo y pintura?', a: 'Sí, doy clases personalizadas de dibujo y pintura figurativa en San Cristóbal, Táchira. Escríbeme para consultar disponibilidad y horarios.' },
+  { q: '¿Cómo se paga un encargo?', a: 'Se acuerda un anticipo para reservar el trabajo y el resto al finalizar o entregar la obra. El medio de pago se define al confirmar el encargo.' },
+  { q: '¿Puedo ver la obra antes de comprarla?', a: 'Sí, en San Cristóbal con cita previa. Si estás fuera, te envío fotografías, detalles de textura y medidas antes de decidir.' }
+];
+const faqLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map(function (f) {
+    return { '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } };
+  })
+};
+const headerFaq = header.replace(/\.\.\//g, '').replace(' aria-current="page"', '');
+const footerFaq = footer.replace(/\.\.\//g, '');
+const faqHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preguntas frecuentes — Encargos y clases | Edgar Fernández</title>
+    <meta name="description" content="Preguntas frecuentes sobre encargos de retratos, obras originales, envíos, clases de dibujo y pintura y formas de pago.">
+    <link rel="canonical" href="${BASE}/faq.html">
+    <meta name="author" content="Edgar Fernández">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_VE">
+    <meta property="og:site_name" content="Edgar Fernández">
+    <meta property="og:url" content="${BASE}/faq.html">
+    <meta property="og:title" content="Preguntas frecuentes — Edgar Fernández">
+    <meta property="og:description" content="Encargos, obras originales, envíos, clases y pagos: respuestas claras antes de empezar.">
+    <meta property="og:image" content="${BASE}/og-inicio.jpg">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Preguntas frecuentes — Edgar Fernández">
+    <meta name="twitter:description" content="Encargos, obras originales, envíos, clases y pagos.">
+    <meta name="twitter:image" content="${BASE}/og-inicio.jpg">
+
+${temaScript}
+
+    <link rel="stylesheet" href="style.css?v=20261214b">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-2WDPK6LZJT', { anonymize_ip: true });
+    </script>
+    <script type="application/ld+json">${JSON.stringify(faqLd).replace(/</g, '\u003c')}</script>
+</head>
+<body id="top">
+${headerFaq}
+    <main id="contenido">
+        <section class="seccion">
+            <div class="env">
+                <nav class="migas" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a><span>/</span><span aria-current="page">Preguntas frecuentes</span>
+                </nav>
+                <div class="seccion-cabecera">
+                    <p class="eyebrow">Ayuda</p>
+                    <h1>Preguntas frecuentes</h1>
+                    <p>Lo que suele preguntarse antes de encargar una obra o empezar clases.</p>
+                </div>
+                <div class="faq-lista">
+${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '</summary><div class="faq-respuesta"><p>' + f.a + '</p></div></details>'; }).join('\n')}
+                </div>
+                <p class="faq-cta">¿No encuentras tu respuesta? <a class="enlace-flecha" href="contacto.html">Escríbeme &rarr;</a></p>
+            </div>
+        </section>
+    </main>
+${footerFaq}
+    <script src="script.js?v=20261214b"></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(ROOT, 'faq.html'), faqHtml);
+
 const mainPages = [
   ['/', '1.0'], ['/obra.html', '0.9'], ['/sobre-mi.html', '0.8'],
-  ['/servicios.html', '0.8'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
+  ['/servicios.html', '0.8'], ['/faq.html', '0.7'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
 ];
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';

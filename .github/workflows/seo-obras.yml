@@ -1,0 +1,34 @@
+name: SEO de obras
+
+on:
+  push:
+    paths:
+      - 'obras-datos.js'
+      - 'auditoria/generar-obras.mjs'
+      - '.github/workflows/seo-obras.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Generar páginas y sitemap
+        run: node auditoria/generar-obras.mjs
+      - name: Commit si hay cambios
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add obras sitemap.xml obras-datos.js faq.html
+          if git diff --cached --quiet; then
+            echo "Sin cambios que commitear"
+          else
+            git commit -m "SEO: regenerar obras, FAQ y sitemap"
+            git push
+          fi

@@ -32,3 +32,13 @@ La verificación necesita un código tuyo; no se puede inventar.
 - Rendimiento/Core Web Vitals.
 - SEO local (Google Business Profile) y backlinks.
 - Panel privado con `noindex` (no debe indexarse).
+
+## Implementado después
+
+- Obras relacionadas en cada página de obra (3 enlaces internos).
+- Página `faq.html` con `FAQPage` y 8 preguntas.
+- Enlace a FAQ en el pie de todas las páginas.
+- `Service` para encargos y clases en `servicios.html`.
+- GA4 en las páginas de obra y FAQ.
+- Panel privado con `noindex, nofollow` y `/robots.txt` que bloquea todo.
+- GitHub Action `SEO de obras` que regenera páginas y sitemap al cambiar `obras-datos.js`.

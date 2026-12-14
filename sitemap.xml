@@ -26,6 +26,12 @@
         <priority>0.8</priority>
     </url>
     <url>
+        <loc>https://artedgarfernandez.github.io/faq.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.7</priority>
+    </url>
+    <url>
         <loc>https://artedgarfernandez.github.io/contacto.html</loc>
         <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
