@@ -17,7 +17,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -62,7 +61,7 @@ public class HoyActivity extends Activity {
         barra.inflateMenu(R.menu.menu_main);
         barra.setOnMenuItemClickListener(item -> {
             if (item.getItemId() == R.id.accion_refrescar) { cargar(); return true; }
-            if (item.getItemId() == R.id.accion_compartir) { compartir(); return true; }
+            if (item.getItemId() == R.id.accion_ajustes) { startActivity(new Intent(HoyActivity.this, SettingsActivity.class)); return true; }
             return false;
         });
         cont.addView(barra, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)));
@@ -117,17 +116,13 @@ public class HoyActivity extends Activity {
         boton(cardAcciones, "Abrir panel", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(HoyActivity.this, MainActivity.class)); }
         });
-        boton(cardAcciones, "Compartir", new View.OnClickListener() {
-            @Override public void onClick(View v) { compartir(); }
-        });
         boton(cardAcciones, "Ajustes", new View.OnClickListener() {
             @Override public void onClick(View v) { startActivity(new Intent(HoyActivity.this, SettingsActivity.class)); }
         });
 
         cont.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        BottomNavigationView nav = Navegacion.crear(this, R.id.nav_hoy);
-        nav.setBackgroundColor(Ui.SUPERFICIE);
+        LinearLayout nav = Navegacion.crear(this, "hoy");
         cont.addView(nav, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
         setContentView(cont);
@@ -317,12 +312,6 @@ public class HoyActivity extends Activity {
         card.addView(b, lp);
     }
 
-    private void compartir() {
-        Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, "Portafolio de Edgar Fernández · https://artedgarfernandez.github.io/");
-        startActivity(Intent.createChooser(i, "Compartir portafolio"));
-    }
 
     private int dp(int v) {
         return Ui.dp(this, v);

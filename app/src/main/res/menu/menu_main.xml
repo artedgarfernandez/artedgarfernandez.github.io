@@ -7,8 +7,8 @@
         android:title="Actualizar"
         app:showAsAction="ifRoom" />
     <item
-        android:id="@+id/accion_compartir"
-        android:icon="@drawable/ic_share"
-        android:title="Compartir portafolio"
+        android:id="@+id/accion_ajustes"
+        android:icon="@drawable/ic_settings"
+        android:title="Ajustes"
         app:showAsAction="ifRoom" />
 </menu>

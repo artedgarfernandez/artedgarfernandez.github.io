@@ -15,7 +15,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -84,8 +83,7 @@ public class HistorialActivity extends Activity {
         cont.addView(scroll, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        BottomNavigationView nav = Navegacion.crear(this, R.id.nav_historial);
-        nav.setBackgroundColor(Ui.SUPERFICIE);
+        LinearLayout nav = Navegacion.crear(this, "historial");
         cont.addView(nav, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 

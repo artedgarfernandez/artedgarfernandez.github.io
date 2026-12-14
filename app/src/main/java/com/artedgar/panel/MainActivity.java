@@ -32,7 +32,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends Activity {
     private static final String PANEL_URL = "https://panel-trafico.artedgarfernandez.workers.dev/";
@@ -42,7 +41,7 @@ public class MainActivity extends Activity {
     private FrameLayout raiz;
     private View errorOverlay;
     private MaterialToolbar barra;
-    private BottomNavigationView nav;
+    private LinearLayout nav;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,8 +89,8 @@ public class MainActivity extends Activity {
                     if (web != null) web.reload();
                     return true;
                 }
-                if (id == R.id.accion_compartir) {
-                    compartir();
+                if (id == R.id.accion_ajustes) {
+                    startActivity(new Intent(MainActivity.this, SettingsActivity.class));
                     return true;
                 }
                 return false;
@@ -105,8 +104,7 @@ public class MainActivity extends Activity {
         contenedor.addView(raiz, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        nav = Navegacion.crear(this, R.id.nav_panel);
-        nav.setBackgroundColor(Ui.SUPERFICIE);
+        nav = Navegacion.crear(this, "panel");
         contenedor.addView(nav, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, dp(64)));
 
@@ -210,12 +208,6 @@ public class MainActivity extends Activity {
         try { web.evaluateJavascript(js, null); } catch (Exception e) { }
     }
 
-    private void compartir() {
-        Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("text/plain");
-        i.putExtra(Intent.EXTRA_TEXT, "Portafolio de Edgar Fernández · https://artedgarfernandez.github.io/");
-        startActivity(Intent.createChooser(i, "Compartir portafolio"));
-    }
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -227,7 +219,6 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (nav != null) nav.setSelectedItemId(R.id.nav_panel);
         aplicarTemaPanel();
     }
 
