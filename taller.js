@@ -108,3 +108,52 @@
         else if (e.key === 'ArrowRight') { pintar(indice + 1); e.preventDefault(); }
     });
 })();
+
+
+/* ---------------- Mosaico orgánico (masonry) ---------------- */
+(function () {
+    var grid = document.querySelector('.taller-galeria');
+    if (!grid) return;
+    var items = Array.prototype.slice.call(grid.querySelectorAll('.taller-item'));
+    var raf = null;
+
+    function layout() {
+        grid.classList.add('is-mosaico');
+        var cs = getComputedStyle(grid);
+        var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+        if (!cols) return;
+        var gapX = parseFloat(cs.columnGap) || 0;
+        var gapY = 12;
+        var gridW = grid.getBoundingClientRect().width;
+        var colW = (gridW - gapX * (cols - 1)) / cols;
+
+        items.forEach(function (item) {
+            var img = item.querySelector('img');
+            if (!img) return;
+            var iw = parseFloat(img.getAttribute('width')) || 800;
+            var ih = parseFloat(img.getAttribute('height')) || 800;
+            var span;
+            if (cols >= 12) {
+                if (item.classList.contains('taller-item--destacada')) span = 6;
+                else if (item.classList.contains('taller-item--pequena')) span = 3;
+                else span = 4;
+            } else {
+                span = item.classList.contains('taller-item--destacada') ? 6 : 3;
+            }
+            span = Math.min(span, cols);
+            var w = colW * span + gapX * (span - 1);
+            var h = w * (ih / iw);
+            item.style.gridColumnEnd = 'span ' + span;
+            item.style.gridRowEnd = 'span ' + Math.ceil(h + gapY);
+        });
+    }
+
+    function schedule() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(layout);
+    }
+
+    layout();
+    window.addEventListener('resize', schedule);
+    window.addEventListener('load', schedule);
+})();

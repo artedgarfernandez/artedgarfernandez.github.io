@@ -2545,3 +2545,82 @@ body.menu-abierto {
     .nav > a { letter-spacing: 0.08em; font-size: 0.68rem; }
     .nav-cta { display: none; }
 }
+
+/* ============================================================
+   Inicio: muestra "En el taller"
+   ============================================================ */
+.home-taller {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+.home-taller-foto {
+    position: relative;
+    display: block;
+    flex: 0 0 auto;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+    text-decoration: none;
+    color: #fff;
+}
+.home-taller-foto img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: var(--h, 300px);
+    transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.2, 1), opacity 0.2s ease;
+}
+.home-taller-foto:hover img,
+.home-taller-foto:focus-visible img {
+    transform: scale(1.025);
+}
+.home-taller-foto:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 3px;
+}
+.home-taller-foto span {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 2.4rem 0.7rem 0.55rem;
+    font-size: 0.72rem;
+    line-height: 1.35;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(8, 8, 8, 0) 0%, rgba(8, 8, 8, 0.2) 35%, rgba(8, 8, 8, 0.86) 100%);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+.home-taller-foto:hover span,
+.home-taller-foto:focus-within span {
+    opacity: 1;
+    transform: translateY(0);
+}
+@media (hover: none) {
+    .home-taller-foto span {
+        opacity: 1;
+        transform: none;
+        padding-top: 1.8rem;
+        font-size: 0.65rem;
+    }
+}
+@media (max-width: 900px) {
+    .home-taller {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+        align-items: stretch;
+    }
+    .home-taller-foto { border-radius: 9px; }
+    .home-taller-foto img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+    }
+}

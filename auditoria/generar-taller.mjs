@@ -16,10 +16,12 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215b';
-const jsVer = '20261215a';
+const cssVer = '20261215c';
+const jsVer = '20261215b';
 
 const items = [];
+const destacadas = new Set([2, 6, 12, 27, 31, 42]);
+const pequenas = new Set([4, 9, 14, 24, 33, 36, 43]);
 const ldImages = [];
 let first = true;
 for (const p of manifest.photos) {
@@ -34,12 +36,14 @@ for (const p of manifest.photos) {
   if (p.work && !slugs.has(p.work)) throw new Error('Obra inexistente ' + p.work + ' en ' + p.id);
   const [w, h] = identify(path.join(ROOT, 'imagenes', out800.file));
   const alt = p.caption + '. En el taller de Edgar Fernández.';
+  const num = parseInt(p.id.split('-')[1], 10);
+  const figuraClase = 'taller-item' + (destacadas.has(num) ? ' taller-item--destacada' : '') + (pequenas.has(num) ? ' taller-item--pequena' : '');
   const captionHtml = p.work
     ? '<a href="obras/' + p.work + '.html">' + esc(p.caption) + '</a>'
     : esc(p.caption);
   const workAttr = p.work ? escAttr(p.work) : '';
   items.push(
-`                <figure class="taller-item">
+`                <figure class="${figuraClase}">
                     <div class="taller-media">
                         <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
                             <img src="imagenes/${out800.file}" srcset="imagenes/${out400.file} 400w, imagenes/${out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async" alt="${escAttr(alt)}">
@@ -120,7 +124,7 @@ const html = `<!DOCTYPE html>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215c">
+    <link rel="stylesheet" href="style.css?v=20261215d">
     <link rel="stylesheet" href="taller.css?v=${cssVer}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>

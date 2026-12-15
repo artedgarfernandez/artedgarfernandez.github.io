@@ -193,3 +193,35 @@ body.tg-open {
     .taller-foto img, .tg-lightbox { transition: none; }
     .taller-foto:hover img { transform: none; }
 }
+
+/* Mosaico orgánico: tamaños variados, sin recortar las fotos */
+.taller-galeria.is-mosaico {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: 1px;
+    column-gap: 0.65rem;
+    row-gap: 0;
+    align-items: start;
+    grid-auto-flow: dense;
+    columns: auto;
+}
+.taller-galeria.is-mosaico .taller-item {
+    margin: 0;
+    min-width: 0;
+}
+.taller-galeria.is-mosaico .taller-media {
+    height: 100%;
+}
+.taller-galeria.is-mosaico .taller-foto {
+    height: 100%;
+}
+.taller-galeria.is-mosaico .taller-foto img {
+    height: 100%;
+    object-fit: cover;
+}
+@media (max-width: 700px) {
+    .taller-galeria.is-mosaico {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        column-gap: 0.5rem;
+    }
+}
