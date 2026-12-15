@@ -12,7 +12,11 @@ window.DIARIO = {
       ],
       "portada": 2,
       "pos": "center center",
-      "fotos": [2, 12, 42],
+      "fotos": [
+        2,
+        12,
+        42
+      ],
       "obra": "",
       "destacado": false
     },
@@ -26,7 +30,17 @@ window.DIARIO = {
       ],
       "portada": 18,
       "pos": "center 35%",
-      "fotos": [4, 5, 6, 7, 18, 8, 23, 28],
+      "fotos": [
+        4,
+        5,
+        6,
+        7,
+        18,
+        8,
+        23,
+        28,
+        30
+      ],
       "obra": "jesus-en-el-huerto-de-los-olivos",
       "destacado": true
     },
@@ -40,8 +54,41 @@ window.DIARIO = {
       ],
       "portada": 15,
       "pos": "center 25%",
-      "fotos": [13, 22, 29, 35, 39, 15, 30],
+      "fotos": [
+        13,
+        22,
+        35,
+        15
+      ],
       "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "autorretrato-xv",
+      "titulo": "«Autorretrato XV»",
+      "categoria": "Pintar",
+      "extracto": "Un autorretrato en el taller.",
+      "cuerpo": [],
+      "portada": 29,
+      "pos": "center 30%",
+      "fotos": [
+        29
+      ],
+      "obra": "autorretrato-xv",
+      "destacado": false
+    },
+    {
+      "slug": "autorretrato-xiii",
+      "titulo": "«Autorretrato XIII»",
+      "categoria": "Pintar",
+      "extracto": "Un autorretrato en el taller.",
+      "cuerpo": [],
+      "portada": 39,
+      "pos": "center 30%",
+      "fotos": [
+        39
+      ],
+      "obra": "autorretrato-xiii",
       "destacado": false
     },
     {
@@ -54,7 +101,14 @@ window.DIARIO = {
       ],
       "portada": 31,
       "pos": "center 35%",
-      "fotos": [19, 20, 21, 31, 40, 41],
+      "fotos": [
+        19,
+        20,
+        21,
+        31,
+        40,
+        41
+      ],
       "obra": "",
       "destacado": false
     },
@@ -68,7 +122,19 @@ window.DIARIO = {
       ],
       "portada": 25,
       "pos": "center 45%",
-      "fotos": [1, 9, 14, 24, 25, 32, 33, 34, 36, 43, 27],
+      "fotos": [
+        1,
+        9,
+        14,
+        24,
+        25,
+        32,
+        33,
+        34,
+        36,
+        43,
+        27
+      ],
       "obra": "",
       "destacado": false
     },
@@ -82,7 +148,11 @@ window.DIARIO = {
       ],
       "portada": 38,
       "pos": "center 30%",
-      "fotos": [26, 37, 38],
+      "fotos": [
+        26,
+        37,
+        38
+      ],
       "obra": "paulina-al-oleo",
       "destacado": false
     },
@@ -96,7 +166,13 @@ window.DIARIO = {
       ],
       "portada": 16,
       "pos": "center 30%",
-      "fotos": [3, 10, 11, 16, 17],
+      "fotos": [
+        3,
+        10,
+        11,
+        16,
+        17
+      ],
       "obra": "",
       "destacado": false
     }

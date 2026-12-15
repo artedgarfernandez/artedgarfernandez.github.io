@@ -161,13 +161,14 @@ function cardHtml(post, featured) {
   const fetch = featured ? ' fetchpriority="high"' : '';
   return `                <a class="diario-card${featured ? ' diario-card--destacado' : ''}" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
                     <span class="diario-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="${sizes}" width="${w}" height="${h}" loading="${loading}"${fetch} decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
-                    <span class="diario-card-cab"><span class="diario-etiqueta">${esc(post.categoria)}</span><span class="diario-conteo">${post.fotos.length} fotos</span></span>
+                    <span class="diario-card-cab"><span class="diario-etiqueta">${esc(post.categoria)}</span><span class="diario-conteo">${plural(post.fotos.length, 'foto', 'fotos')}</span></span>
                     <h2>${esc(post.titulo)}</h2>
                     <p>${esc(post.extracto)}</p>
                     <span class="diario-leer">Leer el proceso &rarr;</span>
                 </a>`;
 }
 
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 const posts = diario.posts;
 const featured = posts.find(p => p.destacado) || posts[0];
 const others = posts.filter(p => p !== featured);
@@ -267,7 +268,7 @@ ${headerIndex}
                     </div>
                     <div>
                         <p>${esc(diario.intro)}</p>
-                        <p class="taller-meta">${posts.length} entradas · ${totalFotos} fotografías</p>
+                        <p class="taller-meta">${plural(posts.length, 'entrada', 'entradas')} · ${plural(totalFotos, 'fotografía', 'fotografías')}</p>
                     </div>
                 </div>
 
@@ -407,14 +408,14 @@ ${headerPost}
                         <p class="etiqueta">${esc(post.categoria)}</p>
                         <h1>${esc(post.titulo)}</h1>
                         <p class="diario-post-extracto">${esc(post.extracto)}</p>
-                        <div class="diario-post-meta"><span>${post.fotos.length} fotografías</span></div>
+                        <div class="diario-post-meta"><span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span></div>
                         ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
                     </header>
 
-                    <div class="diario-post-cuerpo">
+${cuerpoHtml ? `                    <div class="diario-post-cuerpo">
 ${cuerpoHtml}
                     </div>
-
+` : ''}
 ${plateHtml(cover, '01', post, '../')}
 
 ${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
