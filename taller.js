@@ -23,12 +23,27 @@
                 caption: el.getAttribute('data-caption') || '',
                 num: el.getAttribute('data-num') || '',
                 work: el.getAttribute('data-work') || '',
-                alt: media ? (media.getAttribute('alt') || '') : ''
+                alt: media ? (media.getAttribute('alt') || '') : '',
+                w: media ? (media.getAttribute('width') || '') : '',
+                h: media ? (media.getAttribute('height') || '') : ''
             };
         });
 
         var indice = 0;
         var abierto = false;
+        var fondo = Array.prototype.slice.call(document.querySelectorAll('main, .site-header, .site-footer, .flotantes'));
+        var fondoInerte = function (activo) {
+            fondo.forEach(function (el) {
+                if (el.contains(lightbox)) return;
+                if (activo) {
+                    el.inert = true;
+                    el.setAttribute('aria-hidden', 'true');
+                } else {
+                    el.inert = false;
+                    el.removeAttribute('aria-hidden');
+                }
+            });
+        };
         var token = 0;
         var ultimoFoco = null;
         var zoom = 1;
@@ -57,6 +72,10 @@
 
             setZoom(1);
             img.alt = it.caption + '. En el taller.';
+            if (it.w && it.h) {
+                img.setAttribute('width', it.w);
+                img.setAttribute('height', it.h);
+            }
             caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
             if (it.work) {
                 obra.href = 'obras/' + it.work + '.html';
@@ -91,6 +110,7 @@
             abierto = true;
             lightbox.classList.add('is-open');
             lightbox.setAttribute('aria-hidden', 'false');
+            fondoInerte(true);
             document.body.classList.add('tg-open');
             pintar(i);
             if (btnCerrar) btnCerrar.focus();
@@ -101,6 +121,7 @@
             setZoom(1);
             lightbox.classList.remove('is-open');
             lightbox.setAttribute('aria-hidden', 'true');
+            fondoInerte(false);
             document.body.classList.remove('tg-open');
             if (ultimoFoco && typeof ultimoFoco.focus === 'function') ultimoFoco.focus();
         }
@@ -148,6 +169,21 @@
             if (e.key === 'Escape') { cerrar(); e.preventDefault(); }
             else if (e.key === 'ArrowLeft') { pintar(indice - 1); e.preventDefault(); }
             else if (e.key === 'ArrowRight') { pintar(indice + 1); e.preventDefault(); }
+            else if (e.key === 'Tab') {
+                var focos = Array.prototype.slice.call(
+                    lightbox.querySelectorAll('button, a[href]')
+                ).filter(function (el) { return !el.disabled && el.getClientRects().length > 0; });
+                if (!focos.length) return;
+                var primero = focos[0];
+                var ultimo = focos[focos.length - 1];
+                if (e.shiftKey && document.activeElement === primero) {
+                    e.preventDefault();
+                    ultimo.focus();
+                } else if (!e.shiftKey && document.activeElement === ultimo) {
+                    e.preventDefault();
+                    primero.focus();
+                }
+            }
         });
     }
 
@@ -228,23 +264,52 @@
         });
     }
 
-    /* Filtros por capítulo */
+    /* Filtros por capítulo, con estado en la URL */
+    var filtroValido = function (f) {
+        return filtros.some(function (b) { return b.getAttribute('data-filtro') === f; });
+    };
+    var leerFiltroURL = function () {
+        try {
+            var p = new URLSearchParams(location.search);
+            var c = p.get('capitulo');
+            return c && filtroValido(c) ? c : 'todas';
+        } catch (e) { return 'todas'; }
+    };
+    var escribirFiltroURL = function (f, modo) {
+        if (!modo) return;
+        try {
+            var url = new URL(location.href);
+            if (f === 'todas') url.searchParams.delete('capitulo');
+            else url.searchParams.set('capitulo', f);
+            var destino = url.pathname + url.search + url.hash;
+            if (modo === 'push') history.pushState({ capitulo: f }, '', destino);
+            else history.replaceState({ capitulo: f }, '', destino);
+        } catch (e) { }
+    };
+    var aplicarFiltro = function (f, modo) {
+        if (!filtroValido(f)) f = 'todas';
+        filtros.forEach(function (b) {
+            var act = b.getAttribute('data-filtro') === f;
+            b.classList.toggle('is-activo', act);
+            b.setAttribute('aria-pressed', act ? 'true' : 'false');
+        });
+        capitulos.forEach(function (cap) {
+            var mostrar = f === 'todas' || cap.getAttribute('data-capitulo') === f;
+            cap.hidden = !mostrar;
+            if (mostrar) revelarCapitulo(cap);
+        });
+        escribirFiltroURL(f, modo);
+        scheduleLayout();
+    };
     filtros.forEach(function (btn) {
         btn.addEventListener('click', function () {
-            var f = btn.getAttribute('data-filtro') || 'todas';
-            filtros.forEach(function (b) {
-                var act = b === btn;
-                b.classList.toggle('is-activo', act);
-                b.setAttribute('aria-pressed', act ? 'true' : 'false');
-            });
-            capitulos.forEach(function (cap) {
-                var mostrar = f === 'todas' || cap.getAttribute('data-capitulo') === f;
-                cap.hidden = !mostrar;
-                if (mostrar) revelarCapitulo(cap);
-            });
-            scheduleLayout();
+            aplicarFiltro(btn.getAttribute('data-filtro') || 'todas', 'push');
         });
     });
+    window.addEventListener('popstate', function () {
+        aplicarFiltro(leerFiltroURL(), null);
+    });
+    aplicarFiltro(leerFiltroURL(), null);
 
     if (!filtros.length) {
         // Si no hay filtros, aseguramos que todo esté visible al cambiar de tamaño

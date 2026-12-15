@@ -212,6 +212,7 @@ button,
 summary {
     touch-action: manipulation;
     scroll-margin-top: 110px;
+    -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
@@ -2624,4 +2625,20 @@ body.menu-abierto {
         height: 180px;
         object-fit: cover;
     }
+}
+
+
+/* ============================================================
+   Guidelines: rendimiento de galería y estado
+   ============================================================ */
+.obra-card {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+}
+.filtro-num,
+.obras-cuenta {
+    font-variant-numeric: tabular-nums;
+}
+.nav {
+    overscroll-behavior: contain;
 }

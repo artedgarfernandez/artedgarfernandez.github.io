@@ -16,8 +16,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215e';
-const jsVer = '20261215d';
+const cssVer = '20261215f';
+const jsVer = '20261215e';
 
 const chapters = [
   { id: 'estudio', numero: '01', title: 'El estudio', desc: 'El espacio donde ocurre todo: la mesa, los cuadernos, los gatos y las paredes que se llenan de obras.', ids: [2, 12, 13, 22, 42] },
@@ -158,8 +158,10 @@ const html = `<!DOCTYPE html>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215f">
+    <link rel="stylesheet" href="style.css?v=20261215g">
     <link rel="stylesheet" href="taller.css?v=${cssVer}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
@@ -227,14 +229,14 @@ ${galeriaHtml}
         </button>
         <figure class="tg-figura">
             <img id="tgImg" alt="">
-            <figcaption class="tg-pie"><span id="tgCaption"></span><a id="tgObra" class="tg-obra" hidden>Ver la obra</a></figcaption>
+            <figcaption class="tg-pie"><span id="tgCaption" aria-live="polite"></span><a id="tgObra" class="tg-obra" hidden>Ver la obra</a></figcaption>
         </figure>
-        <span class="tg-contador" id="tgContador"></span>
+        <span class="tg-contador" id="tgContador" aria-live="polite"></span>
     </div>
 
 ${footer}
 
-    <script src="script.js?v=20261215b"></script>
+    <script src="script.js?v=20261215c"></script>
     <script src="taller.js?v=${jsVer}"></script>
 </body>
 </html>

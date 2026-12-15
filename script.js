@@ -175,17 +175,32 @@
     var menu = document.querySelector('[data-menu]');
 
     if (botonMenu && menu) {
+        var fondoMenu = Array.prototype.slice.call(document.querySelectorAll('main, .site-footer, .flotantes'));
+        var fondoMenuInerte = function (activo) {
+            fondoMenu.forEach(function (el) {
+                if (el.contains(menu)) return;
+                if (activo) {
+                    el.inert = true;
+                    el.setAttribute('aria-hidden', 'true');
+                } else {
+                    el.inert = false;
+                    el.removeAttribute('aria-hidden');
+                }
+            });
+        };
         var cerrarMenu = function () {
             menu.classList.remove('abierto');
             botonMenu.setAttribute('aria-expanded', 'false');
             botonMenu.setAttribute('aria-label', 'Abrir menú');
             document.body.classList.remove('menu-abierto');
+            fondoMenuInerte(false);
         };
         var abrirMenu = function () {
             menu.classList.add('abierto');
             botonMenu.setAttribute('aria-expanded', 'true');
             botonMenu.setAttribute('aria-label', 'Cerrar menú');
             document.body.classList.add('menu-abierto');
+            fondoMenuInerte(true);
         };
 
         botonMenu.addEventListener('click', function () {
@@ -201,9 +216,27 @@
         });
 
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && menu.classList.contains('abierto')) {
+            if (!menu.classList.contains('abierto')) return;
+            if (e.key === 'Escape') {
                 cerrarMenu();
                 botonMenu.focus();
+                e.preventDefault();
+                return;
+            }
+            if (e.key === 'Tab') {
+                var focos = Array.prototype.slice.call(
+                    document.querySelectorAll('.site-header a[href], .site-header button:not([disabled])')
+                ).filter(function (el) { return el.getClientRects().length > 0; });
+                if (!focos.length) return;
+                var primero = focos[0];
+                var ultimo = focos[focos.length - 1];
+                if (e.shiftKey && document.activeElement === primero) {
+                    e.preventDefault();
+                    ultimo.focus();
+                } else if (!e.shiftKey && document.activeElement === ultimo) {
+                    e.preventDefault();
+                    primero.focus();
+                }
             }
         });
 
@@ -279,6 +312,20 @@
         var tarjetas = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
         var activas = tarjetas;
 
+        var fondoLightbox = Array.prototype.slice.call(document.querySelectorAll('main, .site-header, .site-footer, .flotantes'));
+        var fondoLightboxInerte = function (activo) {
+            fondoLightbox.forEach(function (el) {
+                if (el.contains(lightbox)) return;
+                if (activo) {
+                    el.inert = true;
+                    el.setAttribute('aria-hidden', 'true');
+                } else {
+                    el.inert = false;
+                    el.removeAttribute('aria-hidden');
+                }
+            });
+        };
+
         // Detección de AVIF; si no esta soportado se usa el WebP de respaldo.
         var avifOk = false;
         (function () {
@@ -323,7 +370,9 @@
                 tecnica: el.getAttribute('data-tecnica') || '',
                 medidas: el.getAttribute('data-medidas') || '',
                 pagina: el.getAttribute('data-pagina') || '',
-                alt: imagen ? imagen.getAttribute('alt') : ''
+                alt: imagen ? imagen.getAttribute('alt') : '',
+                ancho: imagen ? (imagen.getAttribute('width') || '') : '',
+                alto: imagen ? (imagen.getAttribute('height') || '') : ''
             };
         };
 
@@ -398,6 +447,10 @@
             if (cargando) cargando.hidden = false;
             img.src = url;
             img.alt = d.alt;
+            if (d.ancho && d.alto) {
+                img.setAttribute('width', d.ancho);
+                img.setAttribute('height', d.alto);
+            }
 
             pie.innerHTML = '';
 
@@ -490,6 +543,7 @@
             }
             lightbox.classList.add('active');
             lightbox.setAttribute('aria-hidden', 'false');
+            fondoLightboxInerte(true);
 
             var barra = window.innerWidth - document.documentElement.clientWidth;
             document.body.style.overflow = 'hidden';
@@ -512,6 +566,7 @@
 
             lightbox.classList.remove('active');
             lightbox.setAttribute('aria-hidden', 'true');
+            fondoLightboxInerte(false);
             if (img) img.classList.remove('is-visible');
             if (cargando) cargando.hidden = true;
 
@@ -630,14 +685,36 @@
     }
 
     /* ---------------- Filtros de la galería ---------------- */
-    var botonesFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-filtro]'));
+    var botonesFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-filtro]:not(.taller-filtro)'));
 
     if (botonesFiltro.length) {
         var tarjetasFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-categoria]'));
         var cuenta = document.querySelector('[data-cuenta]');
         var vacio = document.querySelector('[data-vacio]');
 
-        var aplicarFiltro = function (clave) {
+        var claveValida = function (clave) {
+            return botonesFiltro.some(function (b) { return b.getAttribute('data-filtro') === clave; });
+        };
+        var leerFiltroURL = function () {
+            try {
+                var p = new URLSearchParams(location.search);
+                var c = p.get('tecnica');
+                return c && claveValida(c) ? c : 'todas';
+            } catch (e) { return 'todas'; }
+        };
+        var escribirFiltroURL = function (clave, modo) {
+            if (!modo) return;
+            try {
+                var url = new URL(location.href);
+                if (clave === 'todas') url.searchParams.delete('tecnica');
+                else url.searchParams.set('tecnica', clave);
+                var destino = url.pathname + url.search + url.hash;
+                if (modo === 'push') history.pushState({ filtro: clave }, '', destino);
+                else history.replaceState({ filtro: clave }, '', destino);
+            } catch (e) { }
+        };
+        var aplicarFiltro = function (clave, modo) {
+            if (!claveValida(clave)) clave = 'todas';
             botonesFiltro.forEach(function (b) {
                 var activo = b.getAttribute('data-filtro') === clave;
                 b.classList.toggle('is-activo', activo);
@@ -655,13 +732,18 @@
                 cuenta.textContent = mostradas + (mostradas === 1 ? ' obra' : ' obras');
             }
             if (vacio) vacio.hidden = mostradas > 0;
+            escribirFiltroURL(clave, modo);
         };
 
         botonesFiltro.forEach(function (b) {
             b.addEventListener('click', function () {
-                aplicarFiltro(b.getAttribute('data-filtro'));
+                aplicarFiltro(b.getAttribute('data-filtro'), 'push');
             });
         });
+
+        window.addEventListener('popstate', function () {
+            });
+        aplicarFiltro(leerFiltroURL(), null);
 
         // Los contadores de los filtros se calculan del propio HTML: al añadir
         // obras nuevas no hay que tocar las etiquetas de los botones.
@@ -679,6 +761,7 @@
             cuenta.textContent = tarjetasFiltro.length +
                 (tarjetasFiltro.length === 1 ? ' obra' : ' obras');
         }
+        aplicarFiltro(leerFiltroURL(), null);
     }
 
     /* ---------------- Enlaces antiguos (#trabajos, #acerca, #encargar) -------- */
