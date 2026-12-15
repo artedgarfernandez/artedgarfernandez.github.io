@@ -6,14 +6,27 @@ window.DIARIO = {
       "slug": "el-estudio",
       "titulo": "El estudio, el lugar donde empieza todo",
       "categoria": "El estudio",
-      "extracto": "El gato, las paredes y el mural: el lugar donde empiezan y conviven las obras.",
+      "extracto": "El gato del taller: la compañía que ocupa el estudio.",
       "cuerpo": [
-        "Aquí conviven el gato, los cuadernos y las paredes que se llenan de obras. Estas son algunas vistas del lugar donde empieza todo."
+        "El gato del taller, entre cuadernos y dibujos."
       ],
       "portada": 2,
       "pos": "center center",
       "fotos": [
-        2,
+        2
+      ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "las-paredes-del-taller",
+      "titulo": "Las paredes del taller",
+      "categoria": "El estudio",
+      "extracto": "El muro y el mural: las paredes del taller también forman parte del proceso.",
+      "cuerpo": [],
+      "portada": 12,
+      "pos": "center 30%",
+      "fotos": [
         12,
         42
       ],
@@ -45,12 +58,12 @@ window.DIARIO = {
       "destacado": true
     },
     {
-      "slug": "autorretratos",
-      "titulo": "Autorretratos: mirarse pintando",
+      "slug": "autorretrato-al-oleo",
+      "titulo": "Autorretrato al óleo",
       "categoria": "Pintar",
-      "extracto": "Estudios, óleos y autorretratos que acompañan el trabajo en el taller.",
+      "extracto": "El autorretrato al óleo y sus estudios: mirarse pintando en el taller.",
       "cuerpo": [
-        "Mirarse para pintar: del boceto al óleo, el autorretrato aparece una y otra vez en el taller."
+        "El proceso de «Autorretrato al óleo»: estudios, pruebas y el retrato sobre el caballete."
       ],
       "portada": 15,
       "pos": "center 25%",
@@ -60,7 +73,7 @@ window.DIARIO = {
         35,
         15
       ],
-      "obra": "",
+      "obra": "autorretrato-al-oleo",
       "destacado": false
     },
     {
@@ -89,27 +102,6 @@ window.DIARIO = {
         39
       ],
       "obra": "autorretrato-xiii",
-      "destacado": false
-    },
-    {
-      "slug": "retratos-en-proceso",
-      "titulo": "Retratos en proceso",
-      "categoria": "Pintar",
-      "extracto": "Retratos que todavía se están haciendo: el lienzo en la pared, la mano que pinta y la mirada que vuelve.",
-      "cuerpo": [
-        "Un retrato nunca se termina de un solo gesto. Aquí están algunos momentos del trabajo: el lienzo en la pared, la mano que pinta y la mirada que vuelve."
-      ],
-      "portada": 31,
-      "pos": "center 35%",
-      "fotos": [
-        19,
-        20,
-        21,
-        31,
-        40,
-        41
-      ],
-      "obra": "",
       "destacado": false
     },
     {
@@ -142,18 +134,63 @@ window.DIARIO = {
       "slug": "paulina",
       "titulo": "Paulina: del dibujo al óleo",
       "categoria": "Pintar",
-      "extracto": "De «Paulina I» al óleo: el paso del dibujo a la pintura.",
+      "extracto": "Del estudio al óleo: el paso del dibujo a la pintura en el retrato de Paulina.",
       "cuerpo": [
-        "De «Paulina I» al óleo: el estudio para el retrato como puente entre el dibujo y la pintura."
+        "Del estudio al óleo: el proceso del retrato de Paulina, desde el dibujo hasta la pintura."
       ],
       "portada": 38,
       "pos": "center 30%",
       "fotos": [
-        26,
         37,
         38
       ],
       "obra": "paulina-al-oleo",
+      "destacado": false
+    },
+    {
+      "slug": "paulina-i",
+      "titulo": "Paulina I",
+      "categoria": "Pintar",
+      "extracto": "El primer retrato de Paulina.",
+      "cuerpo": [],
+      "portada": 26,
+      "pos": "center 30%",
+      "fotos": [
+        26
+      ],
+      "obra": "paulina-i",
+      "destacado": false
+    },
+    {
+      "slug": "sin-titulo-i",
+      "titulo": "Sin título I",
+      "categoria": "Pintar",
+      "extracto": "Retrato de un chico, todavía en proceso.",
+      "cuerpo": [],
+      "portada": 19,
+      "pos": "center 30%",
+      "fotos": [
+        19,
+        20,
+        21,
+        31
+      ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "sin-titulo-ii",
+      "titulo": "Sin título II",
+      "categoria": "Pintar",
+      "extracto": "Retrato de una mujer, todavía en proceso.",
+      "cuerpo": [],
+      "portada": 41,
+      "pos": "center 35%",
+      "fotos": [
+        40,
+        41
+      ],
+      "obra": "",
       "destacado": false
     },
     {
@@ -176,5 +213,9 @@ window.DIARIO = {
       "obra": "",
       "destacado": false
     }
-  ]
+  ],
+  "redirecciones": {
+    "autorretratos": "autorretrato-al-oleo",
+    "retratos-en-proceso": "sin-titulo-i"
+  }
 };

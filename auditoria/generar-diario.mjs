@@ -454,6 +454,29 @@ ${footerPost}
   fs.writeFileSync(path.join(ROOT, 'diario', post.slug + '.html'), html);
 }
 
+// ---------- Redirecciones de entradas renombradas o divididas ----------
+for (const [from, to] of Object.entries(diario.redirecciones || {})) {
+  if (posts.some(p => p.slug === from)) throw new Error('La redirección pisa un post existente: ' + from);
+  const target = to + '.html';
+  const redirectPost = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Taller — Edgar Fernández</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="${BASE}/diario/${to}.html">
+    <meta http-equiv="refresh" content="0; url=${target}">
+</head>
+<body>
+    <p>Esta entrada ahora está en el <a href="${target}">Diario de Taller</a>.</p>
+    <script>location.replace('${target}' + (location.search || '') + (location.hash || ''));</script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(ROOT, 'diario', from + '.html'), redirectPost);
+}
+
 // ---------- Redirección desde la URL antigua ----------
 const redirectHtml = `<!DOCTYPE html>
 <html lang="es">
