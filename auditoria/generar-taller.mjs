@@ -17,7 +17,7 @@ const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
 const cssVer = '20261215f';
-const jsVer = '20261215e';
+const jsVer = '20261215f';
 
 const chapters = [
   { id: 'estudio', numero: '01', title: 'El estudio', desc: 'El espacio donde ocurre todo: la mesa, los cuadernos, los gatos y las paredes que se llenan de obras.', ids: [2, 12, 13, 22, 42] },

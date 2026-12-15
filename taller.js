@@ -95,6 +95,7 @@
             };
             img.setAttribute('data-fallback', it.avif ? '1' : '0');
             img.src = it.avif || it.webp;
+            if (abierto) actualizarHash();
 
             [indice - 1, indice + 1].forEach(function (pos) {
                 var vecino = items[(pos + items.length) % items.length];
@@ -103,6 +104,15 @@
                     pre.src = vecino.webp;
                 }
             });
+        }
+
+        function actualizarHash() {
+            if (!window.history || !history.replaceState) return;
+            try {
+                var base = location.pathname + location.search;
+                if (abierto && items[indice]) history.replaceState(null, '', base + '#foto-' + items[indice].num);
+                else history.replaceState(null, '', base);
+            } catch (e) { }
         }
 
         function abrir(i, opener) {
@@ -119,6 +129,7 @@
         function cerrar() {
             abierto = false;
             setZoom(1);
+            actualizarHash();
             lightbox.classList.remove('is-open');
             lightbox.setAttribute('aria-hidden', 'true');
             fondoInerte(false);
@@ -163,6 +174,12 @@
         lightbox.addEventListener('click', function (e) {
             if (e.target === lightbox) cerrar();
         });
+
+        var hashInicial = /^#foto-(\d+)$/.exec(location.hash || '');
+        if (hashInicial) {
+            var idxInicial = items.findIndex(function (it) { return it.num === hashInicial[1]; });
+            if (idxInicial >= 0) abrir(idxInicial, null);
+        }
 
         document.addEventListener('keydown', function (e) {
             if (!abierto) return;
