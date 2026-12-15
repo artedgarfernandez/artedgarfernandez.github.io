@@ -309,6 +309,7 @@
             return {
                 grandes: vistas ? vistas.split('|') : [el.getAttribute('data-imagen') || el.getAttribute('href')],
                 minis: minis ? minis.split('|') : [],
+                mini: imagen ? (imagen.getAttribute('src') || '') : '',
                 titulo: el.getAttribute('data-titulo') || '',
                 tecnica: el.getAttribute('data-tecnica') || '',
                 medidas: el.getAttribute('data-medidas') || '',
@@ -352,6 +353,15 @@
         };
 
         // Precarga las obras vecinas para que el cambio sea instantaneo
+        // En móvil, una obra con una sola vista usa su versión de 800 px
+        // en lugar de descargar la de 1080/1400 para el lightbox.
+        var urlDe = function (d, vista) {
+            if (window.matchMedia('(max-width: 700px)').matches && d.grandes.length === 1 && d.mini) {
+                return rutaGrande(d.mini);
+            }
+            return rutaGrande(d.grandes[vista]);
+        };
+
         var precargarVecinas = function () {
             if (!activas.length || activas.length < 2) return;
             [indice - 1, indice + 1].forEach(function (pos) {
@@ -359,7 +369,7 @@
                 if (!el) return;
                 var d = datosDe(el);
                 var pre = new Image();
-                pre.src = rutaGrande(d.grandes[0]);
+                pre.src = urlDe(d, 0);
             });
         };
 
@@ -367,7 +377,7 @@
             var d = obraActual;
             if (!d) return;
 
-            var url = rutaGrande(d.grandes[vistaActual]);
+            var url = urlDe(d, vistaActual);
             pedido++;
             img.setAttribute('data-pedido', String(pedido));
             img.classList.remove('is-visible');

@@ -284,7 +284,7 @@ ${header}
 
 ${footer}
 
-    <script src="../script.js?v=20261214d"></script>
+    <script src="../script.js?v=20261215a"></script>
 </body>
 </html>
 `;
@@ -373,7 +373,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261214d"></script>
+    <script src="script.js?v=20261215a"></script>
 </body>
 </html>
 `;
