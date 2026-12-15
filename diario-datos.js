@@ -210,9 +210,6 @@ window.DIARIO = {
   "home": [
     "jesus-en-el-huerto",
     "autorretrato-al-oleo",
-    "sin-titulo-i",
-    "estudios-en-rojo",
-    "paulina",
-    "la-senora-gorda"
+    "sin-titulo-i"
   ]
 };

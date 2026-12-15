@@ -2785,7 +2785,7 @@ button:active,
     outline-offset: 4px;
 }
 .diario-home-card {
-    flex: 0 0 clamp(250px, 31vw, 350px);
+    flex: 0 0 clamp(310px, 36vw, 460px);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -2821,7 +2821,7 @@ button:active,
     margin: 0;
     font-family: var(--fuente-titulo);
     font-weight: 400;
-    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-size: clamp(1.35rem, 1.9vw, 1.7rem);
     line-height: 1.12;
     letter-spacing: -0.02em;
     color: var(--tinta);
@@ -2839,14 +2839,19 @@ button:active,
     overflow: hidden;
 }
 .diario-home-card-media {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+}
+.diario-home-thumb {
     display: block;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
-    margin-top: 0.1rem;
+    aspect-ratio: 2 / 3;
     background: var(--papel-alt);
     box-shadow: 0 0 0 1px var(--linea);
 }
-.diario-home-card-media img {
+.diario-home-thumb img {
     display: block;
     width: 100%;
     height: 100%;
@@ -2855,11 +2860,11 @@ button:active,
     transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-    .diario-home-card:hover .diario-home-card-media img { transform: scale(1.02); }
+    .diario-home-card:hover .diario-home-thumb img { transform: scale(1.025); }
     .diario-home-card:hover h3 { color: var(--acento-texto); }
 }
 @media (max-width: 700px) {
-    .diario-home-card { flex-basis: 82vw; }
+    .diario-home-card { flex-basis: 88vw; }
     .diario-home-acciones { gap: 0.6rem; }
 }
 @media (prefers-reduced-motion: reduce) {

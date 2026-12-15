@@ -179,19 +179,26 @@ function cardGridHtml() {
 
 function homeCardHtml(post) {
   const cover = photoById.get(post.portada);
-  const [w, h] = dims(cover.out800.file);
-  const pos = post.pos || 'center center';
-  const alt = cover.caption + ' — ' + post.categoria;
+  const fotosPreview = [cover, ...post.fotos.filter(id => id !== post.portada).map(id => photoById.get(id))].slice(0, 3);
+  const thumbs = fotosPreview.map((photo, i) => {
+    const [w, h] = dims(photo.out800.file);
+    const pos = i === 0 ? (post.pos || 'center center') : 'center center';
+    const alt = photo.caption + ' — ' + post.categoria;
+    return `                        <span class="diario-home-thumb"><img src="imagenes/${photo.out800.file}" srcset="imagenes/${photo.out400.file} 400w, imagenes/${photo.out800.file} 800w" sizes="(max-width: 700px) 27vw, (max-width: 1100px) 14vw, 150px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>`;
+  }).join('\n');
   return `                    <a class="diario-home-card" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
                         <span class="diario-home-card-cab"><span class="diario-home-cat">${esc(post.categoria)}</span><span class="diario-home-count">${plural(post.fotos.length, 'foto', 'fotos')}</span></span>
                         <h3>${esc(post.titulo)}</h3>
                         <p>${esc(post.extracto)}</p>
-                        <span class="diario-home-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                        <span class="diario-home-card-media">
+${thumbs}
+                        </span>
                     </a>`;
 }
-const homeSlugs = Array.isArray(diario.home) ? diario.home : posts.slice(0, 6).map(p => p.slug);
-const homePosts = homeSlugs.map(s => posts.find(p => p.slug === s)).filter(Boolean);
-if (!homePosts.length) throw new Error('No hay entradas para el carrusel de Inicio');
+const homeSlugs = Array.isArray(diario.home) ? diario.home : posts.map(p => p.slug);
+let homePosts = homeSlugs.map(s => posts.find(p => p.slug === s)).filter(p => p && p.fotos.length >= 3);
+if (!homePosts.length) homePosts = posts.filter(p => p.fotos.length >= 3).slice(0, 3);
+if (!homePosts.length) throw new Error('No hay entradas con 3 fotos para el carrusel de Inicio');
 const homeSectionHtml = `<section class="seccion" id="diario-taller">
             <div class="env">
                 <div class="seccion-cabecera reveal">
