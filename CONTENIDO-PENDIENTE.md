@@ -58,7 +58,7 @@ Basta con que me lo mandes en una lista o en una hoja de cálculo, una fila por 
 
 ## 7. Nuevas obras
 
-El portafolio tiene ahora 56 piezas. Para añadir una obra necesito:
+El portafolio tiene ahora 62 piezas. Para añadir una obra necesito:
 
 - El archivo de imagen (el original en buena calidad).
 - Título, técnica, medidas y año.

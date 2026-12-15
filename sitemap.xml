@@ -659,4 +659,70 @@
             <image:caption>Tyr — claroscuro</image:caption>
         </image:image>
     </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/tomando-una-siesta.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/tomando-una-siesta-1400.webp</image:loc>
+            <image:title>Tomando una siesta</image:title>
+            <image:caption>Tomando una siesta — acrílico sobre papel</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/omaly.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/omaly-1400.webp</image:loc>
+            <image:title>Omaly</image:title>
+            <image:caption>Omaly — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/jesus-en-el-huerto-de-los-olivos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/jesus-en-el-huerto-de-los-olivos-1-1400.webp</image:loc>
+            <image:title>Jesús en el huerto de los Olivos</image:title>
+            <image:caption>Jesús en el huerto de los Olivos — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/paulina-al-oleo.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/paulina-al-oleo-1400.webp</image:loc>
+            <image:title>Paulina al óleo</image:title>
+            <image:caption>Paulina al óleo — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/autorretrato-al-oleo.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/autorretrato-al-oleo-1400.webp</image:loc>
+            <image:title>Autorretrato al óleo</image:title>
+            <image:caption>Autorretrato al óleo — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/manos-llenas-de-energia.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/manos-llenas-de-energia-1-1080.webp</image:loc>
+            <image:title>Manos llenas de Energía</image:title>
+            <image:caption>Manos llenas de Energía — óleo sobre lienzo</image:caption>
+        </image:image>
+    </url>
 </urlset>
