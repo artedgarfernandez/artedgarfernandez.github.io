@@ -2538,3 +2538,10 @@ body.menu-abierto {
 }
 
 .contacto-obra[hidden]{display:none}
+
+/* Navegación con 6 enlaces: compactar en escritorio estrecho */
+@media (min-width: 861px) and (max-width: 1080px) {
+    .nav { gap: 0.9rem; }
+    .nav > a { letter-spacing: 0.08em; font-size: 0.68rem; }
+    .nav-cta { display: none; }
+}

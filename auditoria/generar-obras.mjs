@@ -65,6 +65,7 @@ const header = `    <a class="skip-link" href="#contenido">Saltar al contenido</
             <nav class="nav" id="menu-principal" aria-label="Navegación principal" data-menu>
                 <a href="../index.html">Inicio</a>
                 <a href="../obra.html" aria-current="page">Obra</a>
+                <a href="../taller.html">En el taller</a>
                 <a href="../sobre-mi.html">Sobre mí</a>
                 <a href="../servicios.html">Servicios</a>
                 <a href="../contacto.html">Contacto</a>
@@ -230,7 +231,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261214d">
+    <link rel="stylesheet" href="../style.css?v=20261215c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -343,7 +344,7 @@ ${temaScript}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214d">
+    <link rel="stylesheet" href="style.css?v=20261215c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];

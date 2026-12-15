@@ -7,7 +7,8 @@ const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, '../nuevas-obras/tal
 const obras = JSON.parse(fs.readFileSync(path.join(ROOT, 'obras-datos.js'), 'utf8').replace(/^window\.OBRAS\s*=\s*/, '').replace(/;\s*$/, ''));
 const slugs = new Set(obras.map(o => o.slug));
 const faq = fs.readFileSync(path.join(ROOT, 'faq.html'), 'utf8');
-const header = (faq.match(/<header class="site-header">[\s\S]*?<\/header>/) || [''])[0];
+let header = (faq.match(/<header class="site-header">[\s\S]*?<\/header>/) || [''])[0];
+header = header.replace('<a href="taller.html">En el taller</a>', '<a href="taller.html" aria-current="page">En el taller</a>');
 const footer = (faq.match(/<footer class="site-footer">[\s\S]*?<\/footer>/) || [''])[0];
 if (!header || !footer) throw new Error('No se encontró header/footer de faq.html');
 
@@ -15,7 +16,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215a';
+const cssVer = '20261215b';
 const jsVer = '20261215a';
 
 const items = [];
@@ -39,10 +40,12 @@ for (const p of manifest.photos) {
   const workAttr = p.work ? escAttr(p.work) : '';
   items.push(
 `                <figure class="taller-item">
-                    <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
-                        <img src="imagenes/${out800.file}" srcset="imagenes/${out400.file} 400w, imagenes/${out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async" alt="${escAttr(alt)}">
-                    </a>
-                    <figcaption>${captionHtml}</figcaption>
+                    <div class="taller-media">
+                        <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
+                            <img src="imagenes/${out800.file}" srcset="imagenes/${out400.file} 400w, imagenes/${out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async" alt="${escAttr(alt)}">
+                        </a>
+                        <figcaption class="taller-pie">${captionHtml}</figcaption>
+                    </div>
                 </figure>`);
   ldImages.push({
     '@type': 'ImageObject',
@@ -117,7 +120,7 @@ const html = `<!DOCTYPE html>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261214d">
+    <link rel="stylesheet" href="style.css?v=20261215c">
     <link rel="stylesheet" href="taller.css?v=${cssVer}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
