@@ -105,27 +105,76 @@ window.DIARIO = {
       "destacado": false
     },
     {
-      "slug": "estudios-y-cuadernos",
-      "titulo": "Estudios, bocetos y cuadernos",
+      "slug": "estudios-de-autorretrato",
+      "titulo": "Estudios de autorretrato",
       "categoria": "Pintar",
-      "extracto": "Cuadernos, pruebas en rojo, bocetos en tiza y ejercicios de figura y retrato.",
-      "cuerpo": [
-        "El trabajo que no siempre se ve: hojas de cuaderno, estudios en rojo, bocetos en tiza y ejercicios de figura y retrato."
+      "extracto": "Dos acercamientos al autorretrato en grafito: el dibujo y el gesto de mirarse.",
+      "cuerpo": [],
+      "portada": 1,
+      "pos": "center 30%",
+      "fotos": [
+        1,
+        14
       ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "retratos-en-grafito",
+      "titulo": "Retratos en grafito",
+      "categoria": "Pintar",
+      "extracto": "Dos retratos en grafito: el estudio del rostro y el detalle de la mirada.",
+      "cuerpo": [],
+      "portada": 33,
+      "pos": "center 30%",
+      "fotos": [
+        9,
+        33
+      ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "estudios-en-rojo",
+      "titulo": "Estudios en rojo",
+      "categoria": "Pintar",
+      "extracto": "Estudios y cuaderno en rojo: variaciones sobre el mismo rostro.",
+      "cuerpo": [],
       "portada": 25,
       "pos": "center 45%",
       "fotos": [
-        1,
-        9,
-        14,
-        24,
         25,
-        32,
-        33,
+        32
+      ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "estudios-de-figura-y-bocetos",
+      "titulo": "Estudios de figura y bocetos",
+      "categoria": "Pintar",
+      "extracto": "Ejercicios de figura y un boceto en tiza sobre tabla: el dibujo antes de pintar.",
+      "cuerpo": [],
+      "portada": 36,
+      "pos": "center 35%",
+      "fotos": [
+        24,
+        36
+      ],
+      "obra": "",
+      "destacado": false
+    },
+    {
+      "slug": "detalles-de-una-mirada",
+      "titulo": "Detalles de una mirada",
+      "categoria": "Pintar",
+      "extracto": "Dos acercamientos al gesto pintado: el ojo, la piel y la materia.",
+      "cuerpo": [],
+      "portada": 43,
+      "pos": "center 50%",
+      "fotos": [
         34,
-        36,
-        43,
-        27
+        43
       ],
       "obra": "",
       "destacado": false
@@ -194,6 +243,20 @@ window.DIARIO = {
       "destacado": false
     },
     {
+      "slug": "la-senora-gorda",
+      "titulo": "La Señora Gorda",
+      "categoria": "Las obras salen",
+      "extracto": "La Señora Gorda, un dibujo de figura en grafito.",
+      "cuerpo": [],
+      "portada": 27,
+      "pos": "center 25%",
+      "fotos": [
+        27
+      ],
+      "obra": "la-senora-gorda",
+      "destacado": false
+    },
+    {
       "slug": "las-obras-salen",
       "titulo": "Las obras salen: encuentros y entregas",
       "categoria": "Las obras salen",
@@ -216,6 +279,7 @@ window.DIARIO = {
   ],
   "redirecciones": {
     "autorretratos": "autorretrato-al-oleo",
-    "retratos-en-proceso": "sin-titulo-i"
+    "retratos-en-proceso": "sin-titulo-i",
+    "estudios-y-cuadernos": "estudios-de-autorretrato"
   }
 };

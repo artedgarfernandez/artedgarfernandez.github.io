@@ -86,7 +86,31 @@
         <priority>0.6</priority>
     </url>
     <url>
-        <loc>https://artedgarfernandez.github.io/diario/estudios-y-cuadernos.html</loc>
+        <loc>https://artedgarfernandez.github.io/diario/estudios-de-autorretrato.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/retratos-en-grafito.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/estudios-en-rojo.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/estudios-de-figura-y-bocetos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/detalles-de-una-mirada.html</loc>
         <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
@@ -111,6 +135,12 @@
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/diario/sin-titulo-ii.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/la-senora-gorda.html</loc>
         <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.6</priority>
