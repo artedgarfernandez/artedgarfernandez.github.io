@@ -1996,23 +1996,34 @@ body.menu-abierto {
     color: var(--texto-velo-suave);
 }
 
+.lb-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
 .lb-cta {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    margin-top: 0.7rem;
     padding: 0.55rem 1.05rem;
-    border-radius: var(--radio-s);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    color: #fff;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    background: #fff;
+    color: #0b0b0b;
     font-size: var(--text-md);
+    font-weight: 600;
     text-decoration: none;
-    transition: background var(--trans), border-color var(--trans);
+    transition: background var(--trans), border-color var(--trans), transform var(--trans);
 }
 
 .lb-cta:hover {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.86);
     border-color: #fff;
+    transform: translateY(-1px);
 }
 
 .lightbox :focus-visible {
@@ -2417,13 +2428,32 @@ body.menu-abierto {
 
 /* Lightbox: enlace a la ficha completa */
 .lb-ficha {
-    display: inline-block;
-    margin-top: 0.55rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.52rem 0.95rem;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--texto-velo);
     font-size: var(--text-sm);
-    color: var(--acento-velo);
-    text-underline-offset: 3px;
+    text-decoration: none;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: background var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
 }
-.lb-ficha:hover { color: #fff; }
+.lb-ficha:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.6);
+    color: #fff;
+    transform: translateY(-1px);
+}
+.lb-ficha svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    transition: transform var(--trans);
+}
+.lb-ficha:hover svg { transform: translateX(2px); }
 
 /* Contacto: aviso de obra y ayuda */
 .contacto-obra {
@@ -2446,13 +2476,65 @@ body.menu-abierto {
     text-underline-offset: 3px;
 }
 .obra-detalle-ayuda {
-    margin-top: 0.9rem;
-    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.45rem 0.55rem;
+    margin-top: 1.05rem;
+    padding: 0.45rem 0.78rem 0.45rem 0.5rem;
+    border: 1px solid color-mix(in srgb, var(--linea) 85%, transparent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--papel-alt) 65%, transparent);
+    font-size: 0.77rem;
+    line-height: 1.35;
     color: var(--apagado);
+    transition: background var(--trans), border-color var(--trans);
+}
+.obra-detalle-ayuda:hover {
+    border-color: var(--acento-borde);
+    background: var(--acento-suave);
+}
+.obra-detalle-ayuda-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    color: var(--acento-texto);
+    transition: background var(--trans);
+}
+.obra-detalle-ayuda:hover .obra-detalle-ayuda-icono { background: var(--superficie); }
+.obra-detalle-ayuda-icono svg { width: 0.8rem; height: 0.8rem; }
+.obra-detalle-ayuda-texto {
+    color: var(--tinta-suave);
+    font-weight: 500;
 }
 .obra-detalle-ayuda a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
     color: var(--acento-texto);
-    text-underline-offset: 3px;
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color var(--trans), border-color var(--trans);
+}
+.obra-detalle-ayuda a:hover {
+    color: var(--acento-texto-hover);
+    border-bottom-color: currentColor;
+}
+.obra-detalle-ayuda a svg {
+    width: 0.85rem;
+    height: 0.85rem;
+    transition: transform var(--trans);
+}
+.obra-detalle-ayuda a:hover svg { transform: translateX(2px); }
+@media (max-width: 560px) {
+    .obra-detalle-ayuda { border-radius: 14px; align-items: flex-start; }
+    .obra-detalle-ayuda-icono { margin-top: 0.02rem; }
 }
 
 .contacto-obra[hidden]{display:none}

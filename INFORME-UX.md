@@ -59,3 +59,23 @@ Busqué fricción, claridad de llamadas a la acción, navegación móvil, accesi
   - Tienen `data-imagen` (para el lightbox) y `data-pagina` (para “Ver ficha”).
 - Las 3 tarjetas de respaldo de la home también apuntan a su ficha.
 - Verificado: 42/42 obras con página, 42/42 con botón de contacto que incluye el título, 42/42 con FAQ y relacionadas.
+
+## Refinamiento visual de los dos enlaces
+
+### “Ver ficha de la obra” (lightbox)
+- Ahora está dentro de un grupo de acciones centrado junto a “Consultar por WhatsApp”.
+- WhatsApp pasa a ser el botón principal (píldora blanca).
+- “Ver ficha” es un botón fantasma con borde fino, fondo translúcido, blur y flecha.
+- Hover: fondo y borde se iluminan, se eleva 1 px y la flecha se desplaza.
+- Se mantiene el foco visible para teclado.
+
+### “¿Dudas antes de escribir? Preguntas frecuentes” (ficha de obra)
+- Se convirtió en una píldora de ayuda con:
+  - Icono de pregunta en un círculo.
+  - Texto “¿Dudas antes de escribir?”.
+  - Enlace “Preguntas frecuentes” con flecha.
+- Hover: el fondo pasa al azul suave y el borde se tiñe de acento; el enlace se subraya y la flecha avanza.
+- En móvil se adapta con radio más suave y permite salto de línea.
+- Aplicado a las 42 fichas mediante el generador.
+
+Versión de CSS/JS actualizada a `20261214d`.

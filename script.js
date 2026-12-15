@@ -398,16 +398,20 @@
             cta.rel = 'noopener noreferrer';
             cta.textContent = 'Consultar por WhatsApp';
 
-            pie.appendChild(fuerte);
-            pie.appendChild(detalle);
-            pie.appendChild(cta);
+            var acciones = document.createElement('span');
+            acciones.className = 'lb-acciones';
+            acciones.appendChild(cta);
             if (d.pagina) {
                 var ficha = document.createElement('a');
                 ficha.className = 'lb-ficha';
                 ficha.href = d.pagina;
-                ficha.textContent = 'Ver ficha de la obra';
-                pie.appendChild(ficha);
+                ficha.innerHTML = 'Ver ficha de la obra<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>';
+                acciones.appendChild(ficha);
             }
+
+            pie.appendChild(fuerte);
+            pie.appendChild(detalle);
+            pie.appendChild(acciones);
 
             pintarMiniaturas(d);
             precargarVecinas();
