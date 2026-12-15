@@ -28,7 +28,7 @@ No todo eso se descarga al abrir la web:
    - Las obras con varias vistas mantienen la grande para no perder detalle.
 3. No toqué la calidad de ningún archivo de obra.
 
-## Cómo reducir más (pendiente de tu decisión)
+## Cómo reducir más (opciones)
 
 ### Opción A: redimensionar los archivos grandes
 - 1400 → 1200 y 1080 → 900, calidad 84.
@@ -53,3 +53,31 @@ No todo eso se descarga al abrir la web:
 Si quieres mantener calidad máxima, **Opción B (AVIF)**.
 Si prefieres reducir también el peso total del repositorio, **Opción A**.
 Antes de aplicarla dejaría copia de los originales y compararía una muestra.
+
+## Opción B aplicada: AVIF en el lightbox
+
+- Se generaron **51 variantes AVIF** (calidad 55) para todas las imágenes grandes (1080/1400/1052).
+- Peso de esas variantes: **7,5 MB** frente a **13 MB** de los WebP grandes (−42 %).
+- Ejemplos:
+  - 1400: 722 KB → 353 KB (−51 %).
+  - 1080: 516 KB → 292 KB (−43 %).
+- El lightbox detecta si el navegador soporta AVIF y usa la variante; si no, usa el WebP.
+- Si una variante AVIF fallara, el script reintenta con el WebP original.
+- En móvil, las obras de una sola vista siguen usando la versión de 800 WebP, que es aún más ligera.
+- Los WebP grandes se conservan para respaldo, Open Graph y redes sociales.
+- Las miniaturas y las páginas de obra no cambian.
+- `imagenes/` pasa a ~28 MB (146 WebP + 51 AVIF); el repositorio ronda los 38 MB.
+
+## Límites de GitHub
+
+- Repositorio recomendado: **menos de 1 GB**.
+- Archivo individual: **100 MB**.
+- Push: límite duro de **2 GB**.
+- Si el repositorio supera **5 GB**, GitHub puede contactarte para reducirlo.
+- GitHub Pages:
+  - Sitio publicado: **≤ 1 GB**.
+  - Repositorio fuente recomendado: **≤ 1 GB**.
+  - Ancho de banda: **100 GB/mes** (límite suave).
+  - Construcciones: **10/hora** (límite suave).
+
+Con ~38 MB estamos muy lejos de los límites.
