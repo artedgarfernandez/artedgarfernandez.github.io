@@ -107,6 +107,7 @@ const footer = `    <footer class="site-footer">
                     <li><a href="../sobre-mi.html">Sobre mí</a></li>
                     <li><a href="../servicios.html">Servicios</a></li>
                     <li><a href="../faq.html">Preguntas frecuentes</a></li>
+                    <li><a href="../taller.html">En el taller</a></li>
                 </ul>
             </nav>
 
@@ -381,7 +382,7 @@ fs.writeFileSync(path.join(ROOT, 'faq.html'), faqHtml);
 
 const mainPages = [
   ['/', '1.0'], ['/obra.html', '0.9'], ['/sobre-mi.html', '0.8'],
-  ['/servicios.html', '0.8'], ['/faq.html', '0.7'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
+  ['/servicios.html', '0.8'], ['/faq.html', '0.7'], ['/taller.html', '0.7'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
 ];
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';
