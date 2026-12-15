@@ -49,7 +49,7 @@
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap">
-    <link rel="stylesheet" href="style.css?v=20261215h">
+    <link rel="stylesheet" href="style.css?v=20261215i">
 
     <script type="application/ld+json">
     {
@@ -284,8 +284,8 @@
             </div>
         </section>
 
-        <!-- Diario de Taller (muestra) -->
-        <section class="seccion" id="diario-taller">
+<!-- DIARIO-HOME:INICIO -->
+<section class="seccion" id="diario-taller">
             <div class="env">
                 <div class="seccion-cabecera reveal">
                     <div>
@@ -294,26 +294,59 @@
                     </div>
                     <div>
                         <p>El estudio, los bocetos y las obras a medio camino: entra al diario y sigue cada proceso.</p>
-                        <a class="enlace-flecha" href="diario.html">Entrar al diario &rarr;</a>
+                        <div class="diario-home-acciones">
+                            <a class="enlace-flecha" href="diario.html">Entrar al diario &rarr;</a>
+                            <div class="carrusel-flechas">
+                                <button class="carrusel-flecha" type="button" data-diario-prev aria-label="Entradas anteriores" disabled>&larr;</button>
+                                <button class="carrusel-flecha" type="button" data-diario-next aria-label="Entradas siguientes">&rarr;</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="home-taller reveal">
-                    <a class="home-taller-foto" href="diario/el-estudio.html" aria-label="Leer El estudio, el lugar donde empieza todo">
-                        <img src="imagenes/taller-02-800.webp" srcset="imagenes/taller-02-400.webp 400w, imagenes/taller-02-800.webp 800w" sizes="(max-width: 900px) 50vw, 25vw" width="800" height="450" loading="lazy" decoding="async" alt="El gato del taller junto a un dibujo">
-                        <span>El estudio, el lugar donde empieza todo</span>
+                <div class="diario-home-carrusel reveal">
+                    <div class="diario-home-pista" data-diario-carrusel tabindex="0" role="group" aria-label="Entradas del Diario de Taller. Desplázate en horizontal para ver más.">
+                    <a class="diario-home-card" href="diario/jesus-en-el-huerto.html" aria-label="Leer: «Jesús en el huerto de los Olivos»: del boceto al lienzo">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Pintar</span><span class="diario-home-count">9 fotos</span></span>
+                        <h3>«Jesús en el huerto de los Olivos»: del boceto al lienzo</h3>
+                        <p>Del primer boceto en carbón y tiza al lienzo terminado: el proceso de una obra.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-18-800.webp" srcset="imagenes/taller-18-400.webp 400w, imagenes/taller-18-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="1424" loading="lazy" decoding="async" alt="«Jesús en el huerto de los Olivos», terminado — Pintar" style="object-position:center 35%"></span>
                     </a>
-                    <a class="home-taller-foto" href="diario/jesus-en-el-huerto.html" aria-label="Leer «Jesús en el huerto de los Olivos»: del boceto al lienzo">
-                        <img src="imagenes/taller-18-800.webp" srcset="imagenes/taller-18-400.webp 400w, imagenes/taller-18-800.webp 800w" sizes="(max-width: 900px) 50vw, 25vw" width="800" height="1424" loading="lazy" decoding="async" alt="Edgar Fernández con «Jesús en el huerto de los Olivos» terminado">
-                        <span>«Jesús en el huerto de los Olivos»: del boceto al lienzo</span>
+                    <a class="diario-home-card" href="diario/autorretrato-al-oleo.html" aria-label="Leer: Autorretrato al óleo">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Pintar</span><span class="diario-home-count">4 fotos</span></span>
+                        <h3>Autorretrato al óleo</h3>
+                        <p>El autorretrato al óleo y sus estudios: mirarse pintando en el taller.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-15-800.webp" srcset="imagenes/taller-15-400.webp 400w, imagenes/taller-15-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="1424" loading="lazy" decoding="async" alt="Autorretrato al óleo, en el taller — Pintar" style="object-position:center 25%"></span>
                     </a>
-                    <a class="home-taller-foto" href="diario/autorretrato-al-oleo.html" aria-label="Leer Autorretrato al óleo">
-                        <img src="imagenes/taller-15-800.webp" srcset="imagenes/taller-15-400.webp 400w, imagenes/taller-15-800.webp 800w" sizes="(max-width: 900px) 50vw, 25vw" width="800" height="1424" loading="lazy" decoding="async" alt="Edgar Fernández con «Autorretrato al óleo»">
-                        <span>Autorretrato al óleo</span>
+                    <a class="diario-home-card" href="diario/sin-titulo-i.html" aria-label="Leer: Sin título I">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Pintar</span><span class="diario-home-count">4 fotos</span></span>
+                        <h3>Sin título I</h3>
+                        <p>Retrato de un chico, todavía en proceso.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-19-800.webp" srcset="imagenes/taller-19-400.webp 400w, imagenes/taller-19-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="1385" loading="lazy" decoding="async" alt="Un retrato en proceso — Pintar" style="object-position:center 30%"></span>
                     </a>
+                    <a class="diario-home-card" href="diario/estudios-en-rojo.html" aria-label="Leer: Estudios en rojo">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Pintar</span><span class="diario-home-count">2 fotos</span></span>
+                        <h3>Estudios en rojo</h3>
+                        <p>Estudios y cuaderno en rojo: variaciones sobre el mismo rostro.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-25-800.webp" srcset="imagenes/taller-25-400.webp 400w, imagenes/taller-25-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="714" loading="lazy" decoding="async" alt="Estudios en rojo — Pintar" style="object-position:center 45%"></span>
+                    </a>
+                    <a class="diario-home-card" href="diario/paulina.html" aria-label="Leer: Paulina: del dibujo al óleo">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Pintar</span><span class="diario-home-count">2 fotos</span></span>
+                        <h3>Paulina: del dibujo al óleo</h3>
+                        <p>Del estudio al óleo: el paso del dibujo a la pintura en el retrato de Paulina.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-38-800.webp" srcset="imagenes/taller-38-400.webp 400w, imagenes/taller-38-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="1417" loading="lazy" decoding="async" alt="«Paulina al óleo» — Pintar" style="object-position:center 30%"></span>
+                    </a>
+                    <a class="diario-home-card" href="diario/la-senora-gorda.html" aria-label="Leer: La Señora Gorda">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">Las obras salen</span><span class="diario-home-count">1 foto</span></span>
+                        <h3>La Señora Gorda</h3>
+                        <p>La Señora Gorda, un dibujo de figura en grafito.</p>
+                        <span class="diario-home-card-media"><img src="imagenes/taller-27-800.webp" srcset="imagenes/taller-27-400.webp 400w, imagenes/taller-27-800.webp 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="800" height="1423" loading="lazy" decoding="async" alt="«La Señora Gorda» — Las obras salen" style="object-position:center 25%"></span>
+                    </a>
+                    </div>
                 </div>
             </div>
         </section>
+<!-- DIARIO-HOME:FIN -->
 
         <!-- Sobre mí (avance) -->
         <section class="seccion seccion--alt">
@@ -433,6 +466,6 @@
     </div>
 
     <script src="obras-datos.js?v=20261213a"></script>
-    <script src="script.js?v=20261215c"></script>
+    <script src="script.js?v=20261215d"></script>
 </body>
 </html>

@@ -206,5 +206,13 @@ window.DIARIO = {
     "estudios-de-figura-y-bocetos": "diario",
     "detalles-de-una-mirada": "diario",
     "las-obras-salen": "diario"
-  }
+  },
+  "home": [
+    "jesus-en-el-huerto",
+    "autorretrato-al-oleo",
+    "sin-titulo-i",
+    "estudios-en-rojo",
+    "paulina",
+    "la-senora-gorda"
+  ]
 };

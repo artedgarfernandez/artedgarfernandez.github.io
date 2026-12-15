@@ -153,6 +153,46 @@
         estadoFlechas();
     }
 
+    /* ---------------- Carrusel del Diario de Taller en Inicio ---------------- */
+    var pistaDiario = document.querySelector('[data-diario-carrusel]');
+    if (pistaDiario) {
+        var flechaDiarioPrev = document.querySelector('[data-diario-prev]');
+        var flechaDiarioNext = document.querySelector('[data-diario-next]');
+
+        var pasoDiario = function () {
+            var primera = pistaDiario.querySelector('.diario-home-card');
+            if (!primera) return 320;
+            var gap = parseFloat(getComputedStyle(pistaDiario).columnGap) || 12;
+            return primera.getBoundingClientRect().width + gap;
+        };
+
+        var estadoDiario = function () {
+            var tope = pistaDiario.scrollWidth - pistaDiario.clientWidth - 2;
+            if (flechaDiarioPrev) flechaDiarioPrev.disabled = pistaDiario.scrollLeft <= 2;
+            if (flechaDiarioNext) flechaDiarioNext.disabled = pistaDiario.scrollLeft >= tope;
+        };
+
+        var moverDiario = function (delta) {
+            pistaDiario.scrollBy(delta, 0);
+            setTimeout(estadoDiario, 380);
+        };
+
+        if (flechaDiarioPrev) {
+            flechaDiarioPrev.addEventListener('click', function () {
+                moverDiario(-pasoDiario());
+            });
+        }
+        if (flechaDiarioNext) {
+            flechaDiarioNext.addEventListener('click', function () {
+                moverDiario(pasoDiario());
+            });
+        }
+
+        pistaDiario.addEventListener('scroll', estadoDiario, { passive: true });
+        window.addEventListener('resize', estadoDiario);
+        estadoDiario();
+    }
+
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
     if (header) {

@@ -4,9 +4,9 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261215h';
+const STYLE_VER = '20261215i';
 const TALLER_CSS_VER = '20261215i';
-const SCRIPT_VER = '20261215c';
+const SCRIPT_VER = '20261215d';
 const TALLER_JS_VER = '20261215g';
 
 const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, '../nuevas-obras/taller/manifest.json'), 'utf8'));
@@ -176,6 +176,48 @@ const totalFotos = posts.reduce((n, p) => n + p.fotos.length, 0);
 function cardGridHtml() {
   return others.map(p => cardHtml(p, false)).join('\n');
 }
+
+function homeCardHtml(post) {
+  const cover = photoById.get(post.portada);
+  const [w, h] = dims(cover.out800.file);
+  const pos = post.pos || 'center center';
+  const alt = cover.caption + ' — ' + post.categoria;
+  return `                    <a class="diario-home-card" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                        <span class="diario-home-card-cab"><span class="diario-home-cat">${esc(post.categoria)}</span><span class="diario-home-count">${plural(post.fotos.length, 'foto', 'fotos')}</span></span>
+                        <h3>${esc(post.titulo)}</h3>
+                        <p>${esc(post.extracto)}</p>
+                        <span class="diario-home-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 700px) 82vw, (max-width: 1100px) 46vw, 350px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                    </a>`;
+}
+const homeSlugs = Array.isArray(diario.home) ? diario.home : posts.slice(0, 6).map(p => p.slug);
+const homePosts = homeSlugs.map(s => posts.find(p => p.slug === s)).filter(Boolean);
+if (!homePosts.length) throw new Error('No hay entradas para el carrusel de Inicio');
+const homeSectionHtml = `<section class="seccion" id="diario-taller">
+            <div class="env">
+                <div class="seccion-cabecera reveal">
+                    <div>
+                        <p class="etiqueta">Diario de Taller</p>
+                        <h2>El proceso, contado por partes</h2>
+                    </div>
+                    <div>
+                        <p>El estudio, los bocetos y las obras a medio camino: entra al diario y sigue cada proceso.</p>
+                        <div class="diario-home-acciones">
+                            <a class="enlace-flecha" href="diario.html">Entrar al diario &rarr;</a>
+                            <div class="carrusel-flechas">
+                                <button class="carrusel-flecha" type="button" data-diario-prev aria-label="Entradas anteriores" disabled>&larr;</button>
+                                <button class="carrusel-flecha" type="button" data-diario-next aria-label="Entradas siguientes">&rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="diario-home-carrusel reveal">
+                    <div class="diario-home-pista" data-diario-carrusel tabindex="0" role="group" aria-label="Entradas del Diario de Taller. Desplázate en horizontal para ver más.">
+${homePosts.map(homeCardHtml).join('\n')}
+                    </div>
+                </div>
+            </div>
+        </section>`;
 
 // ---------- Índice del diario ----------
 const indexTitle = 'Diario de Taller — Proceso y cuaderno de taller | Edgar Fernández';
@@ -497,4 +539,21 @@ const redirectHtml = `<!DOCTYPE html>
 `;
 fs.writeFileSync(path.join(ROOT, 'taller.html'), redirectHtml);
 
-console.log('Diario generado:', posts.length, 'entradas,', totalFotos, 'fotografías;', sinPost.length, 'fotos sin post');
+// ---------- Sección de Inicio (carrusel de entradas) ----------
+const indexPath = path.join(ROOT, 'index.html');
+let indexHtml = fs.readFileSync(indexPath, 'utf8');
+const startMark = '<!-- DIARIO-HOME:INICIO -->';
+const endMark = '<!-- DIARIO-HOME:FIN -->';
+if (indexHtml.includes(startMark) && indexHtml.includes(endMark)) {
+  const a = indexHtml.indexOf(startMark);
+  const b = indexHtml.indexOf(endMark);
+  indexHtml = indexHtml.slice(0, a + startMark.length) + '\n' + homeSectionHtml + '\n' + indexHtml.slice(b);
+} else {
+  const oldStart = indexHtml.indexOf('        <!-- Diario de Taller (muestra) -->');
+  const oldEnd = indexHtml.indexOf('        <!-- Sobre mí (avance) -->');
+  if (oldStart < 0 || oldEnd < 0) throw new Error('No se encontró la sección Diario de Taller en index.html');
+  indexHtml = indexHtml.slice(0, oldStart) + startMark + '\n' + homeSectionHtml + '\n' + endMark + '\n\n' + indexHtml.slice(oldEnd);
+}
+fs.writeFileSync(indexPath, indexHtml);
+
+console.log('Diario generado:', posts.length, 'entradas,', totalFotos, 'fotografías;', sinPost.length, 'fotos sin post;', homePosts.length, 'en Inicio');

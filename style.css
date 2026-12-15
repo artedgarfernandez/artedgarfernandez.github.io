@@ -2752,3 +2752,116 @@ button:active,
     }
     .obra-card-velo { transition: none; }
 }
+
+
+/* ============================================================
+   Inicio: carrusel del Diario de Taller
+   ============================================================ */
+.diario-home-acciones {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-top: 0.35rem;
+}
+.diario-home-carrusel {
+    position: relative;
+    margin-top: 1.4rem;
+}
+.diario-home-pista {
+    display: flex;
+    gap: 0.8rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    padding: 0.1rem 0 0.3rem;
+}
+.diario-home-pista::-webkit-scrollbar { display: none; }
+.diario-home-pista:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 4px;
+}
+.diario-home-card {
+    flex: 0 0 clamp(250px, 31vw, 350px);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--linea-fuerte);
+    color: inherit;
+    text-decoration: none;
+    scroll-snap-align: start;
+}
+.diario-home-card:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 4px;
+}
+.diario-home-card-cab {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.diario-home-cat,
+.diario-home-count {
+    font-size: 0.57rem;
+    line-height: 1.4;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+.diario-home-cat { color: var(--acento-texto); }
+.diario-home-count {
+    color: var(--apagado);
+    font-variant-numeric: tabular-nums;
+}
+.diario-home-card h3 {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+    transition: color 0.18s ease;
+}
+.diario-home-card p {
+    margin: 0;
+    min-height: 4.65em;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--apagado);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.diario-home-card-media {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    margin-top: 0.1rem;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.diario-home-card-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center center;
+    transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .diario-home-card:hover .diario-home-card-media img { transform: scale(1.02); }
+    .diario-home-card:hover h3 { color: var(--acento-texto); }
+}
+@media (max-width: 700px) {
+    .diario-home-card { flex-basis: 82vw; }
+    .diario-home-acciones { gap: 0.6rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .diario-home-pista { scroll-behavior: auto; }
+}
