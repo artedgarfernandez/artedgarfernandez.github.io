@@ -53,9 +53,8 @@ for (const post of diario.posts) {
   }
   if (post.obra && !slugs.has(post.obra)) throw new Error('Obra inexistente ' + post.obra + ' en ' + post.slug);
 }
-if (usados.length !== manifest.photos.length || new Set(usados).size !== usados.length) {
-  throw new Error('Las fotos no están repartidas exactamente una vez: ' + usados.length + ' / ' + manifest.photos.length);
-}
+if (new Set(usados).size !== usados.length) throw new Error('Hay fotos repetidas en el diario');
+const sinPost = [...photoById.keys()].filter(id => !usados.includes(id));
 
 function marcaActiva(html) {
   const a = '<a href="diario.html">Diario de Taller</a>';
@@ -457,7 +456,9 @@ ${footerPost}
 // ---------- Redirecciones de entradas renombradas o divididas ----------
 for (const [from, to] of Object.entries(diario.redirecciones || {})) {
   if (posts.some(p => p.slug === from)) throw new Error('La redirección pisa un post existente: ' + from);
-  const target = to + '.html';
+  const toIndex = to === 'diario';
+  const target = toIndex ? '../diario.html' : to + '.html';
+  const canonical = toIndex ? BASE + '/diario.html' : BASE + '/diario/' + to + '.html';
   const redirectPost = `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -465,7 +466,7 @@ for (const [from, to] of Object.entries(diario.redirecciones || {})) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Diario de Taller — Edgar Fernández</title>
     <meta name="robots" content="noindex, follow">
-    <link rel="canonical" href="${BASE}/diario/${to}.html">
+    <link rel="canonical" href="${canonical}">
     <meta http-equiv="refresh" content="0; url=${target}">
 </head>
 <body>
@@ -496,4 +497,4 @@ const redirectHtml = `<!DOCTYPE html>
 `;
 fs.writeFileSync(path.join(ROOT, 'taller.html'), redirectHtml);
 
-console.log('Diario generado:', posts.length, 'entradas,', totalFotos, 'fotografías');
+console.log('Diario generado:', posts.length, 'entradas,', totalFotos, 'fotografías;', sinPost.length, 'fotos sin post');

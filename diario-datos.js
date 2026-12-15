@@ -105,36 +105,6 @@ window.DIARIO = {
       "destacado": false
     },
     {
-      "slug": "estudios-de-autorretrato",
-      "titulo": "Estudios de autorretrato",
-      "categoria": "Pintar",
-      "extracto": "Dos acercamientos al autorretrato en grafito: el dibujo y el gesto de mirarse.",
-      "cuerpo": [],
-      "portada": 1,
-      "pos": "center 30%",
-      "fotos": [
-        1,
-        14
-      ],
-      "obra": "",
-      "destacado": false
-    },
-    {
-      "slug": "retratos-en-grafito",
-      "titulo": "Retratos en grafito",
-      "categoria": "Pintar",
-      "extracto": "Dos retratos en grafito: el estudio del rostro y el detalle de la mirada.",
-      "cuerpo": [],
-      "portada": 33,
-      "pos": "center 30%",
-      "fotos": [
-        9,
-        33
-      ],
-      "obra": "",
-      "destacado": false
-    },
-    {
       "slug": "estudios-en-rojo",
       "titulo": "Estudios en rojo",
       "categoria": "Pintar",
@@ -145,36 +115,6 @@ window.DIARIO = {
       "fotos": [
         25,
         32
-      ],
-      "obra": "",
-      "destacado": false
-    },
-    {
-      "slug": "estudios-de-figura-y-bocetos",
-      "titulo": "Estudios de figura y bocetos",
-      "categoria": "Pintar",
-      "extracto": "Ejercicios de figura y un boceto en tiza sobre tabla: el dibujo antes de pintar.",
-      "cuerpo": [],
-      "portada": 36,
-      "pos": "center 35%",
-      "fotos": [
-        24,
-        36
-      ],
-      "obra": "",
-      "destacado": false
-    },
-    {
-      "slug": "detalles-de-una-mirada",
-      "titulo": "Detalles de una mirada",
-      "categoria": "Pintar",
-      "extracto": "Dos acercamientos al gesto pintado: el ojo, la piel y la materia.",
-      "cuerpo": [],
-      "portada": 43,
-      "pos": "center 50%",
-      "fotos": [
-        34,
-        43
       ],
       "obra": "",
       "destacado": false
@@ -255,31 +195,16 @@ window.DIARIO = {
       ],
       "obra": "la-senora-gorda",
       "destacado": false
-    },
-    {
-      "slug": "las-obras-salen",
-      "titulo": "Las obras salen: encuentros y entregas",
-      "categoria": "Las obras salen",
-      "extracto": "Cuando la pieza sale del taller y se encuentra con quien la va a mirar.",
-      "cuerpo": [
-        "Cuando la pieza termina, sale del caballete y se encuentra con quien la va a mirar. Estos son algunos de esos encuentros."
-      ],
-      "portada": 16,
-      "pos": "center 30%",
-      "fotos": [
-        3,
-        10,
-        11,
-        16,
-        17
-      ],
-      "obra": "",
-      "destacado": false
     }
   ],
   "redirecciones": {
     "autorretratos": "autorretrato-al-oleo",
     "retratos-en-proceso": "sin-titulo-i",
-    "estudios-y-cuadernos": "estudios-de-autorretrato"
+    "estudios-y-cuadernos": "estudios-en-rojo",
+    "estudios-de-autorretrato": "diario",
+    "retratos-en-grafito": "diario",
+    "estudios-de-figura-y-bocetos": "diario",
+    "detalles-de-una-mirada": "diario",
+    "las-obras-salen": "diario"
   }
 };
