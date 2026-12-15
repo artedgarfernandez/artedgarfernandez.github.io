@@ -16,7 +16,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215g';
+const cssVer = '20261215h';
 const jsVer = '20261215f';
 
 const chapters = [
@@ -24,6 +24,12 @@ const chapters = [
   { id: 'pintar', numero: '02', title: 'Pintar', desc: 'Del primer boceto a la última capa: el trabajo lento de dibujar, corregir y volver a mirar.', ids: [1, 4, 5, 6, 7, 9, 14, 19, 20, 21, 24, 25, 26, 27, 29, 31, 32, 33, 34, 35, 36, 37, 39, 41, 43] },
   { id: 'obras', numero: '03', title: 'Las obras salen', desc: 'Cuando la pieza termina, sale del caballete, se enmarca y se encuentra con quien la va a mirar.', ids: [3, 8, 10, 11, 15, 16, 17, 18, 23, 28, 30, 38, 40] }
 ];
+const plates = { estudio: 2, pintar: 25, obras: 23 };
+chapters.forEach(c => {
+  const plate = plates[c.id];
+  if (!plate || !c.ids.includes(plate)) return;
+  c.ids = [plate, ...c.ids.filter(x => x !== plate)];
+});
 const photoById = new Map(manifest.photos.map(p => [parseInt(p.id.split('-')[1], 10), p]));
 const ordered = [];
 const idChapter = new Map();
@@ -35,7 +41,8 @@ chapters.forEach(c => c.ids.forEach(id => {
 }));
 if (ordered.length !== manifest.photos.length) throw new Error('Capítulos incompletos: ' + ordered.length + ' de ' + manifest.photos.length);
 const itemsPorCapitulo = {};
-chapters.forEach(c => { itemsPorCapitulo[c.id] = []; });
+const platesPorCapitulo = {};
+chapters.forEach(c => { itemsPorCapitulo[c.id] = []; platesPorCapitulo[c.id] = []; });
 
 const destacadas = new Set([2, 6, 12, 27, 31, 42]);
 const pequenas = new Set([4, 9, 14, 24, 33, 36, 43]);
@@ -63,6 +70,17 @@ for (const p of ordered) {
     ? '<a href="obras/' + p.work + '.html">' + esc(p.caption) + '</a>'
     : esc(p.caption);
   const workAttr = p.work ? escAttr(p.work) : '';
+  const esPlaca = cap.ids[0] === id;
+  if (esPlaca) {
+    const [lw, lh] = identify(path.join(ROOT, 'imagenes', large.file));
+    platesPorCapitulo[cap.id].push(
+`                <figure class="taller-placa">
+                    <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-num="${numero}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
+                        <img src="imagenes/${large.file}" srcset="imagenes/${out400.file} 400w, imagenes/${out800.file} 800w, imagenes/${large.file} ${lw}w" sizes="(max-width: 900px) 100vw, 1180px" width="${lw}" height="${lh}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async" alt="${escAttr(alt)}">
+                    </a>
+                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml}</span></figcaption>
+                </figure>`);
+  } else {
   itemsPorCapitulo[cap.id].push(
 `                <figure class="${figuraClase}">
                     <div class="taller-media">
@@ -72,6 +90,7 @@ for (const p of ordered) {
                         <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml}</span></figcaption>
                     </div>
                 </figure>`);
+  }
   ldImages.push({
     '@type': 'ImageObject',
     contentUrl: BASE + '/imagenes/' + large.file,
@@ -101,6 +120,7 @@ const galeriaHtml = chapters.map(c =>
   '      <p class="taller-capitulo-desc">' + c.desc + '</p>\n' +
   '    </div>\n' +
   '  </header>\n' +
+  '  ' + platesPorCapitulo[c.id].join('\n') + '\n' +
   '  <div class="taller-galeria" aria-label="' + c.title + '">\n' +
   itemsPorCapitulo[c.id].join('\n') + '\n  </div>\n' +
   '</section>').join('\n\n');

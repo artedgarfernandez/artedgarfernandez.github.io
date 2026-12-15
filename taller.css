@@ -476,3 +476,63 @@ body.tg-open {
     .tg-zoom { top: 0.7rem; right: 3.5rem; }
     .tg-figura img { transition: none; }
 }
+
+
+/* ============================================================
+   Placa de apertura de cada capítulo
+   ============================================================ */
+.taller-placa {
+    margin: 0 0 1.6rem;
+}
+.taller-placa .taller-foto {
+    display: block;
+    overflow: hidden;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.taller-placa .taller-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: center center;
+    transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
+}
+.taller-capitulo[data-capitulo='pintar'] .taller-placa .taller-foto img {
+    object-position: center 45%;
+}
+.taller-capitulo[data-capitulo='obras'] .taller-placa .taller-foto img {
+    object-position: center 25%;
+}
+.taller-placa-pie {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin: 0;
+    padding: 0.7rem 0 0;
+    color: var(--tinta);
+}
+.taller-placa-pie .taller-num {
+    color: var(--apagado);
+    border-top-color: var(--linea-fuerte);
+}
+.taller-placa-pie .taller-titulo {
+    color: var(--tinta);
+    border-left-color: var(--linea-fuerte);
+}
+.taller-placa-pie .taller-titulo a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--linea-fuerte);
+    transition: border-color 0.2s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .taller-placa-pie .taller-titulo a:hover {
+        border-bottom-color: var(--tinta);
+    }
+}
+@media (max-width: 620px) {
+    .taller-placa { margin-bottom: 1.1rem; }
+    .taller-placa-pie { padding-top: 0.55rem; }
+}
