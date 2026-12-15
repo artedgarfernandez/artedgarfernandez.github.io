@@ -78,7 +78,7 @@
             }
             caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
             if (it.work) {
-                obra.href = 'obras/' + it.work + '.html';
+                obra.href = (window.TG_OBRAS_BASE || 'obras/') + it.work + '.html';
                 obra.hidden = false;
             } else {
                 obra.hidden = true;

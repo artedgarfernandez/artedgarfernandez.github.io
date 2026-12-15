@@ -1,0 +1,475 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = process.cwd();
+const BASE = 'https://artedgarfernandez.github.io';
+const STYLE_VER = '20261215h';
+const TALLER_CSS_VER = '20261215i';
+const SCRIPT_VER = '20261215c';
+const TALLER_JS_VER = '20261215g';
+
+const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, '../nuevas-obras/taller/manifest.json'), 'utf8'));
+const rawDiario = fs.readFileSync(path.join(ROOT, 'diario-datos.js'), 'utf8');
+const diario = JSON.parse(rawDiario.slice(rawDiario.indexOf('{'), rawDiario.lastIndexOf('}') + 1));
+const rawObras = fs.readFileSync(path.join(ROOT, 'obras-datos.js'), 'utf8');
+const obras = JSON.parse(rawObras.slice(rawObras.indexOf('['), rawObras.lastIndexOf(']') + 1));
+const slugs = new Set(obras.map(o => o.slug));
+const faq = fs.readFileSync(path.join(ROOT, 'faq.html'), 'utf8');
+const headerBase = (faq.match(/<header class="site-header">[\s\S]*?<\/header>/) || [''])[0];
+const footerBase = (faq.match(/<footer class="site-footer">[\s\S]*?<\/footer>/) || [''])[0];
+if (!headerBase || !footerBase) throw new Error('No se encontró header/footer en faq.html');
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const escAttr = esc;
+const dimCache = new Map();
+function dims(file) {
+  if (!dimCache.has(file)) {
+    const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', path.join(ROOT, 'imagenes', file)]).toString().trim().split(' ').map(Number);
+    dimCache.set(file, [w, h]);
+  }
+  return dimCache.get(file);
+}
+const photoById = new Map();
+for (const p of manifest.photos) {
+  const id = parseInt(p.id.split('-')[1], 10);
+  const out400 = p.outputs.find(o => o.file.endsWith('-400.webp'));
+  const out800 = p.outputs.find(o => o.file.endsWith('-800.webp'));
+  const large = p.outputs.find(o => o.file.endsWith('.webp') && !o.file.endsWith('-400.webp') && !o.file.endsWith('-800.webp'));
+  const avif = p.outputs.find(o => o.file.endsWith('.avif'));
+  if (!out400 || !out800 || !large || !avif) throw new Error('Salidas incompletas en ' + p.id);
+  for (const f of [out400.file, out800.file, large.file, avif.file]) {
+    if (!fs.existsSync(path.join(ROOT, 'imagenes', f))) throw new Error('Falta imagen ' + f);
+  }
+  photoById.set(id, { ...p, id, out400, out800, large, avif });
+}
+const usados = [];
+for (const post of diario.posts) {
+  if (!post.slug || !post.titulo || !post.fotos || !post.fotos.length) throw new Error('Post incompleto: ' + (post.slug || post.titulo));
+  if (!post.fotos.includes(post.portada)) throw new Error('La portada no está en las fotos de ' + post.slug);
+  for (const id of post.fotos) {
+    if (!photoById.has(id)) throw new Error('Foto inexistente ' + id + ' en ' + post.slug);
+    usados.push(id);
+  }
+  if (post.obra && !slugs.has(post.obra)) throw new Error('Obra inexistente ' + post.obra + ' en ' + post.slug);
+}
+if (usados.length !== manifest.photos.length || new Set(usados).size !== usados.length) {
+  throw new Error('Las fotos no están repartidas exactamente una vez: ' + usados.length + ' / ' + manifest.photos.length);
+}
+
+function marcaActiva(html) {
+  const a = '<a href="diario.html">Diario de Taller</a>';
+  if (!html.includes(a)) throw new Error('El nav no contiene Diario de Taller');
+  return html.replace(a, '<a href="diario.html" aria-current="page">Diario de Taller</a>');
+}
+function prefijar(html) {
+  return html.replace(/\b(href|src)="(?!https?:|mailto:|tel:|#|\/\/)([^"]*)"/g, (m, attr, url) => {
+    if (url.startsWith('../')) return m;
+    return attr + '="' + '../' + url + '"';
+  });
+}
+const headerIndex = marcaActiva(headerBase);
+const headerPost = prefijar(headerIndex);
+const footerIndex = footerBase;
+const footerPost = prefijar(footerBase);
+
+const temaScript = `    <script>
+        (function () {
+            var tema = 'claro';
+            try {
+                tema = localStorage.getItem('tema') ||
+                    (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro');
+            } catch (e) { }
+            document.documentElement.setAttribute('data-tema', tema);
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', tema === 'oscuro' ? '#0b0b0b' : '#ffffff');
+        })();
+    </script>`;
+
+const analytics = `    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-2WDPK6LZJT', { anonymize_ip: true });
+    </script>`;
+
+const lightboxHtml = `    <div class="tg-lightbox" id="tgLightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" aria-hidden="true">
+        <button class="tg-btn tg-zoom" id="tgZoom" type="button" aria-label="Ampliar imagen" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path><path d="M11 8.5v5M8.5 11h5"></path></svg>
+        </button>
+        <button class="tg-btn tg-cerrar" id="tgCerrar" type="button" aria-label="Cerrar (Esc)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+        <button class="tg-btn tg-prev" id="tgPrev" type="button" aria-label="Foto anterior">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"></path></svg>
+        </button>
+        <button class="tg-btn tg-next" id="tgNext" type="button" aria-label="Foto siguiente">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"></path></svg>
+        </button>
+        <figure class="tg-figura">
+            <img id="tgImg" alt="">
+            <figcaption class="tg-pie"><span id="tgCaption" aria-live="polite"></span><a id="tgObra" class="tg-obra" hidden>Ver la obra</a></figcaption>
+        </figure>
+        <span class="tg-contador" id="tgContador" aria-live="polite"></span>
+    </div>`;
+
+const destacadas = new Set([2, 6, 12, 27, 31, 42]);
+const pequenas = new Set([4, 9, 14, 24, 33, 36, 43]);
+
+function dataAttrs(photo, numero, prefix) {
+  const workAttr = photo.work ? escAttr(photo.work) : '';
+  return `href="${prefix}imagenes/${photo.large.file}" data-grande="${prefix}imagenes/${photo.large.file}" data-avif="${prefix}imagenes/${photo.avif.file}" data-caption="${escAttr(photo.caption)}" data-num="${numero}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(photo.caption)}"`;
+}
+function captionHtml(photo, prefix) {
+  return photo.work
+    ? '<a href="' + prefix + 'obras/' + photo.work + '.html">' + esc(photo.caption) + '</a>'
+    : esc(photo.caption);
+}
+function plateHtml(photo, numero, post, prefix) {
+  const [lw, lh] = dims(photo.large.file);
+  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const pos = post.pos ? ' style="object-position:' + escAttr(post.pos) + '"' : '';
+  return `                <figure class="taller-placa">
+                    <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
+                        <img src="${prefix}imagenes/${photo.large.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 100vw, 1180px" width="${lw}" height="${lh}" loading="eager" fetchpriority="high" decoding="async" alt="${escAttr(alt)}"${pos}>
+                    </a>
+                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                </figure>`;
+}
+function gridItemHtml(photo, numero, prefix) {
+  const [w, h] = dims(photo.out800.file);
+  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const extra = (destacadas.has(photo.id) ? ' taller-item--destacada' : '') + (pequenas.has(photo.id) ? ' taller-item--pequena' : '');
+  return `                <figure class="taller-item${extra}">
+                    <div class="taller-media">
+                        <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
+                            <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
+                        </a>
+                        <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                    </div>
+                </figure>`;
+}
+
+function cardHtml(post, featured) {
+  const cover = photoById.get(post.portada);
+  const [w, h] = dims(cover.out800.file);
+  const pos = post.pos || 'center center';
+  const alt = cover.caption + ' — ' + post.categoria;
+  const sizes = featured ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 800px) 100vw, 50vw';
+  const loading = featured ? 'eager' : 'lazy';
+  const fetch = featured ? ' fetchpriority="high"' : '';
+  return `                <a class="diario-card${featured ? ' diario-card--destacado' : ''}" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                    <span class="diario-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="${sizes}" width="${w}" height="${h}" loading="${loading}"${fetch} decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                    <span class="diario-card-cab"><span class="diario-etiqueta">${esc(post.categoria)}</span><span class="diario-conteo">${post.fotos.length} fotos</span></span>
+                    <h2>${esc(post.titulo)}</h2>
+                    <p>${esc(post.extracto)}</p>
+                    <span class="diario-leer">Leer el proceso &rarr;</span>
+                </a>`;
+}
+
+const posts = diario.posts;
+const featured = posts.find(p => p.destacado) || posts[0];
+const others = posts.filter(p => p !== featured);
+const totalFotos = posts.reduce((n, p) => n + p.fotos.length, 0);
+
+function cardGridHtml() {
+  return others.map(p => cardHtml(p, false)).join('\n');
+}
+
+// ---------- Índice del diario ----------
+const indexTitle = 'Diario de Taller — Proceso y cuaderno de taller | Edgar Fernández';
+const indexDesc = 'El cuaderno de proceso de Edgar Fernández: el estudio, los bocetos, las obras a medio camino y los encuentros con las piezas terminadas.';
+const indexLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Diario de Taller — Edgar Fernández',
+  description: indexDesc,
+  url: BASE + '/diario.html',
+  inLanguage: 'es',
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: posts.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: BASE + '/diario/' + p.slug + '.html',
+      name: p.titulo
+    }))
+  }
+};
+const indexBread = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Inicio', item: BASE + '/' },
+    { '@type': 'ListItem', position: 2, name: 'Diario de Taller', item: BASE + '/diario.html' }
+  ]
+};
+
+const diarioHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>${esc(indexTitle)}</title>
+    <meta name="description" content="${escAttr(indexDesc)}">
+    <link rel="canonical" href="${BASE}/diario.html">
+    <meta name="author" content="Edgar Fernández">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_VE">
+    <meta property="og:site_name" content="Edgar Fernández">
+    <meta property="og:url" content="${BASE}/diario.html">
+    <meta property="og:title" content="Diario de Taller — Edgar Fernández">
+    <meta property="og:description" content="Proceso, bocetos y vida de estudio: ${totalFotos} fotografías repartidas en ${posts.length} entradas.">
+    <meta property="og:image" content="${BASE}/og-taller.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Edgar Fernández en su taller, con obras en las paredes">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Diario de Taller — Edgar Fernández">
+    <meta name="twitter:description" content="Proceso, bocetos y vida de estudio: ${totalFotos} fotografías repartidas en ${posts.length} entradas.">
+    <meta name="twitter:image" content="${BASE}/og-taller.jpg">
+
+${temaScript}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=${STYLE_VER}">
+    <link rel="stylesheet" href="taller.css?v=${TALLER_CSS_VER}">
+${analytics}
+    <script type="application/ld+json">${JSON.stringify(indexLd).replace(/</g, '\\u003c')}</script>
+    <script type="application/ld+json">${JSON.stringify(indexBread).replace(/</g, '\\u003c')}</script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+${headerIndex}
+
+    <main id="contenido" class="taller-main">
+        <section class="seccion taller-intro diario-index-intro">
+            <div class="env">
+                <nav class="migas" aria-label="Ruta de navegación">
+                    <a href="index.html">Inicio</a><span>/</span>
+                    <span aria-current="page">Diario de Taller</span>
+                </nav>
+
+                <div class="seccion-cabecera reveal">
+                    <div>
+                        <p class="etiqueta">Cuaderno de proceso</p>
+                        <h1>Diario de Taller</h1>
+                    </div>
+                    <div>
+                        <p>${esc(diario.intro)}</p>
+                        <p class="taller-meta">${posts.length} entradas · ${totalFotos} fotografías</p>
+                    </div>
+                </div>
+
+                ${cardHtml(featured, true)}
+
+                <div class="diario-grid reveal">
+${cardGridHtml()}
+                </div>
+            </div>
+        </section>
+
+        <div class="env">
+            <section class="banda banda--fila reveal" aria-labelledby="banda-diario">
+                <div class="banda-texto">
+                    <h2 id="banda-diario">¿Quieres ver las obras o encargar una?</h2>
+                    <p>Las piezas terminadas están en la galería. Si tienes una idea, escríbeme y la vemos con calma.</p>
+                </div>
+                <div class="banda-acciones">
+                    <a class="btn btn--primario" href="contacto.html">Hablemos</a>
+                    <a class="btn btn--contorno" href="obra.html">Ver la obra</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+${footerIndex}
+
+    <script src="script.js?v=${SCRIPT_VER}"></script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(ROOT, 'diario.html'), diarioHtml);
+
+// ---------- Entradas ----------
+fs.mkdirSync(path.join(ROOT, 'diario'), { recursive: true });
+for (const post of posts) {
+  const cover = photoById.get(post.portada);
+  const rest = post.fotos.filter(id => id !== post.portada).map(id => photoById.get(id));
+  const idx = posts.indexOf(post);
+  const prev = posts[idx - 1];
+  const next = posts[idx + 1];
+  const [cw, ch] = dims(cover.large.file);
+  const coverUrl = BASE + '/imagenes/' + cover.large.file;
+  const title = post.titulo + ' — Diario de Taller | Edgar Fernández';
+  const desc = post.extracto;
+
+  const postLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.titulo,
+    description: post.extracto,
+    image: coverUrl,
+    url: BASE + '/diario/' + post.slug + '.html',
+    inLanguage: 'es',
+    author: { '@type': 'Person', name: 'Edgar Fernández', url: BASE + '/' }
+  };
+  const postBread = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Inicio', item: BASE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Diario de Taller', item: BASE + '/diario.html' },
+      { '@type': 'ListItem', position: 3, name: post.titulo, item: BASE + '/diario/' + post.slug + '.html' }
+    ]
+  };
+
+  const cuerpoHtml = (post.cuerpo || []).map(block => {
+    if (typeof block === 'string') return '                <p>' + esc(block) + '</p>';
+    if (block && block.tipo === 'cita') return '                <blockquote>' + esc(block.texto || '') + '</blockquote>';
+    if (block && block.tipo === 'parrafo') return '                <p>' + esc(block.texto || '') + '</p>';
+    return '';
+  }).filter(Boolean).join('\n');
+
+  const gridHtml = rest.map((photo, i) => gridItemHtml(photo, String(i + 2).padStart(2, '0'), '../')).join('\n');
+  const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
+${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
+${next ? `                    <a class="siguiente" href="${next.slug}.html"><span>Siguiente</span><strong>${esc(next.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
+                </nav>`;
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>${esc(title)}</title>
+    <meta name="description" content="${escAttr(desc)}">
+    <link rel="canonical" href="${BASE}/diario/${post.slug}.html">
+    <meta name="author" content="Edgar Fernández">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="../favicon.ico" sizes="any">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+    <meta property="og:type" content="article">
+    <meta property="og:locale" content="es_VE">
+    <meta property="og:site_name" content="Edgar Fernández">
+    <meta property="og:url" content="${BASE}/diario/${post.slug}.html">
+    <meta property="og:title" content="${escAttr(post.titulo)} — Diario de Taller">
+    <meta property="og:description" content="${escAttr(desc)}">
+    <meta property="og:image" content="${coverUrl}">
+    <meta property="og:image:width" content="${cw}">
+    <meta property="og:image:height" content="${ch}">
+    <meta property="og:image:alt" content="${escAttr(cover.caption)}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="${escAttr(post.titulo)} — Diario de Taller">
+    <meta name="twitter:description" content="${escAttr(desc)}">
+    <meta name="twitter:image" content="${coverUrl}">
+
+${temaScript}
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../style.css?v=${STYLE_VER}">
+    <link rel="stylesheet" href="../taller.css?v=${TALLER_CSS_VER}">
+${analytics}
+    <script type="application/ld+json">${JSON.stringify(postLd).replace(/</g, '\\u003c')}</script>
+    <script type="application/ld+json">${JSON.stringify(postBread).replace(/</g, '\\u003c')}</script>
+</head>
+<body id="top">
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+${headerPost}
+
+    <main id="contenido" class="taller-main">
+        <section class="seccion">
+            <div class="env">
+                <nav class="migas" aria-label="Ruta de navegación">
+                    <a href="../index.html">Inicio</a><span>/</span>
+                    <a href="../diario.html">Diario de Taller</a><span>/</span>
+                    <span aria-current="page">${esc(post.titulo)}</span>
+                </nav>
+
+                <article class="diario-post">
+                    <header class="diario-post-cab">
+                        <p class="etiqueta">${esc(post.categoria)}</p>
+                        <h1>${esc(post.titulo)}</h1>
+                        <p class="diario-post-extracto">${esc(post.extracto)}</p>
+                        <div class="diario-post-meta"><span>${post.fotos.length} fotografías</span></div>
+                        ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
+                    </header>
+
+                    <div class="diario-post-cuerpo">
+${cuerpoHtml}
+                    </div>
+
+${plateHtml(cover, '01', post, '../')}
+
+${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
+
+${navHtml}
+
+                    <p class="diario-volver"><a class="enlace-flecha" href="../diario.html">&larr; Volver al diario</a></p>
+                </article>
+            </div>
+        </section>
+
+        <div class="env">
+            <section class="banda banda--fila reveal" aria-labelledby="banda-diario-post">
+                <div class="banda-texto">
+                    <h2 id="banda-diario-post">¿Quieres ver las obras o encargar una?</h2>
+                    <p>Las piezas terminadas están en la galería. Si tienes una idea, escríbeme y la vemos con calma.</p>
+                </div>
+                <div class="banda-acciones">
+                    <a class="btn btn--primario" href="../contacto.html">Hablemos</a>
+                    <a class="btn btn--contorno" href="../obra.html">Ver la obra</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+${lightboxHtml}
+
+${footerPost}
+
+    <script src="../script.js?v=${SCRIPT_VER}"></script>
+    <script>window.TG_OBRAS_BASE = '../obras/';</script>
+    <script src="../taller.js?v=${TALLER_JS_VER}"></script>
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(ROOT, 'diario', post.slug + '.html'), html);
+}
+
+// ---------- Redirección desde la URL antigua ----------
+const redirectHtml = `<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario de Taller — Edgar Fernández</title>
+    <meta name="robots" content="noindex, follow">
+    <link rel="canonical" href="${BASE}/diario.html">
+    <meta http-equiv="refresh" content="0; url=diario.html">
+</head>
+<body>
+    <p>El taller ahora es el <a href="diario.html">Diario de Taller</a>.</p>
+    <script>location.replace('diario.html' + (location.search || '') + (location.hash || ''));</script>
+</body>
+</html>
+`;
+fs.writeFileSync(path.join(ROOT, 'taller.html'), redirectHtml);
+
+console.log('Diario generado:', posts.length, 'entradas,', totalFotos, 'fotografías');

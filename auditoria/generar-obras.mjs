@@ -8,6 +8,8 @@ const start = raw.indexOf('[');
 const end = raw.lastIndexOf(']');
 if (start < 0 || end < 0) throw new Error('No se pudo leer obras-datos.js');
 const obras = JSON.parse(raw.slice(start, end + 1));
+const diarioRaw = fs.readFileSync(path.join(ROOT, 'diario-datos.js'), 'utf8');
+const diario = JSON.parse(diarioRaw.slice(diarioRaw.indexOf('{'), diarioRaw.lastIndexOf('}') + 1));
 
 const BASE = 'https://artedgarfernandez.github.io';
 const HOY = '2026-12-14';
@@ -65,7 +67,7 @@ const header = `    <a class="skip-link" href="#contenido">Saltar al contenido</
             <nav class="nav" id="menu-principal" aria-label="Navegación principal" data-menu>
                 <a href="../index.html">Inicio</a>
                 <a href="../obra.html" aria-current="page">Obra</a>
-                <a href="../taller.html">En el taller</a>
+                <a href="../diario.html">Diario de Taller</a>
                 <a href="../sobre-mi.html">Sobre mí</a>
                 <a href="../servicios.html">Servicios</a>
                 <a href="../contacto.html">Contacto</a>
@@ -108,7 +110,7 @@ const footer = `    <footer class="site-footer">
                     <li><a href="../sobre-mi.html">Sobre mí</a></li>
                     <li><a href="../servicios.html">Servicios</a></li>
                     <li><a href="../faq.html">Preguntas frecuentes</a></li>
-                    <li><a href="../taller.html">En el taller</a></li>
+                    <li><a href="../diario.html">Diario de Taller</a></li>
                 </ul>
             </nav>
 
@@ -387,7 +389,7 @@ fs.writeFileSync(path.join(ROOT, 'faq.html'), faqHtml);
 
 const mainPages = [
   ['/', '1.0'], ['/obra.html', '0.9'], ['/sobre-mi.html', '0.8'],
-  ['/servicios.html', '0.8'], ['/faq.html', '0.7'], ['/taller.html', '0.7'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
+  ['/servicios.html', '0.8'], ['/faq.html', '0.7'], ['/diario.html', '0.8'], ['/contacto.html', '0.7'], ['/privacidad.html', '0.2']
 ];
 let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"\n';
@@ -398,6 +400,14 @@ for (const [p, prio] of mainPages) {
   xml += '        <lastmod>' + HOY + '</lastmod>\n';
   xml += '        <changefreq>monthly</changefreq>\n';
   xml += '        <priority>' + prio + '</priority>\n';
+  xml += '    </url>\n';
+}
+for (const p of diario.posts) {
+  xml += '    <url>\n';
+  xml += '        <loc>' + BASE + '/diario/' + p.slug + '.html</loc>\n';
+  xml += '        <lastmod>' + HOY + '</lastmod>\n';
+  xml += '        <changefreq>monthly</changefreq>\n';
+  xml += '        <priority>0.6</priority>\n';
   xml += '    </url>\n';
 }
 for (const o of obras) {

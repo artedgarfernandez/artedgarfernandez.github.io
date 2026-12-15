@@ -32,10 +32,10 @@
         <priority>0.7</priority>
     </url>
     <url>
-        <loc>https://artedgarfernandez.github.io/taller.html</loc>
+        <loc>https://artedgarfernandez.github.io/diario.html</loc>
         <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
-        <priority>0.7</priority>
+        <priority>0.8</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/contacto.html</loc>
@@ -48,6 +48,48 @@
         <lastmod>2026-12-14</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.2</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/el-estudio.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/jesus-en-el-huerto.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/autorretratos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/retratos-en-proceso.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/estudios-y-cuadernos.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/paulina.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
+    </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/diario/las-obras-salen.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
     </url>
     <url>
         <loc>https://artedgarfernandez.github.io/obras/la-tregua-del-pensamiento.html</loc>
