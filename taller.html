@@ -46,7 +46,7 @@
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css?v=20261215h">
-    <link rel="stylesheet" href="taller.css?v=20261215f">
+    <link rel="stylesheet" href="taller.css?v=20261215g">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -93,8 +93,8 @@
         <span class="progreso" aria-hidden="true"></span>
     </header>
 
-    <main id="contenido">
-        <section class="seccion">
+    <main id="contenido" class="taller-main">
+        <section class="seccion taller-intro">
             <div class="env">
                 <nav class="migas" aria-label="Ruta de navegación">
                     <a href="index.html">Inicio</a><span>/</span>
@@ -106,20 +106,32 @@
                         <p class="etiqueta">Proceso</p>
                         <h1>En el taller</h1>
                     </div>
-                    <p>En el taller es el cuaderno de proceso: el estudio, los bocetos, las obras a medio camino y los días de trabajo. Aquí conviven los pinceles, los cuadernos y los gatos; también las paredes que guardan lo que estoy haciendo.</p>
+                    <div>
+                        <p>En el taller es el cuaderno de proceso: el estudio, los bocetos, las obras a medio camino y los días de trabajo. Aquí conviven los pinceles, los cuadernos y los gatos; también las paredes que guardan lo que estoy haciendo.</p>
+                        <p class="taller-meta">43 fotografías · 3 capítulos</p>
+                    </div>
                 </div>
 
-                <div class="filtros taller-filtros" role="group" aria-label="Filtrar fotografías">
-  <button class="filtro taller-filtro is-activo" type="button" data-filtro="todas" aria-pressed="true">Todas <span class="filtro-num">43</span></button>
-  <button class="filtro taller-filtro" type="button" data-filtro="estudio" aria-pressed="false">El estudio <span class="filtro-num">5</span></button>
-  <button class="filtro taller-filtro" type="button" data-filtro="pintar" aria-pressed="false">Pintar <span class="filtro-num">25</span></button>
-  <button class="filtro taller-filtro" type="button" data-filtro="obras" aria-pressed="false">Las obras salen <span class="filtro-num">13</span></button>
+                <div class="taller-indice">
+  <p class="taller-indice-titulo">Índice</p>
+  <div class="filtros taller-filtros" role="group" aria-label="Filtrar fotografías">
+    <button class="filtro taller-filtro is-activo" type="button" data-filtro="todas" aria-pressed="true">Todas <span class="filtro-num">43</span></button>
+    <button class="filtro taller-filtro" type="button" data-filtro="estudio" aria-pressed="false">El estudio <span class="filtro-num">5</span></button>
+    <button class="filtro taller-filtro" type="button" data-filtro="pintar" aria-pressed="false">Pintar <span class="filtro-num">25</span></button>
+    <button class="filtro taller-filtro" type="button" data-filtro="obras" aria-pressed="false">Las obras salen <span class="filtro-num">13</span></button>
+  </div>
 </div>
 
 <section class="taller-capitulo" data-capitulo="estudio">
   <header class="taller-capitulo-cab">
-    <div><p class="etiqueta">01</p><h2>El estudio</h2></div>
-    <p>El espacio donde ocurre todo: la mesa, los cuadernos, los gatos y las paredes que se llenan de obras.</p>
+    <div class="taller-capitulo-titular">
+      <p class="taller-capitulo-num">01</p>
+      <h2>El estudio</h2>
+    </div>
+    <div class="taller-capitulo-texto">
+      <p class="taller-capitulo-kicker">Capítulo 01</p>
+      <p class="taller-capitulo-desc">El espacio donde ocurre todo: la mesa, los cuadernos, los gatos y las paredes que se llenan de obras.</p>
+    </div>
   </header>
   <div class="taller-galeria" aria-label="El estudio">
                 <figure class="taller-item taller-item--destacada">
@@ -167,8 +179,14 @@
 
 <section class="taller-capitulo" data-capitulo="pintar">
   <header class="taller-capitulo-cab">
-    <div><p class="etiqueta">02</p><h2>Pintar</h2></div>
-    <p>Del primer boceto a la última capa: el trabajo lento de dibujar, corregir y volver a mirar.</p>
+    <div class="taller-capitulo-titular">
+      <p class="taller-capitulo-num">02</p>
+      <h2>Pintar</h2>
+    </div>
+    <div class="taller-capitulo-texto">
+      <p class="taller-capitulo-kicker">Capítulo 02</p>
+      <p class="taller-capitulo-desc">Del primer boceto a la última capa: el trabajo lento de dibujar, corregir y volver a mirar.</p>
+    </div>
   </header>
   <div class="taller-galeria" aria-label="Pintar">
                 <figure class="taller-item">
@@ -376,8 +394,14 @@
 
 <section class="taller-capitulo" data-capitulo="obras">
   <header class="taller-capitulo-cab">
-    <div><p class="etiqueta">03</p><h2>Las obras salen</h2></div>
-    <p>Cuando la pieza termina, sale del caballete, se enmarca y se encuentra con quien la va a mirar.</p>
+    <div class="taller-capitulo-titular">
+      <p class="taller-capitulo-num">03</p>
+      <h2>Las obras salen</h2>
+    </div>
+    <div class="taller-capitulo-texto">
+      <p class="taller-capitulo-kicker">Capítulo 03</p>
+      <p class="taller-capitulo-desc">Cuando la pieza termina, sale del caballete, se enmarca y se encuentra con quien la va a mirar.</p>
+    </div>
   </header>
   <div class="taller-galeria" aria-label="Las obras salen">
                 <figure class="taller-item">

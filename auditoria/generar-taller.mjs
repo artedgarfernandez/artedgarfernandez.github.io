@@ -16,7 +16,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215f';
+const cssVer = '20261215g';
 const jsVer = '20261215f';
 
 const chapters = [
@@ -82,15 +82,24 @@ for (const p of ordered) {
   first = false;
 }
 
-const filtrosHtml = '<div class="filtros taller-filtros" role="group" aria-label="Filtrar fotografías">\n' +
-  '  <button class="filtro taller-filtro is-activo" type="button" data-filtro="todas" aria-pressed="true">Todas <span class="filtro-num">' + manifest.photos.length + '</span></button>\n' +
-  chapters.map(c => '  <button class="filtro taller-filtro" type="button" data-filtro="' + c.id + '" aria-pressed="false">' + c.title + ' <span class="filtro-num">' + c.ids.length + '</span></button>').join('\n') +
-  '\n</div>';
+const filtrosHtml = '<div class="taller-indice">\n' +
+  '  <p class="taller-indice-titulo">Índice</p>\n' +
+  '  <div class="filtros taller-filtros" role="group" aria-label="Filtrar fotografías">\n' +
+  '    <button class="filtro taller-filtro is-activo" type="button" data-filtro="todas" aria-pressed="true">Todas <span class="filtro-num">' + manifest.photos.length + '</span></button>\n' +
+  chapters.map(c => '    <button class="filtro taller-filtro" type="button" data-filtro="' + c.id + '" aria-pressed="false">' + c.title + ' <span class="filtro-num">' + c.ids.length + '</span></button>').join('\n') +
+  '\n  </div>\n' +
+  '</div>';
 const galeriaHtml = chapters.map(c =>
   '<section class="taller-capitulo" data-capitulo="' + c.id + '">\n' +
   '  <header class="taller-capitulo-cab">\n' +
-  '    <div><p class="etiqueta">' + c.numero + '</p><h2>' + c.title + '</h2></div>\n' +
-  '    <p>' + c.desc + '</p>\n' +
+  '    <div class="taller-capitulo-titular">\n' +
+  '      <p class="taller-capitulo-num">' + c.numero + '</p>\n' +
+  '      <h2>' + c.title + '</h2>\n' +
+  '    </div>\n' +
+  '    <div class="taller-capitulo-texto">\n' +
+  '      <p class="taller-capitulo-kicker">Capítulo ' + c.numero + '</p>\n' +
+  '      <p class="taller-capitulo-desc">' + c.desc + '</p>\n' +
+  '    </div>\n' +
   '  </header>\n' +
   '  <div class="taller-galeria" aria-label="' + c.title + '">\n' +
   itemsPorCapitulo[c.id].join('\n') + '\n  </div>\n' +
@@ -178,8 +187,8 @@ const html = `<!DOCTYPE html>
 
 ${header}
 
-    <main id="contenido">
-        <section class="seccion">
+    <main id="contenido" class="taller-main">
+        <section class="seccion taller-intro">
             <div class="env">
                 <nav class="migas" aria-label="Ruta de navegación">
                     <a href="index.html">Inicio</a><span>/</span>
@@ -191,7 +200,10 @@ ${header}
                         <p class="etiqueta">Proceso</p>
                         <h1>En el taller</h1>
                     </div>
-                    <p>En el taller es el cuaderno de proceso: el estudio, los bocetos, las obras a medio camino y los días de trabajo. Aquí conviven los pinceles, los cuadernos y los gatos; también las paredes que guardan lo que estoy haciendo.</p>
+                    <div>
+                        <p>En el taller es el cuaderno de proceso: el estudio, los bocetos, las obras a medio camino y los días de trabajo. Aquí conviven los pinceles, los cuadernos y los gatos; también las paredes que guardan lo que estoy haciendo.</p>
+                        <p class="taller-meta">${manifest.photos.length} fotografías · ${chapters.length} capítulos</p>
+                    </div>
                 </div>
 
                 ${filtrosHtml}
