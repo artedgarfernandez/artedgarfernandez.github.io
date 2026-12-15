@@ -16,8 +16,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215c';
-const jsVer = '20261215b';
+const cssVer = '20261215d';
+const jsVer = '20261215c';
 
 const items = [];
 const destacadas = new Set([2, 6, 12, 27, 31, 42]);
@@ -37,6 +37,7 @@ for (const p of manifest.photos) {
   const [w, h] = identify(path.join(ROOT, 'imagenes', out800.file));
   const alt = p.caption + '. En el taller de Edgar Fernández.';
   const num = parseInt(p.id.split('-')[1], 10);
+  const numero = String(p.id.split('-')[1]).padStart(2, '0');
   const figuraClase = 'taller-item' + (destacadas.has(num) ? ' taller-item--destacada' : '') + (pequenas.has(num) ? ' taller-item--pequena' : '');
   const captionHtml = p.work
     ? '<a href="obras/' + p.work + '.html">' + esc(p.caption) + '</a>'
@@ -45,10 +46,10 @@ for (const p of manifest.photos) {
   items.push(
 `                <figure class="${figuraClase}">
                     <div class="taller-media">
-                        <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
+                        <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-num="${numero}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
                             <img src="imagenes/${out800.file}" srcset="imagenes/${out400.file} 400w, imagenes/${out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="${first ? 'eager' : 'lazy'}"${first ? ' fetchpriority="high"' : ''} decoding="async" alt="${escAttr(alt)}">
                         </a>
-                        <figcaption class="taller-pie">${captionHtml}</figcaption>
+                        <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml}</span></figcaption>
                     </div>
                 </figure>`);
   ldImages.push({
@@ -124,7 +125,7 @@ const html = `<!DOCTYPE html>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215d">
+    <link rel="stylesheet" href="style.css?v=20261215e">
     <link rel="stylesheet" href="taller.css?v=${cssVer}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>

@@ -21,6 +21,7 @@
             webp: el.getAttribute('data-grande'),
             avif: el.getAttribute('data-avif'),
             caption: el.getAttribute('data-caption') || '',
+            num: el.getAttribute('data-num') || '',
             work: el.getAttribute('data-work') || '',
             alt: media ? (media.getAttribute('alt') || '') : ''
         };
@@ -37,7 +38,7 @@
         var t = ++token;
 
         img.alt = it.caption + '. En el taller.';
-        caption.textContent = it.caption;
+        caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
         if (it.work) {
             obra.href = 'obras/' + it.work + '.html';
             obra.hidden = false;
