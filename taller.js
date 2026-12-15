@@ -1,124 +1,167 @@
 (function () {
     'use strict';
 
+    /* ---------------- Lightbox con zoom y pinza ---------------- */
     var tarjetas = Array.prototype.slice.call(document.querySelectorAll('.taller-foto'));
-    if (!tarjetas.length) return;
-
     var lightbox = document.getElementById('tgLightbox');
-    if (!lightbox) return;
 
-    var img = document.getElementById('tgImg');
-    var caption = document.getElementById('tgCaption');
-    var obra = document.getElementById('tgObra');
-    var contador = document.getElementById('tgContador');
-    var btnCerrar = document.getElementById('tgCerrar');
-    var btnPrev = document.getElementById('tgPrev');
-    var btnNext = document.getElementById('tgNext');
+    if (tarjetas.length && lightbox) {
+        var img = document.getElementById('tgImg');
+        var caption = document.getElementById('tgCaption');
+        var obra = document.getElementById('tgObra');
+        var contador = document.getElementById('tgContador');
+        var btnCerrar = document.getElementById('tgCerrar');
+        var btnPrev = document.getElementById('tgPrev');
+        var btnNext = document.getElementById('tgNext');
+        var btnZoom = document.getElementById('tgZoom');
 
-    var items = tarjetas.map(function (el) {
-        var media = el.querySelector('img');
-        return {
-            webp: el.getAttribute('data-grande'),
-            avif: el.getAttribute('data-avif'),
-            caption: el.getAttribute('data-caption') || '',
-            num: el.getAttribute('data-num') || '',
-            work: el.getAttribute('data-work') || '',
-            alt: media ? (media.getAttribute('alt') || '') : ''
-        };
-    });
+        var items = tarjetas.map(function (el) {
+            var media = el.querySelector('img');
+            return {
+                webp: el.getAttribute('data-grande'),
+                avif: el.getAttribute('data-avif'),
+                caption: el.getAttribute('data-caption') || '',
+                num: el.getAttribute('data-num') || '',
+                work: el.getAttribute('data-work') || '',
+                alt: media ? (media.getAttribute('alt') || '') : ''
+            };
+        });
 
-    var indice = 0;
-    var abierto = false;
-    var token = 0;
-    var ultimoFoco = null;
+        var indice = 0;
+        var abierto = false;
+        var token = 0;
+        var ultimoFoco = null;
+        var zoom = 1;
+        var pinch = null;
 
-    function pintar(i) {
-        indice = (i + items.length) % items.length;
-        var it = items[indice];
-        var t = ++token;
-
-        img.alt = it.caption + '. En el taller.';
-        caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
-        if (it.work) {
-            obra.href = 'obras/' + it.work + '.html';
-            obra.hidden = false;
-        } else {
-            obra.hidden = true;
-            obra.removeAttribute('href');
+        function setZoom(z) {
+            zoom = Math.max(1, Math.min(3, z));
+            img.style.transform = zoom === 1 ? '' : 'scale(' + zoom.toFixed(2) + ')';
+            img.classList.toggle('is-zoomed', zoom > 1);
+            if (btnZoom) {
+                btnZoom.setAttribute('aria-label', zoom > 1 ? 'Reducir imagen' : 'Ampliar imagen');
+                btnZoom.setAttribute('aria-pressed', zoom > 1 ? 'true' : 'false');
+            }
         }
-        if (contador) contador.textContent = (indice + 1) + ' / ' + items.length;
 
-        img.onerror = function () {
-            if (t !== token) return;
-            if (img.getAttribute('data-fallback') === '1') {
-                img.setAttribute('data-fallback', '0');
-                img.src = it.webp;
-            }
-        };
-        img.setAttribute('data-fallback', it.avif ? '1' : '0');
-        img.src = it.avif || it.webp;
+        function distancia(t) {
+            var dx = t[0].clientX - t[1].clientX;
+            var dy = t[0].clientY - t[1].clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
 
-        // Precargar las fotos vecinas
-        [indice - 1, indice + 1].forEach(function (pos) {
-            var vecino = items[(pos + items.length) % items.length];
-            if (vecino && vecino.webp) {
-                var pre = new Image();
-                pre.src = vecino.webp;
+        function pintar(i) {
+            indice = (i + items.length) % items.length;
+            var it = items[indice];
+            var t = ++token;
+
+            setZoom(1);
+            img.alt = it.caption + '. En el taller.';
+            caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
+            if (it.work) {
+                obra.href = 'obras/' + it.work + '.html';
+                obra.hidden = false;
+            } else {
+                obra.hidden = true;
+                obra.removeAttribute('href');
             }
+            if (contador) contador.textContent = (indice + 1) + ' / ' + items.length;
+
+            img.onerror = function () {
+                if (t !== token) return;
+                if (img.getAttribute('data-fallback') === '1') {
+                    img.setAttribute('data-fallback', '0');
+                    img.src = it.webp;
+                }
+            };
+            img.setAttribute('data-fallback', it.avif ? '1' : '0');
+            img.src = it.avif || it.webp;
+
+            [indice - 1, indice + 1].forEach(function (pos) {
+                var vecino = items[(pos + items.length) % items.length];
+                if (vecino && vecino.webp) {
+                    var pre = new Image();
+                    pre.src = vecino.webp;
+                }
+            });
+        }
+
+        function abrir(i, opener) {
+            ultimoFoco = opener || document.activeElement;
+            abierto = true;
+            lightbox.classList.add('is-open');
+            lightbox.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('tg-open');
+            pintar(i);
+            if (btnCerrar) btnCerrar.focus();
+        }
+
+        function cerrar() {
+            abierto = false;
+            setZoom(1);
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('tg-open');
+            if (ultimoFoco && typeof ultimoFoco.focus === 'function') ultimoFoco.focus();
+        }
+
+        tarjetas.forEach(function (el, i) {
+            el.addEventListener('click', function (e) {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                e.preventDefault();
+                abrir(i, el);
+            });
         });
-    }
 
-    function abrir(i, opener) {
-        ultimoFoco = opener || document.activeElement;
-        abierto = true;
-        lightbox.classList.add('is-open');
-        lightbox.setAttribute('aria-hidden', 'false');
-        document.body.classList.add('tg-open');
-        pintar(i);
-        if (btnCerrar) btnCerrar.focus();
-    }
+        if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
+        if (btnPrev) btnPrev.addEventListener('click', function () { pintar(indice - 1); });
+        if (btnNext) btnNext.addEventListener('click', function () { pintar(indice + 1); });
+        if (btnZoom) btnZoom.addEventListener('click', function () { setZoom(zoom > 1 ? 1 : 2.2); });
 
-    function cerrar() {
-        abierto = false;
-        lightbox.classList.remove('is-open');
-        lightbox.setAttribute('aria-hidden', 'true');
-        document.body.classList.remove('tg-open');
-        if (ultimoFoco && typeof ultimoFoco.focus === 'function') ultimoFoco.focus();
-    }
-
-    tarjetas.forEach(function (el, i) {
-        el.addEventListener('click', function (e) {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        img.addEventListener('dblclick', function (e) {
             e.preventDefault();
-            abrir(i, el);
+            setZoom(zoom > 1 ? 1 : 2.2);
         });
-    });
 
-    if (btnCerrar) btnCerrar.addEventListener('click', cerrar);
-    if (btnPrev) btnPrev.addEventListener('click', function () { pintar(indice - 1); });
-    if (btnNext) btnNext.addEventListener('click', function () { pintar(indice + 1); });
+        img.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 2) {
+                pinch = { d: distancia(e.touches), z: zoom };
+                e.preventDefault();
+            }
+        }, { passive: false });
+        img.addEventListener('touchmove', function (e) {
+            if (pinch && e.touches.length === 2) {
+                setZoom(pinch.z * (distancia(e.touches) / pinch.d));
+                e.preventDefault();
+            }
+        }, { passive: false });
+        img.addEventListener('touchend', function (e) {
+            if (e.touches.length < 2) pinch = null;
+        });
 
-    lightbox.addEventListener('click', function (e) {
-        if (e.target === lightbox) cerrar();
-    });
+        lightbox.addEventListener('click', function (e) {
+            if (e.target === lightbox) cerrar();
+        });
 
-    document.addEventListener('keydown', function (e) {
-        if (!abierto) return;
-        if (e.key === 'Escape') { cerrar(); e.preventDefault(); }
-        else if (e.key === 'ArrowLeft') { pintar(indice - 1); e.preventDefault(); }
-        else if (e.key === 'ArrowRight') { pintar(indice + 1); e.preventDefault(); }
-    });
-})();
+        document.addEventListener('keydown', function (e) {
+            if (!abierto) return;
+            if (e.key === 'Escape') { cerrar(); e.preventDefault(); }
+            else if (e.key === 'ArrowLeft') { pintar(indice - 1); e.preventDefault(); }
+            else if (e.key === 'ArrowRight') { pintar(indice + 1); e.preventDefault(); }
+        });
+    }
 
+    /* ---------------- Mosaico orgánico y filtros ---------------- */
+    var grids = Array.prototype.slice.call(document.querySelectorAll('.taller-galeria'));
+    if (!grids.length) return;
 
-/* ---------------- Mosaico orgánico (masonry) ---------------- */
-(function () {
-    var grid = document.querySelector('.taller-galeria');
-    if (!grid) return;
-    var items = Array.prototype.slice.call(grid.querySelectorAll('.taller-item'));
+    var capitulos = Array.prototype.slice.call(document.querySelectorAll('.taller-capitulo'));
+    var filtros = Array.prototype.slice.call(document.querySelectorAll('.taller-filtro'));
     var raf = null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function layout() {
+    function layoutGrid(grid) {
+        if (!grid || grid.offsetParent === null) return;
         grid.classList.add('is-mosaico');
         var cs = getComputedStyle(grid);
         var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
@@ -126,13 +169,14 @@
         var gapX = parseFloat(cs.columnGap) || 0;
         var gapY = 12;
         var gridW = grid.getBoundingClientRect().width;
+        if (!gridW) return;
         var colW = (gridW - gapX * (cols - 1)) / cols;
 
-        items.forEach(function (item) {
-            var img = item.querySelector('img');
-            if (!img) return;
-            var iw = parseFloat(img.getAttribute('width')) || 800;
-            var ih = parseFloat(img.getAttribute('height')) || 800;
+        Array.prototype.forEach.call(grid.querySelectorAll('.taller-item'), function (item) {
+            var media = item.querySelector('img');
+            if (!media) return;
+            var iw = parseFloat(media.getAttribute('width')) || 800;
+            var ih = parseFloat(media.getAttribute('height')) || 800;
             var span;
             if (cols >= 12) {
                 if (item.classList.contains('taller-item--destacada')) span = 6;
@@ -149,12 +193,64 @@
         });
     }
 
-    function schedule() {
-        if (raf) cancelAnimationFrame(raf);
-        raf = requestAnimationFrame(layout);
+    function layoutAll() {
+        grids.forEach(layoutGrid);
     }
 
-    layout();
-    window.addEventListener('resize', schedule);
-    window.addEventListener('load', schedule);
+    function scheduleLayout() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(layoutAll);
+    }
+
+    /* Entrada escalonada */
+    function revelarCapitulo(cap) {
+        if (!cap) return;
+        Array.prototype.forEach.call(cap.querySelectorAll('.taller-item'), function (item) {
+            item.classList.add('is-visible');
+        });
+    }
+
+    if (!reduce && 'IntersectionObserver' in window) {
+        var obs = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-visible');
+                obs.unobserve(entry.target);
+            });
+        }, { rootMargin: '0px 0px -6% 0px', threshold: 0.08 });
+
+        grids.forEach(function (grid) {
+            grid.classList.add('reveal-ready');
+            Array.prototype.forEach.call(grid.querySelectorAll('.taller-item'), function (item, i) {
+                item.style.transitionDelay = ((i % 6) * 45) + 'ms';
+                obs.observe(item);
+            });
+        });
+    }
+
+    /* Filtros por capítulo */
+    filtros.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var f = btn.getAttribute('data-filtro') || 'todas';
+            filtros.forEach(function (b) {
+                var act = b === btn;
+                b.classList.toggle('is-activo', act);
+                b.setAttribute('aria-pressed', act ? 'true' : 'false');
+            });
+            capitulos.forEach(function (cap) {
+                var mostrar = f === 'todas' || cap.getAttribute('data-capitulo') === f;
+                cap.hidden = !mostrar;
+                if (mostrar) revelarCapitulo(cap);
+            });
+            scheduleLayout();
+        });
+    });
+
+    if (!filtros.length) {
+        // Si no hay filtros, aseguramos que todo esté visible al cambiar de tamaño
+    }
+
+    layoutAll();
+    window.addEventListener('resize', scheduleLayout);
+    window.addEventListener('load', scheduleLayout);
 })();

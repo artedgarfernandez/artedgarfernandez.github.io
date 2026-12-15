@@ -16,15 +16,35 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const escAttr = esc;
 const BASE = 'https://artedgarfernandez.github.io';
 const identify = f => execFileSync('magick', ['identify', '-format', '%w %h', f]).toString().trim().split(' ').map(Number);
-const cssVer = '20261215d';
-const jsVer = '20261215c';
+const cssVer = '20261215e';
+const jsVer = '20261215d';
 
-const items = [];
+const chapters = [
+  { id: 'estudio', numero: '01', title: 'El estudio', desc: 'El espacio donde ocurre todo: la mesa, los cuadernos, los gatos y las paredes que se llenan de obras.', ids: [2, 12, 13, 22, 42] },
+  { id: 'pintar', numero: '02', title: 'Pintar', desc: 'Del primer boceto a la última capa: el trabajo lento de dibujar, corregir y volver a mirar.', ids: [1, 4, 5, 6, 7, 9, 14, 19, 20, 21, 24, 25, 26, 27, 29, 31, 32, 33, 34, 35, 36, 37, 39, 41, 43] },
+  { id: 'obras', numero: '03', title: 'Las obras salen', desc: 'Cuando la pieza termina, sale del caballete, se enmarca y se encuentra con quien la va a mirar.', ids: [3, 8, 10, 11, 15, 16, 17, 18, 23, 28, 30, 38, 40] }
+];
+const photoById = new Map(manifest.photos.map(p => [parseInt(p.id.split('-')[1], 10), p]));
+const ordered = [];
+const idChapter = new Map();
+chapters.forEach(c => c.ids.forEach(id => {
+  const p = photoById.get(id);
+  if (!p) throw new Error('Falta la foto ' + id + ' en el capítulo ' + c.id);
+  ordered.push(p);
+  idChapter.set(id, c);
+}));
+if (ordered.length !== manifest.photos.length) throw new Error('Capítulos incompletos: ' + ordered.length + ' de ' + manifest.photos.length);
+const itemsPorCapitulo = {};
+chapters.forEach(c => { itemsPorCapitulo[c.id] = []; });
+
 const destacadas = new Set([2, 6, 12, 27, 31, 42]);
 const pequenas = new Set([4, 9, 14, 24, 33, 36, 43]);
 const ldImages = [];
 let first = true;
-for (const p of manifest.photos) {
+let seq = 0;
+for (const p of ordered) {
+  const id = parseInt(p.id.split('-')[1], 10);
+  const cap = idChapter.get(id);
   const out400 = p.outputs.find(o => o.file.endsWith('-400.webp'));
   const out800 = p.outputs.find(o => o.file.endsWith('-800.webp'));
   const large = p.outputs.find(o => o.file.endsWith('.webp') && !o.file.endsWith('-400.webp') && !o.file.endsWith('-800.webp'));
@@ -36,14 +56,14 @@ for (const p of manifest.photos) {
   if (p.work && !slugs.has(p.work)) throw new Error('Obra inexistente ' + p.work + ' en ' + p.id);
   const [w, h] = identify(path.join(ROOT, 'imagenes', out800.file));
   const alt = p.caption + '. En el taller de Edgar Fernández.';
-  const num = parseInt(p.id.split('-')[1], 10);
-  const numero = String(p.id.split('-')[1]).padStart(2, '0');
+  const num = id;
+  const numero = String(++seq).padStart(2, '0');
   const figuraClase = 'taller-item' + (destacadas.has(num) ? ' taller-item--destacada' : '') + (pequenas.has(num) ? ' taller-item--pequena' : '');
   const captionHtml = p.work
     ? '<a href="obras/' + p.work + '.html">' + esc(p.caption) + '</a>'
     : esc(p.caption);
   const workAttr = p.work ? escAttr(p.work) : '';
-  items.push(
+  itemsPorCapitulo[cap.id].push(
 `                <figure class="${figuraClase}">
                     <div class="taller-media">
                         <a class="taller-foto" href="imagenes/${large.file}" data-grande="imagenes/${large.file}" data-avif="imagenes/${avif.file}" data-caption="${escAttr(p.caption)}" data-num="${numero}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(p.caption)}">
@@ -61,6 +81,20 @@ for (const p of manifest.photos) {
   });
   first = false;
 }
+
+const filtrosHtml = '<div class="filtros taller-filtros" role="group" aria-label="Filtrar fotografías">\n' +
+  '  <button class="filtro taller-filtro is-activo" type="button" data-filtro="todas" aria-pressed="true">Todas <span class="filtro-num">' + manifest.photos.length + '</span></button>\n' +
+  chapters.map(c => '  <button class="filtro taller-filtro" type="button" data-filtro="' + c.id + '" aria-pressed="false">' + c.title + ' <span class="filtro-num">' + c.ids.length + '</span></button>').join('\n') +
+  '\n</div>';
+const galeriaHtml = chapters.map(c =>
+  '<section class="taller-capitulo" data-capitulo="' + c.id + '">\n' +
+  '  <header class="taller-capitulo-cab">\n' +
+  '    <div><p class="etiqueta">' + c.numero + '</p><h2>' + c.title + '</h2></div>\n' +
+  '    <p>' + c.desc + '</p>\n' +
+  '  </header>\n' +
+  '  <div class="taller-galeria" aria-label="' + c.title + '">\n' +
+  itemsPorCapitulo[c.id].join('\n') + '\n  </div>\n' +
+  '</section>').join('\n\n');
 
 const ld = {
   '@context': 'https://schema.org',
@@ -125,7 +159,7 @@ const html = `<!DOCTYPE html>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215e">
+    <link rel="stylesheet" href="style.css?v=20261215f">
     <link rel="stylesheet" href="taller.css?v=${cssVer}">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
@@ -158,9 +192,9 @@ ${header}
                     <p>En el taller es el cuaderno de proceso: el estudio, los bocetos, las obras a medio camino y los días de trabajo. Aquí conviven los pinceles, los cuadernos y los gatos; también las paredes que guardan lo que estoy haciendo.</p>
                 </div>
 
-                <div class="taller-galeria" aria-label="Fotografías del taller">
-${items.join('\n')}
-                </div>
+                ${filtrosHtml}
+
+${galeriaHtml}
             </div>
         </section>
 
@@ -179,6 +213,9 @@ ${items.join('\n')}
     </main>
 
     <div class="tg-lightbox" id="tgLightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" aria-hidden="true">
+        <button class="tg-btn tg-zoom" id="tgZoom" type="button" aria-label="Ampliar imagen" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path><path d="M11 8.5v5M8.5 11h5"></path></svg>
+        </button>
         <button class="tg-btn tg-cerrar" id="tgCerrar" type="button" aria-label="Cerrar (Esc)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
         </button>

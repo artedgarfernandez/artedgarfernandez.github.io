@@ -54,8 +54,8 @@
     text-align: left;
     color: #fff;
     background: linear-gradient(180deg, rgba(8, 8, 8, 0) 0%, rgba(8, 8, 8, 0.18) 35%, rgba(8, 8, 8, 0.84) 100%);
-    opacity: 0;
-    transform: translateY(6px);
+    opacity: 1;
+    transform: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
     pointer-events: none;
 }
@@ -110,6 +110,7 @@
 .tg-lightbox {
     position: fixed;
     inset: 0;
+    overflow: hidden;
     z-index: 300;
     display: flex;
     align-items: center;
@@ -144,7 +145,12 @@ body.tg-open {
     height: auto;
     object-fit: contain;
     box-shadow: 0 24px 70px -20px rgba(0, 0, 0, 0.75);
+    transform-origin: center center;
+    transition: transform 0.25s ease;
+    cursor: zoom-in;
+    touch-action: none;
 }
+.tg-figura img.is-zoomed { cursor: zoom-out; }
 .tg-pie {
     max-width: 62ch;
     font-size: 0.82rem;
@@ -246,4 +252,79 @@ body.tg-open {
         grid-template-columns: repeat(6, minmax(0, 1fr));
         column-gap: 0.5rem;
     }
+}
+
+
+/* ============================================================
+   Capítulos, filtros, entrada y zoom
+   ============================================================ */
+.taller-filtros {
+    margin: 0 0 1.8rem;
+    justify-content: flex-start;
+}
+.taller-capitulo {
+    margin: 0 0 2.8rem;
+}
+.taller-capitulo + .taller-capitulo {
+    padding-top: 2.2rem;
+    border-top: 1px solid var(--linea);
+}
+.taller-capitulo-cab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: end;
+    gap: 1.2rem;
+    margin-bottom: 1.1rem;
+}
+.taller-capitulo-cab h2 {
+    margin: 0.1rem 0 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+    line-height: 1.05;
+    color: var(--tinta);
+}
+.taller-capitulo-cab p:last-child {
+    max-width: 58ch;
+    margin: 0;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    color: var(--apagado);
+}
+@media (max-width: 700px) {
+    .taller-capitulo-cab {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+        align-items: start;
+    }
+    .taller-capitulo { margin-bottom: 2rem; }
+    .taller-capitulo + .taller-capitulo { padding-top: 1.5rem; }
+}
+
+/* Entrada escalonada */
+.taller-galeria.reveal-ready .taller-item {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.taller-galeria.reveal-ready .taller-item.is-visible {
+    opacity: 1;
+    transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .taller-galeria.reveal-ready .taller-item {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* Botón de zoom del lightbox */
+.tg-zoom {
+    top: 1rem;
+    right: 4.4rem;
+}
+@media (max-width: 620px) {
+    .tg-zoom { top: 0.7rem; right: 3.5rem; }
+    .tg-figura img { transition: none; }
 }
