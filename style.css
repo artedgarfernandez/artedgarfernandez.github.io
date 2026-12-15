@@ -65,6 +65,9 @@
 
     --env: 1180px;
     --trans: 0.25s ease;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 /* ---------- Tokens: tema oscuro ---------- */
@@ -116,10 +119,7 @@
     transition: border-color var(--trans), color var(--trans), background-color var(--trans);
 }
 
-.tema-btn:hover {
-    border-color: var(--tinta);
-    background: var(--linea);
-}
+
 
 .tema-btn svg {
     width: 1.05rem;
@@ -257,7 +257,6 @@ summary {
     border-radius: var(--radio-s);
     text-decoration: none;
     font-size: var(--text-md);
-    transition: top var(--trans);
 }
 
 .skip-link:focus {
@@ -273,7 +272,7 @@ summary {
 .reveal.visible {
     opacity: 1;
     transform: none;
-    transition: opacity 0.65s ease, transform 0.65s ease;
+    transition: opacity 0.5s var(--ease-out), transform 0.5s var(--ease-out);
 }
 
 /* ---------- Botones ---------- */
@@ -289,12 +288,10 @@ summary {
     font-weight: 500;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--trans), color var(--trans), border-color var(--trans), transform var(--trans);
+    transition: background-color var(--trans), color var(--trans), border-color var(--trans), transform 160ms var(--ease-out);
 }
 
-.btn:hover {
-    transform: translateY(-1px);
-}
+
 
 .btn svg {
     width: 1.1em;
@@ -307,10 +304,7 @@ summary {
     border-color: var(--acento-texto);
 }
 
-.btn--primario:hover {
-    background: var(--acento-hover);
-    border-color: var(--acento-texto-hover);
-}
+
 
 .btn--contorno {
     background: transparent;
@@ -318,9 +312,7 @@ summary {
     border-color: var(--borde-control);
 }
 
-.btn--contorno:hover {
-    border-color: var(--tinta);
-}
+
 
 .btn--compacto {
     padding: 0.6rem 1.1rem;
@@ -386,17 +378,17 @@ summary {
     align-items: center;
     justify-content: space-between;
     gap: 1.5rem;
-    padding: 1.3rem 1.5rem;
+    padding: calc(1.3rem + env(safe-area-inset-top, 0px)) 1.5rem 1.3rem;
     /* Respeta el notch en horizontal sin perder el margen normal */
     padding-left: max(1.5rem, env(safe-area-inset-left));
     padding-right: max(1.5rem, env(safe-area-inset-right));
     max-width: var(--env);
     margin: 0 auto;
-    transition: padding var(--trans);
 }
 
 .site-header.is-scrolled .cabecera {
-    padding-block: 0.75rem;
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 0.75rem;
 }
 
 .marca {
@@ -416,9 +408,7 @@ summary {
     transition: opacity var(--trans);
 }
 
-.marca:hover .marca-nombre {
-    opacity: 0.65;
-}
+
 
 .marca-sub {
     display: block;
@@ -460,13 +450,9 @@ summary {
     transition: transform var(--trans);
 }
 
-.nav > a:hover {
-    color: var(--tinta);
-}
 
-.nav > a:hover::after {
-    transform: scaleX(1);
-}
+
+
 
 .nav > a[aria-current='page'] {
     color: var(--tinta);
@@ -501,10 +487,7 @@ summary {
     transition: color var(--trans), transform var(--trans);
 }
 
-.tema-btn:hover {
-    color: var(--tinta);
-    transform: rotate(-18deg);
-}
+
 
 .tema-btn svg {
     width: 1.15rem;
@@ -544,9 +527,7 @@ summary {
     transition: transform var(--trans);
 }
 
-.nav-cta:hover svg {
-    transform: translateX(4px);
-}
+
 
 /* Boton de menu: solo el icono, dos trazos que se cruzan */
 .menu-btn {
@@ -573,27 +554,26 @@ summary {
     position: absolute;
     left: 0;
     right: 0;
+    top: 0;
     height: 1.5px;
     background: currentColor;
-    transition: transform 0.3s ease, top 0.3s ease;
+    transition: transform 0.2s var(--ease-out);
 }
 
 .menu-btn-caja span:first-child {
-    top: 0;
+    transform: translateY(0);
 }
 
 .menu-btn-caja span:last-child {
-    top: 9.5px;
+    transform: translateY(9.5px);
 }
 
 .menu-btn[aria-expanded='true'] .menu-btn-caja span:first-child {
-    top: 5px;
-    transform: rotate(45deg);
+    transform: translateY(5px) rotate(45deg);
 }
 
 .menu-btn[aria-expanded='true'] .menu-btn-caja span:last-child {
-    top: 5px;
-    transform: rotate(-45deg);
+    transform: translateY(5px) rotate(-45deg);
 }
 
 /* Con el menu abierto no se desplaza el fondo */
@@ -830,11 +810,7 @@ body.menu-abierto {
     white-space: nowrap;
 }
 
-.enlace-flecha:hover {
-    color: var(--acento-texto-hover);
-    text-decoration: underline;
-    text-underline-offset: 4px;
-}
+
 
 /* ---------- Tarjeta de obra ---------- */
 /* ---------- Obra: muro de mampostería ---------- */
@@ -869,13 +845,10 @@ body.menu-abierto {
     letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
-    transition: background-color var(--trans), color var(--trans), border-color var(--trans);
+    transition: background-color var(--trans), color var(--trans), border-color var(--trans), transform 120ms var(--ease-out);
 }
 
-.filtro:hover {
-    color: var(--tinta);
-    border-color: var(--linea-fuerte);
-}
+
 
 .filtro.is-activo {
     background: var(--tinta);
@@ -932,12 +905,10 @@ body.menu-abierto {
     display: block;
     width: 100%;
     height: auto;
-    transition: opacity var(--trans), transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+    transition: opacity var(--trans), transform 0.25s var(--ease-out);
 }
 
-.obra-card:hover .obra-card-figura img {
-    transform: scale(1.03);
-}
+
 
 /* Velo al pasar el raton: nombre y tecnica sobre la propia obra */
 .obra-card-velo {
@@ -953,10 +924,10 @@ body.menu-abierto {
     transition: opacity var(--trans);
 }
 
-.obra-card:hover .obra-card-velo,
 .obra-card:focus-visible .obra-card-velo {
     opacity: 1;
 }
+
 
 .obra-card-velo-titulo {
     display: block;
@@ -1081,11 +1052,7 @@ body.menu-abierto {
     transition: background-color var(--trans), color var(--trans), border-color var(--trans), opacity var(--trans);
 }
 
-.carrusel-flecha:hover:not(:disabled) {
-    background: var(--tinta);
-    border-color: var(--tinta);
-    color: var(--texto-inverso);
-}
+
 
 .carrusel-flecha:disabled {
     opacity: 0.3;
@@ -1105,13 +1072,10 @@ body.menu-abierto {
     padding: 2.1rem 0.5rem;
     text-decoration: none;
     color: inherit;
-    transition: background-color var(--trans), padding-left var(--trans);
+    transition: background-color var(--trans), transform 160ms var(--ease-out);
 }
 
-.camino:hover {
-    background: var(--papel-alt);
-    padding-left: 1.1rem;
-}
+
 
 .camino:focus-visible {
     outline-offset: -3px;
@@ -1128,9 +1092,7 @@ body.menu-abierto {
     transition: color var(--trans);
 }
 
-.camino:hover .camino-num {
-    color: var(--acento);
-}
+
 
 .camino-titulo {
     display: block;
@@ -1153,10 +1115,7 @@ body.menu-abierto {
     transition: transform var(--trans), color var(--trans);
 }
 
-.camino:hover .camino-flecha {
-    color: var(--tinta);
-    transform: translateX(5px);
-}
+
 
 /* ---------- Sobre mi en la portada ---------- */
 .sobre-ancho {
@@ -1404,13 +1363,10 @@ body.menu-abierto {
     padding: 1.15rem 0.4rem;
     text-decoration: none;
     color: inherit;
-    transition: background-color var(--trans), padding-left var(--trans);
+    transition: background-color var(--trans), transform 160ms var(--ease-out);
 }
 
-.canal:hover {
-    background: var(--papel-alt);
-    padding-left: 0.9rem;
-}
+
 
 .canal:focus-visible {
     outline-offset: -3px;
@@ -1424,9 +1380,7 @@ body.menu-abierto {
     transition: color var(--trans);
 }
 
-.canal:hover .canal-icono {
-    color: var(--acento-texto);
-}
+
 
 .canal-icono svg {
     width: 1.25rem;
@@ -1454,10 +1408,7 @@ body.menu-abierto {
     transition: transform var(--trans), color var(--trans);
 }
 
-.canal:hover .canal-flecha {
-    color: var(--tinta);
-    transform: translateX(5px);
-}
+
 
 /* Datos de un vistazo */
 .vistazo {
@@ -1611,13 +1562,9 @@ body.menu-abierto {
     transition: transform var(--trans);
 }
 
-.pie-cta:hover {
-    border-color: var(--tinta);
-}
 
-.pie-cta:hover svg {
-    transform: translateX(4px);
-}
+
+
 
 .pie-titulo {
     font-size: var(--text-xs);
@@ -1657,14 +1604,9 @@ body.menu-abierto {
     transition: transform var(--trans);
 }
 
-.pie-lista a:hover {
-    color: var(--tinta);
-    transform: translateX(2px);
-}
 
-.pie-lista a:hover::after {
-    transform: scaleX(1);
-}
+
+
 
 /* Cabecera de marca del pie: nombre y oficio, como un membrete */
 .pie-firma {
@@ -1736,12 +1678,7 @@ body.menu-abierto {
     height: 1.05rem;
 }
 
-.pie-arriba:hover {
-    background: var(--tinta);
-    border-color: var(--tinta);
-    color: var(--texto-inverso) !important;
-    transform: translateY(-3px);
-}
+
 
 /* ---------- Lightbox ---------- */
 /* Visor a pantalla completa: barra superior (contador + cerrar), escenario
@@ -1758,13 +1695,13 @@ body.menu-abierto {
     overscroll-behavior: contain;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 
 .lightbox.active {
     opacity: 1;
     visibility: visible;
-    transition: opacity 0.28s ease, visibility 0s linear 0s;
+    transition: opacity 0.28s var(--ease-out), visibility 0s linear 0s;
 }
 
 /* Barra superior */
@@ -1802,10 +1739,7 @@ body.menu-abierto {
     transition: background var(--trans), border-color var(--trans);
 }
 
-.lb-cerrar:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.5);
-}
+
 
 .lb-cerrar svg {
     width: 1.25rem;
@@ -1841,7 +1775,7 @@ body.menu-abierto {
     object-fit: contain;
     opacity: 0;
     transform: scale(0.985);
-    transition: opacity 0.32s ease, transform 0.32s ease;
+    transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
     box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85);
 }
 
@@ -1894,10 +1828,7 @@ body.menu-abierto {
     transition: background var(--trans), border-color var(--trans), opacity var(--trans);
 }
 
-.lb-flecha:hover {
-    background: rgba(255, 255, 255, 0.22);
-    border-color: rgba(255, 255, 255, 0.5);
-}
+
 
 .lb-flecha svg {
     width: 1.3rem;
@@ -1965,9 +1896,7 @@ body.menu-abierto {
     object-fit: cover;
 }
 
-.lb-vista:hover {
-    opacity: 0.85;
-}
+
 
 .lb-vista.is-activa {
     opacity: 1;
@@ -2021,11 +1950,7 @@ body.menu-abierto {
     transition: background var(--trans), border-color var(--trans), transform var(--trans);
 }
 
-.lb-cta:hover {
-    background: rgba(255, 255, 255, 0.86);
-    border-color: #fff;
-    transform: translateY(-1px);
-}
+
 
 .lightbox :focus-visible {
     outline: 2px solid #fff;
@@ -2045,7 +1970,6 @@ body.menu-abierto {
     *::after {
         animation-duration: 0.001ms !important;
         animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
     }
     .btn:hover,
     .obra:hover,
@@ -2131,20 +2055,20 @@ body.menu-abierto {
         align-items: stretch;
         gap: 0;
         margin: 0;
-        padding: 5.5rem 1.6rem 2.5rem;
+        padding: calc(5.5rem + env(safe-area-inset-top, 0px)) 1.6rem calc(2.5rem + env(safe-area-inset-bottom, 0px));
         background: var(--papel);
         opacity: 0;
         visibility: hidden;
         transform: translateY(-10px);
         overflow-y: auto;
         counter-reset: enlace;
-        transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s linear 0.35s;
+        transition: opacity 0.3s var(--ease-drawer), transform 0.3s var(--ease-drawer), visibility 0s linear 0.3s;
     }
     .nav.abierto {
         opacity: 1;
         visibility: visible;
         transform: none;
-        transition: opacity 0.35s ease, transform 0.35s ease, visibility 0s;
+        transition: opacity 0.3s var(--ease-drawer), transform 0.3s var(--ease-drawer), visibility 0s;
     }
     .nav > a {
         display: flex;
@@ -2161,7 +2085,7 @@ body.menu-abierto {
         opacity: 0;
         transform: translateY(10px);
         counter-increment: enlace;
-        transition: opacity 0.4s ease, transform 0.4s ease;
+        transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
     }
     .nav > a::after {
         display: none;
@@ -2182,11 +2106,12 @@ body.menu-abierto {
         opacity: 1;
         transform: none;
     }
-    .nav.abierto > a:nth-child(1) { transition-delay: 0.08s; }
-    .nav.abierto > a:nth-child(2) { transition-delay: 0.14s; }
-    .nav.abierto > a:nth-child(3) { transition-delay: 0.2s; }
-    .nav.abierto > a:nth-child(4) { transition-delay: 0.26s; }
-    .nav.abierto > a:nth-child(5) { transition-delay: 0.32s; }
+    .nav.abierto > a:nth-child(1) { transition-delay: 0.03s; }
+    .nav.abierto > a:nth-child(2) { transition-delay: 0.06s; }
+    .nav.abierto > a:nth-child(3) { transition-delay: 0.09s; }
+    .nav.abierto > a:nth-child(4) { transition-delay: 0.12s; }
+    .nav.abierto > a:nth-child(5) { transition-delay: 0.15s; }
+    .nav.abierto > a:nth-child(6) { transition-delay: 0.18s; }
 }
 
 @media (max-width: 620px) {
@@ -2279,7 +2204,7 @@ body.menu-abierto {
     color: var(--apagado);
     text-decoration: none;
 }
-.migas a:hover { color: var(--tinta); }
+
 .migas span[aria-current] { color: var(--tinta); }
 
 .obra-detalle {
@@ -2366,11 +2291,9 @@ body.menu-abierto {
     object-fit: cover;
     background: var(--papel-alt);
     box-shadow: 0 0 0 1px var(--linea);
-    transition: opacity var(--trans), transform 0.55s cubic-bezier(0.2, 0.6, 0.2, 1);
+    transition: opacity var(--trans), transform 0.25s var(--ease-out);
 }
-.obra-relacionada:hover img {
-    transform: scale(1.02);
-}
+
 .obra-relacionada span {
     display: block;
     margin-top: 0.4rem;
@@ -2443,18 +2366,13 @@ body.menu-abierto {
     backdrop-filter: blur(10px);
     transition: background var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
 }
-.lb-ficha:hover {
-    background: rgba(255, 255, 255, 0.14);
-    border-color: rgba(255, 255, 255, 0.6);
-    color: #fff;
-    transform: translateY(-1px);
-}
+
 .lb-ficha svg {
     width: 0.85rem;
     height: 0.85rem;
     transition: transform var(--trans);
 }
-.lb-ficha:hover svg { transform: translateX(2px); }
+
 
 /* Contacto: aviso de obra y ayuda */
 .contacto-obra {
@@ -2491,10 +2409,7 @@ body.menu-abierto {
     color: var(--apagado);
     transition: background var(--trans), border-color var(--trans);
 }
-.obra-detalle-ayuda:hover {
-    border-color: var(--acento-borde);
-    background: var(--acento-suave);
-}
+
 .obra-detalle-ayuda-icono {
     display: inline-flex;
     align-items: center;
@@ -2507,7 +2422,7 @@ body.menu-abierto {
     color: var(--acento-texto);
     transition: background var(--trans);
 }
-.obra-detalle-ayuda:hover .obra-detalle-ayuda-icono { background: var(--superficie); }
+
 .obra-detalle-ayuda-icono svg { width: 0.8rem; height: 0.8rem; }
 .obra-detalle-ayuda-texto {
     color: var(--tinta-suave);
@@ -2523,16 +2438,13 @@ body.menu-abierto {
     border-bottom: 1px solid transparent;
     transition: color var(--trans), border-color var(--trans);
 }
-.obra-detalle-ayuda a:hover {
-    color: var(--acento-texto-hover);
-    border-bottom-color: currentColor;
-}
+
 .obra-detalle-ayuda a svg {
     width: 0.85rem;
     height: 0.85rem;
     transition: transform var(--trans);
 }
-.obra-detalle-ayuda a:hover svg { transform: translateX(2px); }
+
 @media (max-width: 560px) {
     .obra-detalle-ayuda { border-radius: 14px; align-items: flex-start; }
     .obra-detalle-ayuda-icono { margin-top: 0.02rem; }
@@ -2573,12 +2485,12 @@ body.menu-abierto {
     width: auto;
     max-width: 100%;
     height: var(--h, 300px);
-    transition: transform 0.6s cubic-bezier(0.2, 0.6, 0.2, 1), opacity 0.2s ease;
+    transition: transform 0.25s var(--ease-out), opacity 0.2s ease;
 }
-.home-taller-foto:hover img,
 .home-taller-foto:focus-visible img {
     transform: scale(1.025);
 }
+
 .home-taller-foto:focus-visible {
     outline: 2px solid var(--acento);
     outline-offset: 3px;
@@ -2599,11 +2511,11 @@ body.menu-abierto {
     transition: opacity 0.25s ease, transform 0.25s ease;
     pointer-events: none;
 }
-.home-taller-foto:hover span,
 .home-taller-foto:focus-within span {
     opacity: 1;
     transform: translateY(0);
 }
+
 @media (hover: none) {
     .home-taller-foto span {
         opacity: 1;
@@ -2641,4 +2553,202 @@ body.menu-abierto {
 }
 .nav {
     overscroll-behavior: contain;
+}
+
+
+/* ============================================================
+   Hover solo en dispositivos con puntero preciso
+   ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+    .tema-btn:hover {
+        border-color: var(--tinta);
+        background: var(--linea);
+    }
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+    .btn--primario:hover {
+        background: var(--acento-hover);
+        border-color: var(--acento-texto-hover);
+    }
+    .btn--contorno:hover {
+        border-color: var(--tinta);
+    }
+    .marca:hover .marca-nombre {
+        opacity: 0.65;
+    }
+    .nav > a:hover {
+        color: var(--tinta);
+    }
+    .nav > a:hover::after {
+        transform: scaleX(1);
+    }
+    .tema-btn:hover {
+        color: var(--tinta);
+        transform: rotate(-18deg);
+    }
+    .nav-cta:hover svg {
+        transform: translateX(4px);
+    }
+    .enlace-flecha:hover {
+        color: var(--acento-texto-hover);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+    .filtro:hover {
+        color: var(--tinta);
+        border-color: var(--linea-fuerte);
+    }
+    .obra-card:hover .obra-card-figura img {
+        transform: scale(1.03);
+    }
+    .obra-card:hover .obra-card-velo {
+        opacity: 1;
+    }
+    .carrusel-flecha:hover:not(:disabled) {
+        background: var(--tinta);
+        border-color: var(--tinta);
+        color: var(--texto-inverso);
+    }
+    .camino:hover {
+        background: var(--papel-alt);
+        transform: translateX(4px);
+    }
+    .camino:hover .camino-num {
+        color: var(--acento);
+    }
+    .camino:hover .camino-flecha {
+        color: var(--tinta);
+        transform: translateX(5px);
+    }
+    .canal:hover {
+        background: var(--papel-alt);
+        transform: translateX(4px);
+    }
+    .canal:hover .canal-icono {
+        color: var(--acento-texto);
+    }
+    .canal:hover .canal-flecha {
+        color: var(--tinta);
+        transform: translateX(5px);
+    }
+    .pie-cta:hover {
+        border-color: var(--tinta);
+    }
+    .pie-cta:hover svg {
+        transform: translateX(4px);
+    }
+    .pie-lista a:hover {
+        color: var(--tinta);
+        transform: translateX(2px);
+    }
+    .pie-lista a:hover::after {
+        transform: scaleX(1);
+    }
+    .pie-arriba:hover {
+        background: var(--tinta);
+        border-color: var(--tinta);
+        color: var(--texto-inverso) !important;
+        transform: translateY(-3px);
+    }
+    .lb-cerrar:hover {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    .lb-flecha:hover {
+        background: rgba(255, 255, 255, 0.22);
+        border-color: rgba(255, 255, 255, 0.5);
+    }
+    .lb-vista:hover {
+        opacity: 0.85;
+    }
+    .lb-cta:hover {
+        background: rgba(255, 255, 255, 0.86);
+        border-color: #fff;
+        transform: translateY(-1px);
+    }
+    .migas a:hover { color: var(--tinta); }
+    .obra-relacionada:hover img {
+        transform: scale(1.02);
+    }
+    .lb-ficha:hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.6);
+        color: #fff;
+        transform: translateY(-1px);
+    }
+    .lb-ficha:hover svg { transform: translateX(2px); }
+    .obra-detalle-ayuda:hover {
+        border-color: var(--acento-borde);
+        background: var(--acento-suave);
+    }
+    .obra-detalle-ayuda:hover .obra-detalle-ayuda-icono { background: var(--superficie); }
+    .obra-detalle-ayuda a:hover {
+        color: var(--acento-texto-hover);
+        border-bottom-color: currentColor;
+    }
+    .obra-detalle-ayuda a:hover svg { transform: translateX(2px); }
+    .home-taller-foto:hover img {
+        transform: scale(1.025);
+    }
+    .home-taller-foto:hover span {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ============================================================
+   Feedback de pulsación y base móvil
+   ============================================================ */
+html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+button,
+.btn,
+.filtro {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+button {
+    transition: transform 140ms var(--ease-out);
+}
+button:active,
+.btn:active,
+.filtro:active {
+    transform: scale(0.97);
+}
+.filtro:active {
+    transform: scale(0.96);
+}
+
+/* Movimiento reducido: sin desplazamientos, pero conservando opacity/color */
+@media (prefers-reduced-motion: reduce) {
+    .reveal.reveal--armado { transform: none; }
+    .reveal.visible { transition: opacity 0.2s ease !important; }
+    .nav,
+    .nav > a {
+        transform: none !important;
+        transition: opacity 0.15s ease !important;
+    }
+    .menu-btn-caja span { transition: none !important; }
+    .btn:hover,
+    .obra:hover,
+    .obra-card:hover,
+    .servicio:hover,
+    .canal:hover,
+    .camino:hover,
+    .home-taller-foto:hover img,
+    .home-taller-foto:focus-visible img,
+    .obra-card:hover .obra-card-figura img,
+    .obra-relacionada:hover img,
+    .lb-media img,
+    button:active,
+    .btn:active,
+    .filtro:active {
+        transform: none !important;
+    }
+    .obra-card-velo { transition: none; }
 }

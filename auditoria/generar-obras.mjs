@@ -198,7 +198,7 @@ for (const o of obras) {
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>${esc(o.t)} — ${esc(o.te)} | Edgar Fernández</title>
     <meta name="description" content="${esc(desc)}">
     <link rel="canonical" href="${url}">
@@ -233,7 +233,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261215g">
+    <link rel="stylesheet" href="../style.css?v=20261215h">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -320,7 +320,7 @@ const faqHtml = `<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Preguntas frecuentes — Encargos y clases | Edgar Fernández</title>
     <meta name="description" content="Preguntas frecuentes sobre encargos de retratos, obras originales, envíos, clases de dibujo y pintura y formas de pago.">
     <link rel="canonical" href="${BASE}/faq.html">
@@ -348,7 +348,7 @@ ${temaScript}
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215g">
+    <link rel="stylesheet" href="style.css?v=20261215h">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
