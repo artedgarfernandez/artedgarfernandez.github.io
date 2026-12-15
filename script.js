@@ -279,6 +279,15 @@
         var tarjetas = Array.prototype.slice.call(document.querySelectorAll('[data-obra]'));
         var activas = tarjetas;
 
+        // Detección de AVIF; si no esta soportado se usa el WebP de respaldo.
+        var avifOk = false;
+        (function () {
+            var prueba = new Image();
+            prueba.onload = function () { avifOk = true; };
+            prueba.onerror = function () { avifOk = false; };
+            prueba.src = 'data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAANZtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAACJpbG9jAAAAAERAAAEAAQAAAAAA+gABAAAAAAAAACEAAAAjaWluZgAAAAAAAQAAABVpbmZlAgAAAAABAABhdjAxAAAAAA5waXRtAAAAAAABAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgUBsAAAAABRpc3BlAAAAAAAAAAIAAAACAAAAEHBpeGkAAAAAAwwMDAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAApbWRhdBIACghYADa0BDQbhDITGUeHhiGJpppmgAAAkD+bDGCKZg==';
+        })();
+
         var visibles = function () {
             return tarjetas.filter(function (el) { return !el.classList.contains('oculto'); });
         };
@@ -355,11 +364,16 @@
         // Precarga las obras vecinas para que el cambio sea instantaneo
         // En móvil, una obra con una sola vista usa su versión de 800 px
         // en lugar de descargar la de 1080/1400 para el lightbox.
+        var aAvif = function (ruta) {
+            if (!avifOk || !/\.webp$/i.test(ruta)) return ruta;
+            return ruta.replace(/\.webp$/i, '.avif');
+        };
+
         var urlDe = function (d, vista) {
             if (window.matchMedia('(max-width: 700px)').matches && d.grandes.length === 1 && d.mini) {
                 return rutaGrande(d.mini);
             }
-            return rutaGrande(d.grandes[vista]);
+            return rutaGrande(aAvif(d.grandes[vista]));
         };
 
         var precargarVecinas = function () {
@@ -435,6 +449,11 @@
             });
             img.addEventListener('error', function () {
                 if (img.getAttribute('data-pedido') !== String(pedido)) return;
+                var ruta = img.getAttribute('src') || '';
+                if (/\.avif$/i.test(ruta)) {
+                    img.src = ruta.replace(/\.avif$/i, '.webp');
+                    return;
+                }
                 if (cargando) cargando.hidden = true;
                 img.classList.add('is-visible');
             });
