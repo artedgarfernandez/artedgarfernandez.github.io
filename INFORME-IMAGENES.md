@@ -66,7 +66,7 @@ Antes de aplicarla dejaría copia de los originales y compararía una muestra.
 - En móvil, las obras de una sola vista siguen usando la versión de 800 WebP, que es aún más ligera.
 - Los WebP grandes se conservan para respaldo, Open Graph y redes sociales.
 - Las miniaturas y las páginas de obra no cambian.
-- `imagenes/` pasa a ~28 MB (146 WebP + 51 AVIF); el repositorio ronda los 38 MB.
+- `imagenes/` queda en ~27 MB (146 WebP + 51 AVIF). El contenido del repositorio suma ~28 MB; con historial GitHub ronda los 30–38 MB.
 
 ## Límites de GitHub
 
@@ -80,4 +80,4 @@ Antes de aplicarla dejaría copia de los originales y compararía una muestra.
   - Ancho de banda: **100 GB/mes** (límite suave).
   - Construcciones: **10/hora** (límite suave).
 
-Con ~38 MB estamos muy lejos de los límites.
+Con ~28 MB de contenido (≈38 MB con historial) estamos muy lejos de los límites.
