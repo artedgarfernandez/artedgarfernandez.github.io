@@ -803,15 +803,4 @@
             <image:caption>Manos llenas de Energía — óleo sobre lienzo</image:caption>
         </image:image>
     </url>
-    <url>
-        <loc>https://artedgarfernandez.github.io/obras/prueba.html</loc>
-        <lastmod>2026-12-14</lastmod>
-        <changefreq>yearly</changefreq>
-        <priority>0.6</priority>
-        <image:image>
-            <image:loc>https://artedgarfernandez.github.io/imagenes/prueba-app-f24e84b1-0-1400.webp</image:loc>
-            <image:title>prueba</image:title>
-            <image:caption>no lo se</image:caption>
-        </image:image>
-    </url>
 </urlset>
