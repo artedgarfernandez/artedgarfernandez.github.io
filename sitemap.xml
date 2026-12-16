@@ -814,15 +814,4 @@
             <image:caption>no lo se</image:caption>
         </image:image>
     </url>
-    <url>
-        <loc>https://artedgarfernandez.github.io/obras/prueba-borrado-temporal.html</loc>
-        <lastmod>2026-12-14</lastmod>
-        <changefreq>yearly</changefreq>
-        <priority>0.6</priority>
-        <image:image>
-            <image:loc>https://artedgarfernandez.github.io/imagenes/prueba-borrado-temporal-app-80a8d2d0-0-1400.webp</image:loc>
-            <image:title>Prueba borrado temporal</image:title>
-            <image:caption>Prueba borrado temporal</image:caption>
-        </image:image>
-    </url>
 </urlset>
