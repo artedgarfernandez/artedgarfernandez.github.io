@@ -381,40 +381,6 @@
       ]
     },
     {
-      "id": "taller-12",
-      "original": "IMG_20260713_233154.jpg",
-      "originalFile": "originales/taller-12.jpg",
-      "webSource": "originales/taller-12.jpg",
-      "caption": "Las paredes del taller",
-      "work": null,
-      "privacy": null,
-      "width": 1535,
-      "height": 2732,
-      "bytes": 548413,
-      "outputs": [
-        {
-          "file": "taller-12-400.webp",
-          "width": 400,
-          "bytes": 46210
-        },
-        {
-          "file": "taller-12-800.webp",
-          "width": 800,
-          "bytes": 120928
-        },
-        {
-          "file": "taller-12-1400.webp",
-          "width": 1400,
-          "bytes": 245560
-        },
-        {
-          "file": "taller-12-1400.avif",
-          "width": 1400,
-          "bytes": 145422
-        }
-      ]
-    },
-    {
       "id": "taller-13",
       "original": "IMG_20260714_013801.jpg",
       "originalFile": "originales/taller-13.jpg",
