@@ -163,6 +163,58 @@ async function trabajo(request, url, env) {
     return json({ ok: false, error: 'No encontrado.' }, 404);
 }
 
+async function publicarDiario(request, env) {
+    const auth = await validarToken(request);
+    if (!auth.ok) return json({ ok: false, error: auth.error }, 401);
+
+    let body;
+    try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'Datos inválidos.' }, 400); }
+    if (!body || !['crear', 'editar'].includes(body.modo)) return json({ ok: false, error: 'Modo de publicación inválido.' }, 400);
+    if (body.modo === 'editar' && !body.slug) return json({ ok: false, error: 'Falta el slug de la entrada.' }, 400);
+    const campos = body.campos || {};
+    if (!campos.titulo || !campos.categoria || !campos.extracto) {
+        return json({ ok: false, error: 'Título, categoría y extracto son obligatorios.' }, 400);
+    }
+    const fotos = Array.isArray(body.fotos) ? body.fotos : [];
+    if (!fotos.length) return json({ ok: false, error: 'La entrada necesita al menos una foto.' }, 400);
+
+    const keys = [];
+    for (const f of fotos) {
+        if (f && f.tipo === 'nueva' && f.key) {
+            if (!/^originales\/[A-Za-z0-9.-]+$/.test(f.key)) return json({ ok: false, error: 'Referencia de foto inválida.' }, 400);
+            keys.push(f.key);
+        }
+    }
+    for (const key of keys) {
+        const head = await env.ORIGINALES.head(key);
+        if (!head) return json({ ok: false, error: 'Una foto ya no está disponible. Vuelve a subirla.' }, 400);
+    }
+    const jobToken = crypto.randomUUID();
+    const manifest = { jobToken, payload: body, keys, createdAt: new Date().toISOString() };
+    await env.ORIGINALES.put('trabajos/' + jobToken + '.json', JSON.stringify(manifest), { httpMetadata: { contentType: 'application/json' } });
+    let r;
+    try {
+        r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/dispatches`, {
+            method: 'POST',
+            headers: {
+                Authorization: 'Bearer ' + auth.token,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+                'User-Agent': 'panel-contenido'
+            },
+            body: JSON.stringify({ event_type: 'publicar-diario', client_payload: { jobToken } })
+        });
+    } catch (e) {
+        return json({ ok: false, error: 'No se pudo contactar con GitHub.' }, 502);
+    }
+    if (!r.ok) {
+        let msg = '';
+        try { const j = await r.json(); msg = j.message || ''; } catch (e) { }
+        return json({ ok: false, error: 'GitHub rechazó la publicación (' + r.status + ')' + (msg ? ': ' + msg : '.') }, 502);
+    }
+    return json({ ok: true, jobToken });
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -171,6 +223,7 @@ export default {
             if (url.pathname === '/api/health') return json({ ok: true, bucket: !!env.ORIGINALES });
             if (url.pathname === '/api/subir' && request.method === 'POST') return await subir(request, env);
             if (url.pathname === '/api/publicar-obra' && request.method === 'POST') return await publicar(request, env);
+            if (url.pathname === '/api/publicar-diario' && request.method === 'POST') return await publicarDiario(request, env);
             if (url.pathname.startsWith('/api/trabajo/')) return await trabajo(request, url, env);
             return json({ ok: false, error: 'No encontrado.' }, 404);
         } catch (e) {

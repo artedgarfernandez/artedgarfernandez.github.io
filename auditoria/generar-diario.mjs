@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
@@ -9,7 +8,8 @@ const TALLER_CSS_VER = '20261215i';
 const SCRIPT_VER = '20261215g';
 const TALLER_JS_VER = '20261215g';
 
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, '../nuevas-obras/taller/manifest.json'), 'utf8'));
+const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const rawDiario = fs.readFileSync(path.join(ROOT, 'diario-datos.js'), 'utf8');
 const diario = JSON.parse(rawDiario.slice(rawDiario.indexOf('{'), rawDiario.lastIndexOf('}') + 1));
 const rawObras = fs.readFileSync(path.join(ROOT, 'obras-datos.js'), 'utf8');
@@ -25,7 +25,22 @@ const escAttr = esc;
 const dimCache = new Map();
 function dims(file) {
   if (!dimCache.has(file)) {
-    const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', path.join(ROOT, 'imagenes', file)]).toString().trim().split(' ').map(Number);
+    const buf = fs.readFileSync(path.join(ROOT, 'imagenes', file));
+    const chunk = buf.toString('ascii', 12, 16);
+    let w, h;
+    if (chunk === 'VP8X') {
+      w = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+      h = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    } else if (chunk === 'VP8L') {
+      const bits = buf.readUInt32LE(21);
+      w = 1 + (bits & 0x3fff);
+      h = 1 + ((bits >> 14) & 0x3fff);
+    } else if (chunk === 'VP8 ') {
+      w = buf.readUInt16LE(26) & 0x3fff;
+      h = buf.readUInt16LE(28) & 0x3fff;
+    } else {
+      throw new Error('WebP inválido: ' + file);
+    }
     dimCache.set(file, [w, h]);
   }
   return dimCache.get(file);

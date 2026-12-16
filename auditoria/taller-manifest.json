@@ -1,0 +1,1461 @@
+{
+  "updated": "2026-12-15",
+  "batches": [
+    "taller-lote-1",
+    "taller-lote-2",
+    "taller-lote-3"
+  ],
+  "photos": [
+    {
+      "id": "taller-01",
+      "original": "IMG_20260114_235802.jpg",
+      "originalFile": "originales/taller-01.jpg",
+      "webSource": "originales/taller-01-recorte.jpg",
+      "caption": "Estudio de autorretrato",
+      "work": null,
+      "privacy": "Recorte para quitar una credencial con datos personales",
+      "width": 1392,
+      "height": 2350,
+      "bytes": 725953,
+      "outputs": [
+        {
+          "file": "taller-01-400.webp",
+          "width": 400,
+          "bytes": 32878
+        },
+        {
+          "file": "taller-01-800.webp",
+          "width": 800,
+          "bytes": 132486
+        },
+        {
+          "file": "taller-01-1392.webp",
+          "width": 1392,
+          "bytes": 382474
+        },
+        {
+          "file": "taller-01-1392.avif",
+          "width": 1392,
+          "bytes": 225355
+        }
+      ]
+    },
+    {
+      "id": "taller-02",
+      "original": "IMG_20260213_232032.jpg",
+      "originalFile": "originales/taller-02.jpg",
+      "webSource": "originales/taller-02.jpg",
+      "caption": "El gato del taller",
+      "work": null,
+      "privacy": null,
+      "width": 2730,
+      "height": 1535,
+      "bytes": 597546,
+      "outputs": [
+        {
+          "file": "taller-02-400.webp",
+          "width": 400,
+          "bytes": 12470
+        },
+        {
+          "file": "taller-02-800.webp",
+          "width": 800,
+          "bytes": 36592
+        },
+        {
+          "file": "taller-02-1400.webp",
+          "width": 1400,
+          "bytes": 95492
+        },
+        {
+          "file": "taller-02-1400.avif",
+          "width": 1400,
+          "bytes": 58785
+        }
+      ]
+    },
+    {
+      "id": "taller-03",
+      "original": "IMG_20260216_234642.jpg",
+      "originalFile": "originales/taller-03.jpg",
+      "webSource": "originales/taller-03.jpg",
+      "caption": "Con «Soledad no deseada»",
+      "work": "soledad-no-deseada",
+      "privacy": null,
+      "width": 1771,
+      "height": 2366,
+      "bytes": 645542,
+      "outputs": [
+        {
+          "file": "taller-03-400.webp",
+          "width": 400,
+          "bytes": 25226
+        },
+        {
+          "file": "taller-03-800.webp",
+          "width": 800,
+          "bytes": 73844
+        },
+        {
+          "file": "taller-03-1400.webp",
+          "width": 1400,
+          "bytes": 184162
+        },
+        {
+          "file": "taller-03-1400.avif",
+          "width": 1400,
+          "bytes": 106033
+        }
+      ]
+    },
+    {
+      "id": "taller-04",
+      "original": "IMG_20260330_205229.jpg",
+      "originalFile": "originales/taller-04.jpg",
+      "webSource": "originales/taller-04.jpg",
+      "caption": "Boceto para «Jesús en el huerto de los Olivos»",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 722941,
+      "outputs": [
+        {
+          "file": "taller-04-400.webp",
+          "width": 400,
+          "bytes": 33910
+        },
+        {
+          "file": "taller-04-800.webp",
+          "width": 800,
+          "bytes": 130450
+        },
+        {
+          "file": "taller-04-1400.webp",
+          "width": 1400,
+          "bytes": 339044
+        },
+        {
+          "file": "taller-04-1400.avif",
+          "width": 1400,
+          "bytes": 198750
+        }
+      ]
+    },
+    {
+      "id": "taller-05",
+      "original": "IMG_20260330_231337.jpg",
+      "originalFile": "originales/taller-05.jpg",
+      "webSource": "originales/taller-05.jpg",
+      "caption": "Boceto en tiza sobre tabla",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 813937,
+      "outputs": [
+        {
+          "file": "taller-05-400.webp",
+          "width": 400,
+          "bytes": 41654
+        },
+        {
+          "file": "taller-05-800.webp",
+          "width": 800,
+          "bytes": 155706
+        },
+        {
+          "file": "taller-05-1400.webp",
+          "width": 1400,
+          "bytes": 394304
+        },
+        {
+          "file": "taller-05-1400.avif",
+          "width": 1400,
+          "bytes": 238922
+        }
+      ]
+    },
+    {
+      "id": "taller-06",
+      "original": "IMG_20260402_014417.jpg",
+      "originalFile": "originales/taller-06.jpg",
+      "webSource": "originales/taller-06.jpg",
+      "caption": "«Jesús en el huerto de los Olivos», en proceso",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 767563,
+      "outputs": [
+        {
+          "file": "taller-06-400.webp",
+          "width": 400,
+          "bytes": 44326
+        },
+        {
+          "file": "taller-06-800.webp",
+          "width": 800,
+          "bytes": 140372
+        },
+        {
+          "file": "taller-06-1400.webp",
+          "width": 1400,
+          "bytes": 341348
+        },
+        {
+          "file": "taller-06-1400.avif",
+          "width": 1400,
+          "bytes": 217363
+        }
+      ]
+    },
+    {
+      "id": "taller-07",
+      "original": "IMG_20260403_025411.jpg",
+      "originalFile": "originales/taller-07.jpg",
+      "webSource": "originales/taller-07.jpg",
+      "caption": "La obra, en el caballete",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1391,
+      "height": 3014,
+      "bytes": 603619,
+      "outputs": [
+        {
+          "file": "taller-07-400.webp",
+          "width": 400,
+          "bytes": 45930
+        },
+        {
+          "file": "taller-07-800.webp",
+          "width": 800,
+          "bytes": 124564
+        },
+        {
+          "file": "taller-07-1391.webp",
+          "width": 1391,
+          "bytes": 319438
+        },
+        {
+          "file": "taller-07-1391.avif",
+          "width": 1391,
+          "bytes": 185501
+        }
+      ]
+    },
+    {
+      "id": "taller-08",
+      "original": "IMG_20260403_030038.jpg",
+      "originalFile": "originales/taller-08.jpg",
+      "webSource": "originales/taller-08.jpg",
+      "caption": "Autorretrato con «Jesús en el huerto de los Olivos»",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1537,
+      "height": 2728,
+      "bytes": 584647,
+      "outputs": [
+        {
+          "file": "taller-08-400.webp",
+          "width": 400,
+          "bytes": 36612
+        },
+        {
+          "file": "taller-08-800.webp",
+          "width": 800,
+          "bytes": 94448
+        },
+        {
+          "file": "taller-08-1400.webp",
+          "width": 1400,
+          "bytes": 229616
+        },
+        {
+          "file": "taller-08-1400.avif",
+          "width": 1400,
+          "bytes": 132728
+        }
+      ]
+    },
+    {
+      "id": "taller-09",
+      "original": "IMG_20260404_202015.jpg",
+      "originalFile": "originales/taller-09.jpg",
+      "webSource": "originales/taller-09.jpg",
+      "caption": "Estudio de retrato",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 516918,
+      "outputs": [
+        {
+          "file": "taller-09-400.webp",
+          "width": 400,
+          "bytes": 20984
+        },
+        {
+          "file": "taller-09-800.webp",
+          "width": 800,
+          "bytes": 70986
+        },
+        {
+          "file": "taller-09-1400.webp",
+          "width": 1400,
+          "bytes": 187164
+        },
+        {
+          "file": "taller-09-1400.avif",
+          "width": 1400,
+          "bytes": 105072
+        }
+      ]
+    },
+    {
+      "id": "taller-10",
+      "original": "IMG_20260418_135214.jpg",
+      "originalFile": "originales/taller-10.jpg",
+      "webSource": "originales/taller-10.jpg",
+      "caption": "Con «Paulina, 9 años»",
+      "work": "paulina-9-anos",
+      "privacy": "Tercera persona (niña) con permiso confirmado",
+      "width": 1535,
+      "height": 2730,
+      "bytes": 566656,
+      "outputs": [
+        {
+          "file": "taller-10-400.webp",
+          "width": 400,
+          "bytes": 29556
+        },
+        {
+          "file": "taller-10-800.webp",
+          "width": 800,
+          "bytes": 92182
+        },
+        {
+          "file": "taller-10-1400.webp",
+          "width": 1400,
+          "bytes": 226142
+        },
+        {
+          "file": "taller-10-1400.avif",
+          "width": 1400,
+          "bytes": 135849
+        }
+      ]
+    },
+    {
+      "id": "taller-11",
+      "original": "IMG_20260711_232922.jpg",
+      "originalFile": "originales/taller-11.jpg",
+      "webSource": "originales/taller-11.jpg",
+      "caption": "Con «Manos llenas de Energía»",
+      "work": "manos-llenas-de-energia",
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 606545,
+      "outputs": [
+        {
+          "file": "taller-11-400.webp",
+          "width": 400,
+          "bytes": 36116
+        },
+        {
+          "file": "taller-11-800.webp",
+          "width": 800,
+          "bytes": 122858
+        },
+        {
+          "file": "taller-11-1400.webp",
+          "width": 1400,
+          "bytes": 271766
+        },
+        {
+          "file": "taller-11-1400.avif",
+          "width": 1400,
+          "bytes": 173313
+        }
+      ]
+    },
+    {
+      "id": "taller-12",
+      "original": "IMG_20260713_233154.jpg",
+      "originalFile": "originales/taller-12.jpg",
+      "webSource": "originales/taller-12.jpg",
+      "caption": "Las paredes del taller",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 548413,
+      "outputs": [
+        {
+          "file": "taller-12-400.webp",
+          "width": 400,
+          "bytes": 46210
+        },
+        {
+          "file": "taller-12-800.webp",
+          "width": 800,
+          "bytes": 120928
+        },
+        {
+          "file": "taller-12-1400.webp",
+          "width": 1400,
+          "bytes": 245560
+        },
+        {
+          "file": "taller-12-1400.avif",
+          "width": 1400,
+          "bytes": 145422
+        }
+      ]
+    },
+    {
+      "id": "taller-13",
+      "original": "IMG_20260714_013801.jpg",
+      "originalFile": "originales/taller-13.jpg",
+      "webSource": "originales/taller-13.jpg",
+      "caption": "Autorretrato en rojo",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 523731,
+      "outputs": [
+        {
+          "file": "taller-13-400.webp",
+          "width": 400,
+          "bytes": 40560
+        },
+        {
+          "file": "taller-13-800.webp",
+          "width": 800,
+          "bytes": 115192
+        },
+        {
+          "file": "taller-13-1400.webp",
+          "width": 1400,
+          "bytes": 241646
+        },
+        {
+          "file": "taller-13-1400.avif",
+          "width": 1400,
+          "bytes": 144455
+        }
+      ]
+    },
+    {
+      "id": "taller-14",
+      "original": "IMG_20260729_181906.jpg",
+      "originalFile": "originales/taller-14.jpg",
+      "webSource": "originales/taller-14.jpg",
+      "caption": "Estudio de autorretrato",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 440419,
+      "outputs": [
+        {
+          "file": "taller-14-400.webp",
+          "width": 400,
+          "bytes": 14682
+        },
+        {
+          "file": "taller-14-800.webp",
+          "width": 800,
+          "bytes": 45576
+        },
+        {
+          "file": "taller-14-1400.webp",
+          "width": 1400,
+          "bytes": 122418
+        },
+        {
+          "file": "taller-14-1400.avif",
+          "width": 1400,
+          "bytes": 70601
+        }
+      ]
+    },
+    {
+      "id": "taller-15",
+      "original": "IMG_20260802_011848.jpg",
+      "originalFile": "originales/taller-15.jpg",
+      "webSource": "originales/taller-15.jpg",
+      "caption": "Autorretrato al óleo, en el taller",
+      "work": "autorretrato-al-oleo",
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 596049,
+      "outputs": [
+        {
+          "file": "taller-15-400.webp",
+          "width": 400,
+          "bytes": 46302
+        },
+        {
+          "file": "taller-15-800.webp",
+          "width": 800,
+          "bytes": 122224
+        },
+        {
+          "file": "taller-15-1400.webp",
+          "width": 1400,
+          "bytes": 259772
+        },
+        {
+          "file": "taller-15-1400.avif",
+          "width": 1400,
+          "bytes": 160107
+        }
+      ]
+    },
+    {
+      "id": "taller-16",
+      "original": "IMG_20260824_221452.jpg",
+      "originalFile": "originales/taller-16.jpg",
+      "webSource": "originales/taller-16.jpg",
+      "caption": "Con «Omaly»",
+      "work": "omaly",
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 516587,
+      "outputs": [
+        {
+          "file": "taller-16-400.webp",
+          "width": 400,
+          "bytes": 32926
+        },
+        {
+          "file": "taller-16-800.webp",
+          "width": 800,
+          "bytes": 96324
+        },
+        {
+          "file": "taller-16-1400.webp",
+          "width": 1400,
+          "bytes": 206726
+        },
+        {
+          "file": "taller-16-1400.avif",
+          "width": 1400,
+          "bytes": 129701
+        }
+      ]
+    },
+    {
+      "id": "taller-17",
+      "original": "IMG_20260824_223922.jpg",
+      "originalFile": "originales/taller-17.jpg",
+      "webSource": "originales/taller-17.jpg",
+      "caption": "Autorretrato con «Omaly»",
+      "work": "omaly",
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 506924,
+      "outputs": [
+        {
+          "file": "taller-17-400.webp",
+          "width": 400,
+          "bytes": 35180
+        },
+        {
+          "file": "taller-17-800.webp",
+          "width": 800,
+          "bytes": 95110
+        },
+        {
+          "file": "taller-17-1400.webp",
+          "width": 1400,
+          "bytes": 205596
+        },
+        {
+          "file": "taller-17-1400.avif",
+          "width": 1400,
+          "bytes": 129683
+        }
+      ]
+    },
+    {
+      "id": "taller-18",
+      "original": "IMG_20260831_180312.jpg",
+      "originalFile": "originales/taller-18.jpg",
+      "webSource": "originales/taller-18.jpg",
+      "caption": "«Jesús en el huerto de los Olivos», terminado",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 509136,
+      "outputs": [
+        {
+          "file": "taller-18-400.webp",
+          "width": 400,
+          "bytes": 42522
+        },
+        {
+          "file": "taller-18-800.webp",
+          "width": 800,
+          "bytes": 110206
+        },
+        {
+          "file": "taller-18-1400.webp",
+          "width": 1400,
+          "bytes": 216558
+        },
+        {
+          "file": "taller-18-1400.avif",
+          "width": 1400,
+          "bytes": 134617
+        }
+      ]
+    },
+    {
+      "id": "taller-19",
+      "original": "IMG_20261025_150012.jpg",
+      "originalFile": "originales/taller-19.jpg",
+      "webSource": "originales/taller-19-recorte.jpg",
+      "caption": "Un retrato en proceso",
+      "work": null,
+      "privacy": "Recorte de marca de agua con GPS y fecha",
+      "width": 1479,
+      "height": 2560,
+      "bytes": 548613,
+      "outputs": [
+        {
+          "file": "taller-19-400.webp",
+          "width": 400,
+          "bytes": 21954
+        },
+        {
+          "file": "taller-19-800.webp",
+          "width": 800,
+          "bytes": 82984
+        },
+        {
+          "file": "taller-19-1400.webp",
+          "width": 1400,
+          "bytes": 231684
+        },
+        {
+          "file": "taller-19-1400.avif",
+          "width": 1400,
+          "bytes": 133982
+        }
+      ]
+    },
+    {
+      "id": "taller-20",
+      "original": "IMG_20261027_155355.jpg",
+      "originalFile": "originales/taller-20.jpg",
+      "webSource": "originales/taller-20.jpg",
+      "caption": "Con el retrato en proceso",
+      "work": null,
+      "privacy": null,
+      "width": 1393,
+      "height": 3009,
+      "bytes": 520469,
+      "outputs": [
+        {
+          "file": "taller-20-400.webp",
+          "width": 400,
+          "bytes": 35344
+        },
+        {
+          "file": "taller-20-800.webp",
+          "width": 800,
+          "bytes": 93214
+        },
+        {
+          "file": "taller-20-1393.webp",
+          "width": 1393,
+          "bytes": 241956
+        },
+        {
+          "file": "taller-20-1393.avif",
+          "width": 1393,
+          "bytes": 141575
+        }
+      ]
+    },
+    {
+      "id": "taller-21",
+      "original": "IMG_20261031_120703.jpg",
+      "originalFile": "originales/taller-21.jpg",
+      "webSource": "originales/taller-21.jpg",
+      "caption": "El retrato, en la pared",
+      "work": null,
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 598084,
+      "outputs": [
+        {
+          "file": "taller-21-400.webp",
+          "width": 400,
+          "bytes": 20526
+        },
+        {
+          "file": "taller-21-800.webp",
+          "width": 800,
+          "bytes": 90518
+        },
+        {
+          "file": "taller-21-1400.webp",
+          "width": 1400,
+          "bytes": 273940
+        },
+        {
+          "file": "taller-21-1400.avif",
+          "width": 1400,
+          "bytes": 164562
+        }
+      ]
+    },
+    {
+      "id": "taller-22",
+      "original": "IMG-20260731-WA0010.jpeg",
+      "originalFile": "originales/taller-22.jpg",
+      "webSource": "originales/taller-22.jpg",
+      "caption": "Autorretrato en blanco y negro",
+      "work": null,
+      "privacy": null,
+      "width": 1350,
+      "height": 2400,
+      "bytes": 444642,
+      "outputs": [
+        {
+          "file": "taller-22-400.webp",
+          "width": 400,
+          "bytes": 24302
+        },
+        {
+          "file": "taller-22-800.webp",
+          "width": 800,
+          "bytes": 68092
+        },
+        {
+          "file": "taller-22-1350.webp",
+          "width": 1350,
+          "bytes": 227592
+        },
+        {
+          "file": "taller-22-1350.avif",
+          "width": 1350,
+          "bytes": 125939
+        }
+      ]
+    },
+    {
+      "id": "taller-23",
+      "original": "IMG-20261009-WA0051.jpg",
+      "originalFile": "originales/taller-23.jpg",
+      "webSource": "originales/taller-23.jpg",
+      "caption": "Con «Jesús en el huerto de los Olivos»",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": "Tercera persona con permiso",
+      "width": 810,
+      "height": 1080,
+      "bytes": 76459,
+      "outputs": [
+        {
+          "file": "taller-23-400.webp",
+          "width": 400,
+          "bytes": 26956
+        },
+        {
+          "file": "taller-23-800.webp",
+          "width": 800,
+          "bytes": 67160
+        },
+        {
+          "file": "taller-23-810.webp",
+          "width": 810,
+          "bytes": 75230
+        },
+        {
+          "file": "taller-23-810.avif",
+          "width": 810,
+          "bytes": 46814
+        }
+      ]
+    },
+    {
+      "id": "taller-24",
+      "original": "IMG-20261010-WA0009.jpeg",
+      "originalFile": "originales/taller-24.jpg",
+      "webSource": "originales/taller-24.jpg",
+      "caption": "Estudio de figura",
+      "work": null,
+      "privacy": null,
+      "width": 1536,
+      "height": 2730,
+      "bytes": 281680,
+      "outputs": [
+        {
+          "file": "taller-24-400.webp",
+          "width": 400,
+          "bytes": 14734
+        },
+        {
+          "file": "taller-24-800.webp",
+          "width": 800,
+          "bytes": 41360
+        },
+        {
+          "file": "taller-24-1400.webp",
+          "width": 1400,
+          "bytes": 91780
+        },
+        {
+          "file": "taller-24-1400.avif",
+          "width": 1400,
+          "bytes": 57188
+        }
+      ]
+    },
+    {
+      "id": "taller-25",
+      "original": "IMG-20261105-WA0071.jpeg",
+      "originalFile": "originales/taller-25.jpg",
+      "webSource": "originales/taller-25-recorte.jpg",
+      "caption": "Estudios en rojo",
+      "work": null,
+      "privacy": "Recorte de marca de agua con GPS y fecha",
+      "width": 1536,
+      "height": 2730,
+      "bytes": 459555,
+      "outputs": [
+        {
+          "file": "taller-25-400.webp",
+          "width": 400,
+          "bytes": 17422
+        },
+        {
+          "file": "taller-25-800.webp",
+          "width": 800,
+          "bytes": 44106
+        },
+        {
+          "file": "taller-25-1400.webp",
+          "width": 1400,
+          "bytes": 91142
+        },
+        {
+          "file": "taller-25-1400.avif",
+          "width": 1400,
+          "bytes": 60726
+        }
+      ],
+      "webWidth": 1536,
+      "webHeight": 1370
+    },
+    {
+      "id": "taller-26",
+      "original": "IMG_20260418_144456.jpg",
+      "originalFile": "originales/taller-26.jpg",
+      "webSource": "originales/taller-26.jpg",
+      "caption": "Paulina I",
+      "work": "paulina-i",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 543614,
+      "outputs": [
+        {
+          "file": "taller-26-400.webp",
+          "width": 400,
+          "bytes": 26622
+        },
+        {
+          "file": "taller-26-800.webp",
+          "width": 800,
+          "bytes": 89806
+        },
+        {
+          "file": "taller-26-1400.webp",
+          "width": 1400,
+          "bytes": 210536
+        },
+        {
+          "file": "taller-26-1400.avif",
+          "width": 1400,
+          "bytes": 133465
+        }
+      ]
+    },
+    {
+      "id": "taller-27",
+      "original": "IMG_20260419_014916.jpg",
+      "originalFile": "originales/taller-27.jpg",
+      "webSource": "originales/taller-27.jpg",
+      "caption": "«La Señora Gorda»",
+      "work": "la-senora-gorda",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 675869,
+      "outputs": [
+        {
+          "file": "taller-27-400.webp",
+          "width": 400,
+          "bytes": 27722
+        },
+        {
+          "file": "taller-27-800.webp",
+          "width": 800,
+          "bytes": 116290
+        },
+        {
+          "file": "taller-27-1400.webp",
+          "width": 1400,
+          "bytes": 283572
+        },
+        {
+          "file": "taller-27-1400.avif",
+          "width": 1400,
+          "bytes": 175208
+        }
+      ]
+    },
+    {
+      "id": "taller-28",
+      "original": "IMG_20260421_171817.jpg",
+      "originalFile": "originales/taller-28.jpg",
+      "webSource": "originales/taller-28.jpg",
+      "caption": "En el taller con «Jesús en el huerto de los Olivos»",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1537,
+      "height": 2728,
+      "bytes": 722846,
+      "outputs": [
+        {
+          "file": "taller-28-400.webp",
+          "width": 400,
+          "bytes": 45774
+        },
+        {
+          "file": "taller-28-800.webp",
+          "width": 800,
+          "bytes": 136792
+        },
+        {
+          "file": "taller-28-1400.webp",
+          "width": 1400,
+          "bytes": 323824
+        },
+        {
+          "file": "taller-28-1400.avif",
+          "width": 1400,
+          "bytes": 187392
+        }
+      ]
+    },
+    {
+      "id": "taller-29",
+      "original": "IMG_20260509_143425.jpg",
+      "originalFile": "originales/taller-29.jpg",
+      "webSource": "originales/taller-29.jpg",
+      "caption": "«Autorretrato XV»",
+      "work": "autorretrato-xv",
+      "privacy": null,
+      "width": 1535,
+      "height": 2730,
+      "bytes": 930825,
+      "outputs": [
+        {
+          "file": "taller-29-400.webp",
+          "width": 400,
+          "bytes": 54132
+        },
+        {
+          "file": "taller-29-800.webp",
+          "width": 800,
+          "bytes": 213092
+        },
+        {
+          "file": "taller-29-1400.webp",
+          "width": 1400,
+          "bytes": 508520
+        },
+        {
+          "file": "taller-29-1400.avif",
+          "width": 1400,
+          "bytes": 266083
+        }
+      ]
+    },
+    {
+      "id": "taller-30",
+      "original": "IMG_20260519_230743.jpg",
+      "originalFile": "originales/taller-30.jpg",
+      "webSource": "originales/taller-30.jpg",
+      "caption": "Autorretrato en blanco y negro con la obra",
+      "work": "jesus-en-el-huerto-de-los-olivos",
+      "privacy": null,
+      "width": 1537,
+      "height": 2728,
+      "bytes": 413370,
+      "outputs": [
+        {
+          "file": "taller-30-400.webp",
+          "width": 400,
+          "bytes": 19406
+        },
+        {
+          "file": "taller-30-800.webp",
+          "width": 800,
+          "bytes": 50326
+        },
+        {
+          "file": "taller-30-1400.webp",
+          "width": 1400,
+          "bytes": 118490
+        },
+        {
+          "file": "taller-30-1400.avif",
+          "width": 1400,
+          "bytes": 70755
+        }
+      ]
+    },
+    {
+      "id": "taller-31",
+      "original": "MVIMG_20261011_160556.jpg",
+      "originalFile": "originales/taller-31.jpg",
+      "caption": "Pintando un retrato",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 523023,
+      "outputs": [
+        {
+          "file": "taller-31-400.webp",
+          "width": 400,
+          "bytes": 23536
+        },
+        {
+          "file": "taller-31-800.webp",
+          "width": 800,
+          "bytes": 79680
+        },
+        {
+          "file": "taller-31-1400.webp",
+          "width": 1400,
+          "bytes": 190940
+        },
+        {
+          "file": "taller-31-1400.avif",
+          "width": 1400,
+          "bytes": 116137
+        }
+      ]
+    },
+    {
+      "id": "taller-32",
+      "original": "IMG-20261105-WA0074.jpeg",
+      "originalFile": "originales/taller-32.jpg",
+      "caption": "Cuaderno de estudios en rojo",
+      "work": null,
+      "privacy": null,
+      "width": 1536,
+      "height": 2730,
+      "bytes": 374129,
+      "outputs": [
+        {
+          "file": "taller-32-400.webp",
+          "width": 400,
+          "bytes": 22776
+        },
+        {
+          "file": "taller-32-800.webp",
+          "width": 800,
+          "bytes": 64400
+        },
+        {
+          "file": "taller-32-1400.webp",
+          "width": 1400,
+          "bytes": 137512
+        },
+        {
+          "file": "taller-32-1400.avif",
+          "width": 1400,
+          "bytes": 91638
+        }
+      ]
+    },
+    {
+      "id": "taller-33",
+      "original": "IMG-20261127-WA0000.jpeg",
+      "originalFile": "originales/taller-33.jpg",
+      "caption": "Retrato en grafito",
+      "work": null,
+      "privacy": null,
+      "width": 1536,
+      "height": 2730,
+      "bytes": 997377,
+      "outputs": [
+        {
+          "file": "taller-33-400.webp",
+          "width": 400,
+          "bytes": 48096
+        },
+        {
+          "file": "taller-33-800.webp",
+          "width": 800,
+          "bytes": 219984
+        },
+        {
+          "file": "taller-33-1400.webp",
+          "width": 1400,
+          "bytes": 587880
+        },
+        {
+          "file": "taller-33-1400.avif",
+          "width": 1400,
+          "bytes": 292051
+        }
+      ]
+    },
+    {
+      "id": "taller-34",
+      "original": "MVIMG_20260714_003559.jpg",
+      "originalFile": "originales/taller-34.jpg",
+      "caption": "El detalle de un retrato",
+      "work": null,
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1027400,
+      "outputs": [
+        {
+          "file": "taller-34-400.webp",
+          "width": 400,
+          "bytes": 84496
+        },
+        {
+          "file": "taller-34-800.webp",
+          "width": 800,
+          "bytes": 278344
+        },
+        {
+          "file": "taller-34-1400.webp",
+          "width": 1400,
+          "bytes": 591308
+        },
+        {
+          "file": "taller-34-1400.avif",
+          "width": 1400,
+          "bytes": 333034
+        }
+      ]
+    },
+    {
+      "id": "taller-35",
+      "original": "MVIMG_20260802_002015.jpg",
+      "originalFile": "originales/taller-35.jpg",
+      "caption": "Autorretrato al óleo, sobre el caballete",
+      "work": "autorretrato-al-oleo",
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1057325,
+      "outputs": [
+        {
+          "file": "taller-35-400.webp",
+          "width": 400,
+          "bytes": 59780
+        },
+        {
+          "file": "taller-35-800.webp",
+          "width": 800,
+          "bytes": 238586
+        },
+        {
+          "file": "taller-35-1400.webp",
+          "width": 1400,
+          "bytes": 640252
+        },
+        {
+          "file": "taller-35-1400.avif",
+          "width": 1400,
+          "bytes": 352242
+        }
+      ]
+    },
+    {
+      "id": "taller-36",
+      "original": "MVIMG_20260802_152438.jpg",
+      "originalFile": "originales/taller-36.jpg",
+      "caption": "Boceto en tiza",
+      "work": null,
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1438371,
+      "outputs": [
+        {
+          "file": "taller-36-400.webp",
+          "width": 400,
+          "bytes": 69952
+        },
+        {
+          "file": "taller-36-800.webp",
+          "width": 800,
+          "bytes": 356582
+        },
+        {
+          "file": "taller-36-1400.webp",
+          "width": 1400,
+          "bytes": 996382
+        },
+        {
+          "file": "taller-36-1400.avif",
+          "width": 1400,
+          "bytes": 449364
+        }
+      ]
+    },
+    {
+      "id": "taller-37",
+      "original": "MVIMG_20260803_015530.jpg",
+      "originalFile": "originales/taller-37.jpg",
+      "caption": "Estudio para «Paulina al óleo»",
+      "work": "paulina-al-oleo",
+      "privacy": null,
+      "width": 1537,
+      "height": 2727,
+      "bytes": 665693,
+      "outputs": [
+        {
+          "file": "taller-37-400.webp",
+          "width": 400,
+          "bytes": 33508
+        },
+        {
+          "file": "taller-37-800.webp",
+          "width": 800,
+          "bytes": 121952
+        },
+        {
+          "file": "taller-37-1400.webp",
+          "width": 1400,
+          "bytes": 275614
+        },
+        {
+          "file": "taller-37-1400.avif",
+          "width": 1400,
+          "bytes": 180411
+        }
+      ]
+    },
+    {
+      "id": "taller-38",
+      "original": "MVIMG_20260803_021057.jpg",
+      "originalFile": "originales/taller-38.jpg",
+      "caption": "«Paulina al óleo»",
+      "work": "paulina-al-oleo",
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1059206,
+      "outputs": [
+        {
+          "file": "taller-38-400.webp",
+          "width": 400,
+          "bytes": 57306
+        },
+        {
+          "file": "taller-38-800.webp",
+          "width": 800,
+          "bytes": 255866
+        },
+        {
+          "file": "taller-38-1400.webp",
+          "width": 1400,
+          "bytes": 652330
+        },
+        {
+          "file": "taller-38-1400.avif",
+          "width": 1400,
+          "bytes": 352567
+        }
+      ]
+    },
+    {
+      "id": "taller-39",
+      "original": "MVIMG_20260807_222405.jpg",
+      "originalFile": "originales/taller-39.jpg",
+      "caption": "«Autorretrato XIII»",
+      "work": "autorretrato-xiii",
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 670087,
+      "outputs": [
+        {
+          "file": "taller-39-400.webp",
+          "width": 400,
+          "bytes": 28942
+        },
+        {
+          "file": "taller-39-800.webp",
+          "width": 800,
+          "bytes": 122650
+        },
+        {
+          "file": "taller-39-1400.webp",
+          "width": 1400,
+          "bytes": 334306
+        },
+        {
+          "file": "taller-39-1400.avif",
+          "width": 1400,
+          "bytes": 193741
+        }
+      ]
+    },
+    {
+      "id": "taller-40",
+      "original": "MVIMG_20260914_221424.jpg",
+      "originalFile": "originales/taller-40.jpg",
+      "caption": "La retratada, en el taller",
+      "work": null,
+      "privacy": "Tercera persona con permiso",
+      "width": 1539,
+      "height": 2725,
+      "bytes": 949042,
+      "outputs": [
+        {
+          "file": "taller-40-400.webp",
+          "width": 400,
+          "bytes": 65182
+        },
+        {
+          "file": "taller-40-800.webp",
+          "width": 800,
+          "bytes": 216708
+        },
+        {
+          "file": "taller-40-1400.webp",
+          "width": 1400,
+          "bytes": 488458
+        },
+        {
+          "file": "taller-40-1400.avif",
+          "width": 1400,
+          "bytes": 282034
+        }
+      ]
+    },
+    {
+      "id": "taller-41",
+      "original": "MVIMG_20260915_013617.jpg",
+      "originalFile": "originales/taller-41.jpg",
+      "caption": "Retrato en proceso",
+      "work": null,
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1159309,
+      "outputs": [
+        {
+          "file": "taller-41-400.webp",
+          "width": 400,
+          "bytes": 57108
+        },
+        {
+          "file": "taller-41-800.webp",
+          "width": 800,
+          "bytes": 272294
+        },
+        {
+          "file": "taller-41-1400.webp",
+          "width": 1400,
+          "bytes": 747922
+        },
+        {
+          "file": "taller-41-1400.avif",
+          "width": 1400,
+          "bytes": 383143
+        }
+      ]
+    },
+    {
+      "id": "taller-42",
+      "original": "MVIMG_20261006_180403.jpg",
+      "originalFile": "originales/taller-42.jpg",
+      "caption": "Mural de los Beatles",
+      "work": null,
+      "privacy": null,
+      "width": 1535,
+      "height": 2732,
+      "bytes": 393132,
+      "outputs": [
+        {
+          "file": "taller-42-400.webp",
+          "width": 400,
+          "bytes": 26362
+        },
+        {
+          "file": "taller-42-800.webp",
+          "width": 800,
+          "bytes": 60592
+        },
+        {
+          "file": "taller-42-1400.webp",
+          "width": 1400,
+          "bytes": 127132
+        },
+        {
+          "file": "taller-42-1400.avif",
+          "width": 1400,
+          "bytes": 78800
+        }
+      ]
+    },
+    {
+      "id": "taller-43",
+      "original": "MVIMG_20261009_003331.jpg",
+      "originalFile": "originales/taller-43.jpg",
+      "caption": "Detalle de una mirada",
+      "work": null,
+      "privacy": null,
+      "width": 1539,
+      "height": 2725,
+      "bytes": 1691669,
+      "outputs": [
+        {
+          "file": "taller-43-400.webp",
+          "width": 400,
+          "bytes": 113972
+        },
+        {
+          "file": "taller-43-800.webp",
+          "width": 800,
+          "bytes": 470374
+        },
+        {
+          "file": "taller-43-1400.webp",
+          "width": 1400,
+          "bytes": 1206630
+        },
+        {
+          "file": "taller-43-1400.avif",
+          "width": 1400,
+          "bytes": 562605
+        }
+      ]
+    }
+  ]
+}

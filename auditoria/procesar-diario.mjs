@@ -1,0 +1,152 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import sharp from 'sharp';
+
+const ROOT = process.cwd();
+const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
+const JOB = process.env.JOB_TOKEN || '';
+if (!WORKER || !JOB) throw new Error('Faltan WORKER_URL o JOB_TOKEN');
+
+const dataPath = path.join(ROOT, 'diario-datos.js');
+const manifestPath = path.join(ROOT, 'auditoria', 'taller-manifest.json');
+const rawDiario = fs.readFileSync(dataPath, 'utf8');
+const diario = JSON.parse(rawDiario.slice(rawDiario.indexOf('{'), rawDiario.lastIndexOf('}') + 1));
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+function slugify(s) {
+    return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'entrada';
+}
+function slugUnico(base) {
+    let slug = base;
+    let n = 2;
+    while (diario.posts.some(p => p.slug === slug)) slug = base + '-' + (n++);
+    return slug;
+}
+function idFoto(p) {
+    return parseInt(String(p.id).split('-')[1], 10);
+}
+const porId = new Map();
+for (const p of manifest.photos) porId.set(idFoto(p), p);
+
+async function descargarOriginal(key) {
+    const r = await fetch(WORKER + '/api/trabajo/' + JOB + '/archivo?key=' + encodeURIComponent(key));
+    if (!r.ok) throw new Error('No se pudo descargar la foto original (' + r.status + ').');
+    return Buffer.from(await r.arrayBuffer());
+}
+
+async function variante(input, ancho, formato, nombre) {
+    const salida = path.join(ROOT, 'imagenes', nombre);
+    let pipeline = sharp(input, { animated: false }).rotate();
+    if (ancho) pipeline = pipeline.resize({ width: ancho, withoutEnlargement: false });
+    if (formato === 'avif') pipeline = pipeline.avif({ quality: 50 });
+    else pipeline = pipeline.webp({ quality: 82 });
+    const info = await pipeline.toFile(salida);
+    return { file: nombre, width: info.width, height: info.height, bytes: fs.statSync(salida).size };
+}
+
+async function main() {
+    const r = await fetch(WORKER + '/api/trabajo/' + JOB);
+    if (!r.ok) throw new Error('No se encontró el trabajo en el Worker (' + r.status + ').');
+    const j = await r.json();
+    if (!j.ok || !j.manifest) throw new Error('Manifiesto inválido.');
+    const manifestJob = j.manifest;
+    const payload = manifestJob.payload || {};
+    const campos = payload.campos || {};
+    const esNueva = payload.modo === 'crear';
+    const original = esNueva ? null : diario.posts.find(p => p.slug === payload.slug);
+    if (!esNueva && !original) throw new Error('No se encontró la entrada a editar.');
+    const slug = esNueva ? slugUnico(slugify(campos.titulo)) : original.slug;
+
+    let siguienteId = manifest.photos.reduce((m, p) => Math.max(m, idFoto(p)), 0) + 1;
+    const fotosPayload = Array.isArray(payload.fotos) ? payload.fotos : [];
+    if (!fotosPayload.length) throw new Error('La entrada necesita al menos una foto.');
+    const ids = [];
+
+    for (const f of fotosPayload) {
+        if (f && f.tipo === 'existente') {
+            const id = Number(f.id);
+            if (!Number.isFinite(id) || !porId.has(id)) throw new Error('Foto existente inválida.');
+            ids.push(id);
+        } else if (f && f.tipo === 'nueva') {
+            if (!f.key || !manifestJob.keys.includes(f.key)) throw new Error('Foto nueva no permitida.');
+            const buf = await descargarOriginal(f.key);
+            const id = siguienteId++;
+            const num = String(id).padStart(2, '0');
+            const meta = await sharp(buf).metadata();
+            const o400 = await variante(buf, 400, 'webp', 'taller-' + num + '-400.webp');
+            const o800 = await variante(buf, 800, 'webp', 'taller-' + num + '-800.webp');
+            const grande = await variante(buf, 1400, 'webp', 'taller-' + num + '-1400.webp');
+            const avif = await variante(buf, 1400, 'avif', 'taller-' + num + '-1400.avif');
+            const entrada = {
+                id: 'taller-' + num,
+                original: f.nombre || ('app-' + num + '.jpg'),
+                originalFile: '',
+                webSource: '',
+                caption: (f.caption && String(f.caption).trim()) ? String(f.caption).trim() : campos.titulo,
+                work: original && original.obra ? original.obra : null,
+                privacy: '',
+                width: meta.width || o800.width,
+                height: meta.height || o800.height,
+                bytes: buf.length,
+                outputs: [
+                    { file: o400.file, width: o400.width, bytes: o400.bytes },
+                    { file: o800.file, width: o800.width, bytes: o800.bytes },
+                    { file: grande.file, width: grande.width, bytes: grande.bytes },
+                    { file: avif.file, width: avif.width, bytes: avif.bytes }
+                ]
+            };
+            manifest.photos.push(entrada);
+            porId.set(id, entrada);
+            ids.push(id);
+        } else {
+            throw new Error('Tipo de foto inválido.');
+        }
+    }
+
+    const portada = Math.min(Math.max(Number(payload.portada) || 0, 0), ids.length - 1);
+    const cuerpo = Array.isArray(campos.cuerpo)
+        ? campos.cuerpo.map(x => String(x).trim()).filter(Boolean)
+        : String(campos.cuerpo || '').split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
+
+    let post;
+    if (esNueva) {
+        post = {
+            slug,
+            titulo: campos.titulo,
+            categoria: campos.categoria,
+            extracto: campos.extracto,
+            cuerpo,
+            portada: ids[portada],
+            pos: 'center center',
+            fotos: ids,
+            obra: '',
+            destacado: false
+        };
+        diario.posts.push(post);
+    } else {
+        post = original;
+        post.titulo = campos.titulo;
+        post.categoria = campos.categoria;
+        post.extracto = campos.extracto;
+        post.cuerpo = cuerpo;
+        post.fotos = ids;
+        post.portada = ids[portada];
+    }
+
+    fs.writeFileSync(dataPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
+    fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+    execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
+    execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+    console.log('Entrada publicada:', slug, '· fotos:', ids.length, '· portada:', portada + 1);
+}
+
+main().catch(err => {
+    console.error('ERROR:', err && err.message ? err.message : err);
+    process.exit(1);
+});

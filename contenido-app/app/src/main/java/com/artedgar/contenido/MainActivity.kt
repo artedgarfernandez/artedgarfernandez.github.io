@@ -3,6 +3,8 @@ package com.artedgar.contenido
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
+import android.content.ClipData
+import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
@@ -12,6 +14,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.net.Uri
+import android.provider.MediaStore
 import android.provider.OpenableColumns
 import android.os.Build
 import android.os.Bundle
@@ -44,6 +47,7 @@ class MainActivity : Activity() {
         const val HTML_BASE = "https://artedgarfernandez.github.io"
         const val WORKER_URL = "https://panel-contenido.artedgarfernandez.workers.dev"
         const val REQ_FOTOS = 7001
+        const val REQ_CAMARA = 7002
 
         val PAPEL = Color.parseColor("#FFFFFF")
         val PAPEL_ALT = Color.parseColor("#F6F6F6")
@@ -64,6 +68,8 @@ class MainActivity : Activity() {
     private lateinit var prefs: SharedPreferences
     private var token: String = ""
     private var onFotosSeleccionadas: ((List<Uri>) -> Unit)? = null
+    private var onCamaraTomada: ((Uri) -> Unit)? = null
+    private var camaraUri: Uri? = null
     private val executor = Executors.newSingleThreadExecutor()
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
@@ -466,6 +472,10 @@ class MainActivity : Activity() {
         nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
         col.addView(nueva, lp(0, 12))
 
+        val irDiario = boton("Diario de Taller", false, true)
+        irDiario.setOnClickListener { cargarDiario() }
+        col.addView(irDiario, lp(0, 12))
+
         val buscar = editText("Buscar por título o técnica", "")
         col.addView(buscar, lp(0, 8))
         agregarDivisor(col, 10, 0)
@@ -601,8 +611,38 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun abrirCamara(callback: (Uri) -> Unit) {
+        try {
+            val valores = ContentValues().apply {
+                put(MediaStore.Images.Media.DISPLAY_NAME, "contenido-" + System.currentTimeMillis() + ".jpg")
+                put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            }
+            val uri = contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, valores)
+            if (uri == null) return
+            onCamaraTomada = callback
+            camaraUri = uri
+            val intent = Intent(MediaStore.ACTION_IMAGE_CAPTURE).apply {
+                putExtra(MediaStore.EXTRA_OUTPUT, uri)
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+                clipData = ClipData.newUri(contentResolver, "foto", uri)
+            }
+            startActivityForResult(intent, REQ_CAMARA)
+        } catch (_: Exception) {
+            onCamaraTomada = null
+            camaraUri = null
+        }
+    }
+
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CAMARA) {
+            val cb = onCamaraTomada
+            val uri = camaraUri
+            onCamaraTomada = null
+            camaraUri = null
+            if (resultCode == RESULT_OK && uri != null) cb?.invoke(uri)
+            return
+        }
         if (requestCode != REQ_FOTOS) return
         val cb = onFotosSeleccionadas
         onFotosSeleccionadas = null
@@ -830,8 +870,13 @@ class MainActivity : Activity() {
         fotosContenedor.orientation = LinearLayout.VERTICAL
         col.addView(fotosContenedor, lp(0, 4))
 
+        val filaBotonesFotos = LinearLayout(this)
+        filaBotonesFotos.orientation = LinearLayout.HORIZONTAL
         val agregarFotos = boton("Añadir fotos", false, true)
-        col.addView(agregarFotos, lp(0, 18))
+        val btnCamara = boton("Tomar foto", false, true)
+        filaBotonesFotos.addView(agregarFotos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(5) })
+        filaBotonesFotos.addView(btnCamara, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(5) })
+        col.addView(filaBotonesFotos, lp(0, 18))
 
         fun renderFotos() {
             fotosContenedor.removeAllViews()
@@ -935,6 +980,13 @@ class MainActivity : Activity() {
                 }
             }
         }
+        btnCamara.setOnClickListener {
+            abrirCamara { uri ->
+                fotos.add(FotoItem("nueva", uri = uri, nombre = nombreDesdeUri(uri)))
+                cambiosFotos = true
+                renderFotos()
+            }
+        }
         renderFotos()
 
         agregarDivisor(col, 4, 16)
@@ -969,6 +1021,7 @@ class MainActivity : Activity() {
             mEdit.isEnabled = false
             altEdit.isEnabled = false
             agregarFotos.isEnabled = false
+            btnCamara.isEnabled = false
             fotosContenedor.alpha = 0.55f
             chips.forEach { it.first.isEnabled = false }
 
@@ -995,6 +1048,7 @@ class MainActivity : Activity() {
                         mEdit.isEnabled = true
                         altEdit.isEnabled = true
                         agregarFotos.isEnabled = true
+                        btnCamara.isEnabled = true
                         fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
                     }
@@ -1022,6 +1076,8 @@ class MainActivity : Activity() {
                         mEdit.isEnabled = false
                         altEdit.isEnabled = false
                         agregarFotos.isEnabled = false
+                        btnCamara.isEnabled = false
+            btnCamara.isEnabled = false
                         fotosContenedor.alpha = 0.55f
                         chips.forEach { it.first.isEnabled = false }
                         executor.execute {
@@ -1041,6 +1097,8 @@ class MainActivity : Activity() {
                                     mEdit.isEnabled = true
                                     altEdit.isEnabled = true
                                     agregarFotos.isEnabled = true
+                                    btnCamara.isEnabled = true
+                        btnCamara.isEnabled = true
                                     fotosContenedor.alpha = 1f
                                     chips.forEach { it.first.isEnabled = true }
                                 }
@@ -1065,6 +1123,393 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             Pair(false, "Respuesta inválida del Worker.")
         }
+    }
+
+    private fun parsearDiario(raw: String): JSONObject {
+        val a = raw.indexOf('{')
+        val b = raw.lastIndexOf('}')
+        if (a < 0 || b <= a) throw IllegalStateException("Formato de diario-datos.js no reconocido")
+        return JSONObject(raw.substring(a, b + 1))
+    }
+
+    private fun cargarDiario() {
+        val (scroll, col) = pantalla()
+        agregarMarca(col)
+        agregarCabeceraSeccion(col, "Bitácora", "Diario de Taller", "Cargando las entradas…")
+        val progreso = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
+        progreso.isIndeterminate = true
+        progreso.indeterminateTintList = ColorStateList.valueOf(ACENTO)
+        progreso.backgroundTintList = ColorStateList.valueOf(LINEA)
+        progreso.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply {
+            setMargins(0, dp(6), 0, dp(4))
+        }
+        col.addView(progreso)
+        val contenido = LinearLayout(this)
+        contenido.orientation = LinearLayout.VERTICAL
+        col.addView(contenido, lp(0, 0))
+        agregarPie(col)
+        setContentView(scroll)
+
+        executor.execute {
+            val r = GitHubApi.request("GET", "$HTML_BASE/diario-datos.js?t=${System.currentTimeMillis()}", null, null)
+            if (r.code != 200) {
+                runOnUiThread {
+                    contenido.addView(texto("No se pudo cargar el diario. ${GitHubApi.mensaje(r.body)}", 14f, ERROR, dm400, 0f, 1.4f), lp(10, 12))
+                }
+                return@execute
+            }
+            try {
+                val obj = parsearDiario(r.body)
+                runOnUiThread { mostrarListaDiario(col, obj) }
+            } catch (e: Exception) {
+                runOnUiThread {
+                    contenido.addView(texto("No se pudo leer el diario. ${e.message ?: ""}", 14f, ERROR, dm400, 0f, 1.4f), lp(10, 12))
+                }
+            }
+        }
+    }
+
+    private fun mostrarListaDiario(col: LinearLayout, diario: JSONObject) {
+        col.removeAllViews()
+        agregarMarca(col)
+        val top = LinearLayout(this)
+        top.orientation = LinearLayout.HORIZONTAL
+        top.gravity = Gravity.CENTER_VERTICAL
+        val volver = enlace("← Obras")
+        volver.setOnClickListener { cargarObras() }
+        top.addView(volver, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(top, lp(0, 8))
+
+        val posts = diario.optJSONArray("posts") ?: JSONArray()
+        agregarCabeceraSeccion(
+            col,
+            "Bitácora",
+            "Diario de Taller",
+            "${posts.length()} entradas publicadas. Toca una para editar su texto o sus fotos."
+        )
+
+        val nueva = boton("Nueva entrada", true, true)
+        nueva.setOnClickListener { abrirEditorDiario(JSONObject(), true) }
+        col.addView(nueva, lp(0, 12))
+
+        val lista = LinearLayout(this)
+        lista.orientation = LinearLayout.VERTICAL
+        col.addView(lista, lp(0, 0))
+
+        for (i in 0 until posts.length()) {
+            val post = posts.optJSONObject(i) ?: continue
+            val fila = LinearLayout(this)
+            fila.orientation = LinearLayout.HORIZONTAL
+            fila.gravity = Gravity.CENTER_VERTICAL
+            fila.background = fondoFila()
+            fila.setPadding(dp(6), dp(15), dp(6), dp(15))
+            fila.isClickable = true
+            fila.isFocusable = true
+
+            val textos = LinearLayout(this)
+            textos.orientation = LinearLayout.VERTICAL
+            textos.addView(texto(post.optString("titulo"), 19f, TINTA, outfit500, -0.01f))
+            val nFotos = post.optJSONArray("fotos")?.length() ?: 0
+            val sub = post.optString("categoria") + " · " + nFotos + if (nFotos == 1) " foto" else " fotos"
+            textos.addView(etiqueta(sub), lp(4, 0))
+            fila.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            fila.addView(texto("→", 18f, ACENTO_TEXTO, dm400))
+
+            fila.setOnClickListener { abrirEditorDiario(JSONObject(post.toString()), false) }
+            lista.addView(fila, lp(0, 0))
+            agregarDivisor(lista, 0, 0)
+        }
+
+        agregarPie(col)
+        if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
+    }
+
+    private fun publicarDiarioConFotos(
+        esNueva: Boolean,
+        slug: String,
+        titulo: String,
+        categoria: String,
+        extracto: String,
+        cuerpo: JSONArray,
+        fotos: MutableList<FotoDiarioItem>,
+        portada: Int
+    ): Pair<Boolean, String> {
+        for (f in fotos) {
+            if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
+                val uri = f.uri ?: return Pair(false, "Falta una de las fotos nuevas.")
+                val subida = subirFoto(uri, f.nombre)
+                if (!subida.first) return Pair(false, subida.second)
+                f.key = subida.second
+            }
+        }
+        val campos = JSONObject()
+            .put("titulo", titulo)
+            .put("categoria", categoria)
+            .put("extracto", extracto)
+            .put("cuerpo", cuerpo)
+        val arr = JSONArray()
+        for (f in fotos) {
+            if (f.tipo == "existente") {
+                arr.put(JSONObject().put("tipo", "existente").put("id", f.id))
+            } else {
+                arr.put(JSONObject().put("tipo", "nueva").put("key", f.key ?: "").put("nombre", f.nombre))
+            }
+        }
+        val payload = JSONObject()
+            .put("modo", if (esNueva) "crear" else "editar")
+            .put("slug", if (esNueva) JSONObject.NULL else slug)
+            .put("campos", campos)
+            .put("fotos", arr)
+            .put("portada", portada)
+
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-diario", token, payload)
+        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la publicación (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        return try {
+            val j = JSONObject(r.body)
+            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo publicar la entrada."))
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
+    }
+
+    private fun abrirEditorDiario(original: JSONObject, esNueva: Boolean = false) {
+        val slug = if (esNueva) "" else original.optString("slug")
+        val (scroll, col) = pantalla()
+        agregarMarca(col)
+
+        val filaTop = LinearLayout(this)
+        filaTop.orientation = LinearLayout.HORIZONTAL
+        filaTop.gravity = Gravity.CENTER_VERTICAL
+        val volver = enlace("← Volver")
+        volver.setOnClickListener { cargarDiario() }
+        filaTop.addView(volver, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val slugTv = texto(if (esNueva) "Nueva entrada" else "/diario/$slug.html", 10f, APAGADO, dm400, 0f, 1.2f)
+        slugTv.setPadding(dp(10), 0, 0, 0)
+        filaTop.addView(slugTv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        col.addView(filaTop, lp(0, 8))
+
+        agregarCabeceraSeccion(
+            col,
+            "Diario de Taller",
+            if (esNueva) "Nueva entrada" else "Editar entrada",
+            "La entrada se publica en la web al guardar."
+        )
+
+        val tEdit = editText("Título", if (esNueva) "" else original.optString("titulo"))
+        agregarCampo(col, "Título", tEdit)
+
+        val cEdit = editText("Categoría, por ejemplo Pintar o El estudio", if (esNueva) "" else original.optString("categoria"))
+        agregarCampo(col, "Categoría", cEdit)
+
+        val eEdit = editText("Extracto corto para la tarjeta", if (esNueva) "" else original.optString("extracto"))
+        agregarCampo(col, "Extracto", eEdit)
+
+        val cuerpoOriginal = if (esNueva) "" else {
+            val arr = original.optJSONArray("cuerpo")
+            if (arr != null) {
+                val partes = mutableListOf<String>()
+                for (i in 0 until arr.length()) partes.add(arr.optString(i))
+                partes.joinToString("\n\n")
+            } else ""
+        }
+        val bEdit = editText("Texto de la entrada. Separa párrafos con una línea en blanco.", cuerpoOriginal, InputType.TYPE_CLASS_TEXT, true)
+        bEdit.minLines = 5
+        agregarCampo(col, "Texto", bEdit)
+
+        val fotos = mutableListOf<FotoDiarioItem>()
+        if (!esNueva) {
+            val arr = original.optJSONArray("fotos")
+            if (arr != null) {
+                for (i in 0 until arr.length()) fotos.add(FotoDiarioItem("existente", id = arr.optInt(i)))
+            }
+        }
+        val portadaOrig = if (esNueva) 0 else original.optInt("portada")
+        var portada = fotos.indexOfFirst { it.tipo == "existente" && it.id == portadaOrig }.coerceAtLeast(0)
+
+        col.addView(etiqueta("Fotos"), lp(4, 8))
+        col.addView(
+            texto("Toca una foto para usarla como portada. Usa ↑ ↓ para ordenar y ✕ para quitar.", 12f, APAGADO, dm400, 0f, 1.4f),
+            lp(0, 8)
+        )
+
+        val fotosContenedor = LinearLayout(this)
+        fotosContenedor.orientation = LinearLayout.VERTICAL
+        col.addView(fotosContenedor, lp(0, 4))
+
+        val filaBotonesFotos = LinearLayout(this)
+        filaBotonesFotos.orientation = LinearLayout.HORIZONTAL
+        val agregarFotos = boton("Añadir fotos", false, true)
+        val btnCamara = boton("Tomar foto", false, true)
+        filaBotonesFotos.addView(agregarFotos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(5) })
+        filaBotonesFotos.addView(btnCamara, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(5) })
+        col.addView(filaBotonesFotos, lp(0, 18))
+
+        fun renderFotos() {
+            fotosContenedor.removeAllViews()
+            if (fotos.isEmpty()) {
+                fotosContenedor.addView(
+                    texto("Aún no hay fotos. Pulsa “Añadir fotos” o “Tomar foto”.", 13f, APAGADO, dm400, 0f, 1.4f),
+                    lp(10, 8)
+                )
+                return
+            }
+            fotos.forEachIndexed { idx, foto ->
+                val fila = LinearLayout(this)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.gravity = Gravity.CENTER_VERTICAL
+                fila.setPadding(dp(4), dp(8), dp(4), dp(8))
+
+                val img = ImageView(this)
+                img.layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
+                img.scaleType = ImageView.ScaleType.CENTER_CROP
+                img.background = rect(8, PAPEL_ALT, LINEA)
+                img.clipToOutline = true
+                img.contentDescription = "Foto ${idx + 1}"
+                val marcarPortada = View.OnClickListener {
+                    portada = idx
+                    renderFotos()
+                }
+                img.setOnClickListener(marcarPortada)
+                fila.addView(img)
+                if (foto.tipo == "existente") {
+                    val num = foto.id.toString().padStart(2, '0')
+                    cargarMiniatura(img, "$HTML_BASE/imagenes/taller-$num-400.webp", null)
+                } else {
+                    cargarMiniatura(img, null, foto.uri)
+                }
+
+                val info = LinearLayout(this)
+                info.orientation = LinearLayout.VERTICAL
+                info.setPadding(dp(10), 0, dp(4), 0)
+                info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
+                info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                info.isClickable = true
+                info.setOnClickListener(marcarPortada)
+                fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                val subir = botonMini("↑", "Subir foto")
+                subir.isEnabled = idx > 0
+                subir.alpha = if (idx > 0) 1f else 0.3f
+                subir.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40)).apply { marginEnd = dp(3) }
+                subir.setOnClickListener {
+                    if (idx > 0) {
+                        val tmp = fotos[idx - 1]
+                        fotos[idx - 1] = fotos[idx]
+                        fotos[idx] = tmp
+                        if (portada == idx) portada = idx - 1 else if (portada == idx - 1) portada = idx
+                        renderFotos()
+                    }
+                }
+                fila.addView(subir)
+
+                val bajar = botonMini("↓", "Bajar foto")
+                bajar.isEnabled = idx < fotos.size - 1
+                bajar.alpha = if (idx < fotos.size - 1) 1f else 0.3f
+                bajar.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40)).apply { marginEnd = dp(3) }
+                bajar.setOnClickListener {
+                    if (idx < fotos.size - 1) {
+                        val tmp = fotos[idx + 1]
+                        fotos[idx + 1] = fotos[idx]
+                        fotos[idx] = tmp
+                        if (portada == idx) portada = idx + 1 else if (portada == idx + 1) portada = idx
+                        renderFotos()
+                    }
+                }
+                fila.addView(bajar)
+
+                val quitar = botonMini("✕", "Quitar foto")
+                quitar.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40))
+                quitar.setOnClickListener {
+                    fotos.removeAt(idx)
+                    if (portada > idx) portada -= 1
+                    if (portada >= fotos.size) portada = (fotos.size - 1).coerceAtLeast(0)
+                    renderFotos()
+                }
+                fila.addView(quitar)
+
+                fotosContenedor.addView(fila)
+                val linea = View(this)
+                linea.setBackgroundColor(LINEA)
+                fotosContenedor.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            }
+        }
+
+        agregarFotos.setOnClickListener {
+            elegirFotos { uris ->
+                if (uris.isNotEmpty()) {
+                    uris.forEach { uri -> fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri))) }
+                    renderFotos()
+                }
+            }
+        }
+        btnCamara.setOnClickListener {
+            abrirCamara { uri ->
+                fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri)))
+                renderFotos()
+            }
+        }
+        renderFotos()
+
+        agregarDivisor(col, 4, 16)
+
+        val estado = texto("", 13f, APAGADO, dm500, 0f, 1.35f)
+        col.addView(estado, lp(0, 12))
+
+        val guardar = boton("Guardar y publicar")
+        col.addView(guardar, lp(0, 0))
+
+        guardar.setOnClickListener {
+            val titulo = tEdit.text.toString().trim()
+            val categoria = cEdit.text.toString().trim()
+            val extracto = eEdit.text.toString().trim()
+            if (titulo.isEmpty() || categoria.isEmpty() || extracto.isEmpty()) {
+                estado.setTextColor(ERROR)
+                estado.text = "El título, la categoría y el extracto son obligatorios."
+                return@setOnClickListener
+            }
+            if (fotos.isEmpty()) {
+                estado.setTextColor(ERROR)
+                estado.text = "La entrada necesita al menos una foto."
+                return@setOnClickListener
+            }
+            val cuerpo = JSONArray()
+            bEdit.text.toString().split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }.forEach { cuerpo.put(it) }
+            guardar.isEnabled = false
+            estado.setTextColor(APAGADO)
+            estado.text = "Subiendo fotos y publicando…"
+            tEdit.isEnabled = false
+            cEdit.isEnabled = false
+            eEdit.isEnabled = false
+            bEdit.isEnabled = false
+            agregarFotos.isEnabled = false
+            btnCamara.isEnabled = false
+            fotosContenedor.alpha = 0.55f
+
+            executor.execute {
+                val res = publicarDiarioConFotos(esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada)
+                runOnUiThread {
+                    if (res.first) {
+                        estado.setTextColor(ACENTO_TEXTO)
+                        estado.text = "Guardado. Publicando el diario (puede tardar 2–3 minutos)."
+                        guardar.text = "Guardado"
+                    } else {
+                        estado.setTextColor(ERROR)
+                        estado.text = res.second
+                        guardar.isEnabled = true
+                        tEdit.isEnabled = true
+                        cEdit.isEnabled = true
+                        eEdit.isEnabled = true
+                        bEdit.isEnabled = true
+                        agregarFotos.isEnabled = true
+                        btnCamara.isEnabled = true
+                        fotosContenedor.alpha = 1f
+                    }
+                }
+            }
+        }
+
+        agregarPie(col)
+        setContentView(scroll)
     }
 
     private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, alt: String): Pair<Boolean, String> {
@@ -1125,6 +1570,14 @@ data class Respuesta(val code: Int, val body: String, val error: String? = null)
 data class FotoItem(
     val tipo: String,
     val indice: Int = 0,
+    var key: String? = null,
+    val uri: Uri? = null,
+    val nombre: String = ""
+)
+
+data class FotoDiarioItem(
+    val tipo: String,
+    val id: Int = 0,
     var key: String? = null,
     val uri: Uri? = null,
     val nombre: String = ""
