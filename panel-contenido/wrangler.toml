@@ -1,0 +1,8 @@
+name = "panel-contenido"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[[r2_buckets]]
+binding = "ORIGINALES"
+bucket_name = "panel-contenido-originales"
