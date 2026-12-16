@@ -120,7 +120,7 @@
     var pistasAuto = Array.prototype.slice.call(document.querySelectorAll('[data-carrusel], [data-diario-carrusel]'));
     pistasAuto.forEach(function (pistaAuto) {
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-        var velocidad = 32;
+        var velocidad = 50;
         var direccion = 1;
         var arrastrando = false;
         var pointerId = null;
@@ -131,6 +131,7 @@
         var pausaHasta = 0;
         var pausaTeclado = false;
         var ultimoTiempo = performance.now();
+        var posicionAuto = null;
 
         Array.prototype.forEach.call(pistaAuto.querySelectorAll('img'), function (img) {
             img.setAttribute('draggable', 'false');
@@ -151,6 +152,7 @@
             suprimirClick = false;
             inicioX = e.clientX;
             inicioScroll = pistaAuto.scrollLeft;
+            posicionAuto = null;
             pausaTeclado = false;
             pistaAuto.classList.add('is-dragging');
         });
@@ -191,6 +193,7 @@
         pistaAuto.addEventListener('touchstart', function () {
             arrastrando = true;
             pausaTeclado = false;
+            posicionAuto = null;
             pausarUnPoco(60000);
         }, { passive: true });
         var soltarTactil = function () {
@@ -202,6 +205,7 @@
         pistaAuto.addEventListener('touchcancel', soltarTactil, { passive: true });
 
         pistaAuto.addEventListener('wheel', function () {
+            posicionAuto = null;
             pausarUnPoco(1200);
         }, { passive: true });
 
@@ -219,11 +223,15 @@
             ultimoTiempo = ahora;
             var max = maxScroll();
             if (max > 2 && !arrastrando && !pausaTeclado && !document.hidden && ahora >= pausaHasta && !reduceMotion.matches) {
-                var pos = pistaAuto.scrollLeft;
-                if (pos <= 0.5) direccion = 1;
-                else if (pos >= max - 0.5) direccion = -1;
-                var destino = pos + direccion * velocidad * dt;
-                pistaAuto.scrollLeft = Math.max(0, Math.min(max, destino));
+                if (posicionAuto === null || Math.abs(pistaAuto.scrollLeft - posicionAuto) > 4) {
+                    posicionAuto = pistaAuto.scrollLeft;
+                }
+                if (posicionAuto <= 0.5) direccion = 1;
+                else if (posicionAuto >= max - 0.5) direccion = -1;
+                posicionAuto += direccion * velocidad * dt;
+                if (posicionAuto > max) posicionAuto = max;
+                if (posicionAuto < 0) posicionAuto = 0;
+                pistaAuto.scrollLeft = posicionAuto;
             }
             window.requestAnimationFrame(animar);
         };
