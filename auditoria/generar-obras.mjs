@@ -66,51 +66,69 @@ function sincronizarObraHtml() {
   const file = path.join(ROOT, 'obra.html');
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
-  const porImagen = new Map();
-  for (const o of obras) {
-    for (const p of (o.s || [])) porImagen.set(p[0], o);
-    if (o.g) porImagen.set(o.g, o);
+
+  const contar = {};
+  for (const o of obras) contar[o.c] = (contar[o.c] || 0) + 1;
+
+  html = html.replace(/(data-filtro="todas"[\s\S]*?<span class="filtro-num">)\d+(<\/span>)/, '$1' + obras.length + '$2');
+  for (const c of ['oleo', 'acrilico', 'dibujo']) {
+    const re = new RegExp('(data-filtro="' + c + '"[\\s\\S]*?<span class="filtro-num">)\\d+(<\\/span>)');
+    html = html.replace(re, '$1' + (contar[c] || 0) + '$2');
   }
-  // Tarjetas de la galería estática: mantienen data-titulo para el lightbox
-  html = html.replace(/<a class="obra-card" href="obras\/([^"]+)\.html"[\s\S]*?<\/a>/g, function (bloque, slug) {
-    const o = obras.find(function (x) { return x.slug === slug; });
-    if (!o) return bloque;
+  html = html.replace(/(<p class="obras-cuenta"[^>]*>)\d+ obras(<\/p>)/, '$1' + obras.length + ' obras$2');
+
+  const tarjetas = obras.map(function (o) {
+    const s400 = (o.s && o.s[0] && o.s[0][0]) || o.g;
+    const s800 = (o.s && o.s[1] && o.s[1][0]) || s400;
     const medidasAttr = o.m ? esc(o.m).replace(/ /g, '&nbsp;') : '';
-    const aria = esc(o.t) + ' — ' + esc(o.te) + (o.m ? ', ' + esc(o.m) : '');
     const alt = esc(o.alt || (o.t + ' — ' + o.te));
-    return bloque
-      .replace(/data-titulo="[^"]*"/, 'data-titulo="' + esc(o.t) + '"')
-      .replace(/data-tecnica="[^"]*"/, 'data-tecnica="' + esc(o.te) + '"')
-      .replace(/data-medidas="[^"]*"/, 'data-medidas="' + medidasAttr + '"')
-      .replace(/aria-label="[^"]*"/, 'aria-label="' + aria + '"')
-      .replace(/alt="[^"]*"/, 'alt="' + alt + '"')
-      .replace(/<span class="obra-card-velo-titulo">[\s\S]*?<\/span>/, '<span class="obra-card-velo-titulo">' + esc(o.t) + '</span>')
-      .replace(/<span class="obra-card-velo-meta">[\s\S]*?<\/span>/, '<span class="obra-card-velo-meta">' + esc(o.te) + (o.m ? ' · ' + medidasAttr : '') + '</span>');
-  });
-  // JSON-LD de la colección
-  html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, function (todo, abre, cuerpo, cierra) {
+    const aria = esc(o.t) + ' — ' + esc(o.te) + (o.m ? ', ' + esc(o.m) : '');
+    const nVistas = (o.v && o.v.length > 1) ? o.v.length : 0;
+    const vistas = nVistas ? '\n                   data-vistas="' + esc(o.v.join('|')) + '" data-vistas-mini="' + esc((o.vm || []).join('|')) + '"' : '';
+    const badge = nVistas ? '\n                        <span class="obra-card-vistas">' + nVistas + ' vistas</span>' : '';
+    return '<a class="obra-card" href="obras/' + o.slug + '.html" data-imagen="imagenes/' + esc(o.g) + '" data-pagina="obras/' + o.slug + '.html"\n' +
+      '                   data-obra data-categoria="' + esc(o.c) + '"' + vistas + '\n' +
+      '                   data-titulo="' + esc(o.t) + '" data-tecnica="' + esc(o.te) + '" data-medidas="' + medidasAttr + '"\n' +
+      '                   aria-label="' + aria + '">\n' +
+      '                    <span class="obra-card-figura">\n' +
+      '                        <img src="imagenes/' + esc(s800) + '"\n' +
+      '                             srcset="imagenes/' + esc(s400) + ' 400w, imagenes/' + esc(s800) + ' 800w"\n' +
+      '                             sizes="(max-width: 620px) 92vw, (max-width: 980px) 45vw, 300px"\n' +
+      '                             width="' + (o.w || 800) + '" height="' + (o.h || 800) + '" loading="lazy" decoding="async"\n' +
+      '                             alt="' + alt + '">\n' +
+      '                        <span class="obra-card-velo" aria-hidden="true">\n' +
+      '                            <span class="obra-card-velo-titulo">' + esc(o.t) + '</span>\n' +
+      '                            <span class="obra-card-velo-meta">' + esc(o.te) + (medidasAttr ? ' · ' + medidasAttr : '') + '</span>\n' +
+      '                        </span>' + badge + '\n' +
+      '                    </span>\n' +
+      '                </a>';
+  }).join('\n                ');
+
+  const inicio = html.indexOf('<div class="obras" id="obras">');
+  const cierre = inicio >= 0 ? html.indexOf('</div>', inicio) : -1;
+  if (inicio >= 0 && cierre > inicio) {
+    html = html.slice(0, inicio) + '<div class="obras" id="obras">\n                ' + tarjetas + '\n                ' + html.slice(cierre);
+  }
+
+  html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, function (todo, abre, cuerpo, cierraTag) {
     try {
       const j = JSON.parse(cuerpo);
-      if (j['@type'] === 'CollectionPage' && Array.isArray(j.hasPart)) {
-        j.hasPart = j.hasPart.map(function (part) {
-          const base = String(part.image || '').split('/').pop();
-          const o = porImagen.get(base);
-          if (!o) return null;
+      if (j['@type'] === 'CollectionPage') {
+        j.hasPart = obras.map(function (o) {
           const d = medidas(o);
-          const img = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
-          return Object.assign({}, part, {
-            name: o.t,
-            artform: artform(o),
-            artMedium: o.te,
-            ...(d.width ? { width: d.width, height: d.height } : {}),
-            image: BASE + '/imagenes/' + img
-          }).filter(Boolean);
+          const img = (o.s && o.s.length) ? o.s[o.s.length - 1][0] : o.g;
+          return Object.assign(
+            { '@type': 'VisualArtwork', name: o.t, artform: artform(o), artMedium: o.te },
+            d.width ? { width: d.width, height: d.height } : {},
+            { image: BASE + '/imagenes/' + img }
+          );
         });
-        return abre + JSON.stringify(j) + cierra;
+        return abre + JSON.stringify(j) + cierraTag;
       }
     } catch (e) { }
     return todo;
   });
+
   fs.writeFileSync(file, html);
 }
 
