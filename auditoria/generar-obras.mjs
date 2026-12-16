@@ -95,7 +95,7 @@ function sincronizarObraHtml() {
         j.hasPart = j.hasPart.map(function (part) {
           const base = String(part.image || '').split('/').pop();
           const o = porImagen.get(base);
-          if (!o) return part;
+          if (!o) return null;
           const d = medidas(o);
           const img = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
           return Object.assign({}, part, {
@@ -104,7 +104,7 @@ function sincronizarObraHtml() {
             artMedium: o.te,
             ...(d.width ? { width: d.width, height: d.height } : {}),
             image: BASE + '/imagenes/' + img
-          });
+          }).filter(Boolean);
         });
         return abre + JSON.stringify(j) + cierra;
       }
