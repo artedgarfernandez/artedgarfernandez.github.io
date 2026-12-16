@@ -2904,6 +2904,17 @@ button:active,
 }
 
 
+/* Escritorio: miniaturas de vistas más pequeñas y Otras obras a tamaño anterior */
+@media (min-width: 801px) {
+    .obra-vistas-grid {
+        grid-template-columns: repeat(auto-fill, minmax(94px, 1fr));
+        gap: 0.4rem;
+    }
+    .obras-relacionadas .obra-relacionada {
+        flex: 0 0 clamp(250px, 31vw, 438px);
+    }
+}
+
 /* Arrastre de los carruseles de Inicio */
 .carrusel-pista.is-dragging,
 .diario-home-pista.is-dragging {
