@@ -8,6 +8,7 @@ import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
@@ -22,6 +23,7 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.util.Base64
+import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -71,6 +73,8 @@ class MainActivity : Activity() {
     private var onCamaraTomada: ((Uri) -> Unit)? = null
     private var camaraUri: Uri? = null
     private val executor = Executors.newSingleThreadExecutor()
+    private val imageExecutor = Executors.newFixedThreadPool(3)
+    private val cacheImagenes = LruCache<String, Bitmap>(120)
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
     private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
@@ -448,9 +452,53 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun agregarTabs(col: LinearLayout, activa: String) {
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        val obras = chipBoton("Obras", activa == "obras", 46, 12f) { cargarObras() }
+        val diario = chipBoton("Diario de Taller", activa == "diario", 46, 12f) { cargarDiario() }
+        fila.addView(obras, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(5) })
+        fila.addView(diario, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(5) })
+        col.addView(fila, lp(0, 14))
+    }
+
+    private fun chipBoton(label: String, activo: Boolean, alto: Int = 40, tam: Float = 11f, onClick: () -> Unit): Button {
+        val b = Button(this)
+        b.text = label
+        b.isAllCaps = false
+        b.textSize = tam
+        b.typeface = dm500
+        b.letterSpacing = 0.04f
+        b.includeFontPadding = false
+        b.stateListAnimator = null
+        b.minWidth = 0
+        b.minimumWidth = 0
+        b.minHeight = dp(alto)
+        b.minimumHeight = dp(alto)
+        b.setPadding(dp(12), dp(8), dp(12), dp(8))
+        estiloChip(b, activo)
+        b.setOnClickListener { onClick() }
+        return b
+    }
+
+    private fun miniaturaObraLista(o: JSONObject): String {
+        val s = o.optJSONArray("s")
+        if (s != null && s.length() > 0) {
+            val p = s.optJSONArray(0)
+            if (p != null && p.optString(0).isNotBlank()) return p.optString(0)
+        }
+        return o.optString("g")
+    }
+
+    private fun miniaturaDiarioLista(post: JSONObject): String {
+        val id = post.optInt("portada")
+        return "taller-" + id.toString().padStart(2, '0') + "-400.webp"
+    }
+
     private fun mostrarLista(col: LinearLayout, arr: JSONArray) {
         col.removeAllViews()
         agregarMarca(col)
+        agregarTabs(col, "obras")
         agregarCabeceraSeccion(
             col,
             "Portafolio",
@@ -466,29 +514,48 @@ class MainActivity : Activity() {
         acciones.addView(actualizar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         acciones.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         acciones.addView(salir, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(acciones, lp(0, 10))
+        col.addView(acciones, lp(0, 8))
 
+        val filaBuscar = LinearLayout(this)
+        filaBuscar.orientation = LinearLayout.HORIZONTAL
+        filaBuscar.gravity = Gravity.CENTER_VERTICAL
+        val buscar = editText("Buscar por título o técnica", "")
+        filaBuscar.addView(buscar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
         val nueva = boton("Nueva obra", true, true)
         nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
-        col.addView(nueva, lp(0, 12))
+        filaBuscar.addView(nueva)
+        col.addView(filaBuscar, lp(0, 10))
 
-        val irDiario = boton("Diario de Taller", false, true)
-        irDiario.setOnClickListener { cargarDiario() }
-        col.addView(irDiario, lp(0, 12))
+        val etiquetasCat = mapOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
+        val conteoCat = mutableMapOf<String, Int>()
+        for (i in 0 until arr.length()) {
+            val c = arr.optJSONObject(i)?.optString("c") ?: continue
+            if (c.isNotBlank()) conteoCat[c] = (conteoCat[c] ?: 0) + 1
+        }
+        val catsOrden = mutableListOf<String>()
+        for (c in listOf("oleo", "acrilico", "dibujo")) if (conteoCat.containsKey(c)) catsOrden.add(c)
+        for (c in conteoCat.keys) if (!catsOrden.contains(c)) catsOrden.add(c)
+        var filtroCat = "todas"
 
-        val buscar = editText("Buscar por título o técnica", "")
-        col.addView(buscar, lp(0, 8))
-        agregarDivisor(col, 10, 0)
+        val filtros = LinearLayout(this)
+        filtros.orientation = LinearLayout.HORIZONTAL
+        val scrollFiltros = android.widget.HorizontalScrollView(this)
+        scrollFiltros.isHorizontalScrollBarEnabled = false
+        scrollFiltros.addView(filtros)
+        col.addView(scrollFiltros, lp(0, 8))
+        agregarDivisor(col, 8, 0)
 
         val lista = LinearLayout(this)
         lista.orientation = LinearLayout.VERTICAL
         col.addView(lista, lp(0, 0))
 
-        val vacio = texto("No hay obras que coincidan con la búsqueda.", 14f, APAGADO, dm400, 0f, 1.45f)
+        val vacio = texto("No hay obras que coincidan con la búsqueda o el filtro.", 14f, APAGADO, dm400, 0f, 1.45f)
         vacio.visibility = View.GONE
         col.addView(vacio, lp(18, 0))
 
-        val render = {
+        lateinit var renderFiltros: () -> Unit
+
+        fun renderLista() {
             val filtro = buscar.text.toString().trim().lowercase()
             lista.removeAllViews()
             var visibles = 0
@@ -496,39 +563,66 @@ class MainActivity : Activity() {
                 val o = arr.optJSONObject(i) ?: continue
                 val t = o.optString("t")
                 val te = o.optString("te")
+                if (filtroCat != "todas" && o.optString("c") != filtroCat) continue
                 if (filtro.isNotEmpty() && !t.lowercase().contains(filtro) && !te.lowercase().contains(filtro)) continue
                 visibles++
                 val fila = LinearLayout(this)
                 fila.orientation = LinearLayout.HORIZONTAL
                 fila.gravity = Gravity.CENTER_VERTICAL
                 fila.background = fondoFila()
-                fila.setPadding(dp(6), dp(15), dp(6), dp(15))
+                fila.setPadding(dp(4), dp(10), dp(4), dp(10))
                 fila.isClickable = true
                 fila.isFocusable = true
 
+                val img = ImageView(this)
+                img.layoutParams = LinearLayout.LayoutParams(dp(64), dp(64)).apply { marginEnd = dp(12) }
+                img.scaleType = ImageView.ScaleType.CENTER_CROP
+                img.background = rect(8, PAPEL_ALT, LINEA)
+                img.clipToOutline = true
+                img.contentDescription = "Obra: $t"
+                fila.addView(img)
+                val mini = miniaturaObraLista(o)
+                if (mini.isNotBlank()) cargarMiniatura(img, "$HTML_BASE/imagenes/$mini", null)
+
                 val textos = LinearLayout(this)
                 textos.orientation = LinearLayout.VERTICAL
-                textos.addView(texto(t, 19f, TINTA, outfit500, -0.01f))
+                textos.addView(texto(t, 18f, TINTA, outfit500, -0.01f))
                 val medidas = o.optString("m")
                 val sub = if (medidas.isBlank()) te else "$te · $medidas"
                 textos.addView(etiqueta(sub), lp(4, 0))
                 fila.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
 
-                val flecha = texto("→", 18f, ACENTO_TEXTO, dm400)
-                fila.addView(flecha)
+                fila.addView(texto("→", 18f, ACENTO_TEXTO, dm400))
 
                 fila.setOnClickListener { abrirEditor(JSONObject(o.toString())) }
                 lista.addView(fila, lp(0, 0))
-                if (visibles > 0) {
-                    agregarDivisor(lista, 0, 0)
-                }
+                agregarDivisor(lista, 0, 0)
             }
             vacio.visibility = if (visibles == 0) View.VISIBLE else View.GONE
         }
 
+        renderFiltros = {
+            filtros.removeAllViews()
+            val todas = chipBoton("Todas · ${arr.length()}", filtroCat == "todas") {
+                filtroCat = "todas"
+                renderFiltros()
+                renderLista()
+            }
+            filtros.addView(todas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+            for (c in catsOrden) {
+                val etiquetaCat = etiquetasCat[c] ?: c
+                val chip = chipBoton("$etiquetaCat · ${conteoCat[c] ?: 0}", filtroCat == c) {
+                    filtroCat = c
+                    renderFiltros()
+                    renderLista()
+                }
+                filtros.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+            }
+        }
+
         buscar.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { render() }
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderLista() }
             override fun afterTextChanged(s: Editable?) {}
         })
 
@@ -539,7 +633,8 @@ class MainActivity : Activity() {
             mostrarLogin("Sesión cerrada.")
         }
 
-        render()
+        renderFiltros()
+        renderLista()
         agregarPie(col)
         if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
     }
@@ -565,7 +660,15 @@ class MainActivity : Activity() {
     }
 
     private fun cargarMiniatura(vista: ImageView, url: String?, uri: Uri?) {
-        executor.execute {
+        val clave = uri?.toString() ?: url
+        if (!clave.isNullOrBlank()) {
+            val guardada = cacheImagenes.get(clave)
+            if (guardada != null) {
+                vista.setImageBitmap(guardada)
+                return
+            }
+        }
+        imageExecutor.execute {
             try {
                 val opciones = BitmapFactory.Options()
                 opciones.inSampleSize = 4
@@ -578,7 +681,10 @@ class MainActivity : Activity() {
                     }
                     else -> null
                 }
-                if (bmp != null) runOnUiThread { vista.setImageBitmap(bmp) }
+                if (bmp != null) {
+                    if (!clave.isNullOrBlank()) cacheImagenes.put(clave, bmp)
+                    runOnUiThread { vista.setImageBitmap(bmp) }
+                }
             } catch (_: Exception) {
             }
         }
@@ -1172,13 +1278,7 @@ class MainActivity : Activity() {
     private fun mostrarListaDiario(col: LinearLayout, diario: JSONObject) {
         col.removeAllViews()
         agregarMarca(col)
-        val top = LinearLayout(this)
-        top.orientation = LinearLayout.HORIZONTAL
-        top.gravity = Gravity.CENTER_VERTICAL
-        val volver = enlace("← Obras")
-        volver.setOnClickListener { cargarObras() }
-        top.addView(volver, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(top, lp(0, 8))
+        agregarTabs(col, "diario")
 
         val posts = diario.optJSONArray("posts") ?: JSONArray()
         agregarCabeceraSeccion(
@@ -1188,38 +1288,118 @@ class MainActivity : Activity() {
             "${posts.length()} entradas publicadas. Toca una para editar su texto o sus fotos."
         )
 
+        val filaBuscar = LinearLayout(this)
+        filaBuscar.orientation = LinearLayout.HORIZONTAL
+        filaBuscar.gravity = Gravity.CENTER_VERTICAL
+        val buscar = editText("Buscar por título, categoría o extracto", "")
+        filaBuscar.addView(buscar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
         val nueva = boton("Nueva entrada", true, true)
         nueva.setOnClickListener { abrirEditorDiario(JSONObject(), true) }
-        col.addView(nueva, lp(0, 12))
+        filaBuscar.addView(nueva)
+        col.addView(filaBuscar, lp(0, 10))
+
+        val conteoCat = linkedMapOf<String, Int>()
+        for (i in 0 until posts.length()) {
+            val post = posts.optJSONObject(i) ?: continue
+            val c = post.optString("categoria")
+            if (c.isNotBlank()) conteoCat[c] = (conteoCat[c] ?: 0) + 1
+        }
+        var filtroCat = "todas"
+
+        val filtros = LinearLayout(this)
+        filtros.orientation = LinearLayout.HORIZONTAL
+        val scrollFiltros = android.widget.HorizontalScrollView(this)
+        scrollFiltros.isHorizontalScrollBarEnabled = false
+        scrollFiltros.addView(filtros)
+        col.addView(scrollFiltros, lp(0, 8))
+        agregarDivisor(col, 8, 0)
 
         val lista = LinearLayout(this)
         lista.orientation = LinearLayout.VERTICAL
         col.addView(lista, lp(0, 0))
 
-        for (i in 0 until posts.length()) {
-            val post = posts.optJSONObject(i) ?: continue
-            val fila = LinearLayout(this)
-            fila.orientation = LinearLayout.HORIZONTAL
-            fila.gravity = Gravity.CENTER_VERTICAL
-            fila.background = fondoFila()
-            fila.setPadding(dp(6), dp(15), dp(6), dp(15))
-            fila.isClickable = true
-            fila.isFocusable = true
+        val vacio = texto("No hay entradas que coincidan con la búsqueda o el filtro.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacio.visibility = View.GONE
+        col.addView(vacio, lp(18, 0))
 
-            val textos = LinearLayout(this)
-            textos.orientation = LinearLayout.VERTICAL
-            textos.addView(texto(post.optString("titulo"), 19f, TINTA, outfit500, -0.01f))
-            val nFotos = post.optJSONArray("fotos")?.length() ?: 0
-            val sub = post.optString("categoria") + " · " + nFotos + if (nFotos == 1) " foto" else " fotos"
-            textos.addView(etiqueta(sub), lp(4, 0))
-            fila.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            fila.addView(texto("→", 18f, ACENTO_TEXTO, dm400))
+        lateinit var renderFiltrosDiario: () -> Unit
 
-            fila.setOnClickListener { abrirEditorDiario(JSONObject(post.toString()), false) }
-            lista.addView(fila, lp(0, 0))
-            agregarDivisor(lista, 0, 0)
+        fun renderListaDiario() {
+            val filtro = buscar.text.toString().trim().lowercase()
+            lista.removeAllViews()
+            var visibles = 0
+            for (i in 0 until posts.length()) {
+                val post = posts.optJSONObject(i) ?: continue
+                val categoria = post.optString("categoria")
+                if (filtroCat != "todas" && categoria != filtroCat) continue
+                val titulo = post.optString("titulo")
+                val extracto = post.optString("extracto")
+                if (filtro.isNotEmpty() &&
+                    !titulo.lowercase().contains(filtro) &&
+                    !categoria.lowercase().contains(filtro) &&
+                    !extracto.lowercase().contains(filtro)) continue
+                visibles++
+
+                val fila = LinearLayout(this)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.gravity = Gravity.CENTER_VERTICAL
+                fila.background = fondoFila()
+                fila.setPadding(dp(4), dp(10), dp(4), dp(10))
+                fila.isClickable = true
+                fila.isFocusable = true
+
+                val img = ImageView(this)
+                img.layoutParams = LinearLayout.LayoutParams(dp(64), dp(64)).apply { marginEnd = dp(12) }
+                img.scaleType = ImageView.ScaleType.CENTER_CROP
+                img.background = rect(8, PAPEL_ALT, LINEA)
+                img.clipToOutline = true
+                img.contentDescription = "Entrada: $titulo"
+                fila.addView(img)
+                cargarMiniatura(img, "$HTML_BASE/imagenes/${miniaturaDiarioLista(post)}", null)
+
+                val textos = LinearLayout(this)
+                textos.orientation = LinearLayout.VERTICAL
+                textos.addView(texto(titulo, 18f, TINTA, outfit500, -0.01f))
+                val nFotos = post.optJSONArray("fotos")?.length() ?: 0
+                val sub = categoria + " · " + nFotos + if (nFotos == 1) " foto" else " fotos"
+                textos.addView(etiqueta(sub), lp(4, 0))
+                fila.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                fila.addView(texto("→", 18f, ACENTO_TEXTO, dm400))
+
+                fila.setOnClickListener { abrirEditorDiario(JSONObject(post.toString()), false) }
+                lista.addView(fila, lp(0, 0))
+                agregarDivisor(lista, 0, 0)
+            }
+            vacio.visibility = if (visibles == 0) View.VISIBLE else View.GONE
         }
 
+        renderFiltrosDiario = {
+            filtros.removeAllViews()
+            val todas = chipBoton("Todas · ${posts.length()}", filtroCat == "todas") {
+                filtroCat = "todas"
+                renderFiltrosDiario()
+                renderListaDiario()
+            }
+            filtros.addView(todas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+            for ((c, n) in conteoCat) {
+                val chip = chipBoton("$c · $n", filtroCat == c) {
+                    filtroCat = c
+                    renderFiltrosDiario()
+                    renderListaDiario()
+                }
+                filtros.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+            }
+        }
+
+        buscar.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { renderListaDiario() }
+            override fun afterTextChanged(s: Editable?) {}
+        })
+
+        renderFiltrosDiario()
+        renderListaDiario()
         agregarPie(col)
         if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
     }

@@ -129,6 +129,21 @@
         tarjetasDiarioInicio.forEach(function (t) { pistaDiarioInicio.appendChild(t); });
     }
 
+    /* ---------------- Galería de Obra: orden aleatorio en cada carga ---------------- */
+    var rejillaObrasAleatoria = document.querySelector('#obras');
+    if (rejillaObrasAleatoria) {
+        var tarjetasObrasGaleria = Array.prototype.slice.call(rejillaObrasAleatoria.children).filter(function (el) {
+            return el.classList && el.classList.contains('obra-card');
+        });
+        for (var oi = tarjetasObrasGaleria.length - 1; oi > 0; oi--) {
+            var oj = Math.floor(Math.random() * (oi + 1));
+            var cambioObra = tarjetasObrasGaleria[oi];
+            tarjetasObrasGaleria[oi] = tarjetasObrasGaleria[oj];
+            tarjetasObrasGaleria[oj] = cambioObra;
+        }
+        tarjetasObrasGaleria.forEach(function (tarjeta) { rejillaObrasAleatoria.appendChild(tarjeta); });
+    }
+
     /* ---------------- Carruseles con avance automático y arrastre ---------------- */
     var pistasAuto = Array.prototype.slice.call(document.querySelectorAll('[data-carrusel], [data-diario-carrusel]'));
     pistasAuto.forEach(function (pistaAuto) {
