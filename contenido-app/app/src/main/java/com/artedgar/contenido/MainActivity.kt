@@ -431,13 +431,13 @@ class MainActivity : Activity() {
             executor.execute {
                 val resultado = guardarObra(slug, t, te, m, c, alt)
                 runOnUiThread {
-                    if (resultado.primero) {
+                    if (resultado.first) {
                         estado.setTextColor(ACCENT)
                         estado.text = "Guardado. La web se publica en aproximadamente 1–2 minutos."
                         guardar.text = "Guardado"
                     } else {
                         estado.setTextColor(Color.parseColor("#A33A2A"))
-                        estado.text = resultado.segundo
+                        estado.text = resultado.second
                         guardar.isEnabled = true
                         tEdit.isEnabled = true
                         teEdit.isEnabled = true
