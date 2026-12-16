@@ -62,6 +62,58 @@ function artform(o) {
   return o.c === 'dibujo' ? 'Drawing' : 'Painting';
 }
 
+function sincronizarObraHtml() {
+  const file = path.join(ROOT, 'obra.html');
+  if (!fs.existsSync(file)) return;
+  let html = fs.readFileSync(file, 'utf8');
+  const porImagen = new Map();
+  for (const o of obras) {
+    for (const p of (o.s || [])) porImagen.set(p[0], o);
+    if (o.g) porImagen.set(o.g, o);
+  }
+  // Tarjetas de la galería estática: mantienen data-titulo para el lightbox
+  html = html.replace(/<a class="obra-card" href="obras\/([^"]+)\.html"[\s\S]*?<\/a>/g, function (bloque, slug) {
+    const o = obras.find(function (x) { return x.slug === slug; });
+    if (!o) return bloque;
+    const medidasAttr = o.m ? esc(o.m).replace(/ /g, '&nbsp;') : '';
+    const aria = esc(o.t) + ' — ' + esc(o.te) + (o.m ? ', ' + esc(o.m) : '');
+    const alt = esc(o.alt || (o.t + ' — ' + o.te));
+    return bloque
+      .replace(/data-titulo="[^"]*"/, 'data-titulo="' + esc(o.t) + '"')
+      .replace(/data-tecnica="[^"]*"/, 'data-tecnica="' + esc(o.te) + '"')
+      .replace(/data-medidas="[^"]*"/, 'data-medidas="' + medidasAttr + '"')
+      .replace(/aria-label="[^"]*"/, 'aria-label="' + aria + '"')
+      .replace(/alt="[^"]*"/, 'alt="' + alt + '"')
+      .replace(/<span class="obra-card-velo-titulo">[\s\S]*?<\/span>/, '<span class="obra-card-velo-titulo">' + esc(o.t) + '</span>')
+      .replace(/<span class="obra-card-velo-meta">[\s\S]*?<\/span>/, '<span class="obra-card-velo-meta">' + esc(o.te) + (o.m ? ' · ' + medidasAttr : '') + '</span>');
+  });
+  // JSON-LD de la colección
+  html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, function (todo, abre, cuerpo, cierra) {
+    try {
+      const j = JSON.parse(cuerpo);
+      if (j['@type'] === 'CollectionPage' && Array.isArray(j.hasPart)) {
+        j.hasPart = j.hasPart.map(function (part) {
+          const base = String(part.image || '').split('/').pop();
+          const o = porImagen.get(base);
+          if (!o) return part;
+          const d = medidas(o);
+          const img = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
+          return Object.assign({}, part, {
+            name: o.t,
+            artform: artform(o),
+            artMedium: o.te,
+            ...(d.width ? { width: d.width, height: d.height } : {}),
+            image: BASE + '/imagenes/' + img
+          });
+        });
+        return abre + JSON.stringify(j) + cierra;
+      }
+    } catch (e) { }
+    return todo;
+  });
+  fs.writeFileSync(file, html);
+}
+
 const header = `    <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <header class="site-header">
@@ -322,6 +374,7 @@ ${footer}
   fs.writeFileSync(path.join(ROOT, 'obras', o.slug + '.html'), html);
 }
 
+sincronizarObraHtml();
 fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
 
 const faqs = [
