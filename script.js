@@ -292,6 +292,34 @@
         }
     }
 
+    /* ---------------- Visor de vistas en la ficha de obra ---------------- */
+    var visorObra = document.querySelector('[data-obra-vistas]');
+    if (visorObra) {
+        var imagenObra = document.querySelector('[data-obra-principal]');
+        var botonesVista = Array.prototype.slice.call(visorObra.querySelectorAll('.obra-vista'));
+        var contadorVista = visorObra.querySelector('[data-obra-vistas-contador]');
+        if (contadorVista) contadorVista.setAttribute('aria-live', 'polite');
+        botonesVista.forEach(function (boton, indice) {
+            boton.addEventListener('click', function () {
+                if (!imagenObra) return;
+                var src = boton.getAttribute('data-vista-src');
+                if (!src) return;
+                imagenObra.removeAttribute('srcset');
+                imagenObra.removeAttribute('sizes');
+                imagenObra.setAttribute('width', boton.getAttribute('data-vista-w') || imagenObra.getAttribute('width'));
+                imagenObra.setAttribute('height', boton.getAttribute('data-vista-h') || imagenObra.getAttribute('height'));
+                imagenObra.alt = boton.getAttribute('data-vista-alt') || imagenObra.alt;
+                imagenObra.src = src;
+                botonesVista.forEach(function (otro, i) {
+                    var activo = i === indice;
+                    otro.classList.toggle('is-active', activo);
+                    otro.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                });
+                if (contadorVista) contadorVista.textContent = (indice + 1) + ' / ' + botonesVista.length;
+            });
+        });
+    }
+
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
     if (header) {

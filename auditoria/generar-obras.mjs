@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const dataPath = path.join(ROOT, 'obras-datos.js');
@@ -13,6 +14,21 @@ const diario = JSON.parse(diarioRaw.slice(diarioRaw.indexOf('{'), diarioRaw.last
 
 const BASE = 'https://artedgarfernandez.github.io';
 const HOY = '2026-12-14';
+const dimCache = new Map();
+function dims(file) {
+  if (!dimCache.has(file)) {
+    let last;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', path.join(ROOT, 'imagenes', file)]).toString().trim().split(' ').map(Number);
+        dimCache.set(file, [w, h]);
+        break;
+      } catch (e) { last = e; }
+    }
+    if (!dimCache.has(file)) throw last;
+  }
+  return dimCache.get(file);
+}
 
 function slugify(s) {
   return String(s)
@@ -183,16 +199,31 @@ for (const o of obras) {
   const local800 = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
   const porCategoria = obras.filter(function (x) { return x.slug !== o.slug && x.c === o.c; });
   const otras = obras.filter(function (x) { return x.slug !== o.slug && x.c !== o.c; });
-  const relacionadas = porCategoria.concat(otras).slice(0, 3);
+  const relacionadas = porCategoria.slice(0, 8).concat(otras).slice(0, 15);
   const relHtml = relacionadas.map(function (r) {
     const mini = r.s && r.s.length ? r.s[0][0] : r.g;
     const mini2 = r.s && r.s.length > 1 ? r.s[1][0] : null;
     const rset = mini2 ? `../imagenes/${mini} 400w, ../imagenes/${mini2} 800w` : '';
     return '<a class="obra-relacionada" href="' + r.slug + '.html">' +
-      '<img src="../imagenes/' + mini + '"' + (rset ? ' srcset="' + rset + '" sizes="220px"' : '') +
+      '<img src="../imagenes/' + mini + '"' + (rset ? ' srcset="' + rset + '" sizes="(max-width: 800px) 42vw, 210px"' : '') +
       ' width="' + (r.w || 800) + '" height="' + (r.h || 800) + '" alt="' + esc(r.alt || (r.t + ' — ' + r.te)) + '" loading="lazy" decoding="async">' +
       '<span>' + esc(r.t) + '</span><small>' + esc(r.te) + '</small></a>';
   }).join('');
+  const vistas = (o.v && o.v.length > 1 ? o.v : []).map(function (file, i) {
+    if (!fs.existsSync(path.join(ROOT, 'imagenes', file))) throw new Error('Falta vista ' + file);
+    const mini = o.vm && o.vm[i] ? o.vm[i] : file;
+    const [vw, vh] = dims(file);
+    return { file, mini, w: vw, h: vh };
+  });
+  const vistasHtml = vistas.length ? `
+                        <div class="obra-vistas" data-obra-vistas>
+                            <p class="obra-vistas-cab"><span>Vistas de la obra</span><span data-obra-vistas-contador aria-live="polite">1 / ${vistas.length}</span></p>
+                            <div class="obra-vistas-grid" role="group" aria-label="Elige una vista de la obra">
+${vistas.map(function (v, i) { return '                                <button type="button" class="obra-vista' + (i === 0 ? ' is-active' : '') + '" data-vista-src="../imagenes/' + v.file + '" data-vista-w="' + v.w + '" data-vista-h="' + v.h + '" data-vista-alt="' + esc(alt) + '" aria-label="Ver vista ' + (i + 1) + ' de ' + vistas.length + ': ' + esc(alt) + '" aria-pressed="' + (i === 0 ? 'true' : 'false') + '">' +
+                                '<img src="../imagenes/' + v.mini + '" width="' + v.w + '" height="' + v.h + '" loading="lazy" decoding="async" alt="">' +
+                                '</button>'; }).join('\n')}
+                            </div>
+                        </div>` : '';
   const srcset = o.s && o.s.length
     ? o.s.map(p => `../imagenes/${p[0]} ${p[1]}w`).join(', ')
     : '';
@@ -235,7 +266,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261215n">
+    <link rel="stylesheet" href="../style.css?v=20261215o">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -260,12 +291,15 @@ ${header}
                 </nav>
 
                 <div class="obra-detalle reveal">
-                    <figure class="obra-detalle-figura">
-                        <img src="../imagenes/${local800}"
-                             ${srcset ? `srcset="${srcset}" sizes="(max-width: 800px) 100vw, 55vw"` : ''}
-                             width="${o.w || 800}" height="${o.h || 800}"
-                             alt="${esc(alt)}" fetchpriority="high" decoding="async">
-                    </figure>
+                    <div class="obra-detalle-media">
+                        <figure class="obra-detalle-figura">
+                            <img data-obra-principal src="../imagenes/${local800}"
+                                 ${srcset ? `srcset="${srcset}" sizes="(max-width: 800px) 100vw, 55vw"` : ''}
+                                 width="${o.w || 800}" height="${o.h || 800}"
+                                 alt="${esc(alt)}" fetchpriority="high" decoding="async">
+                        </figure>
+${vistasHtml}
+                    </div>
                     <div class="obra-detalle-info">
                         <p class="eyebrow">Obra original</p>
                         <h1>${esc(o.t)}</h1>
@@ -283,14 +317,14 @@ ${header}
                     </div>
                 </div>
 
-                ${relHtml ? '<section class="obras-relacionadas"><h2>Otras obras</h2><div class="obras-relacionadas-grid">' + relHtml + '</div></section>' : ''}
+                ${relHtml ? '<section class="obras-relacionadas"><h2>Otras obras</h2><div class="carrusel"><div class="carrusel-pista" data-carrusel tabindex="0" role="group" aria-label="Otras obras. Desplázate en horizontal para ver más.">' + relHtml + '</div></div></section>' : ''}
             </div>
         </section>
     </main>
 
 ${footer}
 
-    <script src="../script.js?v=20261215d"></script>
+    <script src="../script.js?v=20261215g"></script>
 </body>
 </html>
 `;
@@ -350,7 +384,7 @@ ${temaScript}
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215n">
+    <link rel="stylesheet" href="style.css?v=20261215o">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -381,7 +415,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261215d"></script>
+    <script src="script.js?v=20261215g"></script>
 </body>
 </html>
 `;
