@@ -1456,6 +1456,40 @@
           "bytes": 562605
         }
       ]
+    },
+    {
+      "id": "taller-44",
+      "original": "diario-prueba.webp",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Prueba diario temporal",
+      "work": null,
+      "privacy": "",
+      "width": 400,
+      "height": 400,
+      "bytes": 54812,
+      "outputs": [
+        {
+          "file": "taller-44-400.webp",
+          "width": 400,
+          "bytes": 50848
+        },
+        {
+          "file": "taller-44-800.webp",
+          "width": 800,
+          "bytes": 109936
+        },
+        {
+          "file": "taller-44-1400.webp",
+          "width": 1400,
+          "bytes": 194316
+        },
+        {
+          "file": "taller-44-1400.avif",
+          "width": 1400,
+          "bytes": 87611
+        }
+      ]
     }
   ]
 }
