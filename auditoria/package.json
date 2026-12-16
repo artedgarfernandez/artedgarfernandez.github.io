@@ -1,0 +1,8 @@
+{
+  "name": "auditoria-contenido",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "sharp": "0.33.5"
+  }
+}

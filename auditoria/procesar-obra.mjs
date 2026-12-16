@@ -1,0 +1,179 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import sharp from 'sharp';
+
+const ROOT = process.cwd();
+const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
+const JOB = process.env.JOB_TOKEN || '';
+if (!WORKER || !JOB) throw new Error('Faltan WORKER_URL o JOB_TOKEN');
+
+const dataPath = path.join(ROOT, 'obras-datos.js');
+const raw = fs.readFileSync(dataPath, 'utf8');
+const obras = JSON.parse(raw.slice(raw.indexOf('['), raw.lastIndexOf(']') + 1));
+
+function slugify(s) {
+    return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '') || 'obra';
+}
+
+function slugUnico(base) {
+    let slug = base;
+    let n = 2;
+    while (obras.some(o => o.slug === slug)) slug = base + '-' + (n++);
+    return slug;
+}
+
+function fotosExistentes(o) {
+    if (Array.isArray(o.v) && o.v.length) {
+        const mini = Array.isArray(o.vm) ? o.vm : [];
+        const fallback = (Array.isArray(o.s) && o.s[0] && o.s[0][0]) || o.g;
+        return o.v.map((large, i) => ({ large, mini: mini[i] || fallback }));
+    }
+    const mini = (Array.isArray(o.s) && o.s[0] && o.s[0][0]) || o.g;
+    return [{ large: o.g, mini }];
+}
+
+function archivosDe(o) {
+    const set = new Set();
+    if (o.g) set.add(o.g);
+    (o.s || []).forEach(p => { if (p && p[0]) set.add(p[0]); });
+    (o.v || []).forEach(f => { if (f) set.add(f); });
+    (o.vm || []).forEach(f => { if (f) set.add(f); });
+    return set;
+}
+
+async function variante(input, ancho, nombre) {
+    const salida = path.join(ROOT, 'imagenes', nombre);
+    const info = await sharp(input, { animated: false })
+        .rotate()
+        .resize({ width: ancho, withoutEnlargement: false })
+        .webp({ quality: 82 })
+        .toFile(salida);
+    return { archivo: nombre, ancho: info.width, alto: info.height };
+}
+
+async function descargarOriginal(key) {
+    const r = await fetch(WORKER + '/api/trabajo/' + JOB + '/archivo?key=' + encodeURIComponent(key));
+    if (!r.ok) throw new Error('No se pudo descargar la foto original (' + r.status + ').');
+    return Buffer.from(await r.arrayBuffer());
+}
+
+async function main() {
+    const r = await fetch(WORKER + '/api/trabajo/' + JOB);
+    if (!r.ok) throw new Error('No se encontró el trabajo en el Worker (' + r.status + ').');
+    const j = await r.json();
+    if (!j.ok || !j.manifest) throw new Error('Manifiesto inválido.');
+    const manifest = j.manifest;
+    const payload = manifest.payload || {};
+    const campos = payload.campos || {};
+    const esNueva = payload.modo === 'crear';
+    const original = esNueva ? null : obras.find(o => o.slug === payload.slug);
+    if (!esNueva && !original) throw new Error('No se encontró la obra a editar.');
+
+    const cambiosFotos = esNueva || payload.cambiosFotos !== false;
+
+    // Cambio solo de textos: se conservan exactamente las imágenes actuales.
+    if (!cambiosFotos) {
+        original.t = campos.t;
+        original.te = campos.te;
+        original.m = campos.m || '';
+        original.c = campos.c || original.c;
+        if (typeof campos.alt === 'string' && campos.alt.trim()) original.alt = campos.alt.trim();
+        fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        console.log('Obra actualizada (solo textos):', original.slug);
+        return;
+    }
+
+    const slug = esNueva ? slugUnico(slugify(campos.t)) : original.slug;
+    const fotosPayload = Array.isArray(payload.fotos) ? payload.fotos : [];
+    const existentes = original ? fotosExistentes(original) : [];
+    const entradas = [];
+
+    for (const f of fotosPayload) {
+        if (f && f.tipo === 'existente') {
+            const e = existentes[Number(f.indice)];
+            if (!e) throw new Error('Índice de foto existente inválido.');
+            entradas.push({ tipo: 'existente', large: e.large, mini: e.mini });
+        } else if (f && f.tipo === 'nueva') {
+            if (!f.key || !manifest.keys.includes(f.key)) throw new Error('Foto nueva no permitida.');
+            const buf = await descargarOriginal(f.key);
+            entradas.push({ tipo: 'nueva', key: f.key, nombre: f.nombre || 'foto', buf });
+        } else {
+            throw new Error('Tipo de foto inválido.');
+        }
+    }
+    if (!entradas.length) throw new Error('La obra necesita al menos una foto.');
+
+    const prefijo = slug + '-app-' + JOB.slice(0, 8);
+    const largos = [];
+    const minis = [];
+
+    for (let i = 0; i < entradas.length; i++) {
+        const e = entradas[i];
+        if (e.tipo === 'existente') {
+            largos.push(e.large);
+            minis.push(e.mini);
+        } else {
+            const v400 = await variante(e.buf, 400, prefijo + '-' + i + '-400.webp');
+            const v1400 = await variante(e.buf, 1400, prefijo + '-' + i + '-1400.webp');
+            e.nuevo400 = v400.archivo;
+            e.nuevo1400 = v1400.archivo;
+            largos.push(v1400.archivo);
+            minis.push(v400.archivo);
+        }
+    }
+
+    const portada = Math.min(Math.max(Number(payload.portada) || 0, 0), entradas.length - 1);
+    const cover = entradas[portada];
+    const coverInput = cover.tipo === 'existente' ? path.join(ROOT, 'imagenes', cover.large) : cover.buf;
+    if (cover.tipo === 'existente' && !fs.existsSync(coverInput)) throw new Error('No se encontró la imagen de portada actual.');
+    const c400 = await variante(coverInput, 400, prefijo + '-cover-400.webp');
+    const c800 = await variante(coverInput, 800, prefijo + '-cover-800.webp');
+    const coverLarge = cover.tipo === 'existente' ? cover.large : cover.nuevo1400;
+
+    const nuevo = {
+        t: campos.t,
+        te: campos.te,
+        m: campos.m || '',
+        c: campos.c || 'oleo',
+        g: coverLarge,
+        s: [[c400.archivo, '400'], [c800.archivo, '800']],
+        w: c800.ancho,
+        h: c800.alto,
+        v: largos,
+        vm: minis,
+        alt: (campos.alt && campos.alt.trim()) ? campos.alt.trim() : (campos.t + ' — ' + campos.te),
+        slug
+    };
+
+    const viejos = original ? archivosDe(original) : new Set();
+    if (esNueva) obras.push(nuevo);
+    else obras[obras.indexOf(original)] = nuevo;
+
+    // Limpiar imágenes antiguas de esta obra que ya no se usan.
+    if (original) {
+        const usados = new Set();
+        for (const o of obras) for (const f of archivosDe(o)) usados.add(f);
+        for (const f of viejos) {
+            if (!usados.has(f)) {
+                const p = path.join(ROOT, 'imagenes', f);
+                if (fs.existsSync(p)) fs.unlinkSync(p);
+            }
+        }
+    }
+
+    fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+    execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+    console.log('Obra publicada:', slug, '· fotos:', largos.length, '· portada:', portada + 1);
+}
+
+main().catch(err => {
+    console.error('ERROR:', err && err.message ? err.message : err);
+    process.exit(1);
+});

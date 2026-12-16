@@ -11,6 +11,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
@@ -40,6 +41,8 @@ class MainActivity : Activity() {
         const val OWNER = "artedgarfernandez"
         const val REPO = "artedgarfernandez.github.io"
         const val HTML_BASE = "https://artedgarfernandez.github.io"
+        const val WORKER_URL = "https://panel-contenido.artedgarfernandez.workers.dev"
+        const val REQ_FOTOS = 7001
 
         val PAPEL = Color.parseColor("#FFFFFF")
         val PAPEL_ALT = Color.parseColor("#F6F6F6")
@@ -59,6 +62,7 @@ class MainActivity : Activity() {
 
     private lateinit var prefs: SharedPreferences
     private var token: String = ""
+    private var onFotosSeleccionadas: ((List<Uri>) -> Unit)? = null
     private val executor = Executors.newSingleThreadExecutor()
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
@@ -457,6 +461,10 @@ class MainActivity : Activity() {
         acciones.addView(salir, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         col.addView(acciones, lp(0, 10))
 
+        val nueva = boton("Nueva obra", true, true)
+        nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
+        col.addView(nueva, lp(0, 12))
+
         val buscar = editText("Buscar por título o técnica", "")
         col.addView(buscar, lp(0, 8))
         agregarDivisor(col, 10, 0)
@@ -528,8 +536,205 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------------
     // Editor de obra
     // ---------------------------------------------------------------------
-    private fun abrirEditor(original: JSONObject) {
-        val slug = original.optString("slug")
+    private fun miniaturaDe(original: JSONObject, indice: Int): String {
+        val vis = original.optJSONArray("v")
+        if (vis != null && vis.length() > 0) {
+            val vms = original.optJSONArray("vm")
+            if (vms != null && indice < vms.length()) {
+                val f = vms.optString(indice)
+                if (f.isNotBlank()) return f
+            }
+        }
+        val ss = original.optJSONArray("s")
+        if (ss != null && ss.length() > 0) {
+            val s0 = ss.optJSONArray(0)
+            if (s0 != null && s0.optString(0).isNotBlank()) return s0.optString(0)
+        }
+        return original.optString("g")
+    }
+
+    private fun cargarMiniatura(vista: ImageView, url: String?, uri: Uri?) {
+        executor.execute {
+            try {
+                val opciones = BitmapFactory.Options()
+                opciones.inSampleSize = 4
+                val bmp = when {
+                    uri != null -> contentResolver.openInputStream(uri)?.use {
+                        BitmapFactory.decodeStream(it, null, opciones)
+                    }
+                    !url.isNullOrBlank() -> URL(url).openStream().use {
+                        BitmapFactory.decodeStream(it, null, opciones)
+                    }
+                    else -> null
+                }
+                if (bmp != null) runOnUiThread { vista.setImageBitmap(bmp) }
+            } catch (_: Exception) {
+            }
+        }
+    }
+
+    private fun nombreDesdeUri(uri: Uri): String {
+        try {
+            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val nombre = c.getString(0)
+                    if (!nombre.isNullOrBlank()) return nombre
+                }
+            }
+        } catch (_: Exception) {
+        }
+        return uri.lastPathSegment ?: "foto.jpg"
+    }
+
+    private fun elegirFotos(callback: (List<Uri>) -> Unit) {
+        onFotosSeleccionadas = callback
+        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+            type = "image/*"
+            putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            addCategory(Intent.CATEGORY_OPENABLE)
+        }
+        try {
+            startActivityForResult(Intent.createChooser(intent, "Elegir fotos"), REQ_FOTOS)
+        } catch (_: Exception) {
+            onFotosSeleccionadas = null
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_FOTOS) return
+        val cb = onFotosSeleccionadas
+        onFotosSeleccionadas = null
+        if (resultCode == RESULT_OK) {
+            val uris = mutableListOf<Uri>()
+            val clip = data?.clipData
+            if (clip != null) {
+                for (i in 0 until clip.itemCount) {
+                    clip.getItemAt(i).uri?.let { uris.add(it) }
+                }
+            } else {
+                data?.data?.let { uris.add(it) }
+            }
+            cb?.invoke(uris)
+        }
+    }
+
+    private fun botonMini(txt: String, descripcion: String): Button {
+        val b = Button(this)
+        b.text = txt
+        b.contentDescription = descripcion
+        b.isAllCaps = false
+        b.setTextColor(APAGADO)
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+        b.typeface = dm500
+        b.includeFontPadding = false
+        b.stateListAnimator = null
+        b.minWidth = 0
+        b.minimumWidth = 0
+        b.minHeight = dp(40)
+        b.minimumHeight = dp(40)
+        b.setPadding(0, 0, 0, 0)
+        b.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, LINEA).crear()
+        return b
+    }
+
+    private fun subirFoto(uri: Uri, nombre: String): Pair<Boolean, String> {
+        return try {
+            val mime = contentResolver.getType(uri) ?: "image/jpeg"
+            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                ?: return Pair(false, "No se pudo leer la foto.")
+            if (bytes.isEmpty()) return Pair(false, "La foto está vacía.")
+            if (bytes.size > 25 * 1024 * 1024) return Pair(false, "La foto supera 25 MB.")
+
+            val limite = "----Contenido" + System.currentTimeMillis()
+            val nombreSeguro = nombre.replace("\"", "").replace("\n", " ").ifBlank { "foto.jpg" }
+            val cabecera = "--$limite\r\nContent-Disposition: form-data; name=\"archivo\"; filename=\"$nombreSeguro\"\r\nContent-Type: $mime\r\n\r\n"
+            val cierre = "\r\n--$limite--\r\n"
+            val cabeceraBytes = cabecera.toByteArray(Charsets.UTF_8)
+            val cierreBytes = cierre.toByteArray(Charsets.UTF_8)
+
+            val conn = URL("$WORKER_URL/api/subir").openConnection() as HttpURLConnection
+            conn.requestMethod = "POST"
+            conn.connectTimeout = 20000
+            conn.readTimeout = 90000
+            conn.doOutput = true
+            conn.setRequestProperty("Authorization", "Bearer $token")
+            conn.setRequestProperty("Accept", "application/json")
+            conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=$limite")
+            conn.setFixedLengthStreamingMode(cabeceraBytes.size + bytes.size + cierreBytes.size)
+            conn.outputStream.use { out ->
+                out.write(cabeceraBytes)
+                out.write(bytes)
+                out.write(cierreBytes)
+            }
+            val code = conn.responseCode
+            val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() } ?: ""
+            conn.disconnect()
+            if (code !in 200..299) return Pair(false, "No se pudo subir la foto ($code): ${GitHubApi.mensaje(body)}")
+            val j = JSONObject(body)
+            if (!j.optBoolean("ok")) return Pair(false, j.optString("error", "No se pudo subir la foto."))
+            val key = j.optString("key")
+            if (key.isBlank()) return Pair(false, "El Worker no devolvió la referencia de la foto.")
+            Pair(true, key)
+        } catch (e: Exception) {
+            Pair(false, "No se pudo subir la foto: ${e.message ?: "error de red"}")
+        }
+    }
+
+    private fun publicarObraConFotos(
+        esNueva: Boolean,
+        slug: String,
+        t: String,
+        te: String,
+        m: String,
+        c: String,
+        alt: String,
+        fotos: MutableList<FotoItem>,
+        portada: Int
+    ): Pair<Boolean, String> {
+        for (f in fotos) {
+            if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
+                val uri = f.uri ?: return Pair(false, "Falta una de las fotos nuevas.")
+                val subida = subirFoto(uri, f.nombre)
+                if (!subida.first) return Pair(false, subida.second)
+                f.key = subida.second
+            }
+        }
+        val campos = JSONObject()
+            .put("t", t)
+            .put("te", te)
+            .put("m", m)
+            .put("c", c)
+            .put("alt", alt)
+        val arr = JSONArray()
+        for (f in fotos) {
+            if (f.tipo == "existente") {
+                arr.put(JSONObject().put("tipo", "existente").put("indice", f.indice))
+            } else {
+                arr.put(JSONObject().put("tipo", "nueva").put("key", f.key ?: "").put("nombre", f.nombre))
+            }
+        }
+        val payload = JSONObject()
+            .put("modo", if (esNueva) "crear" else "editar")
+            .put("slug", if (esNueva) JSONObject.NULL else slug)
+            .put("campos", campos)
+            .put("fotos", arr)
+            .put("portada", portada)
+            .put("cambiosFotos", true)
+
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-obra", token, payload)
+        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la publicación (${r.code}): ${GitHubApi.mensaje(r.body)}")
+        return try {
+            val j = JSONObject(r.body)
+            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo publicar."))
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
+    }
+
+    private fun abrirEditor(original: JSONObject, esNueva: Boolean = false) {
+        val slug = if (esNueva) "" else original.optString("slug")
         val (scroll, col) = pantalla()
         agregarMarca(col)
 
@@ -539,29 +744,29 @@ class MainActivity : Activity() {
         val volver = enlace("← Volver")
         volver.setOnClickListener { cargarObras() }
         filaTop.addView(volver, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val slugTv = texto("/obras/$slug.html", 10f, APAGADO, dm400, 0f, 1.2f)
+        val slugTv = texto(if (esNueva) "Nueva obra" else "/obras/$slug.html", 10f, APAGADO, dm400, 0f, 1.2f)
         slugTv.setPadding(dp(10), 0, 0, 0)
         filaTop.addView(slugTv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         col.addView(filaTop, lp(0, 8))
 
         agregarCabeceraSeccion(
             col,
-            "Ficha de obra",
-            "Editar obra",
-            "Los cambios se publican en la web al guardar."
+            if (esNueva) "Nueva obra" else "Ficha de obra",
+            if (esNueva) "Añadir obra" else "Editar obra",
+            if (esNueva) "La obra se publica al guardar. Se necesita al menos una foto."
+            else "Los cambios se publican en la web al guardar."
         )
 
-        val tEdit = editText("Título", original.optString("t"))
+        val tEdit = editText("Título", if (esNueva) "" else original.optString("t"))
         agregarCampo(col, "Título", tEdit)
 
-        val teEdit = editText("Técnica", original.optString("te"))
+        val teEdit = editText("Técnica", if (esNueva) "" else original.optString("te"))
         agregarCampo(col, "Técnica", teEdit)
 
-        val mEdit = editText("Medidas, por ejemplo 60 × 80 cm", original.optString("m"))
+        val mEdit = editText("Medidas, por ejemplo 60 × 80 cm", if (esNueva) "" else original.optString("m"))
         agregarCampo(col, "Medidas", mEdit)
 
-        // Categoría: filtros con el mismo lenguaje visual del sitio
-        val cActual = original.optString("c")
+        val cActual = if (esNueva) "oleo" else original.optString("c")
         val categorias = mutableListOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
         if (cActual.isNotEmpty() && categorias.none { it.first == cActual }) categorias.add(cActual to cActual)
         var categoriaSeleccionada = cActual.ifEmpty { "oleo" }
@@ -596,44 +801,142 @@ class MainActivity : Activity() {
         chips.forEach { (chip, valor) -> estiloChip(chip, valor == categoriaSeleccionada) }
         col.addView(filaChips, lp(0, 16))
 
-        val altEdit = editText("Texto alternativo para SEO", original.optString("alt"), InputType.TYPE_CLASS_TEXT, true)
+        val altEdit = editText(
+            "Texto alternativo para SEO",
+            if (esNueva) "" else original.optString("alt"),
+            InputType.TYPE_CLASS_TEXT,
+            true
+        )
         agregarCampo(col, "Texto alternativo", altEdit)
 
-        // Imagen principal actual
-        val nVistas = original.optJSONArray("v")?.length() ?: 0
-        val nFotos = if (nVistas > 0) nVistas else 1
-        col.addView(etiqueta("Imagen principal"), lp(2, 8))
-        val portada = original.optString("g")
-        if (portada.isNotEmpty()) {
-            val imagen = ImageView(this)
-            imagen.adjustViewBounds = true
-            imagen.scaleType = ImageView.ScaleType.FIT_CENTER
-            imagen.background = rect(16, PAPEL_ALT, LINEA)
-            imagen.clipToOutline = true
-            imagen.contentDescription = "Imagen principal de ${original.optString("t")}"
-            imagen.setMaxHeight(dp(340))
-            col.addView(imagen, lp(0, 10))
-            executor.execute {
-                try {
-                    URL("$HTML_BASE/imagenes/$portada").openStream().use { stream ->
-                        val bmp = BitmapFactory.decodeStream(stream)
-                        if (bmp != null) {
-                            runOnUiThread {
-                                imagen.setImageBitmap(bmp)
-                                imagen.layoutParams = lp(0, 10)
-                            }
-                        }
+        // Fotos: existentes + nuevas, con portada, orden y eliminación
+        val fotos = mutableListOf<FotoItem>()
+        if (!esNueva) {
+            val nVistas = original.optJSONArray("v")?.length() ?: 0
+            val nFotos = if (nVistas > 0) nVistas else 1
+            for (i in 0 until nFotos) fotos.add(FotoItem("existente", indice = i))
+        }
+        var portada = 0
+        var cambiosFotos = false
+
+        col.addView(etiqueta("Fotos"), lp(4, 8))
+        col.addView(
+            texto("Toca una foto para usarla como portada. Usa ↑ ↓ para ordenar y ✕ para quitar.", 12f, APAGADO, dm400, 0f, 1.4f),
+            lp(0, 8)
+        )
+
+        val fotosContenedor = LinearLayout(this)
+        fotosContenedor.orientation = LinearLayout.VERTICAL
+        col.addView(fotosContenedor, lp(0, 4))
+
+        val agregarFotos = boton("Añadir fotos", false, true)
+        col.addView(agregarFotos, lp(0, 18))
+
+        fun renderFotos() {
+            fotosContenedor.removeAllViews()
+            if (fotos.isEmpty()) {
+                fotosContenedor.addView(
+                    texto("Aún no hay fotos. Pulsa “Añadir fotos”.", 13f, APAGADO, dm400, 0f, 1.4f),
+                    lp(10, 8)
+                )
+                return
+            }
+            fotos.forEachIndexed { idx, foto ->
+                val fila = LinearLayout(this)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.gravity = Gravity.CENTER_VERTICAL
+                fila.setPadding(dp(4), dp(8), dp(4), dp(8))
+
+                val img = ImageView(this)
+                img.layoutParams = LinearLayout.LayoutParams(dp(64), dp(64))
+                img.scaleType = ImageView.ScaleType.CENTER_CROP
+                img.background = rect(8, PAPEL_ALT, LINEA)
+                img.clipToOutline = true
+                img.contentDescription = "Foto ${idx + 1}"
+                val marcarPortada = View.OnClickListener {
+                    portada = idx
+                    cambiosFotos = true
+                    renderFotos()
+                }
+                img.setOnClickListener(marcarPortada)
+                fila.addView(img)
+                if (foto.tipo == "existente") {
+                    cargarMiniatura(img, "$HTML_BASE/imagenes/${miniaturaDe(original, foto.indice)}", null)
+                } else {
+                    cargarMiniatura(img, null, foto.uri)
+                }
+
+                val info = LinearLayout(this)
+                info.orientation = LinearLayout.VERTICAL
+                info.setPadding(dp(10), 0, dp(4), 0)
+                info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
+                info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                info.isClickable = true
+                info.setOnClickListener(marcarPortada)
+                fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                val subir = botonMini("↑", "Subir foto")
+                subir.isEnabled = idx > 0
+                subir.alpha = if (idx > 0) 1f else 0.3f
+                subir.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40)).apply { marginEnd = dp(3) }
+                subir.setOnClickListener {
+                    if (idx > 0) {
+                        val tmp = fotos[idx - 1]
+                        fotos[idx - 1] = fotos[idx]
+                        fotos[idx] = tmp
+                        if (portada == idx) portada = idx - 1 else if (portada == idx - 1) portada = idx
+                        cambiosFotos = true
+                        renderFotos()
                     }
-                } catch (_: Exception) {
+                }
+                fila.addView(subir)
+
+                val bajar = botonMini("↓", "Bajar foto")
+                bajar.isEnabled = idx < fotos.size - 1
+                bajar.alpha = if (idx < fotos.size - 1) 1f else 0.3f
+                bajar.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40)).apply { marginEnd = dp(3) }
+                bajar.setOnClickListener {
+                    if (idx < fotos.size - 1) {
+                        val tmp = fotos[idx + 1]
+                        fotos[idx + 1] = fotos[idx]
+                        fotos[idx] = tmp
+                        if (portada == idx) portada = idx + 1 else if (portada == idx + 1) portada = idx
+                        cambiosFotos = true
+                        renderFotos()
+                    }
+                }
+                fila.addView(bajar)
+
+                val quitar = botonMini("✕", "Quitar foto")
+                quitar.layoutParams = LinearLayout.LayoutParams(dp(36), dp(40))
+                quitar.setOnClickListener {
+                    fotos.removeAt(idx)
+                    if (portada > idx) portada -= 1
+                    if (portada >= fotos.size) portada = (fotos.size - 1).coerceAtLeast(0)
+                    cambiosFotos = true
+                    renderFotos()
+                }
+                fila.addView(quitar)
+
+                fotosContenedor.addView(fila)
+                val linea = View(this)
+                linea.setBackgroundColor(LINEA)
+                fotosContenedor.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            }
+        }
+
+        agregarFotos.setOnClickListener {
+            elegirFotos { uris ->
+                if (uris.isNotEmpty()) {
+                    uris.forEach { uri -> fotos.add(FotoItem("nueva", uri = uri, nombre = nombreDesdeUri(uri))) }
+                    cambiosFotos = true
+                    renderFotos()
                 }
             }
         }
-        col.addView(
-            texto("$nFotos ${if (nFotos == 1) "vista" else "vistas"} · se conservan al guardar", 12f, APAGADO, dm400, 0f, 1.35f),
-            lp(0, 20)
-        )
+        renderFotos()
 
-        agregarDivisor(col, 0, 18)
+        agregarDivisor(col, 4, 16)
 
         val estado = texto("", 13f, APAGADO, dm500, 0f, 1.35f)
         col.addView(estado, lp(0, 12))
@@ -649,24 +952,38 @@ class MainActivity : Activity() {
                 estado.text = "El título y la técnica son obligatorios."
                 return@setOnClickListener
             }
+            if (fotos.isEmpty()) {
+                estado.setTextColor(ERROR)
+                estado.text = "La obra necesita al menos una foto."
+                return@setOnClickListener
+            }
             val c = categoriaSeleccionada
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
             guardar.isEnabled = false
             estado.setTextColor(APAGADO)
-            estado.text = "Guardando y publicando…"
+            estado.text = if (!esNueva && !cambiosFotos) "Guardando y publicando…" else "Subiendo fotos y publicando…"
             tEdit.isEnabled = false
             teEdit.isEnabled = false
             mEdit.isEnabled = false
             altEdit.isEnabled = false
+            agregarFotos.isEnabled = false
+            fotosContenedor.alpha = 0.55f
             chips.forEach { it.first.isEnabled = false }
 
             executor.execute {
-                val resultado = guardarObra(slug, t, te, m, c, alt)
+                val resultado = if (!esNueva && !cambiosFotos) {
+                    guardarObra(slug, t, te, m, c, alt)
+                } else {
+                    publicarObraConFotos(esNueva, slug, t, te, m, c, alt, fotos, portada)
+                }
                 runOnUiThread {
                     if (resultado.first) {
                         estado.setTextColor(ACENTO_TEXTO)
-                        estado.text = "Guardado. La web se publica en aproximadamente 1–2 minutos."
+                        estado.text = if (!esNueva && !cambiosFotos)
+                            "Guardado. La web se publica en aproximadamente 1–2 minutos."
+                        else
+                            "Guardado. Procesando fotos y publicando (puede tardar 2–3 minutos)."
                         guardar.text = "Guardado"
                     } else {
                         estado.setTextColor(ERROR)
@@ -676,6 +993,8 @@ class MainActivity : Activity() {
                         teEdit.isEnabled = true
                         mEdit.isEnabled = true
                         altEdit.isEnabled = true
+                        agregarFotos.isEnabled = true
+                        fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
                     }
                 }
@@ -741,11 +1060,21 @@ class MainActivity : Activity() {
 // ---------------------------------------------------------------------
 data class Respuesta(val code: Int, val body: String, val error: String? = null)
 
+data class FotoItem(
+    val tipo: String,
+    val indice: Int = 0,
+    var key: String? = null,
+    val uri: Uri? = null,
+    val nombre: String = ""
+)
+
 object GitHubApi {
     fun mensaje(body: String): String {
         if (body.isBlank()) return ""
         return try {
-            JSONObject(body).optString("message")
+            val j = JSONObject(body)
+            val error = j.optString("error")
+            if (error.isNotBlank()) error else j.optString("message")
         } catch (_: Exception) {
             body.take(180)
         }
