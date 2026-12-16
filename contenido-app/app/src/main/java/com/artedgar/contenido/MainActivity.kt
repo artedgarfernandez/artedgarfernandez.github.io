@@ -30,6 +30,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -51,23 +52,24 @@ class MainActivity : Activity() {
         const val REQ_FOTOS = 7001
         const val REQ_CAMARA = 7002
 
-        val PAPEL = Color.parseColor("#FFFFFF")
-        val PAPEL_ALT = Color.parseColor("#F6F6F6")
-        val LINEA = Color.parseColor("#E9E9E9")
-        val LINEA_FUERTE = Color.parseColor("#D6D6D6")
-        val BORDE_CONTROL = Color.parseColor("#8A8A8A")
-        val TINTA = Color.parseColor("#101010")
-        val TINTA_SUAVE = Color.parseColor("#2E2E2E")
-        val APAGADO = Color.parseColor("#6E6E6E")
-        val ACENTO = Color.parseColor("#004D91")
-        val ACENTO_HOVER = Color.parseColor("#00397B")
-        val ACENTO_TEXTO = Color.parseColor("#004885")
-        val ACENTO_SUAVE = Color.parseColor("#EDF4FD")
-        val ACENTO_BORDE = Color.parseColor("#D3E1F2")
-        val ERROR = Color.parseColor("#A33A2A")
+        var PAPEL = Color.parseColor("#FFFFFF")
+        var PAPEL_ALT = Color.parseColor("#F6F6F6")
+        var LINEA = Color.parseColor("#E9E9E9")
+        var LINEA_FUERTE = Color.parseColor("#D6D6D6")
+        var BORDE_CONTROL = Color.parseColor("#8A8A8A")
+        var TINTA = Color.parseColor("#101010")
+        var TINTA_SUAVE = Color.parseColor("#2E2E2E")
+        var APAGADO = Color.parseColor("#6E6E6E")
+        var ACENTO = Color.parseColor("#004D91")
+        var ACENTO_HOVER = Color.parseColor("#00397B")
+        var ACENTO_TEXTO = Color.parseColor("#004885")
+        var ACENTO_SUAVE = Color.parseColor("#EDF4FD")
+        var ACENTO_BORDE = Color.parseColor("#D3E1F2")
+        var ERROR = Color.parseColor("#A33A2A")
     }
 
     private lateinit var prefs: SharedPreferences
+    private var temaOscuro: Boolean = false
     private var token: String = ""
     private var onFotosSeleccionadas: ((List<Uri>) -> Unit)? = null
     private var onCamaraTomada: ((Uri) -> Unit)? = null
@@ -86,13 +88,10 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("contenido", Context.MODE_PRIVATE)
+        temaOscuro = prefs.getBoolean("temaOscuro", false)
+        aplicarTema()
+        actualizarBarrasSistema()
         token = prefs.getString("token", "") ?: ""
-        window.statusBarColor = PAPEL
-        window.navigationBarColor = PAPEL
-        window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
-        }
         if (token.isBlank()) {
             mostrarLogin()
         } else {
@@ -206,6 +205,112 @@ class MainActivity : Activity() {
         agregarDivisor(col, 28, 14)
         col.addView(etiqueta("© 2026 Edgar Fernández"), lp(0, 3))
         col.addView(texto("artedgarfernandez.github.io", 11f, APAGADO, dm400))
+    }
+
+    private fun aplicarTema() {
+        if (!temaOscuro) {
+            PAPEL = Color.parseColor("#FFFFFF")
+            PAPEL_ALT = Color.parseColor("#F6F6F6")
+            LINEA = Color.parseColor("#E9E9E9")
+            LINEA_FUERTE = Color.parseColor("#D6D6D6")
+            BORDE_CONTROL = Color.parseColor("#8A8A8A")
+            TINTA = Color.parseColor("#101010")
+            TINTA_SUAVE = Color.parseColor("#2E2E2E")
+            APAGADO = Color.parseColor("#6E6E6E")
+            ACENTO = Color.parseColor("#004D91")
+            ACENTO_HOVER = Color.parseColor("#00397B")
+            ACENTO_TEXTO = Color.parseColor("#004885")
+            ACENTO_SUAVE = Color.parseColor("#EDF4FD")
+            ACENTO_BORDE = Color.parseColor("#D3E1F2")
+            ERROR = Color.parseColor("#A33A2A")
+        } else {
+            PAPEL = Color.parseColor("#0B0B0B")
+            PAPEL_ALT = Color.parseColor("#111111")
+            LINEA = Color.parseColor("#242424")
+            LINEA_FUERTE = Color.parseColor("#343434")
+            BORDE_CONTROL = Color.parseColor("#7D7D7D")
+            TINTA = Color.parseColor("#F4F4F4")
+            TINTA_SUAVE = Color.parseColor("#D2D2D2")
+            APAGADO = Color.parseColor("#A3A3A3")
+            ACENTO = Color.parseColor("#4C8FD8")
+            ACENTO_HOVER = Color.parseColor("#5EA2ED")
+            ACENTO_TEXTO = Color.parseColor("#70AFF4")
+            ACENTO_SUAVE = Color.parseColor("#06101B")
+            ACENTO_BORDE = Color.parseColor("#182839")
+            ERROR = Color.parseColor("#E07A6A")
+        }
+    }
+
+    private fun actualizarBarrasSistema() {
+        window.statusBarColor = PAPEL
+        window.navigationBarColor = PAPEL
+        var flags = window.decorView.systemUiVisibility
+        flags = if (temaOscuro) flags and View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv() else flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            flags = if (temaOscuro) flags and View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv() else flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
+        window.decorView.systemUiVisibility = flags
+    }
+
+    private fun alternarTema(activa: String) {
+        temaOscuro = !temaOscuro
+        prefs.edit().putBoolean("temaOscuro", temaOscuro).apply()
+        aplicarTema()
+        actualizarBarrasSistema()
+        if (activa == "diario") cargarDiario() else cargarObras()
+    }
+
+    private fun cerrarSesion() {
+        prefs.edit().remove("token").apply()
+        token = ""
+        mostrarLogin("Sesión cerrada.")
+    }
+
+    private fun botonIcono(id: Int, descripcion: String, onClick: () -> Unit): ImageButton {
+        val b = ImageButton(this)
+        b.setImageResource(id)
+        b.contentDescription = descripcion
+        b.scaleType = ImageView.ScaleType.CENTER_INSIDE
+        b.setPadding(dp(12), dp(12), dp(12), dp(12))
+        b.background = fondoPresionable()
+        b.setColorFilter(APAGADO)
+        b.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        b.setOnClickListener { onClick() }
+        return b
+    }
+
+    private fun crearBarraInferior(activa: String, onRefresh: () -> Unit): LinearLayout {
+        val barra = LinearLayout(this)
+        barra.orientation = LinearLayout.HORIZONTAL
+        barra.gravity = Gravity.CENTER_VERTICAL
+        barra.setBackgroundColor(PAPEL)
+        barra.setPadding(dp(16), dp(6), dp(16), dp(8))
+
+        val tema = botonIcono(
+            if (temaOscuro) R.drawable.ic_sun else R.drawable.ic_moon,
+            if (temaOscuro) "Activar modo claro" else "Activar modo oscuro"
+        ) { alternarTema(activa) }
+        val refrescar = botonIcono(R.drawable.ic_refresh, "Actualizar") { onRefresh() }
+        val salir = botonIcono(R.drawable.ic_logout, "Cerrar sesión") { cerrarSesion() }
+        salir.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) }
+
+        barra.addView(tema)
+        barra.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        barra.addView(refrescar)
+        barra.addView(salir)
+        return barra
+    }
+
+    private fun mostrarConBarra(scroll: ScrollView, barra: View) {
+        val root = LinearLayout(this)
+        root.orientation = LinearLayout.VERTICAL
+        root.setBackgroundColor(PAPEL)
+        root.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        val linea = View(this)
+        linea.setBackgroundColor(LINEA)
+        root.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+        root.addView(barra, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(root)
     }
 
     private fun editText(
@@ -506,16 +611,6 @@ class MainActivity : Activity() {
             "${arr.length()} obras publicadas. Toca una obra para editar su ficha."
         )
 
-        val acciones = LinearLayout(this)
-        acciones.orientation = LinearLayout.HORIZONTAL
-        acciones.gravity = Gravity.CENTER_VERTICAL
-        val actualizar = enlace("Actualizar")
-        val salir = enlace("Cerrar sesión", APAGADO)
-        acciones.addView(actualizar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        acciones.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        acciones.addView(salir, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        col.addView(acciones, lp(0, 8))
-
         val filaBuscar = LinearLayout(this)
         filaBuscar.orientation = LinearLayout.HORIZONTAL
         filaBuscar.gravity = Gravity.CENTER_VERTICAL
@@ -626,17 +721,12 @@ class MainActivity : Activity() {
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        actualizar.setOnClickListener { cargarObras() }
-        salir.setOnClickListener {
-            prefs.edit().remove("token").apply()
-            token = ""
-            mostrarLogin("Sesión cerrada.")
-        }
-
         renderFiltros()
         renderLista()
         agregarPie(col)
-        if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
+        if (col.parent is ScrollView) {
+            mostrarConBarra(col.parent as ScrollView, crearBarraInferior("obras") { cargarObras() })
+        }
     }
 
     // ---------------------------------------------------------------------
@@ -1401,7 +1491,9 @@ class MainActivity : Activity() {
         renderFiltrosDiario()
         renderListaDiario()
         agregarPie(col)
-        if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
+        if (col.parent is ScrollView) {
+            mostrarConBarra(col.parent as ScrollView, crearBarraInferior("diario") { cargarDiario() })
+        }
     }
 
     private fun publicarDiarioConFotos(
