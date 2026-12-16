@@ -37,7 +37,7 @@ jobs:
         run: gradle -p contenido-app :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: contenido-v0.1
+          name: contenido-v0.2
           path: contenido-app/app/build/outputs/apk/release/*.apk
       - name: Publicar APK en el sitio para Obtainium
         env:
@@ -62,11 +62,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: contenido-v0.1
+          name: contenido-v0.2
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view contenido-v0.1 >/dev/null 2>&1 || gh release create contenido-v0.1 --title "Contenido v0.1" --notes "App nativa Kotlin para editar las obras del portafolio. Guardar publica los cambios automáticamente."
-          gh release upload contenido-v0.1 dist/*.apk --clobber
+          gh release view contenido-v0.2 >/dev/null 2>&1 || gh release create contenido-v0.2 --title "Contenido v0.2" --notes "Interfaz renovada con la identidad del portafolio: Outfit + DM Sans, fondo blanco, azul #004d91 y bordes finos."
+          gh release upload contenido-v0.2 dist/*.apk --clobber

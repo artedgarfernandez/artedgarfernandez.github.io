@@ -2,11 +2,16 @@ package com.artedgar.contenido
 
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
@@ -16,13 +21,12 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
-import android.widget.Spinner
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -36,25 +40,44 @@ class MainActivity : Activity() {
         const val OWNER = "artedgarfernandez"
         const val REPO = "artedgarfernandez.github.io"
         const val HTML_BASE = "https://artedgarfernandez.github.io"
-        val ACCENT = Color.parseColor("#004D91")
-        val INK = Color.parseColor("#111111")
-        val MUTED = Color.parseColor("#6B6862")
-        val BG = Color.parseColor("#FAF9F6")
-        val LINE = Color.parseColor("#E5E1D8")
-        val SOFT = Color.parseColor("#EFEAE1")
+
+        val PAPEL = Color.parseColor("#FFFFFF")
+        val PAPEL_ALT = Color.parseColor("#F6F6F6")
+        val LINEA = Color.parseColor("#E9E9E9")
+        val LINEA_FUERTE = Color.parseColor("#D6D6D6")
+        val BORDE_CONTROL = Color.parseColor("#8A8A8A")
+        val TINTA = Color.parseColor("#101010")
+        val TINTA_SUAVE = Color.parseColor("#2E2E2E")
+        val APAGADO = Color.parseColor("#6E6E6E")
+        val ACENTO = Color.parseColor("#004D91")
+        val ACENTO_HOVER = Color.parseColor("#00397B")
+        val ACENTO_TEXTO = Color.parseColor("#004885")
+        val ACENTO_SUAVE = Color.parseColor("#EDF4FD")
+        val ACENTO_BORDE = Color.parseColor("#D3E1F2")
+        val ERROR = Color.parseColor("#A33A2A")
     }
 
     private lateinit var prefs: SharedPreferences
     private var token: String = ""
-    private var obras: JSONArray? = null
     private val executor = Executors.newSingleThreadExecutor()
+
+    private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
+    private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
+    private val outfit600: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-600.ttf") }
+    private val dm400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/DMSans-400.ttf") }
+    private val dm500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/DMSans-500.ttf") }
+    private val dm700: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/DMSans-700.ttf") }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         prefs = getSharedPreferences("contenido", Context.MODE_PRIVATE)
         token = prefs.getString("token", "") ?: ""
-        window.statusBarColor = BG
+        window.statusBarColor = PAPEL
+        window.navigationBarColor = PAPEL
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            window.decorView.systemUiVisibility = window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
         if (token.isBlank()) {
             mostrarLogin()
         } else {
@@ -63,41 +86,132 @@ class MainActivity : Activity() {
     }
 
     // ---------------------------------------------------------------------
-    // Utilidades de interfaz
+    // Base visual: tokens del portafolio
     // ---------------------------------------------------------------------
     private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
 
-    private fun pantalla(): Pair<ScrollView, LinearLayout> {
-        val scroll = ScrollView(this)
-        scroll.setBackgroundColor(BG)
-        scroll.isFillViewport = true
-        val col = LinearLayout(this)
-        col.orientation = LinearLayout.VERTICAL
-        col.setPadding(dp(22), dp(26), dp(22), dp(36))
-        scroll.addView(col)
-        return Pair(scroll, col)
+    private fun rect(radiusDp: Int, fill: Int, stroke: Int? = null, strokeDp: Int = 1): GradientDrawable {
+        val d = GradientDrawable()
+        d.shape = GradientDrawable.RECTANGLE
+        d.cornerRadius = dp(radiusDp).toFloat()
+        d.setColor(fill)
+        if (stroke != null) d.setStroke(dp(strokeDp), stroke)
+        return d
     }
 
-    private fun tv(txt: String, sp: Float, color: Int = INK, bold: Boolean = false): TextView {
+    private fun fondoInput(): StateListDrawable {
+        val sd = StateListDrawable()
+        sd.addState(intArrayOf(android.R.attr.state_focused), rect(8, PAPEL, ACENTO))
+        sd.addState(intArrayOf(), rect(8, PAPEL, LINEA_FUERTE))
+        return sd
+    }
+
+    private fun fondoPresionable(): StateListDrawable {
+        val sd = StateListDrawable()
+        sd.addState(intArrayOf(android.R.attr.state_pressed), rect(8, PAPEL_ALT))
+        sd.addState(intArrayOf(android.R.attr.state_focused), rect(8, PAPEL_ALT, ACENTO))
+        sd.addState(intArrayOf(), rect(8, Color.TRANSPARENT))
+        return sd
+    }
+
+    private fun fondoFila(): StateListDrawable {
+        val sd = StateListDrawable()
+        sd.addState(intArrayOf(android.R.attr.state_pressed), rect(0, PAPEL_ALT))
+        sd.addState(intArrayOf(), rect(0, Color.TRANSPARENT))
+        return sd
+    }
+
+    private fun texto(
+        txt: String,
+        sp: Float,
+        color: Int = TINTA,
+        fuente: Typeface = dm400,
+        tracking: Float = 0f,
+        interlineado: Float = 1.15f
+    ): TextView {
         val v = TextView(this)
         v.text = txt
         v.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
         v.setTextColor(color)
-        v.setTypeface(Typeface.create("sans-serif", if (bold) Typeface.BOLD else Typeface.NORMAL))
-        v.setLineSpacing(0f, 1.2f)
+        v.typeface = fuente
+        v.letterSpacing = tracking
+        v.setLineSpacing(0f, interlineado)
+        v.includeFontPadding = false
         return v
     }
 
-    private fun editText(hint: String, value: String, inputType: Int = InputType.TYPE_CLASS_TEXT, multiLine: Boolean = false): EditText {
+    private fun etiqueta(txt: String, color: Int = APAGADO): TextView =
+        texto(txt.uppercase(), 10f, color, dm500, 0.14f)
+
+    private fun pantalla(): Pair<ScrollView, LinearLayout> {
+        val scroll = ScrollView(this)
+        scroll.setBackgroundColor(PAPEL)
+        scroll.isFillViewport = true
+        scroll.overScrollMode = View.OVER_SCROLL_NEVER
+        val col = LinearLayout(this)
+        col.orientation = LinearLayout.VERTICAL
+        col.setPadding(dp(22), dp(24), dp(22), dp(40))
+        scroll.addView(col)
+        return Pair(scroll, col)
+    }
+
+    private fun lp(top: Int = 0, bottom: Int = 0): LinearLayout.LayoutParams {
+        val p = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        p.setMargins(0, dp(top), 0, dp(bottom))
+        return p
+    }
+
+    private fun agregarDivisor(col: LinearLayout, top: Int = 0, bottom: Int = 0) {
+        val v = View(this)
+        v.setBackgroundColor(LINEA)
+        col.addView(v, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
+            setMargins(0, dp(top), 0, dp(bottom))
+        })
+    }
+
+    private fun agregarMarca(col: LinearLayout, grande: Boolean = false) {
+        col.addView(
+            texto("Edgar Fernández", if (grande) 29f else 21f, TINTA, outfit500, -0.01f),
+            lp(0, 2)
+        )
+        col.addView(etiqueta("Artista visual figurativo"), lp(0, 0))
+        agregarDivisor(col, 18, 20)
+    }
+
+    private fun agregarCabeceraSeccion(col: LinearLayout, eyebrow: String, titulo: String, lead: String? = null) {
+        col.addView(etiqueta(eyebrow), lp(0, 7))
+        col.addView(texto(titulo, 31f, TINTA, outfit500, -0.02f), lp(0, 5))
+        if (!lead.isNullOrBlank()) {
+            col.addView(texto(lead, 14f, APAGADO, dm400, 0f, 1.4f), lp(3, 0))
+        }
+        agregarDivisor(col, 18, 20)
+    }
+
+    private fun agregarPie(col: LinearLayout) {
+        agregarDivisor(col, 28, 14)
+        col.addView(etiqueta("© 2026 Edgar Fernández"), lp(0, 3))
+        col.addView(texto("artedgarfernandez.github.io", 11f, APAGADO, dm400))
+    }
+
+    private fun editText(
+        hint: String,
+        value: String,
+        inputType: Int = InputType.TYPE_CLASS_TEXT,
+        multiLine: Boolean = false
+    ): EditText {
         val e = EditText(this)
         e.hint = hint
         e.setText(value)
         e.inputType = inputType or if (multiLine) InputType.TYPE_TEXT_FLAG_MULTI_LINE else InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-        e.setTextColor(INK)
-        e.setHintTextColor(MUTED)
+        e.setTextColor(TINTA)
+        e.setHintTextColor(APAGADO)
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-        e.setBackgroundColor(Color.WHITE)
-        e.setPadding(dp(12), dp(10), dp(12), dp(10))
+        e.typeface = dm400
+        e.background = fondoInput()
+        e.setPadding(dp(14), dp(13), dp(14), dp(13))
+        e.includeFontPadding = false
+        e.minHeight = dp(50)
+        e.stateListAnimator = null
         if (multiLine) {
             e.minLines = 3
             e.gravity = Gravity.TOP or Gravity.START
@@ -108,61 +222,68 @@ class MainActivity : Activity() {
         return e
     }
 
-    private fun boton(txt: String, primary: Boolean = true): Button {
+    private fun boton(txt: String, primario: Boolean = true, compacto: Boolean = false): Button {
         val b = Button(this)
         b.text = txt
         b.isAllCaps = false
-        b.setTextColor(if (primary) Color.WHITE else ACCENT)
-        b.backgroundTintList = ColorStateList.valueOf(if (primary) ACCENT else SOFT)
-        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL))
-        b.textSize = 15f
-        b.minHeight = dp(48)
-        b.minimumHeight = dp(48)
-        b.setPadding(dp(16), dp(10), dp(16), dp(10))
+        b.setTextColor(if (primario) PAPEL else TINTA)
+        b.setTextSize(TypedValue.COMPLEX_UNIT_SP, if (compacto) 13f else 15f)
+        b.typeface = dm500
+        b.letterSpacing = 0.01f
+        b.includeFontPadding = false
+        b.stateListAnimator = null
+        b.minWidth = 0
+        b.minimumWidth = 0
+        b.minHeight = dp(if (compacto) 42 else 50)
+        b.minimumHeight = dp(if (compacto) 42 else 50)
+        b.setPadding(dp(if (compacto) 14 else 20), dp(if (compacto) 8 else 12), dp(if (compacto) 14 else 20), dp(if (compacto) 8 else 12))
+        b.background = if (primario) {
+            EstadoPresionado(8, ACENTO, ACENTO_HOVER, ACENTO).crear()
+        } else {
+            EstadoPresionado(8, PAPEL, PAPEL_ALT, BORDE_CONTROL).crear()
+        }
         return b
     }
 
-    private fun lp(top: Int = 0, bottom: Int = 0): LinearLayout.LayoutParams {
-        val p = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        p.setMargins(0, dp(top), 0, dp(bottom))
-        return p
+    private inner class EstadoPresionado(
+        private val radio: Int,
+        private val normal: Int,
+        private val presionado: Int,
+        private val borde: Int
+    ) {
+        fun crear(): StateListDrawable {
+            val sd = StateListDrawable()
+            sd.addState(intArrayOf(android.R.attr.state_pressed), rect(radio, presionado, borde))
+            sd.addState(intArrayOf(android.R.attr.state_focused), rect(radio, normal, ACENTO))
+            sd.addState(intArrayOf(), rect(radio, normal, borde))
+            return sd
+        }
     }
 
-    private fun separador(): View {
-        val v = View(this)
-        v.setBackgroundColor(LINE)
-        v.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).apply {
-            setMargins(0, dp(12), 0, dp(12))
+    private fun enlace(txt: String, color: Int = ACENTO_TEXTO): TextView {
+        val t = texto(txt, 14f, color, dm500)
+        t.setPadding(dp(6), dp(10), dp(6), dp(10))
+        t.background = fondoPresionable()
+        t.isClickable = true
+        t.isFocusable = true
+        return t
+    }
+
+    private fun abrirUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
         }
-        return v
     }
 
     private fun agregarCampo(col: LinearLayout, label: String, campo: View) {
-        col.addView(tv(label.uppercase(), 11f, MUTED, true).apply {
-            letterSpacing = 0.12f
-            layoutParams = lp(14, 6)
-        })
-        col.addView(campo, lp(0, 12))
+        col.addView(etiqueta(label), lp(10, 7))
+        col.addView(campo, lp(0, 15))
     }
 
-    private fun agregarCabecera(col: LinearLayout, titulo: String, subtitulo: String) {
-        val marca = tv("EDGAR FERNÁNDEZ · CONTENIDO", 10f, ACCENT, true)
-        marca.letterSpacing = 0.16f
-        col.addView(marca, lp(0, 4))
-        col.addView(tv(titulo, 29f, INK, true), lp(0, 2))
-        col.addView(tv(subtitulo, 14f, MUTED), lp(0, 0))
-        col.addView(separador())
-    }
-
-    private fun mostrarErrorEn(col: LinearLayout, mensaje: String) {
-        runOnUiThread {
-            col.removeAllViews()
-            agregarCabecera(col, "Algo falló", "No se pudo completar la acción")
-            col.addView(tv(mensaje, 14f, INK), lp(12, 16))
-            val reintentar = boton("Volver a intentar")
-            reintentar.setOnClickListener { cargarObras() }
-            col.addView(reintentar, lp(0, 8))
-        }
+    private fun estiloChip(chip: Button, activo: Boolean) {
+        chip.background = rect(8, if (activo) TINTA else PAPEL, if (activo) TINTA else LINEA)
+        chip.setTextColor(if (activo) PAPEL else APAGADO)
     }
 
     // ---------------------------------------------------------------------
@@ -170,33 +291,57 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------------
     private fun mostrarLogin(mensaje: String? = null) {
         val (scroll, col) = pantalla()
-        agregarCabecera(col, "Contenido", "Administra las obras del portafolio desde el teléfono")
+        agregarMarca(col, grande = true)
 
-        val tokenEdit = editText("Token de GitHub", "", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
-        agregarCampo(col, "Token de acceso", tokenEdit)
-
-        val nota = tv(
-            "Crea un token fine-grained de GitHub con acceso al repositorio $OWNER/$REPO y permiso Contents: Read and write. " +
-                "El token se guarda solo en este teléfono.\n\n" +
-                "Al guardar una obra, el cambio se publica automáticamente en el sitio (tarda aproximadamente 1–2 minutos).",
-            13f, MUTED
+        col.addView(etiqueta("Acceso privado", ACENTO_TEXTO), lp(0, 8))
+        col.addView(texto("Contenido", 35f, TINTA, outfit500, -0.02f), lp(0, 8))
+        col.addView(
+            texto("Edita y publica las obras del portafolio desde el teléfono.", 15f, APAGADO, dm400, 0f, 1.45f),
+            lp(0, 24)
         )
-        col.addView(nota, lp(0, 14))
 
-        val estado = tv(mensaje ?: "", 13f, Color.parseColor("#A33A2A"))
-        col.addView(estado, lp(0, 8))
+        val tokenEdit = editText(
+            "Pega aquí tu token de GitHub",
+            "",
+            InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        )
+        agregarCampo(col, "Token de GitHub", tokenEdit)
+
+        col.addView(
+            texto(
+                "Crea un token fine-grained con acceso al repositorio $OWNER/$REPO y permiso Contents: Read and write. " +
+                    "El token se guarda solo en este teléfono.\n\n" +
+                    "Al guardar una obra, el cambio se publica automáticamente en la web (tarda aproximadamente 1–2 minutos).",
+                13f,
+                APAGADO,
+                dm400,
+                0f,
+                1.45f
+            ),
+            lp(0, 12)
+        )
+
+        val linkToken = enlace("Abrir GitHub para crear el token →")
+        linkToken.setOnClickListener {
+            abrirUrl("https://github.com/settings/personal-access-tokens/new")
+        }
+        col.addView(linkToken, lp(0, 6))
+
+        val estado = texto(mensaje ?: "", 13f, ERROR, dm500, 0f, 1.35f)
+        col.addView(estado, lp(6, 10))
 
         val entrar = boton("Entrar")
-        col.addView(entrar, lp(4, 0))
+        col.addView(entrar, lp(2, 0))
 
         entrar.setOnClickListener {
             val valor = tokenEdit.text.toString().trim()
             if (valor.isEmpty()) {
+                estado.setTextColor(ERROR)
                 estado.text = "Escribe el token de GitHub."
                 return@setOnClickListener
             }
             entrar.isEnabled = false
-            estado.setTextColor(MUTED)
+            estado.setTextColor(APAGADO)
             estado.text = "Comprobando token…"
             executor.execute {
                 val r = GitHubApi.request("GET", "https://api.github.com/repos/$OWNER/$REPO", valor, null)
@@ -207,7 +352,7 @@ class MainActivity : Activity() {
                         cargarObras()
                     } else {
                         entrar.isEnabled = true
-                        estado.setTextColor(Color.parseColor("#A33A2A"))
+                        estado.setTextColor(ERROR)
                         estado.text = when (r.code) {
                             401 -> "Token inválido o caducado."
                             403 -> "El token no tiene acceso al repositorio."
@@ -220,6 +365,7 @@ class MainActivity : Activity() {
             }
         }
 
+        agregarPie(col)
         setContentView(scroll)
     }
 
@@ -228,28 +374,44 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------------
     private fun cargarObras() {
         val (scroll, col) = pantalla()
-        agregarCabecera(col, "Obras", "Cargando las obras…")
+        agregarMarca(col)
+        agregarCabeceraSeccion(
+            col,
+            "Portafolio",
+            "Obras",
+            "Cargando las obras publicadas…"
+        )
+
+        val progreso = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
+        progreso.isIndeterminate = true
+        progreso.indeterminateTintList = ColorStateList.valueOf(ACENTO)
+        progreso.backgroundTintList = ColorStateList.valueOf(LINEA)
+        progreso.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply {
+            setMargins(0, dp(6), 0, dp(4))
+        }
+        col.addView(progreso)
+
         val contenido = LinearLayout(this)
         contenido.orientation = LinearLayout.VERTICAL
         col.addView(contenido, lp(0, 0))
-        val cargando = tv("Cargando…", 14f, MUTED)
-        contenido.addView(cargando, lp(18, 0))
+        agregarPie(col)
         setContentView(scroll)
 
         executor.execute {
             val r = GitHubApi.request("GET", "$HTML_BASE/obras-datos.js?t=${System.currentTimeMillis()}", null, null)
             if (r.code != 200) {
-                runOnUiThread { mostrarErrorEn(col, "No se pudieron cargar las obras. ${GitHubApi.mensaje(r.body)}") }
+                runOnUiThread {
+                    mostrarErrorEn(col, "No se pudieron cargar las obras. ${GitHubApi.mensaje(r.body)}")
+                }
                 return@execute
             }
             try {
                 val arr = parsearObras(r.body)
-                runOnUiThread {
-                    obras = arr
-                    mostrarLista(col, arr)
-                }
+                runOnUiThread { mostrarLista(col, arr) }
             } catch (e: Exception) {
-                runOnUiThread { mostrarErrorEn(col, "No se pudo leer la lista de obras. ${e.message ?: ""}") }
+                runOnUiThread {
+                    mostrarErrorEn(col, "No se pudo leer la lista de obras. ${e.message ?: ""}")
+                }
             }
         }
     }
@@ -261,25 +423,51 @@ class MainActivity : Activity() {
         return JSONArray(raw.substring(ini, fin + 1))
     }
 
+    private fun mostrarErrorEn(col: LinearLayout, mensaje: String) {
+        runOnUiThread {
+            col.removeAllViews()
+            agregarMarca(col)
+            agregarCabeceraSeccion(col, "Portafolio", "Algo falló", "No se pudo completar la acción.")
+            col.addView(texto(mensaje, 14f, TINTA_SUAVE, dm400, 0f, 1.45f), lp(4, 16))
+            val reintentar = boton("Volver a intentar")
+            reintentar.setOnClickListener { cargarObras() }
+            col.addView(reintentar, lp(0, 0))
+            agregarPie(col)
+            if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
+        }
+    }
+
     private fun mostrarLista(col: LinearLayout, arr: JSONArray) {
         col.removeAllViews()
-        agregarCabecera(col, "Obras", "${arr.length()} obras publicadas · toca una para editar")
+        agregarMarca(col)
+        agregarCabeceraSeccion(
+            col,
+            "Portafolio",
+            "Obras",
+            "${arr.length()} obras publicadas. Toca una obra para editar su ficha."
+        )
 
         val acciones = LinearLayout(this)
         acciones.orientation = LinearLayout.HORIZONTAL
-        acciones.weightSum = 2f
-        val actualizar = boton("Actualizar", false)
-        val salir = boton("Cerrar sesión", false)
-        acciones.addView(actualizar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6) })
-        acciones.addView(salir, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6) })
-        col.addView(acciones, lp(12, 14))
+        acciones.gravity = Gravity.CENTER_VERTICAL
+        val actualizar = enlace("Actualizar")
+        val salir = enlace("Cerrar sesión", APAGADO)
+        acciones.addView(actualizar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        acciones.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
+        acciones.addView(salir, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(acciones, lp(0, 10))
 
         val buscar = editText("Buscar por título o técnica", "")
-        col.addView(buscar, lp(0, 12))
+        col.addView(buscar, lp(0, 8))
+        agregarDivisor(col, 10, 0)
 
         val lista = LinearLayout(this)
         lista.orientation = LinearLayout.VERTICAL
         col.addView(lista, lp(0, 0))
+
+        val vacio = texto("No hay obras que coincidan con la búsqueda.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacio.visibility = View.GONE
+        col.addView(vacio, lp(18, 0))
 
         val render = {
             val filtro = buscar.text.toString().trim().lowercase()
@@ -292,18 +480,31 @@ class MainActivity : Activity() {
                 if (filtro.isNotEmpty() && !t.lowercase().contains(filtro) && !te.lowercase().contains(filtro)) continue
                 visibles++
                 val fila = LinearLayout(this)
-                fila.orientation = LinearLayout.VERTICAL
-                fila.setPadding(dp(14), dp(13), dp(14), dp(13))
-                fila.setBackgroundColor(Color.WHITE)
-                fila.addView(tv(t, 16f, INK, true))
-                val sub = if (o.optString("m").isBlank()) te else "$te · ${o.optString("m")}"
-                fila.addView(tv(sub, 12f, MUTED).apply { layoutParams = lp(3, 0) })
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.gravity = Gravity.CENTER_VERTICAL
+                fila.background = fondoFila()
+                fila.setPadding(dp(6), dp(15), dp(6), dp(15))
+                fila.isClickable = true
+                fila.isFocusable = true
+
+                val textos = LinearLayout(this)
+                textos.orientation = LinearLayout.VERTICAL
+                textos.addView(texto(t, 19f, TINTA, outfit500, -0.01f))
+                val medidas = o.optString("m")
+                val sub = if (medidas.isBlank()) te else "$te · $medidas"
+                textos.addView(etiqueta(sub), lp(4, 0))
+                fila.addView(textos, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                val flecha = texto("→", 18f, ACENTO_TEXTO, dm400)
+                fila.addView(flecha)
+
                 fila.setOnClickListener { abrirEditor(JSONObject(o.toString())) }
-                lista.addView(fila, lp(0, 8))
+                lista.addView(fila, lp(0, 0))
+                if (visibles > 0) {
+                    agregarDivisor(lista, 0, 0)
+                }
             }
-            if (visibles == 0) {
-                lista.addView(tv("No hay obras que coincidan con la búsqueda.", 14f, MUTED), lp(12, 0))
-            }
+            vacio.visibility = if (visibles == 0) View.VISIBLE else View.GONE
         }
 
         buscar.addTextChangedListener(object : TextWatcher {
@@ -320,7 +521,8 @@ class MainActivity : Activity() {
         }
 
         render()
-        setContentView(col.parent as ScrollView)
+        agregarPie(col)
+        if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
     }
 
     // ---------------------------------------------------------------------
@@ -329,20 +531,25 @@ class MainActivity : Activity() {
     private fun abrirEditor(original: JSONObject) {
         val slug = original.optString("slug")
         val (scroll, col) = pantalla()
+        agregarMarca(col)
 
         val filaTop = LinearLayout(this)
         filaTop.orientation = LinearLayout.HORIZONTAL
         filaTop.gravity = Gravity.CENTER_VERTICAL
-        val volver = boton("← Volver", false)
+        val volver = enlace("← Volver")
         volver.setOnClickListener { cargarObras() }
         filaTop.addView(volver, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        val slugTv = tv("/obras/$slug.html", 11f, MUTED)
+        val slugTv = texto("/obras/$slug.html", 10f, APAGADO, dm400, 0f, 1.2f)
         slugTv.setPadding(dp(10), 0, 0, 0)
         filaTop.addView(slugTv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        col.addView(filaTop, lp(0, 12))
+        col.addView(filaTop, lp(0, 8))
 
-        col.addView(tv("Editar obra", 27f, INK, true), lp(0, 2))
-        col.addView(tv("Los cambios se publican en la web al guardar", 13f, MUTED), lp(0, 16))
+        agregarCabeceraSeccion(
+            col,
+            "Ficha de obra",
+            "Editar obra",
+            "Los cambios se publican en la web al guardar."
+        )
 
         val tEdit = editText("Título", original.optString("t"))
         agregarCampo(col, "Título", tEdit)
@@ -353,47 +560,67 @@ class MainActivity : Activity() {
         val mEdit = editText("Medidas, por ejemplo 60 × 80 cm", original.optString("m"))
         agregarCampo(col, "Medidas", mEdit)
 
-        // Categoría
+        // Categoría: filtros con el mismo lenguaje visual del sitio
         val cActual = original.optString("c")
-        val opciones = mutableListOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
-        if (cActual.isNotEmpty() && opciones.none { it.first == cActual }) opciones.add(cActual to cActual)
-        val spinner = Spinner(this)
-        val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, opciones.map { it.second })
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinner.adapter = adapter
-        spinner.setSelection(opciones.indexOfFirst { it.first == cActual }.coerceAtLeast(0))
-        spinner.setBackgroundColor(Color.WHITE)
-        spinner.setPadding(dp(4), 0, dp(4), 0)
-        agregarCampo(col, "Categoría", spinner)
+        val categorias = mutableListOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
+        if (cActual.isNotEmpty() && categorias.none { it.first == cActual }) categorias.add(cActual to cActual)
+        var categoriaSeleccionada = cActual.ifEmpty { "oleo" }
+        val chips = mutableListOf<Pair<Button, String>>()
+
+        col.addView(etiqueta("Categoría"), lp(4, 8))
+        val filaChips = LinearLayout(this)
+        filaChips.orientation = LinearLayout.HORIZONTAL
+        categorias.forEach { (valor, etiquetaValor) ->
+            val chip = Button(this)
+            chip.text = etiquetaValor
+            chip.isAllCaps = false
+            chip.textSize = 11f
+            chip.typeface = dm500
+            chip.letterSpacing = 0.06f
+            chip.includeFontPadding = false
+            chip.stateListAnimator = null
+            chip.minWidth = 0
+            chip.minimumWidth = 0
+            chip.minHeight = dp(44)
+            chip.minimumHeight = dp(44)
+            chip.setPadding(dp(14), dp(8), dp(14), dp(8))
+            chip.setOnClickListener {
+                categoriaSeleccionada = valor
+                chips.forEach { (otro, v) -> estiloChip(otro, v == valor) }
+            }
+            chips.add(chip to valor)
+            filaChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                marginEnd = dp(6)
+            })
+        }
+        chips.forEach { (chip, valor) -> estiloChip(chip, valor == categoriaSeleccionada) }
+        col.addView(filaChips, lp(0, 16))
 
         val altEdit = editText("Texto alternativo para SEO", original.optString("alt"), InputType.TYPE_CLASS_TEXT, true)
         agregarCampo(col, "Texto alternativo", altEdit)
 
-        // Imágenes actuales (solo lectura en esta primera versión)
+        // Imagen principal actual
         val nVistas = original.optJSONArray("v")?.length() ?: 0
         val nFotos = if (nVistas > 0) nVistas else 1
-        col.addView(tv("Imágenes", 11f, MUTED, true).apply { letterSpacing = 0.12f }, lp(2, 6))
-        val fotoTexto = tv("$nFotos ${if (nFotos == 1) "vista" else "vistas"} · se conservan al guardar", 13f, MUTED)
-        col.addView(fotoTexto, lp(0, 8))
-
+        col.addView(etiqueta("Imagen principal"), lp(2, 8))
         val portada = original.optString("g")
         if (portada.isNotEmpty()) {
             val imagen = ImageView(this)
             imagen.adjustViewBounds = true
             imagen.scaleType = ImageView.ScaleType.FIT_CENTER
-            imagen.setBackgroundColor(SOFT)
+            imagen.background = rect(16, PAPEL_ALT, LINEA)
+            imagen.clipToOutline = true
             imagen.contentDescription = "Imagen principal de ${original.optString("t")}"
-            imagen.layoutParams = lp(0, 14)
-            col.addView(imagen)
+            imagen.setMaxHeight(dp(340))
+            col.addView(imagen, lp(0, 10))
             executor.execute {
                 try {
-                    val url = URL("$HTML_BASE/imagenes/$portada")
-                    url.openStream().use { stream ->
+                    URL("$HTML_BASE/imagenes/$portada").openStream().use { stream ->
                         val bmp = BitmapFactory.decodeStream(stream)
                         if (bmp != null) {
                             runOnUiThread {
                                 imagen.setImageBitmap(bmp)
-                                imagen.layoutParams = lp(0, 14)
+                                imagen.layoutParams = lp(0, 10)
                             }
                         }
                     }
@@ -401,54 +628,61 @@ class MainActivity : Activity() {
                 }
             }
         }
+        col.addView(
+            texto("$nFotos ${if (nFotos == 1) "vista" else "vistas"} · se conservan al guardar", 12f, APAGADO, dm400, 0f, 1.35f),
+            lp(0, 20)
+        )
 
-        val estado = tv("", 13f, MUTED)
-        col.addView(estado, lp(8, 8))
+        agregarDivisor(col, 0, 18)
+
+        val estado = texto("", 13f, APAGADO, dm500, 0f, 1.35f)
+        col.addView(estado, lp(0, 12))
 
         val guardar = boton("Guardar y publicar")
-        col.addView(guardar, lp(4, 0))
+        col.addView(guardar, lp(0, 0))
 
         guardar.setOnClickListener {
             val t = tEdit.text.toString().trim()
             val te = teEdit.text.toString().trim()
             if (t.isEmpty() || te.isEmpty()) {
-                estado.setTextColor(Color.parseColor("#A33A2A"))
+                estado.setTextColor(ERROR)
                 estado.text = "El título y la técnica son obligatorios."
                 return@setOnClickListener
             }
-            val c = opciones[spinner.selectedItemPosition].first
+            val c = categoriaSeleccionada
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
             guardar.isEnabled = false
-            estado.setTextColor(MUTED)
+            estado.setTextColor(APAGADO)
             estado.text = "Guardando y publicando…"
             tEdit.isEnabled = false
             teEdit.isEnabled = false
             mEdit.isEnabled = false
             altEdit.isEnabled = false
-            spinner.isEnabled = false
+            chips.forEach { it.first.isEnabled = false }
 
             executor.execute {
                 val resultado = guardarObra(slug, t, te, m, c, alt)
                 runOnUiThread {
                     if (resultado.first) {
-                        estado.setTextColor(ACCENT)
+                        estado.setTextColor(ACENTO_TEXTO)
                         estado.text = "Guardado. La web se publica en aproximadamente 1–2 minutos."
                         guardar.text = "Guardado"
                     } else {
-                        estado.setTextColor(Color.parseColor("#A33A2A"))
+                        estado.setTextColor(ERROR)
                         estado.text = resultado.second
                         guardar.isEnabled = true
                         tEdit.isEnabled = true
                         teEdit.isEnabled = true
                         mEdit.isEnabled = true
                         altEdit.isEnabled = true
-                        spinner.isEnabled = true
+                        chips.forEach { it.first.isEnabled = true }
                     }
                 }
             }
         }
 
+        agregarPie(col)
         setContentView(scroll)
     }
 
