@@ -1,6 +1,7 @@
 package com.artedgar.contenido
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
@@ -1001,8 +1002,69 @@ class MainActivity : Activity() {
             }
         }
 
+        if (!esNueva) {
+            val eliminar = boton("Eliminar obra", false)
+            eliminar.setTextColor(ERROR)
+            eliminar.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
+            col.addView(eliminar, lp(12, 0))
+            eliminar.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("Eliminar obra")
+                    .setMessage("¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos. La eliminación se publica en la web.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Eliminar") { _, _ ->
+                        eliminar.isEnabled = false
+                        guardar.isEnabled = false
+                        estado.setTextColor(APAGADO)
+                        estado.text = "Eliminando y publicando…"
+                        tEdit.isEnabled = false
+                        teEdit.isEnabled = false
+                        mEdit.isEnabled = false
+                        altEdit.isEnabled = false
+                        agregarFotos.isEnabled = false
+                        fotosContenedor.alpha = 0.55f
+                        chips.forEach { it.first.isEnabled = false }
+                        executor.execute {
+                            val res = eliminarObra(slug)
+                            runOnUiThread {
+                                if (res.first) {
+                                    estado.setTextColor(ACENTO_TEXTO)
+                                    estado.text = "Obra eliminada. La web se actualiza en aproximadamente 2–3 minutos."
+                                    eliminar.text = "Eliminada"
+                                } else {
+                                    estado.setTextColor(ERROR)
+                                    estado.text = res.second
+                                    eliminar.isEnabled = true
+                                    guardar.isEnabled = true
+                                    tEdit.isEnabled = true
+                                    teEdit.isEnabled = true
+                                    mEdit.isEnabled = true
+                                    altEdit.isEnabled = true
+                                    agregarFotos.isEnabled = true
+                                    fotosContenedor.alpha = 1f
+                                    chips.forEach { it.first.isEnabled = true }
+                                }
+                            }
+                        }
+                    }
+                    .show()
+            }
+        }
+
         agregarPie(col)
         setContentView(scroll)
+    }
+
+    private fun eliminarObra(slug: String): Pair<Boolean, String> {
+        val payload = JSONObject().put("modo", "eliminar").put("slug", slug)
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-obra", token, payload)
+        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la eliminación (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        return try {
+            val j = JSONObject(r.body)
+            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo eliminar."))
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
     }
 
     private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, alt: String): Pair<Boolean, String> {

@@ -71,6 +71,28 @@ async function main() {
     const manifest = j.manifest;
     const payload = manifest.payload || {};
     const campos = payload.campos || {};
+    if (payload.modo === 'eliminar') {
+        const o = obras.find(x => x.slug === payload.slug);
+        if (!o) throw new Error('No se encontró la obra a eliminar.');
+        const viejos = archivosDe(o);
+        obras.splice(obras.indexOf(o), 1);
+        const usados = new Set();
+        for (const x of obras) for (const f of archivosDe(x)) usados.add(f);
+        for (const f of viejos) {
+            if (usados.has(f)) continue;
+            for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
+                const ruta = path.join(ROOT, 'imagenes', nombre);
+                if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
+            }
+        }
+        const pagina = path.join(ROOT, 'obras', payload.slug + '.html');
+        if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
+        fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        console.log('Obra eliminada:', payload.slug);
+        return;
+    }
+
     const esNueva = payload.modo === 'crear';
     const original = esNueva ? null : obras.find(o => o.slug === payload.slug);
     if (!esNueva && !original) throw new Error('No se encontró la obra a editar.');
