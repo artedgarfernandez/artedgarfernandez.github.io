@@ -58,6 +58,33 @@ async function main() {
     const manifestJob = j.manifest;
     const payload = manifestJob.payload || {};
     const campos = payload.campos || {};
+    if (payload.modo === 'eliminar') {
+        const post = diario.posts.find(x => x.slug === payload.slug);
+        if (!post) throw new Error('No se encontró la entrada a eliminar.');
+        const ids = post.fotos || [];
+        const fotos = manifest.photos.filter(p => ids.includes(idFoto(p)));
+        diario.posts = diario.posts.filter(x => x.slug !== post.slug);
+        diario.home = (diario.home || []).filter(s => s !== post.slug);
+        for (const k of Object.keys(diario.redirecciones || {})) {
+            if (diario.redirecciones[k] === post.slug) delete diario.redirecciones[k];
+        }
+        manifest.photos = manifest.photos.filter(p => !ids.includes(idFoto(p)));
+        for (const f of fotos) {
+            for (const o of f.outputs || []) {
+                const ruta = path.join(ROOT, 'imagenes', o.file);
+                if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
+            }
+        }
+        const pagina = path.join(ROOT, 'diario', post.slug + '.html');
+        if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
+        fs.writeFileSync(dataPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
+        fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        console.log('Entrada eliminada:', post.slug);
+        return;
+    }
+
     const esNueva = payload.modo === 'crear';
     const original = esNueva ? null : diario.posts.find(p => p.slug === payload.slug);
     if (!esNueva && !original) throw new Error('No se encontró la entrada a editar.');

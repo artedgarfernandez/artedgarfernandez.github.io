@@ -1508,8 +1508,69 @@ class MainActivity : Activity() {
             }
         }
 
+        if (!esNueva) {
+            val eliminar = boton("Eliminar entrada", false)
+            eliminar.setTextColor(ERROR)
+            eliminar.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
+            col.addView(eliminar, lp(12, 0))
+            eliminar.setOnClickListener {
+                AlertDialog.Builder(this)
+                    .setTitle("Eliminar entrada")
+                    .setMessage("¿Eliminar «" + original.optString("titulo") + "»? Se borrarán su página y sus fotos. La eliminación se publica en la web.")
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Eliminar") { _, _ ->
+                        eliminar.isEnabled = false
+                        guardar.isEnabled = false
+                        estado.setTextColor(APAGADO)
+                        estado.text = "Eliminando y publicando…"
+                        tEdit.isEnabled = false
+                        cEdit.isEnabled = false
+                        eEdit.isEnabled = false
+                        bEdit.isEnabled = false
+                        agregarFotos.isEnabled = false
+                        btnCamara.isEnabled = false
+                        fotosContenedor.alpha = 0.55f
+                        executor.execute {
+                            val res = eliminarEntradaDiario(slug)
+                            runOnUiThread {
+                                if (res.first) {
+                                    estado.setTextColor(ACENTO_TEXTO)
+                                    estado.text = "Entrada eliminada. La web se actualiza en aproximadamente 2–3 minutos."
+                                    eliminar.text = "Eliminada"
+                                } else {
+                                    estado.setTextColor(ERROR)
+                                    estado.text = res.second
+                                    eliminar.isEnabled = true
+                                    guardar.isEnabled = true
+                                    tEdit.isEnabled = true
+                                    cEdit.isEnabled = true
+                                    eEdit.isEnabled = true
+                                    bEdit.isEnabled = true
+                                    agregarFotos.isEnabled = true
+                                    btnCamara.isEnabled = true
+                                    fotosContenedor.alpha = 1f
+                                }
+                            }
+                        }
+                    }
+                    .show()
+            }
+        }
+
         agregarPie(col)
         setContentView(scroll)
+    }
+
+    private fun eliminarEntradaDiario(slug: String): Pair<Boolean, String> {
+        val payload = JSONObject().put("modo", "eliminar").put("slug", slug)
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-diario", token, payload)
+        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la eliminación (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        return try {
+            val j = JSONObject(r.body)
+            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo eliminar la entrada."))
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
     }
 
     private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, alt: String): Pair<Boolean, String> {

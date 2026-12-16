@@ -169,14 +169,15 @@ async function publicarDiario(request, env) {
 
     let body;
     try { body = await request.json(); } catch (e) { return json({ ok: false, error: 'Datos inválidos.' }, 400); }
-    if (!body || !['crear', 'editar'].includes(body.modo)) return json({ ok: false, error: 'Modo de publicación inválido.' }, 400);
-    if (body.modo === 'editar' && !body.slug) return json({ ok: false, error: 'Falta el slug de la entrada.' }, 400);
+    if (!body || !['crear', 'editar', 'eliminar'].includes(body.modo)) return json({ ok: false, error: 'Modo de publicación inválido.' }, 400);
+    const esEliminar = body.modo === 'eliminar';
+    if ((esEliminar || body.modo === 'editar') && !body.slug) return json({ ok: false, error: 'Falta el slug de la entrada.' }, 400);
     const campos = body.campos || {};
-    if (!campos.titulo || !campos.categoria || !campos.extracto) {
+    if (!esEliminar && (!campos.titulo || !campos.categoria || !campos.extracto)) {
         return json({ ok: false, error: 'Título, categoría y extracto son obligatorios.' }, 400);
     }
-    const fotos = Array.isArray(body.fotos) ? body.fotos : [];
-    if (!fotos.length) return json({ ok: false, error: 'La entrada necesita al menos una foto.' }, 400);
+    const fotos = esEliminar ? [] : (Array.isArray(body.fotos) ? body.fotos : []);
+    if (!esEliminar && !fotos.length) return json({ ok: false, error: 'La entrada necesita al menos una foto.' }, 400);
 
     const keys = [];
     for (const f of fotos) {
