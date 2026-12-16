@@ -996,11 +996,10 @@ body.menu-abierto {
     display: flex;
     gap: 0.6rem;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
     scrollbar-width: none;
     -ms-overflow-style: none;
     padding-bottom: 0.2rem;
+    cursor: grab;
 }
 
 .carrusel-pista::-webkit-scrollbar {
@@ -2773,11 +2772,10 @@ button:active,
     display: flex;
     gap: 1.25rem;
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-behavior: smooth;
     scrollbar-width: none;
     -ms-overflow-style: none;
     padding: 0.1rem 0 0.3rem;
+    cursor: grab;
 }
 .diario-home-pista::-webkit-scrollbar { display: none; }
 .diario-home-pista:focus-visible {
@@ -2903,4 +2901,23 @@ button:active,
 }
 @media (prefers-reduced-motion: reduce) {
     .diario-home-pista { scroll-behavior: auto; }
+}
+
+
+/* Arrastre de los carruseles de Inicio */
+.carrusel-pista.is-dragging,
+.diario-home-pista.is-dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+}
+.carrusel-pista.is-dragging *,
+.diario-home-pista.is-dragging * {
+    cursor: grabbing !important;
+}
+.carrusel-pista img,
+.diario-home-pista img,
+.carrusel-pista a,
+.diario-home-pista a {
+    -webkit-user-drag: none;
+    user-select: none;
 }

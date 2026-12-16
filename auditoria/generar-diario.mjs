@@ -215,10 +215,6 @@ const homeSectionHtml = `<section class="seccion" id="diario-taller">
                         <p>El estudio, los bocetos y las obras a medio camino: entra al diario y sigue cada proceso.</p>
                         <div class="diario-home-acciones">
                             <a class="enlace-flecha" href="diario.html">Entrar al diario &rarr;</a>
-                            <div class="carrusel-flechas">
-                                <button class="carrusel-flecha" type="button" data-diario-prev aria-label="Entradas anteriores" disabled>&larr;</button>
-                                <button class="carrusel-flecha" type="button" data-diario-next aria-label="Entradas siguientes">&rarr;</button>
-                            </div>
                         </div>
                     </div>
                 </div>

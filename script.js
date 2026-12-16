@@ -114,84 +114,121 @@
             pista.appendChild(tarjetaCarrusel(o));
         });
 
-        var flechaPrev = document.querySelector('[data-carrusel-prev]');
-        var flechaNext = document.querySelector('[data-carrusel-next]');
-
-        var paso = function () {
-            var primera = pista.querySelector('.obra-card');
-            return primera ? primera.getBoundingClientRect().width + 10 : 300;
-        };
-
-        var estadoFlechas = function () {
-            var tope = pista.scrollWidth - pista.clientWidth - 2;
-            if (flechaPrev) flechaPrev.disabled = pista.scrollLeft <= 2;
-            if (flechaNext) flechaNext.disabled = pista.scrollLeft >= tope;
-        };
-
-        // La suavidad la pone el CSS (scroll-behavior), asi que aqui basta con
-        // desplazar: si el sistema pide reducir movimiento, el CSS lo desactiva.
-        // Tras desplazar se recalcula el estado de las flechas: no depende
-        // solo del evento scroll, que puede llegar tarde en algunos casos.
-        var refrescar = function (delta) {
-            pista.scrollBy(delta, 0);
-            setTimeout(estadoFlechas, 380);
-        };
-
-        if (flechaPrev) {
-            flechaPrev.addEventListener('click', function () {
-                refrescar(-paso() * 2);
-            });
-        }
-        if (flechaNext) {
-            flechaNext.addEventListener('click', function () {
-                refrescar(paso() * 2);
-            });
-        }
-
-        pista.addEventListener('scroll', estadoFlechas, { passive: true });
-        window.addEventListener('resize', estadoFlechas);
-        estadoFlechas();
     }
 
-    /* ---------------- Carrusel del Diario de Taller en Inicio ---------------- */
-    var pistaDiario = document.querySelector('[data-diario-carrusel]');
-    if (pistaDiario) {
-        var flechaDiarioPrev = document.querySelector('[data-diario-prev]');
-        var flechaDiarioNext = document.querySelector('[data-diario-next]');
+    /* ---------------- Carruseles con avance automático y arrastre ---------------- */
+    var pistasAuto = Array.prototype.slice.call(document.querySelectorAll('[data-carrusel], [data-diario-carrusel]'));
+    pistasAuto.forEach(function (pistaAuto) {
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        var velocidad = 32;
+        var direccion = 1;
+        var arrastrando = false;
+        var pointerId = null;
+        var inicioX = 0;
+        var inicioScroll = 0;
+        var movimientoPuntero = false;
+        var suprimirClick = false;
+        var pausaHasta = 0;
+        var pausaTeclado = false;
+        var ultimoTiempo = performance.now();
 
-        var pasoDiario = function () {
-            var primera = pistaDiario.querySelector('.diario-home-card');
-            if (!primera) return 320;
-            var gap = parseFloat(getComputedStyle(pistaDiario).columnGap) || 12;
-            return primera.getBoundingClientRect().width + gap;
+        Array.prototype.forEach.call(pistaAuto.querySelectorAll('img'), function (img) {
+            img.setAttribute('draggable', 'false');
+        });
+
+        var maxScroll = function () {
+            return Math.max(0, pistaAuto.scrollWidth - pistaAuto.clientWidth);
+        };
+        var pausarUnPoco = function (ms) {
+            pausaHasta = performance.now() + ms;
         };
 
-        var estadoDiario = function () {
-            var tope = pistaDiario.scrollWidth - pistaDiario.clientWidth - 2;
-            if (flechaDiarioPrev) flechaDiarioPrev.disabled = pistaDiario.scrollLeft <= 2;
-            if (flechaDiarioNext) flechaDiarioNext.disabled = pistaDiario.scrollLeft >= tope;
+        pistaAuto.addEventListener('pointerdown', function (e) {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            pointerId = e.pointerId;
+            arrastrando = true;
+            movimientoPuntero = false;
+            suprimirClick = false;
+            inicioX = e.clientX;
+            inicioScroll = pistaAuto.scrollLeft;
+            pausaTeclado = false;
+            pistaAuto.classList.add('is-dragging');
+        });
+
+        window.addEventListener('pointermove', function (e) {
+            if (!arrastrando || e.pointerId !== pointerId) return;
+            var dx = e.clientX - inicioX;
+            if (Math.abs(dx) > 5) {
+                movimientoPuntero = true;
+                if (e.cancelable) e.preventDefault();
+                pistaAuto.scrollLeft = inicioScroll - dx;
+            }
+        }, { passive: false });
+
+        var terminarArrastre = function (e) {
+            if (!arrastrando || (e.pointerId !== undefined && e.pointerId !== pointerId)) return;
+            arrastrando = false;
+            pointerId = null;
+            pistaAuto.classList.remove('is-dragging');
+            if (movimientoPuntero) {
+                suprimirClick = true;
+                setTimeout(function () { suprimirClick = false; }, 350);
+                pausarUnPoco(900);
+            } else {
+                pausarUnPoco(350);
+            }
         };
+        window.addEventListener('pointerup', terminarArrastre);
+        window.addEventListener('pointercancel', terminarArrastre);
 
-        var moverDiario = function (delta) {
-            pistaDiario.scrollBy(delta, 0);
-            setTimeout(estadoDiario, 380);
+        pistaAuto.addEventListener('click', function (e) {
+            if (!suprimirClick) return;
+            e.preventDefault();
+            e.stopPropagation();
+            suprimirClick = false;
+        }, true);
+
+        pistaAuto.addEventListener('touchstart', function () {
+            arrastrando = true;
+            pausaTeclado = false;
+            pausarUnPoco(60000);
+        }, { passive: true });
+        var soltarTactil = function () {
+            if (!arrastrando) return;
+            arrastrando = false;
+            pausarUnPoco(900);
         };
+        pistaAuto.addEventListener('touchend', soltarTactil, { passive: true });
+        pistaAuto.addEventListener('touchcancel', soltarTactil, { passive: true });
 
-        if (flechaDiarioPrev) {
-            flechaDiarioPrev.addEventListener('click', function () {
-                moverDiario(-pasoDiario());
-            });
-        }
-        if (flechaDiarioNext) {
-            flechaDiarioNext.addEventListener('click', function () {
-                moverDiario(pasoDiario());
-            });
-        }
+        pistaAuto.addEventListener('wheel', function () {
+            pausarUnPoco(1200);
+        }, { passive: true });
 
-        pistaDiario.addEventListener('scroll', estadoDiario, { passive: true });
-        window.addEventListener('resize', estadoDiario);
-        estadoDiario();
-    }
+        pistaAuto.addEventListener('focusin', function (e) {
+            if (e.target && e.target.matches && e.target.matches(':focus-visible')) {
+                pausaTeclado = true;
+            }
+        });
+        pistaAuto.addEventListener('focusout', function (e) {
+            if (!pistaAuto.contains(e.relatedTarget)) pausaTeclado = false;
+        });
+
+        var animar = function (ahora) {
+            var dt = Math.min(0.05, (ahora - ultimoTiempo) / 1000);
+            ultimoTiempo = ahora;
+            var max = maxScroll();
+            if (max > 2 && !arrastrando && !pausaTeclado && !document.hidden && ahora >= pausaHasta && !reduceMotion.matches) {
+                var pos = pistaAuto.scrollLeft;
+                if (pos <= 0.5) direccion = 1;
+                else if (pos >= max - 0.5) direccion = -1;
+                var destino = pos + direccion * velocidad * dt;
+                pistaAuto.scrollLeft = Math.max(0, Math.min(max, destino));
+            }
+            window.requestAnimationFrame(animar);
+        };
+        window.requestAnimationFrame(animar);
+    });
 
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
