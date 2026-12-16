@@ -116,6 +116,19 @@
 
     }
 
+    /* ---------------- Diario de Taller: orden aleatorio en cada carga ---------------- */
+    var pistaDiarioInicio = document.querySelector('[data-diario-carrusel]');
+    if (pistaDiarioInicio) {
+        var tarjetasDiarioInicio = Array.prototype.slice.call(pistaDiarioInicio.querySelectorAll('.diario-home-card'));
+        for (var i = tarjetasDiarioInicio.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var cambio = tarjetasDiarioInicio[i];
+            tarjetasDiarioInicio[i] = tarjetasDiarioInicio[j];
+            tarjetasDiarioInicio[j] = cambio;
+        }
+        tarjetasDiarioInicio.forEach(function (t) { pistaDiarioInicio.appendChild(t); });
+    }
+
     /* ---------------- Carruseles con avance automático y arrastre ---------------- */
     var pistasAuto = Array.prototype.slice.call(document.querySelectorAll('[data-carrusel], [data-diario-carrusel]'));
     pistasAuto.forEach(function (pistaAuto) {
@@ -237,6 +250,47 @@
         };
         window.requestAnimationFrame(animar);
     });
+
+    /* ---------------- Página del Diario: entradas aleatorias y destacada rotativa ---------------- */
+    var rejillaDiario = document.querySelector('.diario-grid');
+    if (rejillaDiario) {
+        var tarjetasDiario = Array.prototype.slice.call(rejillaDiario.querySelectorAll('.diario-card'));
+        var destacadaDiario = document.querySelector('.diario-card--destacado');
+        if (destacadaDiario) tarjetasDiario.unshift(destacadaDiario);
+        if (tarjetasDiario.length > 1) {
+            for (var d = tarjetasDiario.length - 1; d > 0; d--) {
+                var r = Math.floor(Math.random() * (d + 1));
+                var aux = tarjetasDiario[d];
+                tarjetasDiario[d] = tarjetasDiario[r];
+                tarjetasDiario[r] = aux;
+            }
+            tarjetasDiario.forEach(function (tarjeta, idx) {
+                tarjeta.classList.toggle('diario-card--destacado', idx === 0);
+                var imagen = tarjeta.querySelector('img');
+                if (imagen) {
+                    if (idx === 0) {
+                        imagen.setAttribute('loading', 'eager');
+                        imagen.setAttribute('fetchpriority', 'high');
+                    } else {
+                        imagen.setAttribute('loading', 'lazy');
+                        imagen.removeAttribute('fetchpriority');
+                    }
+                }
+            });
+            if (destacadaDiario) {
+                var hueco = document.createComment('diario-destacado');
+                destacadaDiario.parentNode.insertBefore(hueco, destacadaDiario);
+                destacadaDiario.remove();
+                rejillaDiario.innerHTML = '';
+                hueco.parentNode.insertBefore(tarjetasDiario[0], hueco);
+                hueco.remove();
+                for (var k = 1; k < tarjetasDiario.length; k++) rejillaDiario.appendChild(tarjetasDiario[k]);
+            } else {
+                rejillaDiario.innerHTML = '';
+                tarjetasDiario.forEach(function (tarjeta) { rejillaDiario.appendChild(tarjeta); });
+            }
+        }
+    }
 
     /* ---------------- Cabecera: se compacta al bajar ---------------- */
     var header = document.querySelector('.site-header');
