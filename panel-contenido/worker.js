@@ -1,3 +1,4 @@
+// Worker contenido v0.3
 const OWNER = 'artedgarfernandez';
 const REPO = 'artedgarfernandez.github.io';
 
