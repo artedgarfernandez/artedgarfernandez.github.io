@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const dataPath = path.join(ROOT, 'obras-datos.js');
@@ -17,39 +16,31 @@ const HOY = '2026-12-14';
 const dimCache = new Map();
 function dims(file) {
   if (!dimCache.has(file)) {
-    let last;
-    for (let i = 0; i < 3; i++) {
-      try {
-        const [w, h] = execFileSync('magick', ['identify', '-format', '%w %h', path.join(ROOT, 'imagenes', file)]).toString().trim().split(' ').map(Number);
-        dimCache.set(file, [w, h]);
-        break;
-      } catch (e) { last = e; }
+    const buf = fs.readFileSync(path.join(ROOT, 'imagenes', file));
+    if (buf.toString('ascii', 0, 4) !== 'RIFF' || buf.toString('ascii', 8, 12) !== 'WEBP') {
+      throw new Error('No es WebP: ' + file);
     }
-    if (!dimCache.has(file)) throw last;
+    const chunk = buf.toString('ascii', 12, 16);
+    let w, h;
+    if (chunk === 'VP8X') {
+      w = 1 + (buf[24] | (buf[25] << 8) | (buf[26] << 16));
+      h = 1 + (buf[27] | (buf[28] << 8) | (buf[29] << 16));
+    } else if (chunk === 'VP8L') {
+      const bits = buf.readUInt32LE(21);
+      w = 1 + (bits & 0x3fff);
+      h = 1 + ((bits >> 14) & 0x3fff);
+    } else if (chunk === 'VP8 ') {
+      if (buf[23] !== 0x9d || buf[24] !== 0x01 || buf[25] !== 0x2a) {
+        throw new Error('Cabecera VP8 inválida: ' + file);
+      }
+      w = buf.readUInt16LE(26) & 0x3fff;
+      h = buf.readUInt16LE(28) & 0x3fff;
+    } else {
+      throw new Error('Formato WebP no soportado (' + chunk + '): ' + file);
+    }
+    dimCache.set(file, [w, h]);
   }
   return dimCache.get(file);
-}
-
-function slugify(s) {
-  return String(s)
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-const usados = new Map();
-for (const o of obras) {
-  let slug = slugify(o.t);
-  if (!slug) slug = 'obra';
-  if (usados.has(slug)) {
-    const n = usados.get(slug) + 1;
-    usados.set(slug, n);
-    slug = slug + '-' + n;
-  } else {
-    usados.set(slug, 1);
-  }
-  o.slug = slug;
 }
 
 function esc(s) {

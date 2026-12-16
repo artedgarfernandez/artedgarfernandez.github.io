@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.artedgar.contenido'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.artedgar.contenido'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: '../../panel.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'panel123'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'panel'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'panel123'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+}
+
+dependencies {
+    implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.0.21'
+}
