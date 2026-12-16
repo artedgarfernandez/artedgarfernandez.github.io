@@ -302,6 +302,8 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarConBarra(scroll: ScrollView, barra: View) {
+        val padre = scroll.parent
+        if (padre is ViewGroup) padre.removeView(scroll)
         val root = LinearLayout(this)
         root.orientation = LinearLayout.VERTICAL
         root.setBackgroundColor(PAPEL)
