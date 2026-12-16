@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261215i';
+const STYLE_VER = '20261215m';
 const TALLER_CSS_VER = '20261215i';
 const SCRIPT_VER = '20261215d';
 const TALLER_JS_VER = '20261215g';
