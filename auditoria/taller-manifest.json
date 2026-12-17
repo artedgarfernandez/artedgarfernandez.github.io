@@ -1422,6 +1422,244 @@
           "bytes": 562605
         }
       ]
+    },
+    {
+      "id": "taller-44",
+      "original": "148152.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 1920,
+      "height": 2560,
+      "bytes": 926844,
+      "outputs": [
+        {
+          "file": "taller-44-400.webp",
+          "width": 400,
+          "bytes": 18896
+        },
+        {
+          "file": "taller-44-800.webp",
+          "width": 800,
+          "bytes": 52266
+        },
+        {
+          "file": "taller-44-1400.webp",
+          "width": 1400,
+          "bytes": 159876
+        },
+        {
+          "file": "taller-44-1400.avif",
+          "width": 1400,
+          "bytes": 43531
+        }
+      ]
+    },
+    {
+      "id": "taller-45",
+      "original": "148143.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 4624,
+      "height": 2600,
+      "bytes": 3004010,
+      "outputs": [
+        {
+          "file": "taller-45-400.webp",
+          "width": 400,
+          "bytes": 26502
+        },
+        {
+          "file": "taller-45-800.webp",
+          "width": 800,
+          "bytes": 84994
+        },
+        {
+          "file": "taller-45-1400.webp",
+          "width": 1400,
+          "bytes": 199120
+        },
+        {
+          "file": "taller-45-1400.avif",
+          "width": 1400,
+          "bytes": 76906
+        }
+      ]
+    },
+    {
+      "id": "taller-46",
+      "original": "148146.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 4624,
+      "height": 2600,
+      "bytes": 2678888,
+      "outputs": [
+        {
+          "file": "taller-46-400.webp",
+          "width": 400,
+          "bytes": 17142
+        },
+        {
+          "file": "taller-46-800.webp",
+          "width": 800,
+          "bytes": 54414
+        },
+        {
+          "file": "taller-46-1400.webp",
+          "width": 1400,
+          "bytes": 136768
+        },
+        {
+          "file": "taller-46-1400.avif",
+          "width": 1400,
+          "bytes": 45996
+        }
+      ]
+    },
+    {
+      "id": "taller-47",
+      "original": "148155.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 2160,
+      "height": 3840,
+      "bytes": 2628713,
+      "outputs": [
+        {
+          "file": "taller-47-400.webp",
+          "width": 400,
+          "bytes": 36916
+        },
+        {
+          "file": "taller-47-800.webp",
+          "width": 800,
+          "bytes": 185294
+        },
+        {
+          "file": "taller-47-1400.webp",
+          "width": 1400,
+          "bytes": 619578
+        },
+        {
+          "file": "taller-47-1400.avif",
+          "width": 1400,
+          "bytes": 281703
+        }
+      ]
+    },
+    {
+      "id": "taller-48",
+      "original": "148161.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 2160,
+      "height": 3840,
+      "bytes": 1816659,
+      "outputs": [
+        {
+          "file": "taller-48-400.webp",
+          "width": 400,
+          "bytes": 21008
+        },
+        {
+          "file": "taller-48-800.webp",
+          "width": 800,
+          "bytes": 82818
+        },
+        {
+          "file": "taller-48-1400.webp",
+          "width": 1400,
+          "bytes": 294288
+        },
+        {
+          "file": "taller-48-1400.avif",
+          "width": 1400,
+          "bytes": 93678
+        }
+      ]
+    },
+    {
+      "id": "taller-49",
+      "original": "148158.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 2160,
+      "height": 3840,
+      "bytes": 2130328,
+      "outputs": [
+        {
+          "file": "taller-49-400.webp",
+          "width": 400,
+          "bytes": 20270
+        },
+        {
+          "file": "taller-49-800.webp",
+          "width": 800,
+          "bytes": 100704
+        },
+        {
+          "file": "taller-49-1400.webp",
+          "width": 1400,
+          "bytes": 391064
+        },
+        {
+          "file": "taller-49-1400.avif",
+          "width": 1400,
+          "bytes": 140912
+        }
+      ]
+    },
+    {
+      "id": "taller-50",
+      "original": "148164.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Nahiara azulada",
+      "work": null,
+      "privacy": "",
+      "width": 1077,
+      "height": 1080,
+      "bytes": 108967,
+      "outputs": [
+        {
+          "file": "taller-50-400.webp",
+          "width": 400,
+          "bytes": 30102
+        },
+        {
+          "file": "taller-50-800.webp",
+          "width": 800,
+          "bytes": 80408
+        },
+        {
+          "file": "taller-50-1400.webp",
+          "width": 1400,
+          "bytes": 152420
+        },
+        {
+          "file": "taller-50-1400.avif",
+          "width": 1400,
+          "bytes": 70596
+        }
+      ]
     }
   ]
 }
