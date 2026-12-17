@@ -39,6 +39,7 @@ import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.text.Normalizer
 import java.net.URL
 import java.util.concurrent.Executors
 
@@ -408,6 +409,23 @@ class MainActivity : Activity() {
         chip.setTextColor(if (activo) PAPEL else APAGADO)
     }
 
+    private fun etiquetaCategoria(c: String, cl: String): String {
+        if (cl.isNotBlank()) return cl
+        return when (c) {
+            "oleo" -> "Óleo"
+            "acrilico" -> "Acrílico"
+            "dibujo" -> "Dibujo"
+            else -> c.split('-').filter { it.isNotEmpty() }.joinToString(" ") { parte ->
+                parte.replaceFirstChar { ch -> ch.uppercase() }
+            }
+        }
+    }
+
+    private fun normalizarCategoria(texto: String): String {
+        val sinAcentos = Normalizer.normalize(texto, Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+        return sinAcentos.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-')
+    }
+
     // ---------------------------------------------------------------------
     // Login
     // ---------------------------------------------------------------------
@@ -623,11 +641,15 @@ class MainActivity : Activity() {
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
 
-        val etiquetasCat = mapOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
+        val etiquetasCat = mutableMapOf<String, String>()
         val conteoCat = mutableMapOf<String, Int>()
         for (i in 0 until arr.length()) {
-            val c = arr.optJSONObject(i)?.optString("c") ?: continue
-            if (c.isNotBlank()) conteoCat[c] = (conteoCat[c] ?: 0) + 1
+            val o = arr.optJSONObject(i) ?: continue
+            val c = o.optString("c")
+            if (c.isNotBlank()) {
+                conteoCat[c] = (conteoCat[c] ?: 0) + 1
+                if (!etiquetasCat.containsKey(c)) etiquetasCat[c] = etiquetaCategoria(c, o.optString("cl"))
+            }
         }
         val catsOrden = mutableListOf<String>()
         for (c in listOf("oleo", "acrilico", "dibujo")) if (conteoCat.containsKey(c)) catsOrden.add(c)
@@ -707,7 +729,7 @@ class MainActivity : Activity() {
             }
             filtros.addView(todas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
             for (c in catsOrden) {
-                val etiquetaCat = etiquetasCat[c] ?: c
+                val etiquetaCat = etiquetasCat[c] ?: etiquetaCategoria(c, "")
                 val chip = chipBoton("$etiquetaCat · ${conteoCat[c] ?: 0}", filtroCat == c) {
                     filtroCat = c
                     renderFiltros()
@@ -928,6 +950,7 @@ class MainActivity : Activity() {
         te: String,
         m: String,
         c: String,
+        cl: String,
         alt: String,
         fotos: MutableList<FotoItem>,
         portada: Int
@@ -945,6 +968,7 @@ class MainActivity : Activity() {
             .put("te", te)
             .put("m", m)
             .put("c", c)
+            .put("cl", cl)
             .put("alt", alt)
         val arr = JSONArray()
         for (f in fotos) {
@@ -1007,38 +1031,97 @@ class MainActivity : Activity() {
 
         val cActual = if (esNueva) "oleo" else original.optString("c")
         val categorias = mutableListOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
-        if (cActual.isNotEmpty() && categorias.none { it.first == cActual }) categorias.add(cActual to cActual)
+        if (cActual.isNotEmpty() && categorias.none { it.first == cActual }) {
+            categorias.add(cActual to etiquetaCategoria(cActual, if (esNueva) "" else original.optString("cl")))
+        }
         var categoriaSeleccionada = cActual.ifEmpty { "oleo" }
+        var categoriaEtiqueta = categorias.firstOrNull { it.first == categoriaSeleccionada }?.second
+            ?: etiquetaCategoria(categoriaSeleccionada, "")
         val chips = mutableListOf<Pair<Button, String>>()
+        var botonMas: Button? = null
 
         col.addView(etiqueta("Categoría"), lp(4, 8))
         val filaChips = LinearLayout(this)
         filaChips.orientation = LinearLayout.HORIZONTAL
-        categorias.forEach { (valor, etiquetaValor) ->
-            val chip = Button(this)
-            chip.text = etiquetaValor
-            chip.isAllCaps = false
-            chip.textSize = 11f
-            chip.typeface = dm500
-            chip.letterSpacing = 0.06f
-            chip.includeFontPadding = false
-            chip.stateListAnimator = null
-            chip.minWidth = 0
-            chip.minimumWidth = 0
-            chip.minHeight = dp(44)
-            chip.minimumHeight = dp(44)
-            chip.setPadding(dp(14), dp(8), dp(14), dp(8))
-            chip.setOnClickListener {
-                categoriaSeleccionada = valor
-                chips.forEach { (otro, v) -> estiloChip(otro, v == valor) }
+        val scrollChips = android.widget.HorizontalScrollView(this)
+        scrollChips.isHorizontalScrollBarEnabled = false
+        scrollChips.addView(filaChips)
+        col.addView(scrollChips, lp(0, 16))
+
+        lateinit var renderCategorias: () -> Unit
+        renderCategorias = {
+            filaChips.removeAllViews()
+            chips.clear()
+            categorias.forEach { (valor, etiquetaValor) ->
+                val chip = Button(this)
+                chip.text = etiquetaValor
+                chip.isAllCaps = false
+                chip.textSize = 11f
+                chip.typeface = dm500
+                chip.letterSpacing = 0.06f
+                chip.includeFontPadding = false
+                chip.stateListAnimator = null
+                chip.minWidth = 0
+                chip.minimumWidth = 0
+                chip.minHeight = dp(44)
+                chip.minimumHeight = dp(44)
+                chip.setPadding(dp(14), dp(8), dp(14), dp(8))
+                chip.setOnClickListener {
+                    categoriaSeleccionada = valor
+                    categoriaEtiqueta = etiquetaValor
+                    chips.forEach { (otro, v) -> estiloChip(otro, v == valor) }
+                }
+                chips.add(chip to valor)
+                estiloChip(chip, valor == categoriaSeleccionada)
+                filaChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = dp(6)
+                })
             }
-            chips.add(chip to valor)
-            filaChips.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                marginEnd = dp(6)
-            })
+            val mas = Button(this)
+            mas.text = "+"
+            mas.contentDescription = "Agregar categoría"
+            mas.isAllCaps = false
+            mas.textSize = 18f
+            mas.typeface = dm500
+            mas.includeFontPadding = false
+            mas.stateListAnimator = null
+            mas.minWidth = 0
+            mas.minimumWidth = 0
+            mas.minHeight = dp(44)
+            mas.minimumHeight = dp(44)
+            mas.setPadding(dp(14), dp(6), dp(14), dp(8))
+            estiloChip(mas, false)
+            mas.setOnClickListener {
+                val entrada = editText("Nombre de la categoría", "")
+                val contenedor = LinearLayout(this)
+                contenedor.orientation = LinearLayout.VERTICAL
+                contenedor.setPadding(dp(22), dp(8), dp(22), dp(4))
+                contenedor.addView(entrada)
+                AlertDialog.Builder(this)
+                    .setTitle("Nueva categoría")
+                    .setView(contenedor)
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Agregar") { _, _ ->
+                        val nombre = entrada.text.toString().trim()
+                        val clave = normalizarCategoria(nombre)
+                        if (nombre.isEmpty() || clave.isEmpty()) return@setPositiveButton
+                        val existente = categorias.firstOrNull { it.first == clave }
+                        if (existente != null) {
+                            categoriaSeleccionada = existente.first
+                            categoriaEtiqueta = existente.second
+                        } else {
+                            categorias.add(clave to nombre)
+                            categoriaSeleccionada = clave
+                            categoriaEtiqueta = nombre
+                        }
+                        renderCategorias()
+                    }
+                    .show()
+            }
+            botonMas = mas
+            filaChips.addView(mas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
-        chips.forEach { (chip, valor) -> estiloChip(chip, valor == categoriaSeleccionada) }
-        col.addView(filaChips, lp(0, 16))
+        renderCategorias()
 
         val altEdit = editText(
             "Texto alternativo para SEO",
@@ -1209,6 +1292,7 @@ class MainActivity : Activity() {
                 return@setOnClickListener
             }
             val c = categoriaSeleccionada
+            val cl = categoriaEtiqueta
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
             guardar.isEnabled = false
@@ -1222,12 +1306,13 @@ class MainActivity : Activity() {
             btnCamara.isEnabled = false
             fotosContenedor.alpha = 0.55f
             chips.forEach { it.first.isEnabled = false }
+            botonMas?.isEnabled = false
 
             executor.execute {
                 val resultado = if (!esNueva && !cambiosFotos) {
-                    guardarObra(slug, t, te, m, c, alt)
+                    guardarObra(slug, t, te, m, c, cl, alt)
                 } else {
-                    publicarObraConFotos(esNueva, slug, t, te, m, c, alt, fotos, portada)
+                    publicarObraConFotos(esNueva, slug, t, te, m, c, cl, alt, fotos, portada)
                 }
                 runOnUiThread {
                     if (resultado.first) {
@@ -1249,6 +1334,7 @@ class MainActivity : Activity() {
                         btnCamara.isEnabled = true
                         fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
+                        botonMas?.isEnabled = true
                     }
                 }
             }
@@ -1278,6 +1364,8 @@ class MainActivity : Activity() {
             btnCamara.isEnabled = false
                         fotosContenedor.alpha = 0.55f
                         chips.forEach { it.first.isEnabled = false }
+                        botonMas?.isEnabled = false
+            botonMas?.isEnabled = false
                         executor.execute {
                             val res = eliminarObra(slug)
                             runOnUiThread {
@@ -1299,6 +1387,8 @@ class MainActivity : Activity() {
                         btnCamara.isEnabled = true
                                     fotosContenedor.alpha = 1f
                                     chips.forEach { it.first.isEnabled = true }
+                                    botonMas?.isEnabled = true
+                        botonMas?.isEnabled = true
                                 }
                             }
                         }
@@ -1847,7 +1937,7 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, alt: String): Pair<Boolean, String> {
+    private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, cl: String, alt: String): Pair<Boolean, String> {
         var ultimoError = "No se pudo guardar."
         for (intento in 0 until 2) {
             val get = GitHubApi.request("GET", "https://api.github.com/repos/$OWNER/$REPO/contents/obras-datos.js?ref=main", token, null)
@@ -1867,6 +1957,7 @@ class MainActivity : Activity() {
                         o.put("te", te)
                         o.put("m", m)
                         o.put("c", c)
+                        o.put("cl", cl)
                         o.put("alt", alt)
                         arr.put(i, o)
                         encontrada = true

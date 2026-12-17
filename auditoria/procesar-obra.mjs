@@ -105,6 +105,7 @@ async function main() {
         original.te = campos.te;
         original.m = campos.m || '';
         original.c = campos.c || original.c;
+        if (typeof campos.cl === 'string' && campos.cl.trim()) original.cl = campos.cl.trim();
         if (typeof campos.alt === 'string' && campos.alt.trim()) original.alt = campos.alt.trim();
         fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
@@ -164,6 +165,7 @@ async function main() {
         te: campos.te,
         m: campos.m || '',
         c: campos.c || 'oleo',
+        cl: (campos.cl && String(campos.cl).trim()) ? String(campos.cl).trim() : '',
         g: coverLarge,
         s: [[c400.archivo, '400'], [c800.archivo, '800']],
         w: c800.ancho,

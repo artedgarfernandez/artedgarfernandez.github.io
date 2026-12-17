@@ -67,14 +67,30 @@ function sincronizarObraHtml() {
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
 
-  const contar = {};
-  for (const o of obras) contar[o.c] = (contar[o.c] || 0) + 1;
-
-  html = html.replace(/(data-filtro="todas"[\s\S]*?<span class="filtro-num">)\d+(<\/span>)/, '$1' + obras.length + '$2');
-  for (const c of ['oleo', 'acrilico', 'dibujo']) {
-    const re = new RegExp('(data-filtro="' + c + '"[\\s\\S]*?<span class="filtro-num">)\\d+(<\\/span>)');
-    html = html.replace(re, '$1' + (contar[c] || 0) + '$2');
+  const conteoCategoria = new Map();
+  const etiquetasCategoria = new Map();
+  for (const o of obras) {
+    if (!o.c) continue;
+    conteoCategoria.set(o.c, (conteoCategoria.get(o.c) || 0) + 1);
+    if (!etiquetasCategoria.has(o.c)) {
+      const conocidas = { oleo: 'Óleo', acrilico: 'Acrílico', dibujo: 'Dibujo' };
+      const etiqueta = (o.cl && String(o.cl).trim()) || conocidas[o.c] || String(o.c).split('-').filter(Boolean).map(function (p) { return p.charAt(0).toUpperCase() + p.slice(1); }).join(' ');
+      etiquetasCategoria.set(o.c, etiqueta);
+    }
   }
+  const baseCategorias = ['oleo', 'acrilico', 'dibujo'];
+  const categoriasOrden = baseCategorias.filter(function (c) { return conteoCategoria.has(c); })
+    .concat(Array.from(conteoCategoria.keys()).filter(function (c) { return !baseCategorias.includes(c); }));
+  const botonesFiltro = ['todas'].concat(categoriasOrden).map(function (c) {
+    const activo = c === 'todas';
+    const etiqueta = activo ? 'Todas' : (etiquetasCategoria.get(c) || c);
+    const num = activo ? obras.length : (conteoCategoria.get(c) || 0);
+    return '<button class="filtro' + (activo ? ' is-activo' : '') + '" type="button"\n' +
+      '                            data-filtro="' + esc(c) + '" aria-pressed="' + (activo ? 'true' : 'false') + '">\n' +
+      '                        ' + esc(etiqueta) + ' <span class="filtro-num">' + num + '</span>\n' +
+      '                    </button>';
+  }).join('\n                    ');
+  html = html.replace(/<div class="filtros" role="group" aria-label="Filtrar por técnica">[\s\S]*?<\/div>/, '<div class="filtros" role="group" aria-label="Filtrar por técnica">\n                    ' + botonesFiltro + '\n                    </div>');
   html = html.replace(/(<p class="obras-cuenta"[^>]*>)\d+ obras(<\/p>)/, '$1' + obras.length + ' obras$2');
 
   const tarjetas = obras.map(function (o) {
