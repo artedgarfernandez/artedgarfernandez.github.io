@@ -14,6 +14,7 @@
     (function crearFlotantes() {
         if (document.querySelector('.flotantes')) return;
         var prefijo = /\/(diario|obras)\//.test(window.location.pathname) ? '../' : '';
+        var enFaq = /\/faq\.html$/.test(window.location.pathname);
         var cont = document.createElement('div');
         cont.className = 'flotantes';
         cont.setAttribute('role', 'group');
@@ -27,74 +28,32 @@
         wa.setAttribute('aria-label', 'Escribir por WhatsApp');
         wa.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.35-.35.52-.52.17-.18.23-.3.35-.5.12-.2.06-.37-.03-.52-.09-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.89 9.89m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.42Z"/></svg>';
 
-        var faqBtn = document.createElement('button');
-        faqBtn.type = 'button';
-        faqBtn.className = 'flotante flotante--faq';
-        faqBtn.setAttribute('aria-label', 'Abrir preguntas frecuentes');
-        faqBtn.setAttribute('aria-expanded', 'false');
-        faqBtn.setAttribute('aria-controls', 'faqPanelFlotante');
-        faqBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.7 1.1-1.7 2.4"></path><path d="M12 17h.01"></path></svg>';
-
-        var panel = document.createElement('div');
-        panel.id = 'faqPanelFlotante';
-        panel.className = 'faq-panel';
-        panel.hidden = true;
-        panel.innerHTML = '<div class="faq-panel-cab"><span>Preguntas frecuentes</span><button type="button" class="faq-panel-cerrar" aria-label="Cerrar preguntas frecuentes">×</button></div><div class="faq-panel-cuerpo" data-faq-cuerpo><p class="faq-panel-cargando">Cargando preguntas…</p></div><a class="faq-panel-todo" href="' + prefijo + 'faq.html">Ver página completa de preguntas frecuentes →</a>';
-
-        var btnCerrar = panel.querySelector('.faq-panel-cerrar');
-        var cuerpo = panel.querySelector('[data-faq-cuerpo]');
-        var cargado = false;
-
-        function cerrarPanel() {
-            panel.hidden = true;
-            faqBtn.setAttribute('aria-expanded', 'false');
-            faqBtn.setAttribute('aria-label', 'Abrir preguntas frecuentes');
+        var faq = document.createElement('a');
+        faq.className = 'flotante flotante--faq';
+        faq.href = prefijo + 'faq.html';
+        if (enFaq) {
+            faq.classList.add('flotante--cerrar');
+            faq.setAttribute('aria-label', 'Cerrar preguntas frecuentes');
+            faq.setAttribute('title', 'Cerrar preguntas frecuentes');
+            faq.addEventListener('click', function (e) {
+                e.preventDefault();
+                var mismoSitio = false;
+                try {
+                    if (document.referrer) mismoSitio = new URL(document.referrer).origin === window.location.origin;
+                } catch (err) { }
+                if (mismoSitio || window.history.length > 1) {
+                    window.history.back();
+                } else {
+                    window.location.href = prefijo + 'index.html';
+                }
+            });
+        } else {
+            faq.setAttribute('aria-label', 'Preguntas frecuentes');
         }
-        function abrirPanel() {
-            panel.hidden = false;
-            faqBtn.setAttribute('aria-expanded', 'true');
-            faqBtn.setAttribute('aria-label', 'Cerrar preguntas frecuentes');
-            if (cargado) return;
-            fetch(prefijo + 'faq.html', { credentials: 'same-origin' })
-                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-                .then(function (texto) {
-                    var doc = new DOMParser().parseFromString(texto, 'text/html');
-                    var lista = doc.querySelector('.faq-lista');
-                    if (!lista) throw new Error('Sin preguntas');
-                    cuerpo.innerHTML = lista.outerHTML;
-                    var enlaces = cuerpo.querySelectorAll('a[href]');
-                    Array.prototype.forEach.call(enlaces, function (a) {
-                        var href = a.getAttribute('href') || '';
-                        if (!/^(https?:|mailto:|tel:|#)/.test(href)) {
-                            a.setAttribute('href', new URL(href, window.location.origin + '/faq.html').href);
-                        }
-                    });
-                    cargado = true;
-                })
-                .catch(function () {
-                    cuerpo.innerHTML = '<p class="faq-panel-cargando">No se pudieron cargar las preguntas. <a href="' + prefijo + 'faq.html">Abrir la página de preguntas frecuentes</a>.</p>';
-                });
-        }
-
-        faqBtn.addEventListener('click', function () {
-            if (panel.hidden) abrirPanel(); else cerrarPanel();
-        });
-        btnCerrar.addEventListener('click', cerrarPanel);
-        document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && !panel.hidden) {
-                cerrarPanel();
-                faqBtn.focus();
-            }
-        });
-        document.addEventListener('click', function (e) {
-            if (panel.hidden) return;
-            if (panel.contains(e.target) || faqBtn.contains(e.target)) return;
-            cerrarPanel();
-        });
+        faq.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.7 1.1-1.7 2.4"></path><path d="M12 17h.01"></path></svg>';
 
         cont.appendChild(wa);
-        cont.appendChild(faqBtn);
-        cont.appendChild(panel);
+        cont.appendChild(faq);
         document.body.appendChild(cont);
     })();
 
