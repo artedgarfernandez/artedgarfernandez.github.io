@@ -92,7 +92,8 @@ async function publicar(request, env) {
         jobToken,
         payload: body,
         keys,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        estado: 'procesando'
     };
     await env.ORIGINALES.put('trabajos/' + jobToken + '.json', JSON.stringify(manifest), {
         httpMetadata: { contentType: 'application/json' }
@@ -126,6 +127,22 @@ async function trabajo(request, url, env) {
     const token = parts[2];
     if (!token || !/^[a-f0-9-]{36}$/i.test(token)) return json({ ok: false, error: 'Trabajo no encontrado.' }, 404);
     const manifestKey = 'trabajos/' + token + '.json';
+
+    if (parts[3] === 'fallo' && request.method === 'POST') {
+        const obj = await env.ORIGINALES.get(manifestKey);
+        if (obj) {
+            let m = null;
+            try { m = JSON.parse(await obj.text()); } catch (e) { }
+            if (m) {
+                let body = null;
+                try { body = await request.json(); } catch (e) { }
+                m.estado = 'error';
+                m.error = (body && body.error) ? String(body.error) : 'No se pudo procesar la publicación.';
+                await env.ORIGINALES.put(manifestKey, JSON.stringify(m), { httpMetadata: { contentType: 'application/json' } });
+            }
+        }
+        return json({ ok: true });
+    }
 
     if (parts[3] === 'limpiar' && request.method === 'POST') {
         const obj = await env.ORIGINALES.get(manifestKey);
@@ -191,7 +208,7 @@ async function publicarDiario(request, env) {
         if (!head) return json({ ok: false, error: 'Una foto ya no está disponible. Vuelve a subirla.' }, 400);
     }
     const jobToken = crypto.randomUUID();
-    const manifest = { jobToken, payload: body, keys, createdAt: new Date().toISOString() };
+    const manifest = { jobToken, payload: body, keys, createdAt: new Date().toISOString(), estado: 'procesando' };
     await env.ORIGINALES.put('trabajos/' + jobToken + '.json', JSON.stringify(manifest), { httpMetadata: { contentType: 'application/json' } });
     let r;
     try {

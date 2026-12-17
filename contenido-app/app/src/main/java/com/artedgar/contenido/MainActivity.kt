@@ -945,6 +945,57 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun crearJob(payload: JSONObject, endpoint: String): Pair<Boolean, String> {
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/$endpoint", token, payload)
+        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la publicación (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        return try {
+            val j = JSONObject(r.body)
+            if (!j.optBoolean("ok")) return Pair(false, j.optString("error", "No se pudo publicar."))
+            val jobToken = j.optString("jobToken")
+            if (jobToken.isBlank()) return Pair(false, "El Worker no devolvió el trabajo.")
+            Pair(true, jobToken)
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
+    }
+
+    private fun esperarTrabajo(jobToken: String, alEstado: (String) -> Unit): Pair<Boolean, String> {
+        val inicio = System.currentTimeMillis()
+        val fin = inicio + 4 * 60 * 1000
+        var avisado = false
+        while (System.currentTimeMillis() < fin) {
+            val r = GitHubApi.request("GET", "$WORKER_URL/api/trabajo/$jobToken", null, null)
+            if (r.code == 404) return Pair(true, "")
+            if (r.code == 200) {
+                try {
+                    val j = JSONObject(r.body)
+                    val m = j.optJSONObject("manifest")
+                    if (m != null && m.optString("estado") == "error") {
+                        return Pair(false, m.optString("error", "No se pudo publicar."))
+                    }
+                } catch (_: Exception) { }
+            }
+            if (!avisado && System.currentTimeMillis() - inicio > 12000) {
+                avisado = true
+                alEstado("Procesando y publicando…")
+            }
+            try { Thread.sleep(3000) } catch (e: InterruptedException) { break }
+        }
+        return Pair(false, "La publicación está tardando más de lo normal. Revisa la web o actualiza la lista.")
+    }
+
+    private fun esperarDatosWeb(url: String, condicion: (String) -> Boolean): Boolean {
+        val fin = System.currentTimeMillis() + 90 * 1000
+        while (System.currentTimeMillis() < fin) {
+            val r = GitHubApi.request("GET", "$url?t=${System.currentTimeMillis()}", null, null)
+            if (r.code == 200) {
+                try { if (condicion(r.body)) return true } catch (_: Exception) { }
+            }
+            try { Thread.sleep(3000) } catch (e: InterruptedException) { break }
+        }
+        return false
+    }
+
     private fun publicarObraConFotos(
         esNueva: Boolean,
         slug: String,
@@ -955,7 +1006,10 @@ class MainActivity : Activity() {
         cl: String,
         alt: String,
         fotos: MutableList<FotoItem>,
-        portada: Int
+        portada: Int,
+        cambiosFotos: Boolean,
+        snapshot: String?,
+        alEstado: (String) -> Unit
     ): Pair<Boolean, String> {
         for (f in fotos) {
             if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
@@ -986,16 +1040,32 @@ class MainActivity : Activity() {
             .put("campos", campos)
             .put("fotos", arr)
             .put("portada", portada)
-            .put("cambiosFotos", true)
+            .put("cambiosFotos", cambiosFotos)
 
-        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-obra", token, payload)
-        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la publicación (${r.code}): ${GitHubApi.mensaje(r.body)}")
-        return try {
-            val j = JSONObject(r.body)
-            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo publicar."))
-        } catch (e: Exception) {
-            Pair(false, "Respuesta inválida del Worker.")
+        val inicio = crearJob(payload, "publicar-obra")
+        if (!inicio.first) return Pair(false, inicio.second)
+        alEstado("Procesando y publicando…")
+        val espera = esperarTrabajo(inicio.second, alEstado)
+        if (!espera.first) return Pair(false, espera.second)
+        alEstado("Actualizando la web…")
+        val visto = esperarDatosWeb("$HTML_BASE/obras-datos.js") { raw ->
+            val arr = parsearObras(raw)
+            if (esNueva) {
+                var encontrada = false
+                for (i in 0 until arr.length()) {
+                    if (arr.optJSONObject(i)?.optString("t") == t) { encontrada = true; break }
+                }
+                encontrada
+            } else {
+                var actual: JSONObject? = null
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    if (o.optString("slug") == slug) { actual = o; break }
+                }
+                actual != null && actual.toString() != (snapshot ?: "")
+            }
         }
+        return Pair(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.")
     }
 
     private fun abrirEditor(original: JSONObject, esNueva: Boolean = false) {
@@ -1319,20 +1389,27 @@ class MainActivity : Activity() {
             chips.forEach { it.first.isEnabled = false }
             botonMas?.isEnabled = false
 
+            val snapshotOriginal = if (esNueva) null else original.toString()
+            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
             executor.execute {
-                val resultado = if (!esNueva && !cambiosFotos) {
-                    guardarObra(slug, t, te, m, c, cl, alt)
-                } else {
-                    publicarObraConFotos(esNueva, slug, t, te, m, c, cl, alt, fotos, portada)
-                }
+                val resultado = publicarObraConFotos(
+                    esNueva, slug, t, te, m, c, cl, alt, fotos, portada,
+                    esNueva || cambiosFotos, snapshotOriginal, alEstado
+                )
                 runOnUiThread {
                     if (resultado.first) {
                         estado.setTextColor(ACENTO_TEXTO)
-                        estado.text = if (!esNueva && !cambiosFotos)
-                            "Guardado. La web se publica en aproximadamente 1–2 minutos."
-                        else
-                            "Guardado. Procesando fotos y publicando (puede tardar 2–3 minutos)."
-                        guardar.text = "Guardado"
+                        estado.text = if (resultado.second.isBlank()) "Publicado." else resultado.second
+                        guardar.text = "Publicado"
+                        val dialogo = AlertDialog.Builder(this)
+                            .setTitle("Publicado")
+                            .setMessage(if (resultado.second.isBlank()) "Los cambios ya están en la web." else resultado.second)
+                            .setPositiveButton("Volver al listado") { _, _ -> }
+                            .setOnDismissListener { cargarObras() }
+                        if (!esNueva) {
+                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/obras/$slug.html") }
+                        }
+                        dialogo.show()
                     } else {
                         estado.setTextColor(ERROR)
                         estado.text = resultado.second
@@ -1377,13 +1454,20 @@ class MainActivity : Activity() {
                         chips.forEach { it.first.isEnabled = false }
                         botonMas?.isEnabled = false
             botonMas?.isEnabled = false
+                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
                         executor.execute {
-                            val res = eliminarObra(slug)
+                            val res = eliminarObra(slug, alEstado)
                             runOnUiThread {
                                 if (res.first) {
                                     estado.setTextColor(ACENTO_TEXTO)
-                                    estado.text = "Obra eliminada. La web se actualiza en aproximadamente 2–3 minutos."
+                                    estado.text = "Obra eliminada."
                                     eliminar.text = "Eliminada"
+                                    AlertDialog.Builder(this)
+                                        .setTitle("Obra eliminada")
+                                        .setMessage("La obra ya no aparece en la web.")
+                                        .setPositiveButton("Volver al listado") { _, _ -> }
+                                        .setOnDismissListener { cargarObras() }
+                                        .show()
                                 } else {
                                     estado.setTextColor(ERROR)
                                     estado.text = res.second
@@ -1412,16 +1496,21 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
-    private fun eliminarObra(slug: String): Pair<Boolean, String> {
+    private fun eliminarObra(slug: String, alEstado: (String) -> Unit): Pair<Boolean, String> {
         val payload = JSONObject().put("modo", "eliminar").put("slug", slug)
-        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-obra", token, payload)
-        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la eliminación (" + r.code + "): " + GitHubApi.mensaje(r.body))
-        return try {
-            val j = JSONObject(r.body)
-            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo eliminar."))
-        } catch (e: Exception) {
-            Pair(false, "Respuesta inválida del Worker.")
+        val inicio = crearJob(payload, "publicar-obra")
+        if (!inicio.first) return Pair(false, inicio.second)
+        alEstado("Procesando y publicando…")
+        val espera = esperarTrabajo(inicio.second, alEstado)
+        if (!espera.first) return Pair(false, espera.second)
+        alEstado("Actualizando la web…")
+        esperarDatosWeb("$HTML_BASE/obras-datos.js") { raw ->
+            val arr = parsearObras(raw)
+            var existe = false
+            for (i in 0 until arr.length()) if (arr.optJSONObject(i)?.optString("slug") == slug) { existe = true; break }
+            !existe
         }
+        return Pair(true, "")
     }
 
     private fun parsearDiario(raw: String): JSONObject {
@@ -1607,7 +1696,9 @@ class MainActivity : Activity() {
         extracto: String,
         cuerpo: JSONArray,
         fotos: MutableList<FotoDiarioItem>,
-        portada: Int
+        portada: Int,
+        snapshot: String?,
+        alEstado: (String) -> Unit
     ): Pair<Boolean, String> {
         for (f in fotos) {
             if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
@@ -1637,14 +1728,31 @@ class MainActivity : Activity() {
             .put("fotos", arr)
             .put("portada", portada)
 
-        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-diario", token, payload)
-        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la publicación (" + r.code + "): " + GitHubApi.mensaje(r.body))
-        return try {
-            val j = JSONObject(r.body)
-            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo publicar la entrada."))
-        } catch (e: Exception) {
-            Pair(false, "Respuesta inválida del Worker.")
+        val inicio = crearJob(payload, "publicar-diario")
+        if (!inicio.first) return Pair(false, inicio.second)
+        alEstado("Procesando y publicando…")
+        val espera = esperarTrabajo(inicio.second, alEstado)
+        if (!espera.first) return Pair(false, espera.second)
+        alEstado("Actualizando la web…")
+        val visto = esperarDatosWeb("$HTML_BASE/diario-datos.js") { raw ->
+            val d = parsearDiario(raw)
+            val posts = d.optJSONArray("posts") ?: JSONArray()
+            if (esNueva) {
+                var encontrada = false
+                for (i in 0 until posts.length()) {
+                    if (posts.optJSONObject(i)?.optString("titulo") == titulo) { encontrada = true; break }
+                }
+                encontrada
+            } else {
+                var actual: JSONObject? = null
+                for (i in 0 until posts.length()) {
+                    val post = posts.optJSONObject(i) ?: continue
+                    if (post.optString("slug") == slug) { actual = post; break }
+                }
+                actual != null && actual.toString() != (snapshot ?: "")
+            }
         }
+        return Pair(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.")
     }
 
     private fun abrirEditorDiario(original: JSONObject, esNueva: Boolean = false) {
@@ -1860,13 +1968,27 @@ class MainActivity : Activity() {
             btnCamara.isEnabled = false
             fotosContenedor.alpha = 0.55f
 
+            val snapshotOriginal = if (esNueva) null else original.toString()
+            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
             executor.execute {
-                val res = publicarDiarioConFotos(esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada)
+                val res = publicarDiarioConFotos(
+                    esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada,
+                    snapshotOriginal, alEstado
+                )
                 runOnUiThread {
                     if (res.first) {
                         estado.setTextColor(ACENTO_TEXTO)
-                        estado.text = "Guardado. Publicando el diario (puede tardar 2–3 minutos)."
-                        guardar.text = "Guardado"
+                        estado.text = if (res.second.isBlank()) "Publicado." else res.second
+                        guardar.text = "Publicado"
+                        val dialogo = AlertDialog.Builder(this)
+                            .setTitle("Publicado")
+                            .setMessage(if (res.second.isBlank()) "La entrada ya está en la web." else res.second)
+                            .setPositiveButton("Volver al listado") { _, _ -> }
+                            .setOnDismissListener { cargarDiario() }
+                        if (!esNueva) {
+                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/diario/$slug.html") }
+                        }
+                        dialogo.show()
                     } else {
                         estado.setTextColor(ERROR)
                         estado.text = res.second
@@ -1905,13 +2027,20 @@ class MainActivity : Activity() {
                         agregarFotos.isEnabled = false
                         btnCamara.isEnabled = false
                         fotosContenedor.alpha = 0.55f
+                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
                         executor.execute {
-                            val res = eliminarEntradaDiario(slug)
+                            val res = eliminarEntradaDiario(slug, alEstado)
                             runOnUiThread {
                                 if (res.first) {
                                     estado.setTextColor(ACENTO_TEXTO)
-                                    estado.text = "Entrada eliminada. La web se actualiza en aproximadamente 2–3 minutos."
+                                    estado.text = "Entrada eliminada."
                                     eliminar.text = "Eliminada"
+                                    AlertDialog.Builder(this)
+                                        .setTitle("Entrada eliminada")
+                                        .setMessage("La entrada ya no aparece en la web.")
+                                        .setPositiveButton("Volver al listado") { _, _ -> }
+                                        .setOnDismissListener { cargarDiario() }
+                                        .show()
                                 } else {
                                     estado.setTextColor(ERROR)
                                     estado.text = res.second
@@ -1936,16 +2065,22 @@ class MainActivity : Activity() {
         setContentView(scroll)
     }
 
-    private fun eliminarEntradaDiario(slug: String): Pair<Boolean, String> {
+    private fun eliminarEntradaDiario(slug: String, alEstado: (String) -> Unit): Pair<Boolean, String> {
         val payload = JSONObject().put("modo", "eliminar").put("slug", slug)
-        val r = GitHubApi.request("POST", "$WORKER_URL/api/publicar-diario", token, payload)
-        if (r.code !in 200..299) return Pair(false, "No se pudo iniciar la eliminación (" + r.code + "): " + GitHubApi.mensaje(r.body))
-        return try {
-            val j = JSONObject(r.body)
-            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo eliminar la entrada."))
-        } catch (e: Exception) {
-            Pair(false, "Respuesta inválida del Worker.")
+        val inicio = crearJob(payload, "publicar-diario")
+        if (!inicio.first) return Pair(false, inicio.second)
+        alEstado("Procesando y publicando…")
+        val espera = esperarTrabajo(inicio.second, alEstado)
+        if (!espera.first) return Pair(false, espera.second)
+        alEstado("Actualizando la web…")
+        esperarDatosWeb("$HTML_BASE/diario-datos.js") { raw ->
+            val d = parsearDiario(raw)
+            val posts = d.optJSONArray("posts") ?: JSONArray()
+            var existe = false
+            for (i in 0 until posts.length()) if (posts.optJSONObject(i)?.optString("slug") == slug) { existe = true; break }
+            !existe
         }
+        return Pair(true, "")
     }
 
     private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, cl: String, alt: String): Pair<Boolean, String> {
