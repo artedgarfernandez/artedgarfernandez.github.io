@@ -814,4 +814,15 @@
             <image:caption>Ilustración digital - Arte digital</image:caption>
         </image:image>
     </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-pikachu.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-pikachu-app-41cfb740-0-1400.webp</image:loc>
+            <image:title>Nahiara Pikachu</image:title>
+            <image:caption>Nahiara dibujada a lápiz con pikachu</image:caption>
+        </image:image>
+    </url>
 </urlset>
