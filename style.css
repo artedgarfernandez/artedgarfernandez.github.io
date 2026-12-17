@@ -3016,65 +3016,98 @@ button:active,
    ============================================================ */
 .flotantes {
     position: fixed;
-    right: max(1.1rem, env(safe-area-inset-right));
-    bottom: max(1.1rem, env(safe-area-inset-bottom));
+    right: max(1.25rem, env(safe-area-inset-right));
+    bottom: max(1.25rem, env(safe-area-inset-bottom));
     z-index: 180;
     display: flex;
     flex-direction: column;
-    gap: 0.55rem;
+    gap: 0.65rem;
 }
 .flotante {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 3rem;
-    height: 3rem;
+    width: 3.7rem;
+    height: 3.7rem;
     border: 1px solid var(--linea-fuerte);
-    border-radius: var(--radio-s);
+    border-radius: 50%;
     background: var(--papel);
     color: var(--tinta);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     text-decoration: none;
-    transition: background-color var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.22s var(--ease-out), background-color var(--trans), border-color var(--trans), color var(--trans), box-shadow var(--trans);
 }
 .flotante svg {
-    width: 1.35rem;
-    height: 1.35rem;
+    width: 1.55rem;
+    height: 1.55rem;
     display: block;
 }
 .flotante--wa {
-    background: var(--acento);
-    border-color: var(--acento-texto);
+    background: linear-gradient(145deg, #0b6cc0 0%, var(--acento) 58%, var(--acento-hover) 100%);
+    border-color: rgba(255, 255, 255, 0.22);
     color: var(--texto-inverso);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.18) inset,
+        0 10px 28px rgba(0, 77, 145, 0.42),
+        0 3px 10px rgba(0, 0, 0, 0.18),
+        0 0 28px rgba(0, 77, 145, 0.30);
 }
 .flotante--faq {
+    background: radial-gradient(circle at 32% 26%, var(--papel) 0%, var(--papel) 42%, var(--papel-alt) 100%);
+    border-color: var(--linea-fuerte);
     color: var(--tinta);
-}
-.flotante--faq:hover {
-    border-color: var(--acento);
-    color: var(--acento-texto);
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.55) inset,
+        0 10px 28px rgba(0, 0, 0, 0.16),
+        0 3px 10px rgba(0, 0, 0, 0.10),
+        0 0 26px rgba(0, 77, 145, 0.18);
 }
 @media (hover: hover) and (pointer: fine) {
-    .flotante:hover { transform: translateY(-2px); }
-    .flotante--wa:hover { background: var(--acento-hover); }
+    .flotante:hover {
+        transform: translateY(-3px) scale(1.04);
+    }
+    .flotante--wa:hover {
+        background: linear-gradient(145deg, #117bd4 0%, var(--acento-hover) 68%, #002f69 100%);
+        box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.25) inset,
+            0 14px 34px rgba(0, 77, 145, 0.55),
+            0 4px 12px rgba(0, 0, 0, 0.20),
+            0 0 36px rgba(0, 77, 145, 0.46);
+    }
+    .flotante--faq:hover {
+        border-color: var(--acento);
+        color: var(--acento-texto);
+        box-shadow:
+            0 0 0 1px rgba(255, 255, 255, 0.6) inset,
+            0 14px 34px rgba(0, 0, 0, 0.20),
+            0 4px 12px rgba(0, 0, 0, 0.12),
+            0 0 32px rgba(0, 77, 145, 0.32);
+    }
 }
-.flotante:active { transform: translateY(0); }
+.flotante:active {
+    transform: translateY(0) scale(0.96);
+}
 .flotante:focus-visible {
     outline: 2px solid var(--foco);
-    outline-offset: 3px;
+    outline-offset: 4px;
 }
 @media (max-width: 620px) {
     .flotantes {
-        right: max(0.85rem, env(safe-area-inset-right));
-        bottom: max(0.85rem, env(safe-area-inset-bottom));
-        gap: 0.45rem;
+        right: max(0.95rem, env(safe-area-inset-right));
+        bottom: max(0.95rem, env(safe-area-inset-bottom));
+        gap: 0.5rem;
     }
     .flotante {
-        width: 2.9rem;
-        height: 2.9rem;
+        width: 3.3rem;
+        height: 3.3rem;
     }
     .flotante svg {
-        width: 1.3rem;
-        height: 1.3rem;
+        width: 1.42rem;
+        height: 1.42rem;
     }
+}
+@media (prefers-reduced-motion: reduce) {
+    .flotante { transition: none; }
+    .flotante:hover, .flotante:active { transform: none; }
 }
