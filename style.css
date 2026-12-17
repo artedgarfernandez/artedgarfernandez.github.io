@@ -3009,3 +3009,72 @@ button:active,
     }
 }
 
+
+
+/* ============================================================
+   Acciones flotantes: WhatsApp y Preguntas frecuentes
+   ============================================================ */
+.flotantes {
+    position: fixed;
+    right: max(1.1rem, env(safe-area-inset-right));
+    bottom: max(1.1rem, env(safe-area-inset-bottom));
+    z-index: 180;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+.flotante {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-s);
+    background: var(--papel);
+    color: var(--tinta);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    text-decoration: none;
+    transition: background-color var(--trans), border-color var(--trans), color var(--trans), transform var(--trans);
+}
+.flotante svg {
+    width: 1.35rem;
+    height: 1.35rem;
+    display: block;
+}
+.flotante--wa {
+    background: var(--acento);
+    border-color: var(--acento-texto);
+    color: var(--texto-inverso);
+}
+.flotante--faq {
+    color: var(--tinta);
+}
+.flotante--faq:hover {
+    border-color: var(--acento);
+    color: var(--acento-texto);
+}
+@media (hover: hover) and (pointer: fine) {
+    .flotante:hover { transform: translateY(-2px); }
+    .flotante--wa:hover { background: var(--acento-hover); }
+}
+.flotante:active { transform: translateY(0); }
+.flotante:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 3px;
+}
+@media (max-width: 620px) {
+    .flotantes {
+        right: max(0.85rem, env(safe-area-inset-right));
+        bottom: max(0.85rem, env(safe-area-inset-bottom));
+        gap: 0.45rem;
+    }
+    .flotante {
+        width: 2.9rem;
+        height: 2.9rem;
+    }
+    .flotante svg {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+}

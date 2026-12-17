@@ -202,7 +202,6 @@ const footer = `    <footer class="site-footer">
                     <li><a href="../obra.html">Obra</a></li>
                     <li><a href="../sobre-mi.html">Sobre mí</a></li>
                     <li><a href="../servicios.html">Servicios</a></li>
-                    <li><a href="../faq.html">Preguntas frecuentes</a></li>
                     <li><a href="../diario.html">Diario de Taller</a></li>
                 </ul>
             </nav>
@@ -212,7 +211,6 @@ const footer = `    <footer class="site-footer">
                 <ul class="pie-lista">
                     <li><a href="mailto:Artedgarfernandez@gmail.com">Artedgarfernandez@gmail.com</a></li>
                     <li><a href="tel:+584247818447">+58 424 781 8447</a></li>
-                    <li><a href="https://wa.me/584247818447" target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
                 </ul>
             </div>
         </div>
@@ -343,7 +341,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261215q">
+    <link rel="stylesheet" href="../style.css?v=20261216a">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -401,7 +399,7 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../script.js?v=20261215g"></script>
+    <script src="../script.js?v=20261216i"></script>
 </body>
 </html>
 `;
@@ -462,7 +460,7 @@ ${temaScript}
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261215q">
+    <link rel="stylesheet" href="style.css?v=20261216a">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -493,7 +491,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261215g"></script>
+    <script src="script.js?v=20261216i"></script>
 </body>
 </html>
 `;

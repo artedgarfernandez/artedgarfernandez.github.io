@@ -3,9 +3,9 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261215o';
+const STYLE_VER = '20261216a';
 const TALLER_CSS_VER = '20261215i';
-const SCRIPT_VER = '20261215g';
+const SCRIPT_VER = '20261216i';
 const TALLER_JS_VER = '20261215g';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
