@@ -75,6 +75,7 @@ class MainActivity : Activity() {
     private var onFotosSeleccionadas: ((List<Uri>) -> Unit)? = null
     private var onCamaraTomada: ((Uri) -> Unit)? = null
     private var camaraUri: Uri? = null
+    private var obrasActuales: JSONArray? = null
     private val executor = Executors.newSingleThreadExecutor()
     private val imageExecutor = Executors.newFixedThreadPool(3)
     private val cacheImagenes = LruCache<String, Bitmap>(120)
@@ -547,6 +548,7 @@ class MainActivity : Activity() {
             }
             try {
                 val arr = parsearObras(r.body)
+                obrasActuales = arr
                 runOnUiThread { mostrarLista(col, arr) }
             } catch (e: Exception) {
                 runOnUiThread {
@@ -1031,6 +1033,15 @@ class MainActivity : Activity() {
 
         val cActual = if (esNueva) "oleo" else original.optString("c")
         val categorias = mutableListOf("oleo" to "Óleo", "acrilico" to "Acrílico", "dibujo" to "Dibujo")
+        val listaObras = obrasActuales
+        if (listaObras != null) {
+            for (i in 0 until listaObras.length()) {
+                val o = listaObras.optJSONObject(i) ?: continue
+                val c = o.optString("c")
+                if (c.isBlank() || categorias.any { it.first == c }) continue
+                categorias.add(c to etiquetaCategoria(c, o.optString("cl")))
+            }
+        }
         if (cActual.isNotEmpty() && categorias.none { it.first == cActual }) {
             categorias.add(cActual to etiquetaCategoria(cActual, if (esNueva) "" else original.optString("cl")))
         }
