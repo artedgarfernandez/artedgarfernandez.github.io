@@ -341,7 +341,7 @@ ${temaScript}
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261216b">
+    <link rel="stylesheet" href="../style.css?v=20261216c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -399,7 +399,7 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../script.js?v=20261216i"></script>
+    <script src="../script.js?v=20261216j"></script>
 </body>
 </html>
 `;
@@ -460,7 +460,7 @@ ${temaScript}
     <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261216b">
+    <link rel="stylesheet" href="style.css?v=20261216c">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -491,7 +491,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261216i"></script>
+    <script src="script.js?v=20261216j"></script>
 </body>
 </html>
 `;
