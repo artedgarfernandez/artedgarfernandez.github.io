@@ -797,4 +797,15 @@
             <image:caption>Manos llenas de Energía — óleo sobre lienzo</image:caption>
         </image:image>
     </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/nahiara-cabello-largo.html</loc>
+        <lastmod>2026-12-14</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/nahiara-cabello-largo-app-81d152f3-0-1400.webp</image:loc>
+            <image:title>Nahiara, cabello largo</image:title>
+            <image:caption>Ilustración digital - Arte digital</image:caption>
+        </image:image>
+    </url>
 </urlset>
