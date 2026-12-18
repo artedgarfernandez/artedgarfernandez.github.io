@@ -36,12 +36,5 @@ jobs:
       - name: Publicar limpieza
         if: github.event_name == 'workflow_dispatch' && inputs.limpiar == true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add imagenes auditoria/huerfanos.json
-          if git diff --cached --quiet; then
-            echo "No hay cambios que publicar"
-          else
-            git commit -m "Limpiar imágenes huérfanas"
-            git push
+          bash auditoria/publicar-cambios.sh "Limpiar imágenes huérfanas" imagenes auditoria/huerfanos.json
           fi

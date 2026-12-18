@@ -45,16 +45,7 @@ jobs:
         run: |
           mkdir -p panel-trafico
           cp app/build/outputs/apk/release/app-release.apk panel-trafico/panel-trafico.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add panel-trafico/panel-trafico.apk
-          if git diff --cached --quiet; then
-            echo "El APK no cambió"
-          else
-            git commit -m "App tráfico web: actualizar APK del sitio"
-            git pull --rebase origin main
-            git push
-          fi
+          bash auditoria/publicar-cambios.sh "App tráfico web: actualizar APK del sitio" panel-trafico/panel-trafico.apk
 
   release:
     needs: build

@@ -219,8 +219,9 @@ async function main() {
         const usados = new Set();
         for (const o of obras) for (const f of archivosDe(o)) usados.add(f);
         for (const f of viejos) {
-            if (!usados.has(f)) {
-                const p = path.join(ROOT, 'imagenes', f);
+            if (usados.has(f)) continue;
+            for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
+                const p = path.join(ROOT, 'imagenes', nombre);
                 if (fs.existsSync(p)) fs.unlinkSync(p);
             }
         }
