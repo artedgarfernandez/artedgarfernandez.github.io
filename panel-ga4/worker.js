@@ -28,14 +28,14 @@ const PANEL_HTML = `<!DOCTYPE html>
 :root{
   --papel:#ffffff; --superficie:#ffffff; --tinta:#101010; --tinta-suave:#2e2e2e;
   --apagado:#6e6e6e; --linea:#e9e9e9; --linea-fuerte:#d6d6d6;
-  --acento:#004d91; --acento-hover:#00397b; --acento-claro:#9ec6ea; --acento-suave:#edf4fd;
+  --acento:#004d91; --acento-hover:#00397b; --acento-claro:#9ec6ea; --acento-suave:#edf4fd; --peligro:#b42318;
   --radio:12px; --lado:1.1rem;
   --fuente-titulo:'Outfit',system-ui,sans-serif; --fuente-texto:'DM Sans',system-ui,sans-serif;
 }
 :root[data-theme="dark"]{
   --papel:#0b0b0b; --superficie:#101010; --tinta:#f4f4f4; --tinta-suave:#d2d2d2;
   --apagado:#a3a3a3; --linea:#262626; --linea-fuerte:#343434;
-  --acento:#4c8fd8; --acento-hover:#6aa3e2; --acento-claro:#1f3b56; --acento-suave:#172a3f;
+  --acento:#4c8fd8; --acento-hover:#6aa3e2; --acento-claro:#1f3b56; --acento-suave:#172a3f; --peligro:#ff9a8f;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 :focus-visible{outline:2px solid var(--acento);outline-offset:2px}
@@ -69,6 +69,20 @@ html{scroll-behavior:smooth}
 .ranges button:last-child{border-right:0}
 .ranges button:hover{background:var(--acento-suave);color:var(--acento)}
 .ranges button.on{background:var(--tinta);color:var(--superficie)}
+.rango-personalizado{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.65rem;max-width:1180px;margin:0 auto;padding:.65rem var(--lado) .7rem}
+.rango-personalizado[hidden]{display:none}
+.rango-campo{display:flex;flex-direction:column;gap:.25rem;font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--apagado);font-weight:600}
+.rango-campo input{font-family:var(--fuente-texto);font-size:.8rem;padding:.45rem .55rem;min-height:38px;border:1px solid var(--linea-fuerte);border-radius:8px;background:var(--superficie);color:var(--tinta)}
+.rango-campo input:focus-visible{outline:2px solid var(--acento);outline-offset:1px}
+.rango-aplicar,.rango-limpiar{min-height:38px;padding:.5rem .85rem;border-radius:8px;font-family:var(--fuente-texto);font-size:.75rem;font-weight:600;cursor:pointer;white-space:nowrap}
+.rango-aplicar{border:1px solid var(--acento);background:var(--acento);color:var(--superficie)}
+.rango-aplicar:hover{background:var(--acento-hover)}
+.rango-limpiar{border:1px solid var(--linea-fuerte);background:transparent;color:var(--apagado)}
+.rango-limpiar:hover{border-color:var(--acento);color:var(--acento)}
+.rango-error{flex:1 0 100%;margin:0;font-size:.72rem;color:var(--peligro)}
+.rango-error[hidden]{display:none}
+.compare-line{margin:0 0 .7rem;font-size:.68rem;letter-spacing:.04em;color:var(--apagado)}
+.compare-line[hidden]{display:none}
 .flotantes{position:fixed;left:50%;bottom:1.1rem;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:.4rem;
   padding:.4rem .5rem;border-radius:999px;background:var(--superficie);
   border:1px solid var(--linea);box-shadow:0 6px 18px rgba(0,0,0,.16)}
@@ -287,8 +301,11 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   .cabecera-hueco{display:none}
   .eyebrow{font-size:.54rem;letter-spacing:.16em;margin-bottom:.25rem}
   .top h1{font-size:1.22rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .ranges{height:2.3rem}
-  .ranges button{font-size:.58rem}
+  .ranges{height:2.3rem;overflow-x:auto;scrollbar-width:none}
+  .ranges button{font-size:.58rem;flex:1 0 auto;padding:0 .35rem}
+  .rango-personalizado{padding-top:.5rem;padding-bottom:.6rem;gap:.5rem}
+  .rango-campo{flex:1 1 130px}
+  .rango-campo input{width:100%}
   .flotantes{bottom:1rem;gap:.3rem;padding:.35rem .4rem}
   .flotantes > *{width:2.35rem;height:2.35rem;font-size:.95rem}
   .flotantes > * svg{width:.95rem;height:.95rem}
@@ -337,6 +354,18 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     <button type="button" data-days="28" class="on">28 días</button>
     <button type="button" data-days="90">90 días</button>
     <button type="button" data-start="2026-04-01">Todo</button>
+    <button type="button" id="btnFechas" data-custom aria-expanded="false" aria-controls="rangoPersonalizado">Fechas</button>
+  </div>
+  <div class="rango-personalizado" id="rangoPersonalizado" hidden>
+    <label class="rango-campo">Desde
+      <input type="date" id="fechaStart" autocomplete="off">
+    </label>
+    <label class="rango-campo">Hasta
+      <input type="date" id="fechaEnd" autocomplete="off">
+    </label>
+    <button type="button" class="rango-aplicar" id="aplicarFechas">Aplicar</button>
+    <button type="button" class="rango-limpiar" id="limpiarFechas">Usar presets</button>
+    <p class="rango-error" id="rangoError" role="alert" hidden></p>
   </div>
 </div>
 <nav class="section-nav" role="tablist" aria-label="Secciones del panel">
@@ -354,6 +383,8 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   <section class="panel-seccion" id="sec-resumen" role="tabpanel">
     <h2 class="panel-titulo">Resumen</h2>
     <div class="seccion-cuerpo">
+  <p class="compare-line" id="compareLine" hidden></p>
+
   <section class="realtime">
     <div class="rt-users"><span id="rtUsers">0</span><small>usuarios ahora</small></div>
     <div class="rt-panel">
@@ -641,7 +672,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v43';
+  var PANEL_VERSION = 'v44';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1092,6 +1123,19 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     } else {
       document.getElementById('rangeLabel').textContent = 'Últimos ' + data.days + ' días';
     }
+    var compareLine = document.getElementById('compareLine');
+    if (compareLine) {
+      var pr = data.previousRange || {};
+      if (/^\\d{4}-\\d{2}-\\d{2}$/.test(pr.startDate || '') && /^\\d{4}-\\d{2}-\\d{2}$/.test(pr.endDate || '')) {
+        compareLine.hidden = false;
+        compareLine.textContent = 'Comparado con el periodo anterior: ' + fechaCorta(pr.startDate) + ' – ' + fechaCorta(pr.endDate);
+      } else if (data.days) {
+        compareLine.hidden = false;
+        compareLine.textContent = 'Comparado con los ' + data.days + ' días anteriores';
+      } else {
+        compareLine.hidden = true;
+      }
+    }
     var m = data.meta || {};
     var filas = m.rows || {};
     var totalFilas = (filas.trend || 0) + (filas.pages || 0) + (filas.sources || 0) +
@@ -1257,10 +1301,42 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       .catch(function () {});
   }
 
-  var rangeButtons = document.querySelectorAll('#ranges button');
+  var rangeButtons = document.querySelectorAll('#ranges button:not([data-custom])');
+  var btnFechas = document.getElementById('btnFechas');
+  var panelFechas = document.getElementById('rangoPersonalizado');
+  var fechaStart = document.getElementById('fechaStart');
+  var fechaEnd = document.getElementById('fechaEnd');
+  var aplicarFechas = document.getElementById('aplicarFechas');
+  var limpiarFechas = document.getElementById('limpiarFechas');
+  var rangoError = document.getElementById('rangoError');
+  function isoResta(iso, dias) {
+    var d = new Date(iso + 'T00:00:00');
+    d.setDate(d.getDate() - dias);
+    return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  }
+  function prepararFechas() {
+    if (!fechaStart || !fechaEnd) return;
+    var hoy = todayISO();
+    fechaStart.max = hoy;
+    fechaEnd.max = hoy;
+    if (!fechaStart.value || !fechaEnd.value) {
+      var finBase = state.end || hoy;
+      var diasBase = state.days || 28;
+      fechaEnd.value = finBase;
+      fechaStart.value = state.start || isoResta(finBase, diasBase - 1);
+    }
+  }
+  function errorRango(msg) {
+    if (!rangoError) return;
+    rangoError.textContent = msg;
+    rangoError.hidden = !msg;
+  }
   Array.prototype.forEach.call(rangeButtons, function (b) {
     b.addEventListener('click', function () {
       Array.prototype.forEach.call(rangeButtons, function (x) { x.classList.remove('on'); });
+      if (btnFechas) btnFechas.classList.remove('on');
+      if (panelFechas) panelFechas.hidden = true;
+      if (btnFechas) btnFechas.setAttribute('aria-expanded', 'false');
       b.classList.add('on');
       var preset = b.getAttribute('data-preset');
       var desde = b.getAttribute('data-start');
@@ -1285,6 +1361,52 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       load();
     });
   });
+  if (btnFechas && panelFechas) {
+    btnFechas.addEventListener('click', function () {
+      var abrir = panelFechas.hidden;
+      panelFechas.hidden = !abrir;
+      btnFechas.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+      if (abrir) {
+        prepararFechas();
+        errorRango('');
+        if (fechaStart) fechaStart.focus();
+      }
+    });
+  }
+  if (aplicarFechas) {
+    aplicarFechas.addEventListener('click', function () {
+      var sd = fechaStart ? fechaStart.value : '';
+      var ed = fechaEnd ? fechaEnd.value : '';
+      var hoy = todayISO();
+      if (!sd || !ed) { errorRango('Elige una fecha de inicio y una de fin.'); return; }
+      if (sd > ed) { errorRango('La fecha inicial no puede ser posterior a la final.'); return; }
+      if (sd > hoy || ed > hoy) { errorRango('No se pueden elegir fechas futuras.'); return; }
+      errorRango('');
+      Array.prototype.forEach.call(rangeButtons, function (x) { x.classList.remove('on'); });
+      if (btnFechas) btnFechas.classList.add('on');
+      state.start = sd;
+      state.end = ed;
+      state.days = 0;
+      if (panelFechas) panelFechas.hidden = true;
+      if (btnFechas) btnFechas.setAttribute('aria-expanded', 'false');
+      load();
+    });
+  }
+  if (limpiarFechas) {
+    limpiarFechas.addEventListener('click', function () {
+      if (fechaStart) fechaStart.value = '';
+      if (fechaEnd) fechaEnd.value = '';
+      errorRango('');
+      if (panelFechas) panelFechas.hidden = true;
+      if (btnFechas) {
+        btnFechas.setAttribute('aria-expanded', 'false');
+        btnFechas.classList.remove('on');
+      }
+      var activo = document.querySelector('#ranges button[data-days="28"]');
+      if (activo) activo.click();
+    });
+  }
+
   document.getElementById('refresh').addEventListener('click', function () { load(); loadRealtime(); loadObras(); });
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(function () {});
@@ -2315,6 +2437,7 @@ async function buildReport(env, days, start, end) {
   return {
     days: days,
     range: range,
+    previousRange: prevRange,
     generatedAt: new Date().toISOString(),
     meta: {
       propertyId: propertyId,
