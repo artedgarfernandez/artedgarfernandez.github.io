@@ -3,9 +3,9 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261216d';
+const STYLE_VER = '20261216e';
 const TALLER_CSS_VER = '20261215i';
-const SCRIPT_VER = '20261216k';
+const SCRIPT_VER = '20261216l';
 const TALLER_JS_VER = '20261215g';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
@@ -301,11 +301,8 @@ const diarioHtml = `<!DOCTYPE html>
 
 ${temaScript}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css?v=${STYLE_VER}">
     <link rel="stylesheet" href="taller.css?v=${TALLER_CSS_VER}">
 ${analytics}
@@ -442,11 +439,8 @@ ${next ? `                    <a class="siguiente" href="${next.slug}.html"><spa
 
 ${temaScript}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="../fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../style.css?v=${STYLE_VER}">
     <link rel="stylesheet" href="../taller.css?v=${TALLER_CSS_VER}">
 ${analytics}

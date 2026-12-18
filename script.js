@@ -22,7 +22,18 @@
 
         var wa = document.createElement('a');
         wa.className = 'flotante flotante--wa';
-        wa.href = WA;
+        var waTexto = 'Hola Edgar, vi tu portafolio y quiero consultarte.';
+        try {
+            var ruta = window.location.pathname;
+            var h1 = document.querySelector('h1');
+            var tituloPag = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+            if (/\/obras\//.test(ruta) && tituloPag) {
+                waTexto = 'Hola Edgar, vi la obra «' + tituloPag + '» en tu portafolio y quiero consultarte.';
+            } else if (/\/diario\//.test(ruta) && tituloPag) {
+                waTexto = 'Hola Edgar, leí «' + tituloPag + '» en tu Diario de Taller y quiero consultarte.';
+            }
+        } catch (err) { }
+        wa.href = WA + '?text=' + encodeURIComponent(waTexto);
         wa.target = '_blank';
         wa.rel = 'noopener noreferrer';
         wa.setAttribute('aria-label', 'Escribir por WhatsApp');
@@ -55,6 +66,40 @@
         cont.appendChild(wa);
         cont.appendChild(faq);
         document.body.appendChild(cont);
+    })();
+
+    /* ---------------- FAQ: buscar, expandir y cerrar ---------------- */
+    (function initFaq() {
+        var faqLista = document.querySelector('.faq-lista');
+        if (!faqLista) return;
+        var faqItems = Array.prototype.slice.call(faqLista.querySelectorAll('.faq-item'));
+        var faqBuscar = document.querySelector('[data-faq-buscar]');
+        var faqAbrir = document.querySelector('[data-faq-abrir]');
+        var faqCerrar = document.querySelector('[data-faq-cerrar]');
+        var faqContador = document.querySelector('[data-faq-contador]');
+        var faqVacio = document.querySelector('[data-faq-vacio]');
+        function faqNormalizar(t) {
+            return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+        function faqFiltrar() {
+            var q = faqNormalizar(faqBuscar ? faqBuscar.value : '');
+            var visibles = 0;
+            faqItems.forEach(function (item) {
+                var coincide = !q || faqNormalizar(item.textContent).indexOf(q) !== -1;
+                item.hidden = !coincide;
+                if (coincide) visibles++;
+            });
+            if (faqContador) faqContador.textContent = visibles + (visibles === 1 ? ' pregunta' : ' preguntas');
+            if (faqVacio) faqVacio.hidden = visibles !== 0;
+        }
+        if (faqBuscar) faqBuscar.addEventListener('input', faqFiltrar);
+        if (faqAbrir) faqAbrir.addEventListener('click', function () {
+            faqItems.forEach(function (item) { if (!item.hidden) item.open = true; });
+        });
+        if (faqCerrar) faqCerrar.addEventListener('click', function () {
+            faqItems.forEach(function (item) { item.open = false; });
+        });
+        faqFiltrar();
     })();
 
     /* ---------------- Eventos personalizados para GA4 ---------------- */

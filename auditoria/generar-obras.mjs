@@ -334,14 +334,11 @@ ${vistas.map(function (v, i) { return '                                <button t
 
 ${temaScript}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preload" href="../fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261216d">
+    <link rel="stylesheet" href="../style.css?v=20261216e">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -399,7 +396,7 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../script.js?v=20261216k"></script>
+    <script src="../script.js?v=20261216l"></script>
 </body>
 </html>
 `;
@@ -455,12 +452,9 @@ const faqHtml = `<!DOCTYPE html>
 
 ${temaScript}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/outfit/v11/QGYsz_wNahGAdqQ43RhVcRLY.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="https://fonts.gstatic.com/s/dmsans/v16/rP2Hp2ywxg089UriCZ2IHTRl3g.woff2" as="font" type="font/woff2" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261216d">
+    <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=20261216e">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -483,15 +477,22 @@ ${headerFaq}
                     <h1>Preguntas frecuentes</h1>
                     <p>Lo que suele preguntarse antes de encargar una obra o empezar clases.</p>
                 </div>
+                <div class="faq-herramientas" role="search">
+                    <input id="faqBuscar" class="faq-buscar" type="search" placeholder="Buscar en las preguntas…" aria-label="Buscar preguntas frecuentes" autocomplete="off" data-faq-buscar>
+                    <button class="btn btn--contorno faq-accion" type="button" data-faq-abrir>Expandir todo</button>
+                    <button class="btn btn--contorno faq-accion" type="button" data-faq-cerrar>Cerrar todo</button>
+                </div>
+                <p class="faq-contador" data-faq-contador aria-live="polite">${faqs.length} preguntas</p>
                 <div class="faq-lista">
 ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '</summary><div class="faq-respuesta"><p>' + f.a + '</p></div></details>'; }).join('\n')}
                 </div>
+                <p class="faq-vacio" data-faq-vacio hidden>No hay preguntas que coincidan con tu búsqueda.</p>
                 <p class="faq-cta">¿No encuentras tu respuesta? <a class="enlace-flecha" href="contacto.html">Escríbeme &rarr;</a></p>
             </div>
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261216k"></script>
+    <script src="script.js?v=20261216l"></script>
 </body>
 </html>
 `;

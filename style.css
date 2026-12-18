@@ -1,4 +1,64 @@
 /* ============================================================
+   Fuentes propias del portafolio (Google Fonts, licencia OFL)
+   ============================================================ */
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url('fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Outfit';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('fonts/outfit.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('fonts/dm-sans.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('fonts/dm-sans.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'DM Sans';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('fonts/dm-sans.woff2') format('woff2');
+}
+
+/* ============================================================
    Edgar Fernández — portafolio
    Rediseño 2026 · dirección cálida y cercana
    ============================================================ */
@@ -3094,3 +3154,49 @@ button:active,
     .flotante { transition: none; }
     .flotante:hover, .flotante:active { transform: none; }
 }
+
+
+/* ============================================================
+   FAQ: búsqueda, expandir y cerrar
+   ============================================================ */
+.faq-herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.5rem 0 0.6rem;
+}
+.faq-buscar {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-s);
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-sm);
+}
+.faq-buscar::placeholder { color: var(--apagado); }
+.faq-buscar:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+    border-color: var(--acento);
+}
+.faq-herramientas .faq-accion {
+    min-height: 44px;
+    padding: 0.65rem 0.95rem;
+    font-size: var(--text-xs);
+}
+.faq-contador {
+    margin: 0 0 1rem;
+    color: var(--apagado);
+    font-size: var(--text-xs);
+}
+.faq-vacio {
+    margin: 1.4rem 0;
+    color: var(--apagado);
+    font-size: var(--text-md);
+}
+.faq-item[hidden] { display: none; }
