@@ -60,14 +60,14 @@ export async function generarHistoria(opts) {
 
   const arte = await sharp(coverPath)
     .rotate()
-    .resize({ width: 820, height: 1000, fit: 'inside', withoutEnlargement: false })
+    .resize({ width: 800, height: 940, fit: 'inside', withoutEnlargement: false })
     .jpeg({ quality: 90 })
     .toBuffer();
   const metaArte = await sharp(arte).metadata();
   const ancho = metaArte.width || 700;
-  const alto = metaArte.height || 1000;
+  const alto = metaArte.height || 940;
   const left = Math.round((1080 - ancho) / 2);
-  const top = Math.round(230 + (1000 - alto) / 2);
+  const top = Math.round(210 + (940 - alto) / 2);
 
   const mascara = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + ancho + '" height="' + alto + '">' +
@@ -81,7 +81,8 @@ export async function generarHistoria(opts) {
   const lineas = partirTexto(titulo, 22, 3);
   const tituloSize = lineas.length >= 3 ? 56 : 62;
   const lineHeight = Math.round(tituloSize * 1.14);
-  const tituloY = 1350;
+  const tituloY = 1360;
+  const etiquetaY = 1280;
   const tspans = lineas.map(function (linea, i) {
     return '<tspan x="90" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
   }).join('');
@@ -148,7 +149,7 @@ export async function generarHistoria(opts) {
     '<rect x="' + pillX + '" y="124" width="' + pillAncho + '" height="42" rx="21" fill="none" stroke="' + colores.marco + '" stroke-opacity="' + colores.pillOp + '" stroke-width="1.5"/>' +
     '<text x="' + pillCentro + '" y="151" text-anchor="middle" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2.5">' + pillTexto + '</text>' +
     '<rect x="' + (left - 4) + '" y="' + (top - 4) + '" width="' + (ancho + 8) + '" height="' + (alto + 8) + '" rx="30" fill="none" stroke="' + colores.marco + '" stroke-opacity="' + colores.marcoOp + '" stroke-width="2"/>' +
-    '<text x="90" y="1264" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3">' + escXml(etiquetaTexto) + '</text>' +
+    '<text x="90" y="' + etiquetaY + '" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3">' + escXml(etiquetaTexto) + '</text>' +
     '<text x="90" y="' + tituloY + '" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
     (metaSvg ? '<text x="90" y="' + metaY + '" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="' + metaSize + '">' + metaSvg + '</text>' : '') +
     '<line x1="90" y1="1660" x2="990" y2="1660" stroke="' + colores.linea + '" stroke-opacity="' + colores.lineaOp + '" stroke-width="1"/>' +
