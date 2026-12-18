@@ -1,6 +1,12 @@
 name: Revisar imágenes huérfanas y rotas
 
 on:
+  push:
+    paths:
+      - 'auditoria/revisar-rotas.mjs'
+      - 'auditoria/revisar-huerfanos.mjs'
+      - 'auditoria/referencias.mjs'
+      - '.github/workflows/limpiar-huerfanos.yml'
   workflow_dispatch:
     inputs:
       limpiar:

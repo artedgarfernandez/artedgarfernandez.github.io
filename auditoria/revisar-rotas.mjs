@@ -28,6 +28,7 @@ function archivoDeUrl(valor) {
 }
 
 function procesarHtml(texto, origen) {
+    texto = texto.replace(/<!--[\s\S]*?-->/g, '');
     for (const m of texto.matchAll(/<(?:img|source|video|audio|input|link|script)\b[^>]*>/gi)) {
         const tag = m[0];
         for (const a of tag.matchAll(/\b(?:src|href|poster)="([^"]+)"/gi)) {
@@ -52,12 +53,14 @@ function procesarHtml(texto, origen) {
 }
 
 function procesarCss(texto, origen) {
+    texto = texto.replace(/\/\*[\s\S]*?\*\//g, '');
     for (const m of texto.matchAll(/url\((['"]?)([^'")]+)\1\)/gi)) {
         if (IMAGEN.test(m[2].split(/[?#]/)[0])) registrar(archivoDeUrl(m[2]), origen);
     }
 }
 
 function procesarJs(texto, origen) {
+    texto = texto.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').filter(linea => !/^\s*\/\//.test(linea)).join('\n');
     for (const m of texto.matchAll(/imagenes\/[A-Za-z0-9._-]+\.(?:webp|avif|jpe?g|png|gif|svg|ico)/gi)) {
         registrar(archivoDeUrl(m[0]), origen);
     }
