@@ -37,7 +37,7 @@ jobs:
         run: gradle -p contenido-app :app:assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: contenido-v1.7
+          name: contenido-v1.8
           path: contenido-app/app/build/outputs/apk/release/*.apk
       - name: Publicar APK en el sitio para Obtainium
         env:
@@ -62,11 +62,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: contenido-v1.7
+          name: contenido-v1.8
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view contenido-v1.7 >/dev/null 2>&1 || gh release create contenido-v1.7 --title "Contenido v1.7" --notes "Aviso de enlaces del Diario al eliminar obra y limpieza automatica."
-          gh release upload contenido-v1.7 dist/*.apk --clobber
+          gh release view contenido-v1.8 >/dev/null 2>&1 || gh release create contenido-v1.8 --title "Contenido v1.8" --notes "Pulido UX: reintentar, skeletons, toasts, tooltips y vibracion."
+          gh release upload contenido-v1.8 dist/*.apk --clobber

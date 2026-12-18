@@ -1,5 +1,6 @@
 package com.artedgar.contenido
 
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
@@ -37,6 +38,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -80,6 +82,7 @@ class MainActivity : Activity() {
     private var diarioPosts: JSONArray? = null
     private var diarioHome: MutableSet<String> = mutableSetOf()
     private var diarioCaptions: MutableMap<Int, String> = mutableMapOf()
+    private var animacionSkeleton: ValueAnimator? = null
     private val executor = Executors.newSingleThreadExecutor()
     private val imageExecutor = Executors.newFixedThreadPool(3)
     private val cacheImagenes = LruCache<String, Bitmap>(120)
@@ -282,6 +285,10 @@ class MainActivity : Activity() {
         b.setColorFilter(APAGADO)
         b.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         b.setOnClickListener { onClick() }
+        b.setOnLongClickListener {
+            avisoCorto(descripcion)
+            true
+        }
         return b
     }
 
@@ -517,6 +524,61 @@ class MainActivity : Activity() {
     // ---------------------------------------------------------------------
     // Lista de obras
     // ---------------------------------------------------------------------
+    private fun detenerSkeleton() {
+        animacionSkeleton?.cancel()
+        animacionSkeleton = null
+    }
+
+    private fun mostrarSkeletonLista(col: LinearLayout, filas: Int = 4) {
+        detenerSkeleton()
+        val cont = LinearLayout(this)
+        cont.orientation = LinearLayout.VERTICAL
+        repeat(filas) {
+            val card = LinearLayout(this)
+            card.orientation = LinearLayout.HORIZONTAL
+            card.gravity = Gravity.CENTER_VERTICAL
+            card.background = rect(12, PAPEL, LINEA)
+            card.setPadding(dp(10), dp(10), dp(10), dp(10))
+            val thumb = View(this)
+            thumb.background = rect(8, PAPEL_ALT)
+            card.addView(thumb, LinearLayout.LayoutParams(dp(72), dp(72)))
+            val info = LinearLayout(this)
+            info.orientation = LinearLayout.VERTICAL
+            info.setPadding(dp(12), 0, 0, 0)
+            val b1 = View(this)
+            b1.background = rect(4, PAPEL_ALT)
+            info.addView(b1, LinearLayout.LayoutParams(dp(150), dp(13)))
+            val b2 = View(this)
+            b2.background = rect(4, PAPEL_ALT)
+            info.addView(b2, LinearLayout.LayoutParams(dp(95), dp(11)).apply { topMargin = dp(9) })
+            val b3 = View(this)
+            b3.background = rect(4, PAPEL_ALT)
+            info.addView(b3, LinearLayout.LayoutParams(dp(120), dp(10)).apply { topMargin = dp(10) })
+            card.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            cont.addView(card, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(10)
+            })
+        }
+        col.addView(cont, lp(0, 10))
+        val anim = ValueAnimator.ofFloat(0.45f, 1f)
+        anim.duration = 900
+        anim.repeatCount = ValueAnimator.INFINITE
+        anim.repeatMode = ValueAnimator.REVERSE
+        anim.addUpdateListener { cont.alpha = it.animatedValue as Float }
+        anim.start()
+        animacionSkeleton = anim
+    }
+
+    private fun avisoCorto(mensaje: String) {
+        Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun vibracionSuave() {
+        try {
+            window.decorView.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
+        } catch (_: Exception) { }
+    }
+
     private fun cargarObras() {
         val (scroll, col) = pantalla()
         agregarMarca(col)
@@ -527,18 +589,7 @@ class MainActivity : Activity() {
             "Cargando las obras publicadas…"
         )
 
-        val progreso = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
-        progreso.isIndeterminate = true
-        progreso.indeterminateTintList = ColorStateList.valueOf(ACENTO)
-        progreso.backgroundTintList = ColorStateList.valueOf(LINEA)
-        progreso.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply {
-            setMargins(0, dp(6), 0, dp(4))
-        }
-        col.addView(progreso)
-
-        val contenido = LinearLayout(this)
-        contenido.orientation = LinearLayout.VERTICAL
-        col.addView(contenido, lp(0, 0))
+        mostrarSkeletonLista(col, 4)
         agregarPie(col)
         setContentView(scroll)
 
@@ -569,14 +620,16 @@ class MainActivity : Activity() {
         return JSONArray(raw.substring(ini, fin + 1))
     }
 
-    private fun mostrarErrorEn(col: LinearLayout, mensaje: String) {
+    private fun mostrarErrorEn(col: LinearLayout, mensaje: String, tab: String = "obras") {
         runOnUiThread {
+            detenerSkeleton()
             col.removeAllViews()
             agregarMarca(col)
-            agregarCabeceraSeccion(col, "Portafolio", "Algo falló", "No se pudo completar la acción.")
+            agregarTabs(col, tab)
+            agregarCabeceraSeccion(col, if (tab == "diario") "Bitácora" else "Portafolio", "Algo falló", "No se pudo completar la acción.")
             col.addView(texto(mensaje, 14f, TINTA_SUAVE, dm400, 0f, 1.45f), lp(4, 16))
             val reintentar = boton("Volver a intentar")
-            reintentar.setOnClickListener { cargarObras() }
+            reintentar.setOnClickListener { if (tab == "diario") cargarDiario() else cargarObras() }
             col.addView(reintentar, lp(0, 0))
             agregarPie(col)
             if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
@@ -627,6 +680,7 @@ class MainActivity : Activity() {
     }
 
     private fun mostrarLista(col: LinearLayout, arr: JSONArray) {
+        detenerSkeleton()
         col.removeAllViews()
         agregarMarca(col)
         agregarTabs(col, "obras")
@@ -1332,6 +1386,7 @@ class MainActivity : Activity() {
                 val marcarPortada = View.OnClickListener {
                     portada = idx
                     cambiosFotos = true
+                    vibracionSuave()
                     renderFotos()
                 }
                 img.setOnClickListener(marcarPortada)
@@ -1362,6 +1417,7 @@ class MainActivity : Activity() {
                         fotos[idx] = tmp
                         if (portada == idx) portada = idx - 1 else if (portada == idx - 1) portada = idx
                         cambiosFotos = true
+                        vibracionSuave()
                         renderFotos()
                     }
                 }
@@ -1378,6 +1434,7 @@ class MainActivity : Activity() {
                         fotos[idx] = tmp
                         if (portada == idx) portada = idx + 1 else if (portada == idx + 1) portada = idx
                         cambiosFotos = true
+                        vibracionSuave()
                         renderFotos()
                     }
                 }
@@ -1444,7 +1501,8 @@ class MainActivity : Activity() {
             val cl = categoriaEtiqueta
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
-            val publicarAhora: () -> Unit = {
+            var publicarAhora: () -> Unit = {}
+            publicarAhora = {
 guardar.isEnabled = false
             estado.setTextColor(APAGADO)
             estado.text = if (!esNueva && !cambiosFotos) "Guardando y publicando…" else "Subiendo fotos y publicando…"
@@ -1475,6 +1533,8 @@ guardar.isEnabled = false
                         estado.setTextColor(ACENTO_TEXTO)
                         estado.text = if (resultado.second.isBlank()) "Publicado." else resultado.second
                         guardar.text = "Publicado"
+                        vibracionSuave()
+                        avisoCorto(if (esNueva) "Obra publicada" else "Cambios publicados")
                         velo.completado("Publicado")
                         velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
@@ -1501,6 +1561,12 @@ guardar.isEnabled = false
                         fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
                         botonMas?.isEnabled = true
+                        AlertDialog.Builder(this)
+                            .setTitle("No se pudo publicar")
+                            .setMessage(resultado.second)
+                            .setNegativeButton("Volver a editar", null)
+                            .setPositiveButton("Reintentar") { _, _ -> publicarAhora() }
+                            .show()
                     }
                 }
             }
@@ -1556,6 +1622,8 @@ guardar.isEnabled = false
                                     estado.setTextColor(ACENTO_TEXTO)
                                     estado.text = "Obra eliminada."
                                     eliminar.text = "Eliminada"
+                                    vibracionSuave()
+                                    avisoCorto("Obra eliminada")
                                     velo.completado("Obra eliminada")
                                     velo.ocultar()
                                     AlertDialog.Builder(this)
@@ -1666,17 +1734,7 @@ guardar.isEnabled = false
         val (scroll, col) = pantalla()
         agregarMarca(col)
         agregarCabeceraSeccion(col, "Bitácora", "Diario de Taller", "Cargando las entradas…")
-        val progreso = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal)
-        progreso.isIndeterminate = true
-        progreso.indeterminateTintList = ColorStateList.valueOf(ACENTO)
-        progreso.backgroundTintList = ColorStateList.valueOf(LINEA)
-        progreso.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)).apply {
-            setMargins(0, dp(6), 0, dp(4))
-        }
-        col.addView(progreso)
-        val contenido = LinearLayout(this)
-        contenido.orientation = LinearLayout.VERTICAL
-        col.addView(contenido, lp(0, 0))
+        mostrarSkeletonLista(col, 4)
         agregarPie(col)
         setContentView(scroll)
 
@@ -1684,7 +1742,7 @@ guardar.isEnabled = false
             val r = GitHubApi.request("GET", "$HTML_BASE/diario-datos.js?t=${System.currentTimeMillis()}", null, null)
             if (r.code != 200) {
                 runOnUiThread {
-                    contenido.addView(texto("No se pudo cargar el diario. ${GitHubApi.mensaje(r.body)}", 14f, ERROR, dm400, 0f, 1.4f), lp(10, 12))
+                    mostrarErrorEn(col, "No se pudo cargar el diario. ${GitHubApi.mensaje(r.body)}", "diario")
                 }
                 return@execute
             }
@@ -1709,13 +1767,14 @@ guardar.isEnabled = false
                 }
             } catch (e: Exception) {
                 runOnUiThread {
-                    contenido.addView(texto("No se pudo leer el diario. ${e.message ?: ""}", 14f, ERROR, dm400, 0f, 1.4f), lp(10, 12))
+                    mostrarErrorEn(col, "No se pudo leer el diario. ${e.message ?: ""}", "diario")
                 }
             }
         }
     }
 
     private fun mostrarListaDiario(col: LinearLayout, diario: JSONObject) {
+        detenerSkeleton()
         col.removeAllViews()
         agregarMarca(col)
         agregarTabs(col, "diario")
@@ -2174,6 +2233,7 @@ guardar.isEnabled = false
                 img.contentDescription = "Foto ${idx + 1}"
                 val marcarPortada = View.OnClickListener {
                     portada = idx
+                    vibracionSuave()
                     renderFotos()
                 }
                 img.setOnClickListener(marcarPortada)
@@ -2204,6 +2264,7 @@ guardar.isEnabled = false
                         fotos[idx - 1] = fotos[idx]
                         fotos[idx] = tmp
                         if (portada == idx) portada = idx - 1 else if (portada == idx - 1) portada = idx
+                        vibracionSuave()
                         renderFotos()
                     }
                 }
@@ -2219,6 +2280,7 @@ guardar.isEnabled = false
                         fotos[idx + 1] = fotos[idx]
                         fotos[idx] = tmp
                         if (portada == idx) portada = idx + 1 else if (portada == idx + 1) portada = idx
+                        vibracionSuave()
                         renderFotos()
                     }
                 }
@@ -2298,7 +2360,8 @@ guardar.isEnabled = false
             }
             val cuerpo = JSONArray()
             bEdit.text.toString().split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }.forEach { cuerpo.put(it) }
-            val publicarAhora: () -> Unit = {
+            var publicarAhora: () -> Unit = {}
+            publicarAhora = {
 guardar.isEnabled = false
             estado.setTextColor(APAGADO)
             estado.text = "Subiendo fotos y publicando…"
@@ -2330,6 +2393,8 @@ guardar.isEnabled = false
                         estado.setTextColor(ACENTO_TEXTO)
                         estado.text = if (res.second.isBlank()) "Publicado." else res.second
                         guardar.text = "Publicado"
+                        vibracionSuave()
+                        avisoCorto(if (esNueva) "Entrada publicada" else "Cambios publicados")
                         velo.completado("Publicado")
                         velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
@@ -2357,6 +2422,12 @@ guardar.isEnabled = false
                         agregarFotos.isEnabled = true
                         btnCamara.isEnabled = true
                         fotosContenedor.alpha = 1f
+                        AlertDialog.Builder(this)
+                            .setTitle("No se pudo publicar")
+                            .setMessage(res.second)
+                            .setNegativeButton("Volver a editar", null)
+                            .setPositiveButton("Reintentar") { _, _ -> publicarAhora() }
+                            .show()
                     }
                 }
             }
@@ -2411,6 +2482,8 @@ guardar.isEnabled = false
                                     estado.setTextColor(ACENTO_TEXTO)
                                     estado.text = "Entrada eliminada."
                                     eliminar.text = "Eliminada"
+                                    vibracionSuave()
+                                    avisoCorto("Entrada eliminada")
                                     velo.completado("Entrada eliminada")
                                     velo.ocultar()
                                     AlertDialog.Builder(this)
