@@ -101,6 +101,7 @@ class MainActivity : Activity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val imageExecutor = Executors.newFixedThreadPool(3)
     private val cacheImagenes = LruCache<String, Bitmap>(120)
+    private var usandoCacheOffline: Boolean = false
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
     private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
@@ -594,6 +595,34 @@ class MainActivity : Activity() {
         } catch (_: Exception) { }
     }
 
+    private fun leerCacheDatos(clave: String): String? {
+        return try { prefs.getString(clave, null) } catch (_: Exception) { null }
+    }
+
+    private fun guardarCacheDatos(clave: String, valor: String) {
+        try { prefs.edit().putString(clave, valor).apply() } catch (_: Exception) { }
+    }
+
+    private fun archivoCacheImagen(clave: String): File {
+        val dir = File(cacheDir, "img-cache")
+        if (!dir.exists()) dir.mkdirs()
+        return File(dir, Integer.toHexString(clave.hashCode()) + ".jpg")
+    }
+
+    private fun agregarAvisoOffline(col: LinearLayout) {
+        if (!usandoCacheOffline) return
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = Gravity.CENTER_VERTICAL
+        fila.background = rect(10, ACENTO_SUAVE, ACENTO_BORDE)
+        fila.setPadding(dp(12), dp(10), dp(12), dp(10))
+        val punto = View(this)
+        punto.background = rect(4, ACENTO)
+        fila.addView(punto, LinearLayout.LayoutParams(dp(7), dp(7)).apply { marginEnd = dp(9) })
+        fila.addView(texto("Sin conexión · mostrando los últimos datos guardados", 12f, ACENTO_TEXTO, dm500, 0f, 1.35f), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        col.addView(fila, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
+    }
+
     private fun cargarObras() {
         val (scroll, col) = pantalla()
         agregarMarca(col)
@@ -610,16 +639,23 @@ class MainActivity : Activity() {
 
         executor.execute {
             val r = GitHubApi.request("GET", "$HTML_BASE/obras-datos.js?t=${System.currentTimeMillis()}", null, null)
-            if (r.code != 200) {
+            val offline = r.code != 200
+            val raw = if (!offline) r.body else leerCacheDatos("cacheObras")
+            if (raw == null) {
                 runOnUiThread {
                     mostrarErrorEn(col, "No se pudieron cargar las obras. ${GitHubApi.mensaje(r.body)}")
                 }
                 return@execute
             }
+            if (!offline) guardarCacheDatos("cacheObras", r.body)
             try {
-                val arr = parsearObras(r.body)
+                val arr = parsearObras(raw)
                 obrasActuales = arr
-                runOnUiThread { mostrarLista(col, arr) }
+                usandoCacheOffline = offline
+                runOnUiThread {
+                    if (offline) avisoCorto("Sin conexión: mostrando datos guardados")
+                    mostrarLista(col, arr)
+                }
             } catch (e: Exception) {
                 runOnUiThread {
                     mostrarErrorEn(col, "No se pudo leer la lista de obras. ${e.message ?: ""}")
@@ -705,6 +741,7 @@ class MainActivity : Activity() {
             "Obras",
             "${arr.length()} obras publicadas. Toca una obra para editar su ficha."
         )
+        agregarAvisoOffline(col)
 
         val filaBuscar = LinearLayout(this)
         filaBuscar.orientation = LinearLayout.HORIZONTAL
@@ -877,8 +914,23 @@ class MainActivity : Activity() {
                     uri != null -> abrirFlujo(uri)?.use {
                         BitmapFactory.decodeStream(it, null, opciones)
                     }
-                    !url.isNullOrBlank() -> URL(url).openStream().use {
-                        BitmapFactory.decodeStream(it, null, opciones)
+                    !url.isNullOrBlank() -> {
+                        val archivo = archivoCacheImagen(url)
+                        var guardado = if (archivo.exists()) BitmapFactory.decodeFile(archivo.absolutePath) else null
+                        if (guardado == null) {
+                            opciones.inSampleSize = 4
+                            guardado = try {
+                                URL(url).openStream().use {
+                                    BitmapFactory.decodeStream(it, null, opciones)
+                                }
+                            } catch (_: Exception) { null }
+                            if (guardado != null) {
+                                try {
+                                    FileOutputStream(archivo).use { guardado.compress(Bitmap.CompressFormat.JPEG, 82, it) }
+                                } catch (_: Exception) { }
+                            }
+                        }
+                        guardado
                     }
                     else -> null
                 }
@@ -1155,7 +1207,7 @@ class MainActivity : Activity() {
         cropView.setBitmap(bitmap)
         val contenedor = LinearLayout(this)
         contenedor.orientation = LinearLayout.VERTICAL
-        contenedor.setPadding(dp(16), dp(8), dp(16), dp(4))
+        contenedor.setPadding(0, 0, 0, 0)
         contenedor.addView(cropView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340)))
         contenedor.addView(
             texto("Arrastra las esquinas para recortar. Arrastra dentro del recuadro para moverlo.", 11f, APAGADO, dm400, 0f, 1.35f),
@@ -1174,20 +1226,29 @@ class MainActivity : Activity() {
         fila.addView(reiniciar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         contenedor.addView(fila, lp(0, 10))
 
-        AlertDialog.Builder(this)
-            .setTitle("Rotar y recortar foto")
-            .setView(contenedor)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Usar foto") { _, _ ->
-                val recorte = cropView.recortar()
-                if (recorte == null) {
-                    avisoCorto("No se pudo recortar la foto")
+        val contDialogo = contenedorDialogo()
+        agregarCabeceraDialogo(contDialogo, "FOTO", "Rotar y recortar")
+        contDialogo.addView(contenedor, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
+        val cancelar = botonDialogo("Cancelar")
+        val usar = botonDialogo("Usar foto", true)
+        agregarBotonesDialogo(contDialogo, listOf(cancelar, usar))
+        val dlg = crearDialogoApp(contDialogo, true)
+        cancelar.setOnClickListener { dlg.dismiss() }
+        usar.setOnClickListener {
+            val recorte = cropView.recortar()
+            if (recorte == null) {
+                avisoCorto("No se pudo recortar la foto")
+            } else {
+                val nuevaUri = guardarBitmapCache(recorte)
+                if (nuevaUri == null) {
+                    avisoCorto("No se pudo guardar la foto")
                 } else {
-                    val nuevaUri = guardarBitmapCache(recorte)
-                    if (nuevaUri == null) avisoCorto("No se pudo guardar la foto") else onGuardada(nuevaUri)
+                    dlg.dismiss()
+                    onGuardada(nuevaUri)
                 }
             }
-            .show()
+        }
+        dlg.show()
     }
 
     private fun contenedorDialogo(): LinearLayout {
@@ -1499,6 +1560,74 @@ class MainActivity : Activity() {
         dlg = crearDialogoApp(cont, true)
         cancelar.setOnClickListener { dlg.dismiss() }
         dlg.show()
+    }
+
+    private fun dialogoAviso(
+        eyebrow: String,
+        titulo: String,
+        mensaje: String,
+        textoPrincipal: String = "Aceptar",
+        textoExtra: String? = null,
+        alPrincipal: (() -> Unit)? = null,
+        alExtra: (() -> Unit)? = null,
+        alCerrar: (() -> Unit)? = null
+    ) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, eyebrow, titulo, mensaje)
+        val principal = botonDialogo(textoPrincipal, true)
+        val botones = mutableListOf<Button>()
+        var extraBtn: Button? = null
+        if (!textoExtra.isNullOrBlank()) {
+            val extra = botonDialogo(textoExtra)
+            extraBtn = extra
+            botones.add(extra)
+        }
+        botones.add(principal)
+        agregarBotonesDialogo(cont, botones)
+        val dlg = crearDialogoApp(cont, true)
+        if (extraBtn != null) {
+            extraBtn.setOnClickListener {
+                val cb = alExtra
+                dlg.dismiss()
+                cb?.invoke()
+            }
+        }
+        principal.setOnClickListener {
+            val cb = alPrincipal
+            dlg.dismiss()
+            cb?.invoke()
+        }
+        dlg.setOnDismissListener { alCerrar?.invoke() }
+        dlg.show()
+    }
+
+    private fun dialogoAgregarCategoria(titulo: String, hint: String, alAgregar: (String) -> Unit) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "CATEGORÍA", titulo)
+        cont.addView(etiqueta("NOMBRE"), lp(16, 0))
+        val entrada = editText(hint, "")
+        cont.addView(entrada, lp(8, 0))
+        val error = texto("", 12f, ERROR, dm400, 0f, 1.35f)
+        error.visibility = View.GONE
+        cont.addView(error, lp(8, 0))
+        val cancelar = botonDialogo("Cancelar")
+        val agregar = botonDialogo("Agregar", true)
+        agregarBotonesDialogo(cont, listOf(cancelar, agregar))
+        val dlg = crearDialogoApp(cont, true)
+        dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        cancelar.setOnClickListener { dlg.dismiss() }
+        agregar.setOnClickListener {
+            val nombre = entrada.text.toString().trim()
+            if (nombre.isEmpty()) {
+                error.text = "Escribe un nombre para la categoría."
+                error.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+            dlg.dismiss()
+            alAgregar(nombre)
+        }
+        dlg.show()
+        entrada.requestFocus()
     }
 
     private fun abrirGestorCategoriasObras() {
@@ -1981,30 +2110,20 @@ class MainActivity : Activity() {
             estiloChip(mas, false)
             mas.setOnClickListener {
                 val entrada = editText("Nombre de la categoría", "")
-                val contenedor = LinearLayout(this)
-                contenedor.orientation = LinearLayout.VERTICAL
-                contenedor.setPadding(dp(22), dp(8), dp(22), dp(4))
-                contenedor.addView(entrada)
-                AlertDialog.Builder(this)
-                    .setTitle("Nueva categoría")
-                    .setView(contenedor)
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Agregar") { _, _ ->
-                        val nombre = entrada.text.toString().trim()
-                        val clave = normalizarCategoria(nombre)
-                        if (nombre.isEmpty() || clave.isEmpty()) return@setPositiveButton
-                        val existente = categorias.firstOrNull { it.first == clave }
-                        if (existente != null) {
-                            categoriaSeleccionada = existente.first
-                            categoriaEtiqueta = existente.second
-                        } else {
-                            categorias.add(clave to nombre)
-                            categoriaSeleccionada = clave
-                            categoriaEtiqueta = nombre
-                        }
-                        renderCategorias()
+                dialogoAgregarCategoria("Nueva categoría", "Nombre de la categoría") { nombre ->
+                    val clave = normalizarCategoria(nombre)
+                    if (clave.isEmpty()) return@dialogoAgregarCategoria
+                    val existente = categorias.firstOrNull { it.first == clave }
+                    if (existente != null) {
+                        categoriaSeleccionada = existente.first
+                        categoriaEtiqueta = existente.second
+                    } else {
+                        categorias.add(clave to nombre)
+                        categoriaSeleccionada = clave
+                        categoriaEtiqueta = nombre
                     }
-                    .show()
+                    renderCategorias()
+                }
             }
             botonMas = mas
             filaChips.addView(mas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -2239,16 +2358,16 @@ guardar.isEnabled = false
                         avisoCorto(if (esNueva) "Obra publicada" else "Cambios publicados")
                         velo.completado("Publicado")
                         velo.ocultar()
-                        val dialogo = AlertDialog.Builder(this)
-                            .setTitle("Publicado")
-                            .setMessage(if (resultado.second.isBlank()) (if (esNueva) "La obra ya está en la web." else "Los cambios ya están en la web.") else resultado.second)
-                            .setPositiveButton("Volver al listado") { _, _ -> }
-                            .setOnDismissListener { cargarObras() }
                         val slugFinal = resultado.third
-                        if (slugFinal.isNotBlank()) {
-                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/obras/$slugFinal.html") }
-                        }
-                        dialogo.show()
+                        dialogoAviso(
+                            eyebrow = "PUBLICADO",
+                            titulo = "Publicado",
+                            mensaje = if (resultado.second.isBlank()) (if (esNueva) "La obra ya está en la web." else "Los cambios ya están en la web.") else resultado.second,
+                            textoPrincipal = "Volver al listado",
+                            textoExtra = if (slugFinal.isNotBlank()) "Ver en la web" else null,
+                            alExtra = { if (slugFinal.isNotBlank()) abrirUrl("$HTML_BASE/obras/$slugFinal.html") },
+                            alCerrar = { cargarObras() }
+                        )
                     } else {
                         velo.ocultar()
                         estado.setTextColor(ERROR)
@@ -2263,12 +2382,14 @@ guardar.isEnabled = false
                         fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
                         botonMas?.isEnabled = true
-                        AlertDialog.Builder(this)
-                            .setTitle("No se pudo publicar")
-                            .setMessage(resultado.second)
-                            .setNegativeButton("Volver a editar", null)
-                            .setPositiveButton("Reintentar") { _, _ -> publicarAhora() }
-                            .show()
+                        dialogoAviso(
+                            eyebrow = "ERROR",
+                            titulo = "No se pudo publicar",
+                            mensaje = resultado.second,
+                            textoPrincipal = "Reintentar",
+                            textoExtra = "Volver a editar",
+                            alPrincipal = { publicarAhora() }
+                        )
                     }
                 }
             }
@@ -2313,12 +2434,13 @@ guardar.isEnabled = false
                                     avisoCorto("Obra eliminada")
                                     velo.completado("Obra eliminada")
                                     velo.ocultar()
-                                    AlertDialog.Builder(this)
-                                        .setTitle("Obra eliminada")
-                                        .setMessage("La obra ya no aparece en la web.")
-                                        .setPositiveButton("Volver al listado") { _, _ -> }
-                                        .setOnDismissListener { cargarObras() }
-                                        .show()
+                                    dialogoAviso(
+                                        eyebrow = "ELIMINADO",
+                                        titulo = "Obra eliminada",
+                                        mensaje = "La obra ya no aparece en la web.",
+                                        textoPrincipal = "Volver al listado",
+                                        alCerrar = { cargarObras() }
+                                    )
                                 } else {
                                     velo.ocultar()
                                     estado.setTextColor(ERROR)
@@ -2433,19 +2555,33 @@ guardar.isEnabled = false
 
         executor.execute {
             val r = GitHubApi.request("GET", "$HTML_BASE/diario-datos.js?t=${System.currentTimeMillis()}", null, null)
-            if (r.code != 200) {
+            val offline = r.code != 200
+            val raw = if (!offline) r.body else leerCacheDatos("cacheDiario")
+            if (raw == null) {
                 runOnUiThread {
                     mostrarErrorEn(col, "No se pudo cargar el diario. ${GitHubApi.mensaje(r.body)}", "diario")
                 }
                 return@execute
             }
+            if (!offline) guardarCacheDatos("cacheDiario", r.body)
             try {
-                val obj = parsearDiario(r.body)
+                val obj = parsearDiario(raw)
                 val caps = mutableMapOf<Int, String>()
                 try {
-                    val mr = GitHubApi.request("GET", "$HTML_BASE/auditoria/taller-manifest.json?t=${System.currentTimeMillis()}", null, null)
-                    if (mr.code == 200) {
-                        val m = JSONObject(mr.body)
+                    var manifestRaw: String? = null
+                    if (offline) {
+                        manifestRaw = leerCacheDatos("cacheManifest")
+                    } else {
+                        val mr = GitHubApi.request("GET", "$HTML_BASE/auditoria/taller-manifest.json?t=${System.currentTimeMillis()}", null, null)
+                        if (mr.code == 200) {
+                            manifestRaw = mr.body
+                            guardarCacheDatos("cacheManifest", mr.body)
+                        } else {
+                            manifestRaw = leerCacheDatos("cacheManifest")
+                        }
+                    }
+                    if (manifestRaw != null) {
+                        val m = JSONObject(manifestRaw)
                         val arr = m.optJSONArray("photos") ?: JSONArray()
                         for (i in 0 until arr.length()) {
                             val photo = arr.optJSONObject(i) ?: continue
@@ -2454,7 +2590,9 @@ guardar.isEnabled = false
                         }
                     }
                 } catch (_: Exception) { }
+                usandoCacheOffline = offline
                 runOnUiThread {
+                    if (offline) avisoCorto("Sin conexión: mostrando datos guardados")
                     diarioCaptions = caps
                     mostrarListaDiario(col, obj)
                 }
@@ -2487,6 +2625,7 @@ guardar.isEnabled = false
             "Diario de Taller",
             "${posts.length()} entradas publicadas. Toca una para editar su texto o sus fotos."
         )
+        agregarAvisoOffline(col)
 
         val filaBuscar = LinearLayout(this)
         filaBuscar.orientation = LinearLayout.HORIZONTAL
@@ -2783,27 +2922,16 @@ guardar.isEnabled = false
             estiloChip(mas, false)
             mas.setOnClickListener {
                 val entrada = editText("Nombre de la categoría", "")
-                val contenedor = LinearLayout(this)
-                contenedor.orientation = LinearLayout.VERTICAL
-                contenedor.setPadding(dp(22), dp(8), dp(22), dp(4))
-                contenedor.addView(entrada)
-                AlertDialog.Builder(this)
-                    .setTitle("Nueva categoría")
-                    .setView(contenedor)
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Agregar") { _, _ ->
-                        val nombre = entrada.text.toString().trim()
-                        if (nombre.isEmpty()) return@setPositiveButton
-                        val existente = categoriasDiario.firstOrNull { it.equals(nombre, ignoreCase = true) }
-                        if (existente != null) {
-                            categoriaSeleccionada = existente
-                        } else {
-                            categoriasDiario.add(nombre)
-                            categoriaSeleccionada = nombre
-                        }
-                        renderCategoriasDiario()
+                dialogoAgregarCategoria("Nueva categoría", "Nombre de la categoría") { nombre ->
+                    val existente = categoriasDiario.firstOrNull { it.equals(nombre, ignoreCase = true) }
+                    if (existente != null) {
+                        categoriaSeleccionada = existente
+                    } else {
+                        categoriasDiario.add(nombre)
+                        categoriaSeleccionada = nombre
                     }
-                    .show()
+                    renderCategoriasDiario()
+                }
             }
             botonMasCategoriaDiario = mas
             filaCatsDiario.addView(mas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -3107,16 +3235,16 @@ guardar.isEnabled = false
                         avisoCorto(if (esNueva) "Entrada publicada" else "Cambios publicados")
                         velo.completado("Publicado")
                         velo.ocultar()
-                        val dialogo = AlertDialog.Builder(this)
-                            .setTitle("Publicado")
-                            .setMessage(if (res.second.isBlank()) (if (esNueva) "La entrada ya está en la web." else "Los cambios ya están en la web.") else res.second)
-                            .setPositiveButton("Volver al listado") { _, _ -> }
-                            .setOnDismissListener { cargarDiario() }
                         val slugFinal = res.third
-                        if (slugFinal.isNotBlank()) {
-                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/diario/$slugFinal.html") }
-                        }
-                        dialogo.show()
+                        dialogoAviso(
+                            eyebrow = "PUBLICADO",
+                            titulo = "Publicado",
+                            mensaje = if (res.second.isBlank()) (if (esNueva) "La entrada ya está en la web." else "Los cambios ya están en la web.") else res.second,
+                            textoPrincipal = "Volver al listado",
+                            textoExtra = if (slugFinal.isNotBlank()) "Ver en la web" else null,
+                            alExtra = { if (slugFinal.isNotBlank()) abrirUrl("$HTML_BASE/diario/$slugFinal.html") },
+                            alCerrar = { cargarDiario() }
+                        )
                     } else {
                         velo.ocultar()
                         estado.setTextColor(ERROR)
@@ -3132,12 +3260,14 @@ guardar.isEnabled = false
                         agregarFotos.isEnabled = true
                         btnCamara.isEnabled = true
                         fotosContenedor.alpha = 1f
-                        AlertDialog.Builder(this)
-                            .setTitle("No se pudo publicar")
-                            .setMessage(res.second)
-                            .setNegativeButton("Volver a editar", null)
-                            .setPositiveButton("Reintentar") { _, _ -> publicarAhora() }
-                            .show()
+                        dialogoAviso(
+                            eyebrow = "ERROR",
+                            titulo = "No se pudo publicar",
+                            mensaje = res.second,
+                            textoPrincipal = "Reintentar",
+                            textoExtra = "Volver a editar",
+                            alPrincipal = { publicarAhora() }
+                        )
                     }
                 }
             }
@@ -3182,12 +3312,13 @@ guardar.isEnabled = false
                                     avisoCorto("Entrada eliminada")
                                     velo.completado("Entrada eliminada")
                                     velo.ocultar()
-                                    AlertDialog.Builder(this)
-                                        .setTitle("Entrada eliminada")
-                                        .setMessage("La entrada ya no aparece en la web.")
-                                        .setPositiveButton("Volver al listado") { _, _ -> }
-                                        .setOnDismissListener { cargarDiario() }
-                                        .show()
+                                    dialogoAviso(
+                                        eyebrow = "ELIMINADO",
+                                        titulo = "Entrada eliminada",
+                                        mensaje = "La entrada ya no aparece en la web.",
+                                        textoPrincipal = "Volver al listado",
+                                        alCerrar = { cargarDiario() }
+                                    )
                                 } else {
                                     velo.ocultar()
                                     estado.setTextColor(ERROR)
