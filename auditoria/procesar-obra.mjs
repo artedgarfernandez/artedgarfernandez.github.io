@@ -89,6 +89,8 @@ async function main() {
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
         const ogVieja = path.join(ROOT, 'imagenes', 'og-obra-' + payload.slug + '.jpg');
         if (fs.existsSync(ogVieja)) fs.unlinkSync(ogVieja);
+        const historiaVieja = path.join(ROOT, 'imagenes', 'story-obra-' + payload.slug + '.jpg');
+        if (fs.existsSync(historiaVieja)) fs.unlinkSync(historiaVieja);
         fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
 
         // Limpiar enlaces del Diario y referencias de fotos del taller a esta obra.

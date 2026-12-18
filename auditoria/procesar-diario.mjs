@@ -77,6 +77,8 @@ async function main() {
         }
         const pagina = path.join(ROOT, 'diario', post.slug + '.html');
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
+        const historia = path.join(ROOT, 'imagenes', 'story-diario-' + post.slug + '.jpg');
+        if (fs.existsSync(historia)) fs.unlinkSync(historia);
         fs.writeFileSync(dataPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });

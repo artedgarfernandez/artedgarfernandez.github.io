@@ -1,11 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+let sharp = null;
+try {
+  const moduloSharp = await import('sharp');
+  sharp = moduloSharp.default || moduloSharp;
+} catch (e) {
+  console.warn('sharp no disponible: no se generarán historias del Diario.');
+}
+
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261216i';
+const STYLE_VER = '20261216j';
 const TALLER_CSS_VER = '20261215i';
-const SCRIPT_VER = '20261216p';
+const SCRIPT_VER = '20261216q';
 const TALLER_JS_VER = '20261215g';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
@@ -70,6 +78,83 @@ for (const post of diario.posts) {
 }
 if (new Set(usados).size !== usados.length) throw new Error('Hay fotos repetidas en el diario');
 const sinPost = [...photoById.keys()].filter(id => !usados.includes(id));
+
+function storyDiarioFileName(slug) {
+  return 'story-diario-' + slug + '.jpg';
+}
+
+function partirTextoHistoria(texto, maxChars, maxLineas) {
+  const palabras = String(texto || '').trim().split(/\s+/).filter(Boolean);
+  const lineas = [];
+  let actual = '';
+  for (const palabra of palabras) {
+    const prueba = actual ? actual + ' ' + palabra : palabra;
+    if (prueba.length > maxChars && actual) {
+      lineas.push(actual);
+      actual = palabra;
+    } else {
+      actual = prueba;
+    }
+  }
+  if (actual) lineas.push(actual);
+  if (lineas.length > maxLineas) {
+    const recorte = lineas.slice(0, maxLineas);
+    recorte[maxLineas - 1] = recorte[maxLineas - 1].replace(/\s+\S*$/, '') + '…';
+    return recorte;
+  }
+  return lineas;
+}
+
+async function generarHistoriasDiario() {
+  if (!sharp) return;
+  for (const post of diario.posts) {
+    const cover = photoById.get(post.portada);
+    if (!cover) continue;
+    const coverPath = path.join(ROOT, 'imagenes', cover.large.file);
+    if (!fs.existsSync(coverPath)) continue;
+    try {
+      const arte = await sharp(coverPath)
+        .rotate()
+        .resize({ width: 940, height: 960, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 88 })
+        .toBuffer();
+      const metaArte = await sharp(arte).metadata();
+      const ancho = metaArte.width || 700;
+      const alto = metaArte.height || 960;
+      const left = Math.round((1080 - ancho) / 2);
+      const top = Math.round(140 + (960 - alto) / 2);
+
+      const lineas = partirTextoHistoria(post.titulo, 24, 3);
+      const tituloSize = lineas.length >= 3 ? 50 : 56;
+      const lineHeight = Math.round(tituloSize * 1.16);
+      const tituloY = 1240;
+      const tspans = lineas.map(function (linea, i) {
+        return '<tspan x="70" dy="' + (i === 0 ? 0 : lineHeight) + '">' + esc(linea) + '</tspan>';
+      }).join('');
+
+      const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<rect width="1080" height="1920" fill="#0b0b0b"/>' +
+        '<rect x="70" y="78" width="44" height="3" rx="1.5" fill="#4c8fd8"/>' +
+        '<line x1="70" y1="1690" x2="1010" y2="1690" stroke="#262626" stroke-width="1"/>' +
+        '</svg>';
+      const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<text x="132" y="87" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3">DIARIO DE TALLER · EDGAR FERNÁNDEZ</text>' +
+        '<text x="70" y="1190" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="20" letter-spacing="2">' + esc(String(post.categoria || '').toUpperCase()) + '</text>' +
+        '<text x="70" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        '<text x="70" y="1746" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="20" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '</svg>';
+      await sharp(Buffer.from(baseSvg))
+        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(path.join(ROOT, 'imagenes', storyDiarioFileName(post.slug)));
+    } catch (e) {
+      console.warn('No se pudo generar historia del diario', post.slug, e && e.message ? e.message : e);
+    }
+  }
+  console.log('Historias IG del Diario generadas:', diario.posts.length);
+}
+
+await generarHistoriasDiario();
 
 function marcaActiva(html) {
   const a = '<a href="diario.html">Diario de Taller</a>';
@@ -468,7 +553,7 @@ ${headerPost}
                         <p class="diario-post-extracto">${esc(post.extracto)}</p>
                         <div class="diario-post-meta">
                             <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
-                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                         </div>
                         ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
                     </header>

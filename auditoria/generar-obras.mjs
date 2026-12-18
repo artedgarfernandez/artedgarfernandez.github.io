@@ -329,7 +329,64 @@ async function generarOGObras() {
   console.log('Imágenes OG de obras generadas:', obras.length);
 }
 
+function storyFileName(slug) {
+  return 'story-obra-' + slug + '.jpg';
+}
+
+async function generarHistoriasObras() {
+  if (!sharp) return;
+  for (const o of obras) {
+    const coverFile = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
+    const coverPath = path.join(ROOT, 'imagenes', coverFile);
+    if (!fs.existsSync(coverPath)) continue;
+    try {
+      const arte = await sharp(coverPath)
+        .rotate()
+        .resize({ width: 940, height: 960, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 88 })
+        .toBuffer();
+      const metaArte = await sharp(arte).metadata();
+      const ancho = metaArte.width || 700;
+      const alto = metaArte.height || 960;
+      const left = Math.round((1080 - ancho) / 2);
+      const top = Math.round(140 + (960 - alto) / 2);
+
+      const lineas = partirTexto(o.t, 24, 3);
+      const tituloSize = lineas.length >= 3 ? 50 : 56;
+      const lineHeight = Math.round(tituloSize * 1.16);
+      const tituloY = 1210;
+      const tspans = lineas.map(function (linea, i) {
+        return '<tspan x="70" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
+      }).join('');
+      const finTitulo = tituloY + (lineas.length - 1) * lineHeight;
+      const tecY = finTitulo + 52;
+      const medY = tecY + 42;
+
+      const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<rect width="1080" height="1920" fill="#0b0b0b"/>' +
+        '<rect x="70" y="78" width="44" height="3" rx="1.5" fill="#4c8fd8"/>' +
+        '<line x1="70" y1="1690" x2="1010" y2="1690" stroke="#262626" stroke-width="1"/>' +
+        '</svg>';
+      const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<text x="132" y="87" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3">EDGAR FERNÁNDEZ · OBRA</text>' +
+        '<text x="70" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        '<text x="70" y="' + tecY + '" fill="#c9c9c9" font-family="Arial, Helvetica, sans-serif" font-size="28">' + escXml(o.te || '') + '</text>' +
+        (o.m ? '<text x="70" y="' + medY + '" fill="#8f8f8f" font-family="Arial, Helvetica, sans-serif" font-size="22">' + escXml(o.m) + '</text>' : '') +
+        '<text x="70" y="1746" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="20" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '</svg>';
+      await sharp(Buffer.from(baseSvg))
+        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(path.join(ROOT, 'imagenes', storyFileName(o.slug)));
+    } catch (e) {
+      console.warn('No se pudo generar historia para', o.slug, e && e.message ? e.message : e);
+    }
+  }
+  console.log('Historias IG de obras generadas:', obras.length);
+}
+
 await generarOGObras();
+await generarHistoriasObras();
 
 for (const o of obras) {
   const url = `${BASE}/obras/${o.slug}.html`;
@@ -432,7 +489,7 @@ ${temaScript}
     <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261216i">
+    <link rel="stylesheet" href="../style.css?v=20261216j">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -473,7 +530,7 @@ ${vistasHtml}
                         <p class="obra-detalle-desc">${esc(desc)}</p>
                         <div class="obra-detalle-acciones">
                             <a class="btn btn--primario" href="../contacto.html?obra=${encodeURIComponent(o.t)}">Consultar por esta obra</a>
-                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}" data-story-image="../imagenes/${storyFileName(o.slug)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                             <a class="btn btn--contorno" href="../obra.html">Volver a la galería</a>
                         </div>
                         <p class="obra-detalle-ayuda">
@@ -491,7 +548,7 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../script.js?v=20261216p"></script>
+    <script src="../script.js?v=20261216q"></script>
 </body>
 </html>
 `;
@@ -549,7 +606,7 @@ ${temaScript}
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261216i">
+    <link rel="stylesheet" href="style.css?v=20261216j">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -587,7 +644,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261216p"></script>
+    <script src="script.js?v=20261216q"></script>
 </body>
 </html>
 `;

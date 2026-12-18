@@ -3369,6 +3369,8 @@ button:active,
 }
 .share-menu {
     position: fixed;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
     z-index: 260;
     min-width: 196px;
     max-width: calc(100vw - 24px);
@@ -3411,4 +3413,27 @@ button:active,
     height: 1px;
     margin: 0.3rem 0;
     background: var(--linea);
+}
+
+
+.share-menu-item--destacado {
+    color: var(--acento);
+    font-weight: 500;
+}
+.share-aviso {
+    position: fixed;
+    left: 50%;
+    bottom: max(1.4rem, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 270;
+    max-width: calc(100vw - 2rem);
+    padding: 0.75rem 1.05rem;
+    border-radius: 999px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-sm);
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
 }

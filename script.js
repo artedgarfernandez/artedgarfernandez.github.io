@@ -74,6 +74,7 @@
         if (!botones.length) return;
         var menuAbierto = null;
         var botonActivo = null;
+        var avisoTimer = null;
 
         function datosCompartir(boton) {
             var canonical = document.querySelector('link[rel="canonical"]');
@@ -81,7 +82,13 @@
             var url = boton.getAttribute('data-share-url') || (canonical && canonical.href) || window.location.href;
             var titulo = boton.getAttribute('data-share-title') || document.title;
             var texto = boton.getAttribute('data-share-text') || (metaDesc && metaDesc.content) || titulo;
-            return { url: url, titulo: titulo, texto: texto };
+            var storyAttr = boton.getAttribute('data-story-image');
+            var storyUrl = null;
+            if (storyAttr) {
+                try { storyUrl = new URL(storyAttr, window.location.href).href; }
+                catch (e) { storyUrl = storyAttr; }
+            }
+            return { url: url, titulo: titulo, texto: texto, storyUrl: storyUrl };
         }
 
         function cerrarMenu() {
@@ -90,6 +97,30 @@
                 menuAbierto = null;
             }
             botonActivo = null;
+        }
+
+        function avisoCompartir(texto) {
+            var viejo = document.querySelector('.share-aviso');
+            if (viejo) viejo.remove();
+            if (avisoTimer) clearTimeout(avisoTimer);
+            var aviso = document.createElement('div');
+            aviso.className = 'share-aviso';
+            aviso.setAttribute('role', 'status');
+            aviso.textContent = texto;
+            document.body.appendChild(aviso);
+            avisoTimer = setTimeout(function () {
+                if (aviso.parentNode) aviso.remove();
+            }, 4200);
+        }
+
+        function descargarArchivo(url, nombre) {
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = nombre;
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
         }
 
         function copiarTexto(texto) {
@@ -113,6 +144,8 @@
         }
 
         var iconos = {
+            instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"></circle></svg>',
+            mas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg>',
             whatsapp: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.48-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.6.13-.14.35-.35.52-.52.17-.18.23-.3.35-.5.12-.2.06-.37-.03-.52-.09-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.21 3.07.15.2 2.1 3.2 5.08 4.49.71.3 1.26.49 1.7.62.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.89-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.44 9.89-9.89 9.89m8.41-18.3A11.82 11.82 0 0 0 12.05 0C5.5 0 .16 5.34.16 11.89c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.88 11.88 0 0 0 5.69 1.45h.01c6.55 0 11.89-5.34 11.89-11.89 0-3.18-1.24-6.17-3.49-8.42Z"/></svg>',
             telegram: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3 19 19.2c-.2 1-.8 1.2-1.6.8l-4.4-3.2-2.1 2c-.2.2-.4.4-.9.4l.3-4.5 8.2-7.4c.4-.3-.1-.5-.6-.2L7.7 13.5 3.3 12c-1-.3-1-1 .2-1.5l17.1-6.6c.8-.3 1.5.2 1.3.4Z"/></svg>',
             x: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3l7.3-8.4L1.5 2h6.4l4.4 5.8L18.9 2Zm-1.1 18h1.7L7.2 3.9H5.4L17.8 20Z"/></svg>',
@@ -121,11 +154,73 @@
             copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>'
         };
 
+        function compartirNativo(data) {
+            cerrarMenu();
+            if (!navigator.share) return;
+            navigator.share({ title: data.titulo, text: data.texto, url: data.url }).catch(function (err) {
+                if (err && err.name === 'AbortError') return;
+                avisoCompartir('No se pudo abrir el menú para compartir.');
+            });
+        }
+
+        function compartirHistoria(data) {
+            cerrarMenu();
+            if (!data.storyUrl) {
+                avisoCompartir('No hay imagen de historia disponible.');
+                return;
+            }
+            copiarTexto(data.url).catch(function () { });
+            var listo = function () {
+                avisoCompartir('Imagen lista. Enlace copiado para el sticker de Instagram.');
+            };
+            fetch(data.storyUrl)
+                .then(function (r) { if (!r.ok) throw new Error('imagen'); return r.blob(); })
+                .then(function (blob) {
+                    var archivo = new File([blob], 'historia-instagram.jpg', { type: blob.type || 'image/jpeg' });
+                    if (navigator.canShare && navigator.canShare({ files: [archivo] }) && navigator.share) {
+                        return navigator.share({ files: [archivo], title: data.titulo, text: data.texto }).then(listo).catch(function (err) {
+                            if (err && err.name === 'AbortError') return;
+                            descargarArchivo(data.storyUrl, 'historia-instagram.jpg');
+                            listo();
+                        });
+                    }
+                    descargarArchivo(data.storyUrl, 'historia-instagram.jpg');
+                    listo();
+                })
+                .catch(function () {
+                    try { descargarArchivo(data.storyUrl, 'historia-instagram.jpg'); } catch (e) { }
+                    copiarTexto(data.url).catch(function () { });
+                    avisoCompartir('Imagen descargada. Enlace copiado para el sticker de Instagram.');
+                });
+        }
+
         function crearMenu(boton, data) {
             cerrarMenu();
             var menu = document.createElement('div');
             menu.className = 'share-menu';
             menu.setAttribute('role', 'menu');
+
+            var historia = document.createElement('button');
+            historia.type = 'button';
+            historia.className = 'share-menu-item share-menu-item--destacado';
+            historia.setAttribute('role', 'menuitem');
+            historia.innerHTML = iconos.instagram + '<span>Historia de Instagram</span>';
+            historia.addEventListener('click', function () { compartirHistoria(data); });
+            menu.appendChild(historia);
+
+            if (navigator.share) {
+                var mas = document.createElement('button');
+                mas.type = 'button';
+                mas.className = 'share-menu-item';
+                mas.setAttribute('role', 'menuitem');
+                mas.innerHTML = iconos.mas + '<span>Más apps para compartir</span>';
+                mas.addEventListener('click', function () { compartirNativo(data); });
+                menu.appendChild(mas);
+            }
+
+            var sep1 = document.createElement('div');
+            sep1.className = 'share-menu-sep';
+            menu.appendChild(sep1);
 
             var textoCompartir = data.texto ? data.texto + ' ' + data.url : data.url;
             var opciones = [
@@ -186,15 +281,7 @@
         botones.forEach(function (boton) {
             boton.addEventListener('click', function (e) {
                 e.stopPropagation();
-                var data = datosCompartir(boton);
-                if (navigator.share) {
-                    navigator.share({ title: data.titulo, text: data.texto, url: data.url }).catch(function (err) {
-                        if (err && err.name === 'AbortError') return;
-                        crearMenu(boton, data);
-                    });
-                } else {
-                    crearMenu(boton, data);
-                }
+                crearMenu(boton, datosCompartir(boton));
             });
         });
         document.addEventListener('click', function (e) {
@@ -1205,17 +1292,8 @@
         };
         if (buscador) {
             var alCambiarBusqueda = function () {
-                        actualizarLimpiar();
-        document.addEventListener('keydown', function (e) {
-            if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
-            var el = e.target;
-            var tag = el && el.tagName ? el.tagName.toLowerCase() : '';
-            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (el && el.isContentEditable)) return;
-            if (!buscador) return;
-            e.preventDefault();
-            buscador.focus();
-            buscador.select();
-        });         aplicarVisibilidad();
+                actualizarLimpiar();
+                aplicarVisibilidad();
             };
             buscador.addEventListener('input', alCambiarBusqueda);
             buscador.addEventListener('search', alCambiarBusqueda);
@@ -1230,6 +1308,16 @@
             });
         }
         actualizarLimpiar();
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+            var el = e.target;
+            var tag = el && el.tagName ? el.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (el && el.isContentEditable)) return;
+            if (!buscador) return;
+            e.preventDefault();
+            buscador.focus();
+            buscador.select();
+        });
         window.addEventListener('popstate', function () {
             aplicarFiltro(leerFiltroURL(), null);
         });
