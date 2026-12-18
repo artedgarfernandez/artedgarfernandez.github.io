@@ -5,6 +5,7 @@ on:
     paths:
       - 'obras-datos.js'
       - 'auditoria/generar-obras.mjs'
+      - 'auditoria/og-generales.mjs'
       - '.github/workflows/seo-obras.yml'
   workflow_dispatch:
 

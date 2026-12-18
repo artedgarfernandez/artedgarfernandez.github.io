@@ -6,6 +6,7 @@ on:
       - 'diario-datos.js'
       - 'auditoria/taller-manifest.json'
       - 'auditoria/generar-diario.mjs'
+      - 'auditoria/og-generales.mjs'
       - '.github/workflows/regenerar-diario.yml'
   workflow_dispatch:
 
