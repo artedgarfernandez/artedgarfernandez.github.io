@@ -10,6 +10,7 @@
  *   DASH_PASS         (secreto) contraseña del panel
  */
 
+// Panel UI minimal alineado con el portafolio
 const PANEL_HTML = `<!DOCTYPE html>
 <html lang="es">
 <head>
