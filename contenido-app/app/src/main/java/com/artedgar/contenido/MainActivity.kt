@@ -77,6 +77,9 @@ class MainActivity : Activity() {
     private var onCamaraTomada: ((Uri) -> Unit)? = null
     private var camaraUri: Uri? = null
     private var obrasActuales: JSONArray? = null
+    private var diarioPosts: JSONArray? = null
+    private var diarioHome: MutableSet<String> = mutableSetOf()
+    private var diarioCaptions: MutableMap<Int, String> = mutableMapOf()
     private val executor = Executors.newSingleThreadExecutor()
     private val imageExecutor = Executors.newFixedThreadPool(3)
     private val cacheImagenes = LruCache<String, Bitmap>(120)
@@ -1226,7 +1229,7 @@ class MainActivity : Activity() {
 
         col.addView(etiqueta("Fotos"), lp(4, 8))
         col.addView(
-            texto("Toca una foto para usarla como portada. Usa ↑ ↓ para ordenar y ✕ para quitar.", 12f, APAGADO, dm400, 0f, 1.4f),
+            texto("Toca una foto para usarla como portada. Escribe su pie, usa ↑ ↓ para ordenar y ✕ para quitar.", 12f, APAGADO, dm400, 0f, 1.4f),
             lp(0, 8)
         )
 
@@ -1566,7 +1569,23 @@ class MainActivity : Activity() {
             }
             try {
                 val obj = parsearDiario(r.body)
-                runOnUiThread { mostrarListaDiario(col, obj) }
+                val caps = mutableMapOf<Int, String>()
+                try {
+                    val mr = GitHubApi.request("GET", "$HTML_BASE/auditoria/taller-manifest.json?t=${System.currentTimeMillis()}", null, null)
+                    if (mr.code == 200) {
+                        val m = JSONObject(mr.body)
+                        val arr = m.optJSONArray("photos") ?: JSONArray()
+                        for (i in 0 until arr.length()) {
+                            val photo = arr.optJSONObject(i) ?: continue
+                            val id = photo.optString("id").substringAfter("-", "").toIntOrNull() ?: continue
+                            caps[id] = photo.optString("caption")
+                        }
+                    }
+                } catch (_: Exception) { }
+                runOnUiThread {
+                    diarioCaptions = caps
+                    mostrarListaDiario(col, obj)
+                }
             } catch (e: Exception) {
                 runOnUiThread {
                     contenido.addView(texto("No se pudo leer el diario. ${e.message ?: ""}", 14f, ERROR, dm400, 0f, 1.4f), lp(10, 12))
@@ -1581,6 +1600,14 @@ class MainActivity : Activity() {
         agregarTabs(col, "diario")
 
         val posts = diario.optJSONArray("posts") ?: JSONArray()
+        diarioPosts = posts
+        diarioHome = mutableSetOf()
+        val homeArr = diario.optJSONArray("home")
+        if (homeArr != null) {
+            for (i in 0 until homeArr.length()) diarioHome.add(homeArr.optString(i))
+        } else {
+            for (i in 0 until posts.length()) diarioHome.add(posts.optJSONObject(i)?.optString("slug") ?: "")
+        }
         agregarCabeceraSeccion(
             col,
             "Bitácora",
@@ -1715,6 +1742,8 @@ class MainActivity : Activity() {
         cuerpo: JSONArray,
         fotos: MutableList<FotoDiarioItem>,
         portada: Int,
+        enInicio: Boolean,
+        destacado: Boolean,
         snapshot: String?,
         alEstado: (String) -> Unit
     ): Pair<Boolean, String> {
@@ -1731,12 +1760,16 @@ class MainActivity : Activity() {
             .put("categoria", categoria)
             .put("extracto", extracto)
             .put("cuerpo", cuerpo)
+            .put("enInicio", enInicio)
+            .put("destacado", destacado)
         val arr = JSONArray()
         for (f in fotos) {
             if (f.tipo == "existente") {
-                arr.put(JSONObject().put("tipo", "existente").put("id", f.id))
+                val obj = JSONObject().put("tipo", "existente").put("id", f.id)
+                if (f.captionCargado) obj.put("caption", f.caption.trim())
+                arr.put(obj)
             } else {
-                arr.put(JSONObject().put("tipo", "nueva").put("key", f.key ?: "").put("nombre", f.nombre))
+                arr.put(JSONObject().put("tipo", "nueva").put("key", f.key ?: "").put("nombre", f.nombre).put("caption", f.caption.trim()))
             }
         }
         val payload = JSONObject()
@@ -1800,8 +1833,149 @@ class MainActivity : Activity() {
         val tEdit = editText("Título", if (esNueva) "" else original.optString("titulo"))
         agregarCampo(col, "Título", tEdit)
 
-        val cEdit = editText("Categoría, por ejemplo Pintar o El estudio", if (esNueva) "" else original.optString("categoria"))
-        agregarCampo(col, "Categoría", cEdit)
+        val categoriaActual = if (esNueva) "" else original.optString("categoria")
+        val categoriasDiario = mutableListOf<String>()
+        val postsParaCats = diarioPosts
+        if (postsParaCats != null) {
+            for (i in 0 until postsParaCats.length()) {
+                val c = postsParaCats.optJSONObject(i)?.optString("categoria")?.trim() ?: continue
+                if (c.isNotEmpty() && categoriasDiario.none { it.equals(c, ignoreCase = true) }) categoriasDiario.add(c)
+            }
+        }
+        if (categoriaActual.isNotBlank() && categoriasDiario.none { it.equals(categoriaActual, ignoreCase = true) }) categoriasDiario.add(categoriaActual)
+        if (categoriasDiario.isEmpty()) {
+            categoriasDiario.add("Pintar")
+            categoriasDiario.add("El estudio")
+        }
+        var categoriaSeleccionada = categoriaActual.ifBlank { categoriasDiario.first() }
+        val chipsCategoriaDiario = mutableListOf<Pair<Button, String>>()
+        var botonMasCategoriaDiario: Button? = null
+
+        col.addView(etiqueta("Categoría"), lp(4, 8))
+        val filaCatsDiario = LinearLayout(this)
+        filaCatsDiario.orientation = LinearLayout.HORIZONTAL
+        val scrollCatsDiario = android.widget.HorizontalScrollView(this)
+        scrollCatsDiario.isHorizontalScrollBarEnabled = false
+        scrollCatsDiario.addView(filaCatsDiario)
+        col.addView(scrollCatsDiario, lp(0, 10))
+
+        lateinit var renderCategoriasDiario: () -> Unit
+        renderCategoriasDiario = {
+            filaCatsDiario.removeAllViews()
+            chipsCategoriaDiario.clear()
+            categoriasDiario.forEach { valor ->
+                val chip = Button(this)
+                chip.text = valor
+                chip.isAllCaps = false
+                chip.textSize = 11f
+                chip.typeface = dm500
+                chip.letterSpacing = 0.06f
+                chip.includeFontPadding = false
+                chip.stateListAnimator = null
+                chip.minWidth = 0
+                chip.minimumWidth = 0
+                chip.minHeight = dp(44)
+                chip.minimumHeight = dp(44)
+                chip.setPadding(dp(14), dp(8), dp(14), dp(8))
+                chip.setOnClickListener {
+                    categoriaSeleccionada = valor
+                    chipsCategoriaDiario.forEach { (otro, v) -> estiloChip(otro, v == valor) }
+                }
+                chipsCategoriaDiario.add(chip to valor)
+                estiloChip(chip, valor == categoriaSeleccionada)
+                filaCatsDiario.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginEnd = dp(6)
+                })
+            }
+            val mas = Button(this)
+            mas.text = "+"
+            mas.contentDescription = "Agregar categoría"
+            mas.isAllCaps = false
+            mas.textSize = 18f
+            mas.typeface = dm500
+            mas.includeFontPadding = false
+            mas.stateListAnimator = null
+            mas.minWidth = 0
+            mas.minimumWidth = 0
+            mas.minHeight = dp(44)
+            mas.minimumHeight = dp(44)
+            mas.setPadding(dp(14), dp(6), dp(14), dp(8))
+            estiloChip(mas, false)
+            mas.setOnClickListener {
+                val entrada = editText("Nombre de la categoría", "")
+                val contenedor = LinearLayout(this)
+                contenedor.orientation = LinearLayout.VERTICAL
+                contenedor.setPadding(dp(22), dp(8), dp(22), dp(4))
+                contenedor.addView(entrada)
+                AlertDialog.Builder(this)
+                    .setTitle("Nueva categoría")
+                    .setView(contenedor)
+                    .setNegativeButton("Cancelar", null)
+                    .setPositiveButton("Agregar") { _, _ ->
+                        val nombre = entrada.text.toString().trim()
+                        if (nombre.isEmpty()) return@setPositiveButton
+                        val existente = categoriasDiario.firstOrNull { it.equals(nombre, ignoreCase = true) }
+                        if (existente != null) {
+                            categoriaSeleccionada = existente
+                        } else {
+                            categoriasDiario.add(nombre)
+                            categoriaSeleccionada = nombre
+                        }
+                        renderCategoriasDiario()
+                    }
+                    .show()
+            }
+            botonMasCategoriaDiario = mas
+            filaCatsDiario.addView(mas, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        renderCategoriasDiario()
+
+        var enInicio = if (esNueva) true else diarioHome.contains(slug)
+        var destacado = if (esNueva) false else original.optBoolean("destacado")
+        col.addView(etiqueta("Opciones"), lp(4, 16))
+        val filaOpcionesDiario = LinearLayout(this)
+        filaOpcionesDiario.orientation = LinearLayout.HORIZONTAL
+        fun crearChipOpcionDiario(): Button {
+            val b = Button(this)
+            b.isAllCaps = false
+            b.textSize = 11f
+            b.typeface = dm500
+            b.letterSpacing = 0.04f
+            b.includeFontPadding = false
+            b.stateListAnimator = null
+            b.minWidth = 0
+            b.minimumWidth = 0
+            b.minHeight = dp(44)
+            b.minimumHeight = dp(44)
+            b.setPadding(dp(14), dp(8), dp(14), dp(8))
+            return b
+        }
+        val btnInicio = crearChipOpcionDiario()
+        val btnDestacado = crearChipOpcionDiario()
+        fun pintarOpcionesDiario() {
+            btnInicio.text = if (enInicio) "✓ En Inicio" else "En Inicio"
+            btnInicio.contentDescription = if (enInicio) "Quitar del carrusel de Inicio" else "Mostrar en el carrusel de Inicio"
+            estiloChip(btnInicio, enInicio)
+            btnDestacado.text = if (destacado) "✓ Destacado" else "Destacar"
+            btnDestacado.contentDescription = if (destacado) "Quitar destacado del Diario" else "Destacar en el Diario"
+            estiloChip(btnDestacado, destacado)
+        }
+        btnInicio.setOnClickListener {
+            enInicio = !enInicio
+            pintarOpcionesDiario()
+        }
+        btnDestacado.setOnClickListener {
+            destacado = !destacado
+            pintarOpcionesDiario()
+        }
+        pintarOpcionesDiario()
+        filaOpcionesDiario.addView(btnInicio, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+        filaOpcionesDiario.addView(btnDestacado, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        col.addView(filaOpcionesDiario, lp(0, 8))
+        col.addView(
+            texto("“En Inicio” la muestra en el carrusel de la portada. “Destacar” la pone como entrada principal del Diario.", 11f, APAGADO, dm400, 0f, 1.35f),
+            lp(0, 8)
+        )
 
         val eEdit = editText("Extracto corto para la tarjeta", if (esNueva) "" else original.optString("extracto"))
         agregarCampo(col, "Extracto", eEdit)
@@ -1822,7 +1996,11 @@ class MainActivity : Activity() {
         if (!esNueva) {
             val arr = original.optJSONArray("fotos")
             if (arr != null) {
-                for (i in 0 until arr.length()) fotos.add(FotoDiarioItem("existente", id = arr.optInt(i)))
+                for (i in 0 until arr.length()) {
+                    val idFoto = arr.optInt(i)
+                    val cap = diarioCaptions[idFoto]
+                    fotos.add(FotoDiarioItem("existente", id = idFoto, caption = cap ?: "", captionCargado = cap != null))
+                }
             }
         }
         val portadaOrig = if (esNueva) 0 else original.optInt("portada")
@@ -1929,7 +2107,24 @@ class MainActivity : Activity() {
                 }
                 fila.addView(quitar)
 
-                fotosContenedor.addView(fila)
+                val bloque = LinearLayout(this)
+                bloque.orientation = LinearLayout.VERTICAL
+                bloque.addView(fila)
+                val pieEdit = editText("Pie de foto (si lo dejas vacío se usa el título)", foto.caption)
+                pieEdit.addTextChangedListener(object : TextWatcher {
+                    override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                    override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                    override fun afterTextChanged(s: Editable?) {
+                        foto.caption = s?.toString()?.trim() ?: ""
+                        if (foto.tipo == "nueva" || foto.caption.isNotEmpty()) foto.captionCargado = true
+                    }
+                })
+                bloque.addView(pieEdit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    marginStart = dp(74)
+                    topMargin = dp(2)
+                    bottomMargin = dp(6)
+                })
+                fotosContenedor.addView(bloque)
                 val linea = View(this)
                 linea.setBackgroundColor(LINEA)
                 fotosContenedor.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
@@ -1939,14 +2134,14 @@ class MainActivity : Activity() {
         agregarFotos.setOnClickListener {
             elegirFotos { uris ->
                 if (uris.isNotEmpty()) {
-                    uris.forEach { uri -> fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri))) }
+                    uris.forEach { uri -> fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri), caption = "", captionCargado = true)) }
                     renderFotos()
                 }
             }
         }
         btnCamara.setOnClickListener {
             abrirCamara { uri ->
-                fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri)))
+                fotos.add(FotoDiarioItem("nueva", uri = uri, nombre = nombreDesdeUri(uri), caption = "", captionCargado = true))
                 renderFotos()
             }
         }
@@ -1962,7 +2157,7 @@ class MainActivity : Activity() {
 
         guardar.setOnClickListener {
             val titulo = tEdit.text.toString().trim()
-            val categoria = cEdit.text.toString().trim()
+            val categoria = categoriaSeleccionada
             val extracto = eEdit.text.toString().trim()
             if (titulo.isEmpty() || categoria.isEmpty() || extracto.isEmpty()) {
                 estado.setTextColor(ERROR)
@@ -1980,7 +2175,10 @@ class MainActivity : Activity() {
             estado.setTextColor(APAGADO)
             estado.text = "Subiendo fotos y publicando…"
             tEdit.isEnabled = false
-            cEdit.isEnabled = false
+            chipsCategoriaDiario.forEach { it.first.isEnabled = false }
+            botonMasCategoriaDiario?.isEnabled = false
+            btnInicio.isEnabled = false
+            btnDestacado.isEnabled = false
             eEdit.isEnabled = false
             bEdit.isEnabled = false
             agregarFotos.isEnabled = false
@@ -1997,7 +2195,7 @@ class MainActivity : Activity() {
             executor.execute {
                 val res = publicarDiarioConFotos(
                     esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada,
-                    snapshotOriginal, alEstado
+                    enInicio, destacado, snapshotOriginal, alEstado
                 )
                 runOnUiThread {
                     if (res.first) {
@@ -2021,7 +2219,10 @@ class MainActivity : Activity() {
                         estado.text = res.second
                         guardar.isEnabled = true
                         tEdit.isEnabled = true
-                        cEdit.isEnabled = true
+                        chipsCategoriaDiario.forEach { it.first.isEnabled = true }
+                        botonMasCategoriaDiario?.isEnabled = true
+                        btnInicio.isEnabled = true
+                        btnDestacado.isEnabled = true
                         eEdit.isEnabled = true
                         bEdit.isEnabled = true
                         agregarFotos.isEnabled = true
@@ -2048,7 +2249,10 @@ class MainActivity : Activity() {
                         estado.setTextColor(APAGADO)
                         estado.text = "Eliminando y publicando…"
                         tEdit.isEnabled = false
-                        cEdit.isEnabled = false
+                        chipsCategoriaDiario.forEach { it.first.isEnabled = false }
+            botonMasCategoriaDiario?.isEnabled = false
+            btnInicio.isEnabled = false
+            btnDestacado.isEnabled = false
                         eEdit.isEnabled = false
                         bEdit.isEnabled = false
                         agregarFotos.isEnabled = false
@@ -2082,7 +2286,10 @@ class MainActivity : Activity() {
                                     eliminar.isEnabled = true
                                     guardar.isEnabled = true
                                     tEdit.isEnabled = true
-                                    cEdit.isEnabled = true
+                                    chipsCategoriaDiario.forEach { it.first.isEnabled = true }
+                        botonMasCategoriaDiario?.isEnabled = true
+                        btnInicio.isEnabled = true
+                        btnDestacado.isEnabled = true
                                     eEdit.isEnabled = true
                                     bEdit.isEnabled = true
                                     agregarFotos.isEnabled = true
@@ -2362,7 +2569,9 @@ data class FotoDiarioItem(
     val id: Int = 0,
     var key: String? = null,
     val uri: Uri? = null,
-    val nombre: String = ""
+    val nombre: String = "",
+    var caption: String = "",
+    var captionCargado: Boolean = false
 )
 
 object GitHubApi {

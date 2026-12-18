@@ -99,6 +99,11 @@ async function main() {
         if (f && f.tipo === 'existente') {
             const id = Number(f.id);
             if (!Number.isFinite(id) || !porId.has(id)) throw new Error('Foto existente inválida.');
+            const fotoExistente = porId.get(id);
+            if (Object.prototype.hasOwnProperty.call(f, 'caption')) {
+                const cap = String(f.caption || '').trim();
+                fotoExistente.caption = cap || campos.titulo;
+            }
             ids.push(id);
         } else if (f && f.tipo === 'nueva') {
             if (!f.key || !manifestJob.keys.includes(f.key)) throw new Error('Foto nueva no permitida.');
@@ -153,9 +158,12 @@ async function main() {
             pos: 'center center',
             fotos: ids,
             obra: '',
-            destacado: false
+            destacado: campos.destacado === true
         };
         diario.posts.push(post);
+        if (post.destacado) {
+            for (const p of diario.posts) if (p !== post) p.destacado = false;
+        }
     } else {
         post = original;
         post.titulo = campos.titulo;
@@ -164,6 +172,18 @@ async function main() {
         post.cuerpo = cuerpo;
         post.fotos = ids;
         post.portada = ids[portada];
+        if (typeof campos.destacado === 'boolean') {
+            post.destacado = campos.destacado;
+            if (post.destacado) {
+                for (const p of diario.posts) if (p !== post) p.destacado = false;
+            }
+        }
+    }
+
+    if (typeof campos.enInicio === 'boolean') {
+        const home = Array.isArray(diario.home) ? diario.home.filter(s => s !== slug) : [];
+        if (campos.enInicio) home.push(slug);
+        diario.home = home;
     }
 
     fs.writeFileSync(dataPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
