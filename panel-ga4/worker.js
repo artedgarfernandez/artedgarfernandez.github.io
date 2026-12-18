@@ -127,6 +127,14 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   max-width:1180px;margin:1.3rem auto .6rem;padding:0 .1rem}
 .section-title::before{content:'';display:inline-block;width:1.4rem;height:2px;background:var(--acento);border-radius:2px}
 .section-title:first-of-type{margin-top:.4rem}
+/* Pestañas del panel */
+.panel-seccion[hidden]{display:none}
+.panel-seccion{margin:0 0 1rem}
+.panel-titulo{display:flex;align-items:center;gap:.55rem;padding:.9rem .1rem;margin:0;
+  font-family:var(--fuente-titulo);font-weight:400;font-size:1.12rem;color:var(--tinta)}
+.panel-titulo::before{content:'';display:inline-block;width:1.4rem;height:2px;background:var(--acento);border-radius:2px;flex:0 0 auto}
+.panel-seccion .seccion-cuerpo{padding:0 0 .5rem}
+.panel-seccion .seccion-cuerpo .card:last-child{margin-bottom:0}
 .acordeon-seccion{border-top:1px solid var(--linea);margin:0 0 .7rem}
 .acordeon-seccion:first-of-type{border-top:0}
 .acordeon-seccion > summary.acordeon-titulo{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.55rem;padding:.95rem .1rem;
@@ -287,7 +295,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   .section-nav{padding:.35rem var(--lado) .5rem;gap:.2rem}
   .section-nav a{font-size:.66rem;padding:.32rem .5rem}
   main{padding:1rem var(--lado) 0}
-  .acordeon-seccion > summary.acordeon-titulo{font-size:1.02rem;padding:.8rem .1rem}
+  .acordeon-seccion > summary.acordeon-titulo,.panel-titulo{font-size:1.02rem;padding:.8rem .1rem}
   [id^="sec-"]{scroll-margin-top:12px}
   .insights{grid-template-columns:1fr 1fr}
   .datos-grid{grid-template-columns:1fr}
@@ -331,20 +339,20 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     <button type="button" data-start="2026-04-01">Todo</button>
   </div>
 </div>
-<nav class="section-nav" aria-label="Secciones del panel">
-  <a href="#sec-resumen">Resumen</a>
-  <a href="#sec-audiencia">Audiencia</a>
-  <a href="#sec-tecnologia">Tecnología</a>
-  <a href="#sec-adquisicion">Adquisición</a>
-  <a href="#sec-contenido">Contenido</a>
-  <a href="#sec-actividad">Actividad</a>
-  <a href="#sec-datos">Datos</a>
+<nav class="section-nav" role="tablist" aria-label="Secciones del panel">
+  <a href="#sec-resumen" id="tab-resumen" role="tab" aria-controls="sec-resumen">Resumen</a>
+  <a href="#sec-audiencia" id="tab-audiencia" role="tab" aria-controls="sec-audiencia">Audiencia</a>
+  <a href="#sec-tecnologia" id="tab-tecnologia" role="tab" aria-controls="sec-tecnologia">Tecnología</a>
+  <a href="#sec-adquisicion" id="tab-adquisicion" role="tab" aria-controls="sec-adquisicion">Adquisición</a>
+  <a href="#sec-contenido" id="tab-contenido" role="tab" aria-controls="sec-contenido">Contenido</a>
+  <a href="#sec-actividad" id="tab-actividad" role="tab" aria-controls="sec-actividad">Actividad</a>
+  <a href="#sec-datos" id="tab-datos" role="tab" aria-controls="sec-datos">Datos</a>
 </nav>
 </div>
 
 <main>
-  <details class="acordeon-seccion" id="sec-resumen" open>
-    <summary class="acordeon-titulo">Resumen</summary>
+  <section class="panel-seccion" id="sec-resumen" role="tabpanel">
+    <h2 class="panel-titulo">Resumen</h2>
     <div class="seccion-cuerpo">
   <section class="realtime">
     <div class="rt-users"><span id="rtUsers">0</span><small>usuarios ahora</small></div>
@@ -364,10 +372,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <details class="acordeon-seccion" id="sec-audiencia">
-    <summary class="acordeon-titulo">Audiencia</summary>
+  <section class="panel-seccion" id="sec-audiencia" role="tabpanel">
+    <h2 class="panel-titulo">Audiencia</h2>
     <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
@@ -401,10 +409,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <details class="acordeon-seccion" id="sec-tecnologia">
-    <summary class="acordeon-titulo">Tecnología</summary>
+  <section class="panel-seccion" id="sec-tecnologia" role="tabpanel">
+    <h2 class="panel-titulo">Tecnología</h2>
     <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
@@ -434,10 +442,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <details class="acordeon-seccion" id="sec-adquisicion">
-    <summary class="acordeon-titulo">Adquisición</summary>
+  <section class="panel-seccion" id="sec-adquisicion" role="tabpanel">
+    <h2 class="panel-titulo">Adquisición</h2>
     <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
@@ -460,10 +468,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <details class="acordeon-seccion" id="sec-contenido">
-    <summary class="acordeon-titulo">Contenido</summary>
+  <section class="panel-seccion" id="sec-contenido" role="tabpanel">
+    <h2 class="panel-titulo">Contenido</h2>
     <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
@@ -481,10 +489,10 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <details class="acordeon-seccion" id="sec-actividad">
-    <summary class="acordeon-titulo">Actividad</summary>
+  <section class="panel-seccion" id="sec-actividad" role="tabpanel">
+    <h2 class="panel-titulo">Actividad</h2>
     <div class="seccion-cuerpo">
   <section class="grid">
     <div class="card">
@@ -518,16 +526,17 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   </section>
 
     </div>
-  </details>
+  </section>
 
-  <h2 class="section-title" id="sec-datos">Datos y eventos</h2>
+  <section class="panel-seccion" id="sec-datos" role="tabpanel">
+  <h2 class="panel-titulo">Datos y eventos</h2>
   <section class="datos-pro">
     <div class="datos-cabecera">
       <p class="datos-intro">Todo lo que se mide en tu web, explicado de forma clara. Abre cada apartado.</p>
       <button type="button" class="csv" id="exportar">Descargar CSV</button>
     </div>
 
-    <details class="acordeon-datos acordeon-guia">
+    <details class="acordeon-datos acordeon-guia" open>
       <summary>Guía rápida</summary>
       <div class="datos-panel" id="tab-guia">
       <div class="datos-lista">
@@ -596,7 +605,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     </div>
     </details>
 
-    <details class="acordeon-datos acordeon-privacidad">
+    <details class="acordeon-datos acordeon-privacidad" open>
       <summary>Privacidad</summary>
       <div class="datos-panel" id="tab-privacidad">
       <div class="datos-privacidad">
@@ -607,6 +616,8 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       </div>
       </div>
     </details>
+  </section>
+
   </section>
 
   <p class="foot" id="foot"></p>
@@ -630,7 +641,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v42';
+  var PANEL_VERSION = 'v43';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1293,35 +1304,83 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
   var exportar = document.getElementById('exportar');
   if (exportar) exportar.addEventListener('click', descargarCSV);
 
-  (function activarNavegacion() {
-    var enlaces = document.querySelectorAll('.section-nav a');
-    if (!enlaces.length || !('IntersectionObserver' in window)) return;
-    var mapa = {};
-    Array.prototype.forEach.call(enlaces, function (a) {
-      mapa[a.getAttribute('href').replace('#', '')] = a;
+  (function pestanasPanel() {
+    var enlaces = Array.prototype.slice.call(document.querySelectorAll('.section-nav a'));
+    if (!enlaces.length) return;
+    var secciones = [];
+    var porId = {};
+    enlaces.forEach(function (a) {
+      var id = (a.getAttribute('href') || '').replace('#', '');
+      var sec = document.getElementById(id);
+      if (!sec) return;
+      var tabId = 'tab-' + id.replace(/^sec-/, '');
+      a.id = tabId;
+      a.setAttribute('role', 'tab');
+      a.setAttribute('aria-controls', id);
+      sec.setAttribute('role', 'tabpanel');
+      sec.setAttribute('aria-labelledby', tabId);
+      secciones.push(sec);
+      porId[id] = sec;
     });
-    var observador = new IntersectionObserver(function (entradas) {
-      entradas.forEach(function (e) {
-        if (!e.isIntersecting) return;
-        Array.prototype.forEach.call(enlaces, function (a) { a.classList.remove('activo'); });
-        var a = mapa[e.target.id];
-        if (a) a.classList.add('activo');
+    function redibujar(sec) {
+      if (trendChart) trendChart.resize();
+      if (deviceChart) deviceChart.resize();
+      Object.keys(barCharts).forEach(function (k) { if (barCharts[k]) barCharts[k].resize(); });
+      Array.prototype.forEach.call(sec.querySelectorAll('canvas'), function (c) {
+        try {
+          var chart = window.Chart && typeof Chart.getChart === 'function' ? Chart.getChart(c) : null;
+          if (chart) chart.resize();
+        } catch (e) { }
       });
-    }, { rootMargin: '-170px 0px -60% 0px', threshold: 0 });
-    Array.prototype.forEach.call(document.querySelectorAll('[id^="sec-"]'), function (s) {
-      observador.observe(s);
-    });
-  })();
-
-  (function abrirSecciones() {
-    var enlaces = document.querySelectorAll('.section-nav a');
-    Array.prototype.forEach.call(enlaces, function (a) {
-      a.addEventListener('click', function () {
-        var id = (a.getAttribute('href') || '').replace('#', '');
-        var destino = id ? document.getElementById(id) : null;
-        if (destino && destino.tagName === 'DETAILS') destino.open = true;
+    }
+    function activar(id, actualizarHash, enfocar) {
+      if (!porId[id]) {
+        id = (enlaces[0].getAttribute('href') || '').replace('#', '');
+      }
+      var activa = porId[id];
+      secciones.forEach(function (sec) {
+        var on = sec.id === id;
+        sec.hidden = !on;
+        sec.classList.toggle('activa', on);
+      });
+      enlaces.forEach(function (a) {
+        var on = (a.getAttribute('href') || '') === '#' + id;
+        a.classList.toggle('activo', on);
+        a.setAttribute('aria-selected', on ? 'true' : 'false');
+        a.setAttribute('tabindex', on ? '0' : '-1');
+        if (on && enfocar) a.focus();
+      });
+      if (actualizarHash) {
+        if (location.hash !== '#' + id) {
+          try { history.replaceState(null, '', '#' + id); } catch (e) { }
+        }
+        var suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        try { activa.scrollIntoView({ block: 'start', behavior: suave ? 'smooth' : 'auto' }); } catch (e) { }
+      }
+      if (activa) {
+        requestAnimationFrame(function () { redibujar(activa); });
+        setTimeout(function () { redibujar(activa); }, 80);
+      }
+    }
+    enlaces.forEach(function (a, i) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        activar((a.getAttribute('href') || '').replace('#', ''), true, false);
+      });
+      a.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+        e.preventDefault();
+        var idx = e.key === 'Home' ? 0 : e.key === 'End' ? enlaces.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + enlaces.length) % enlaces.length;
+        var destino = enlaces[idx];
+        activar((destino.getAttribute('href') || '').replace('#', ''), true, true);
       });
     });
+    window.addEventListener('popstate', function () {
+      var id = location.hash.replace('#', '');
+      activar(porId[id] ? id : (enlaces[0].getAttribute('href') || '').replace('#', ''), false, false);
+    });
+    var inicial = location.hash.replace('#', '');
+    activar(porId[inicial] ? inicial : (enlaces[0].getAttribute('href') || '').replace('#', ''), false, false);
   })();
 
   (function filtrosDatos() {
@@ -1373,18 +1432,6 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
       window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' });
     });
   }
-
-  var seccionesAcordeon = document.querySelectorAll('.acordeon-seccion');
-  Array.prototype.forEach.call(seccionesAcordeon, function (det) {
-    det.addEventListener('toggle', function () {
-      if (!det.open) return;
-      if (trendChart) trendChart.resize();
-      if (deviceChart) deviceChart.resize();
-      Object.keys(barCharts).forEach(function (k) {
-        if (barCharts[k]) barCharts[k].resize();
-      });
-    });
-  });
 
   agregarDescripciones();
   load();
