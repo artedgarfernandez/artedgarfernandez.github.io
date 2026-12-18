@@ -30,6 +30,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -1071,6 +1072,7 @@ class MainActivity : Activity() {
     private fun abrirEditor(original: JSONObject, esNueva: Boolean = false) {
         val slug = if (esNueva) "" else original.optString("slug")
         val (scroll, col) = pantalla()
+        val velo = VeloProgreso()
         agregarMarca(col)
 
         val filaTop = LinearLayout(this)
@@ -1390,7 +1392,12 @@ class MainActivity : Activity() {
             botonMas?.isEnabled = false
 
             val snapshotOriginal = if (esNueva) null else original.toString()
-            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
+            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg; velo.actualizar(msg) } }
+            velo.mostrar(
+                "Publicando obra",
+                listOf("Preparando fotos y datos", "Procesando y publicando", "Actualizando la web", "Publicado"),
+                "Preparando fotos y datos…"
+            )
             executor.execute {
                 val resultado = publicarObraConFotos(
                     esNueva, slug, t, te, m, c, cl, alt, fotos, portada,
@@ -1401,6 +1408,8 @@ class MainActivity : Activity() {
                         estado.setTextColor(ACENTO_TEXTO)
                         estado.text = if (resultado.second.isBlank()) "Publicado." else resultado.second
                         guardar.text = "Publicado"
+                        velo.completado("Publicado")
+                        velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
                             .setTitle("Publicado")
                             .setMessage(if (resultado.second.isBlank()) "Los cambios ya están en la web." else resultado.second)
@@ -1411,6 +1420,7 @@ class MainActivity : Activity() {
                         }
                         dialogo.show()
                     } else {
+                        velo.ocultar()
                         estado.setTextColor(ERROR)
                         estado.text = resultado.second
                         guardar.isEnabled = true
@@ -1454,7 +1464,12 @@ class MainActivity : Activity() {
                         chips.forEach { it.first.isEnabled = false }
                         botonMas?.isEnabled = false
             botonMas?.isEnabled = false
-                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
+                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg; velo.actualizar(msg) } }
+                        velo.mostrar(
+                            "Eliminando obra",
+                            listOf("Eliminando obra", "Procesando", "Actualizando la web", "Listo"),
+                            "Eliminando…"
+                        )
                         executor.execute {
                             val res = eliminarObra(slug, alEstado)
                             runOnUiThread {
@@ -1462,6 +1477,8 @@ class MainActivity : Activity() {
                                     estado.setTextColor(ACENTO_TEXTO)
                                     estado.text = "Obra eliminada."
                                     eliminar.text = "Eliminada"
+                                    velo.completado("Obra eliminada")
+                                    velo.ocultar()
                                     AlertDialog.Builder(this)
                                         .setTitle("Obra eliminada")
                                         .setMessage("La obra ya no aparece en la web.")
@@ -1469,6 +1486,7 @@ class MainActivity : Activity() {
                                         .setOnDismissListener { cargarObras() }
                                         .show()
                                 } else {
+                                    velo.ocultar()
                                     estado.setTextColor(ERROR)
                                     estado.text = res.second
                                     eliminar.isEnabled = true
@@ -1493,7 +1511,7 @@ class MainActivity : Activity() {
         }
 
         agregarPie(col)
-        setContentView(scroll)
+        setContentView(velo.envolver(scroll))
     }
 
     private fun eliminarObra(slug: String, alEstado: (String) -> Unit): Pair<Boolean, String> {
@@ -1758,6 +1776,7 @@ class MainActivity : Activity() {
     private fun abrirEditorDiario(original: JSONObject, esNueva: Boolean = false) {
         val slug = if (esNueva) "" else original.optString("slug")
         val (scroll, col) = pantalla()
+        val velo = VeloProgreso()
         agregarMarca(col)
 
         val filaTop = LinearLayout(this)
@@ -1969,7 +1988,12 @@ class MainActivity : Activity() {
             fotosContenedor.alpha = 0.55f
 
             val snapshotOriginal = if (esNueva) null else original.toString()
-            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
+            val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg; velo.actualizar(msg) } }
+            velo.mostrar(
+                "Publicando entrada",
+                listOf("Preparando fotos y datos", "Procesando y publicando", "Actualizando la web", "Publicado"),
+                "Preparando fotos y datos…"
+            )
             executor.execute {
                 val res = publicarDiarioConFotos(
                     esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada,
@@ -1980,6 +2004,8 @@ class MainActivity : Activity() {
                         estado.setTextColor(ACENTO_TEXTO)
                         estado.text = if (res.second.isBlank()) "Publicado." else res.second
                         guardar.text = "Publicado"
+                        velo.completado("Publicado")
+                        velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
                             .setTitle("Publicado")
                             .setMessage(if (res.second.isBlank()) "La entrada ya está en la web." else res.second)
@@ -1990,6 +2016,7 @@ class MainActivity : Activity() {
                         }
                         dialogo.show()
                     } else {
+                        velo.ocultar()
                         estado.setTextColor(ERROR)
                         estado.text = res.second
                         guardar.isEnabled = true
@@ -2027,7 +2054,12 @@ class MainActivity : Activity() {
                         agregarFotos.isEnabled = false
                         btnCamara.isEnabled = false
                         fotosContenedor.alpha = 0.55f
-                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg } }
+                        val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg; velo.actualizar(msg) } }
+                        velo.mostrar(
+                            "Eliminando entrada",
+                            listOf("Eliminando entrada", "Procesando", "Actualizando la web", "Listo"),
+                            "Eliminando…"
+                        )
                         executor.execute {
                             val res = eliminarEntradaDiario(slug, alEstado)
                             runOnUiThread {
@@ -2035,6 +2067,8 @@ class MainActivity : Activity() {
                                     estado.setTextColor(ACENTO_TEXTO)
                                     estado.text = "Entrada eliminada."
                                     eliminar.text = "Eliminada"
+                                    velo.completado("Entrada eliminada")
+                                    velo.ocultar()
                                     AlertDialog.Builder(this)
                                         .setTitle("Entrada eliminada")
                                         .setMessage("La entrada ya no aparece en la web.")
@@ -2042,6 +2076,7 @@ class MainActivity : Activity() {
                                         .setOnDismissListener { cargarDiario() }
                                         .show()
                                 } else {
+                                    velo.ocultar()
                                     estado.setTextColor(ERROR)
                                     estado.text = res.second
                                     eliminar.isEnabled = true
@@ -2062,7 +2097,7 @@ class MainActivity : Activity() {
         }
 
         agregarPie(col)
-        setContentView(scroll)
+        setContentView(velo.envolver(scroll))
     }
 
     private fun eliminarEntradaDiario(slug: String, alEstado: (String) -> Unit): Pair<Boolean, String> {
@@ -2131,6 +2166,181 @@ class MainActivity : Activity() {
             }
         }
         return Pair(false, ultimoError)
+    }
+
+    private inner class VeloProgreso {
+        private val raiz = FrameLayout(this@MainActivity)
+        private val tarjeta = LinearLayout(this@MainActivity)
+        private val tituloTv = TextView(this@MainActivity)
+        private val estadoTv = TextView(this@MainActivity)
+        private val spinner = ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyle)
+        private val barra = ProgressBar(this@MainActivity, null, android.R.attr.progressBarStyleHorizontal)
+        private val filaPasos = LinearLayout(this@MainActivity)
+        private val pasosVista = mutableListOf<Pair<TextView, TextView>>()
+        private val acentoClaro = Color.parseColor("#7FB2FF")
+        private val blanco = Color.parseColor("#FFFFFF")
+        private val grisClaro = Color.parseColor("#D7DADF")
+        private val grisMedio = Color.parseColor("#A7ABB4")
+        private val grisOscuro = Color.parseColor("#6B6E76")
+
+        init {
+            raiz.visibility = View.GONE
+            raiz.setBackgroundColor(Color.argb(238, 0, 0, 0))
+            raiz.isClickable = true
+            raiz.isFocusable = true
+            raiz.isFocusableInTouchMode = true
+            raiz.setOnTouchListener { _, _ -> true }
+
+            tarjeta.orientation = LinearLayout.VERTICAL
+            tarjeta.background = rect(20, Color.parseColor("#151515"), Color.parseColor("#3AFFFFFF"))
+            tarjeta.setPadding(dp(22), dp(22), dp(22), dp(20))
+            tarjeta.elevation = dp(12).toFloat()
+            val ancho = minOf(dp(410), resources.displayMetrics.widthPixels - dp(48))
+            raiz.addView(tarjeta, FrameLayout.LayoutParams(ancho, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+
+            val filaTitulo = LinearLayout(this@MainActivity)
+            filaTitulo.orientation = LinearLayout.HORIZONTAL
+            filaTitulo.gravity = Gravity.CENTER_VERTICAL
+
+            spinner.layoutParams = LinearLayout.LayoutParams(dp(26), dp(26))
+            spinner.indeterminateTintList = ColorStateList.valueOf(acentoClaro)
+            filaTitulo.addView(spinner)
+
+            tituloTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21f)
+            tituloTv.typeface = outfit600
+            tituloTv.setTextColor(blanco)
+            tituloTv.letterSpacing = 0.01f
+            tituloTv.includeFontPadding = false
+            filaTitulo.addView(tituloTv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginStart = dp(12)
+            })
+            tarjeta.addView(filaTitulo, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+            estadoTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            estadoTv.typeface = dm400
+            estadoTv.setTextColor(grisMedio)
+            estadoTv.includeFontPadding = false
+            tarjeta.addView(estadoTv, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(9)
+            })
+
+            barra.isIndeterminate = false
+            barra.max = 100
+            barra.progress = 12
+            barra.progressTintList = ColorStateList.valueOf(acentoClaro)
+            barra.progressBackgroundTintList = ColorStateList.valueOf(Color.parseColor("#2EFFFFFF"))
+            barra.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(5)).apply {
+                topMargin = dp(16)
+            }
+            tarjeta.addView(barra)
+
+            filaPasos.orientation = LinearLayout.VERTICAL
+            tarjeta.addView(filaPasos, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(18)
+            })
+
+            val nota = TextView(this@MainActivity)
+            nota.text = "No cierres la app mientras se publica."
+            nota.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+            nota.typeface = dm400
+            nota.setTextColor(grisOscuro)
+            nota.includeFontPadding = false
+            tarjeta.addView(nota, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                topMargin = dp(12)
+            })
+        }
+
+        fun envolver(contenido: View): View {
+            val root = FrameLayout(this@MainActivity)
+            root.addView(contenido, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            root.addView(raiz, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            return root
+        }
+
+        fun mostrar(titulo: String, pasos: List<String>, estadoInicial: String) {
+            tituloTv.text = titulo
+            estadoTv.text = estadoInicial
+            filaPasos.removeAllViews()
+            pasosVista.clear()
+            pasos.forEachIndexed { index, etiqueta ->
+                val fila = LinearLayout(this@MainActivity)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.gravity = Gravity.CENTER_VERTICAL
+
+                val icono = TextView(this@MainActivity)
+                icono.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+                icono.typeface = dm700
+                icono.includeFontPadding = false
+                fila.addView(icono, LinearLayout.LayoutParams(dp(24), ViewGroup.LayoutParams.WRAP_CONTENT))
+
+                val tv = TextView(this@MainActivity)
+                tv.text = etiqueta
+                tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                tv.typeface = dm500
+                tv.includeFontPadding = false
+                fila.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+
+                filaPasos.addView(fila, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = if (index == pasos.lastIndex) 0 else dp(11)
+                })
+                pasosVista.add(icono to tv)
+            }
+            aplicarEstado(0)
+            raiz.bringToFront()
+            raiz.visibility = View.VISIBLE
+            raiz.alpha = 0f
+            raiz.animate().alpha(1f).setDuration(180).start()
+            raiz.announceForAccessibility(titulo)
+        }
+
+        fun actualizar(mensaje: String) {
+            estadoTv.text = mensaje
+            val indice = when {
+                mensaje.contains("Actualizando", ignoreCase = true) -> 2
+                mensaje.contains("Procesando", ignoreCase = true) -> 1
+                mensaje.contains("Publicado", ignoreCase = true) || mensaje.contains("Listo", ignoreCase = true) -> pasosVista.size
+                else -> 0
+            }
+            aplicarEstado(indice)
+        }
+
+        fun completado(mensaje: String) {
+            estadoTv.text = mensaje
+            aplicarEstado(pasosVista.size)
+        }
+
+        fun ocultar() {
+            raiz.animate().cancel()
+            raiz.visibility = View.GONE
+        }
+
+        private fun aplicarEstado(indice: Int) {
+            pasosVista.forEachIndexed { i, (icono, etiqueta) ->
+                when {
+                    i < indice -> {
+                        icono.text = "✓"
+                        icono.setTextColor(Color.parseColor("#7DD3A8"))
+                        etiqueta.setTextColor(grisClaro)
+                    }
+                    i == indice -> {
+                        icono.text = "●"
+                        icono.setTextColor(acentoClaro)
+                        etiqueta.setTextColor(blanco)
+                    }
+                    else -> {
+                        icono.text = "○"
+                        icono.setTextColor(grisOscuro)
+                        etiqueta.setTextColor(grisOscuro)
+                    }
+                }
+            }
+            barra.progress = when {
+                indice <= 0 -> 12
+                indice == 1 -> 45
+                indice == 2 -> 75
+                else -> 100
+            }
+        }
     }
 }
 
