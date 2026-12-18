@@ -1000,6 +1000,63 @@ class MainActivity : Activity() {
         return false
     }
 
+    private fun mostrarVistaPrevia(
+        etiqueta: String,
+        titulo: String,
+        meta: String,
+        extracto: String,
+        fotoUrl: String?,
+        fotoUri: Uri?,
+        onPublicar: () -> Unit
+    ) {
+        val contenedor = LinearLayout(this)
+        contenedor.orientation = LinearLayout.VERTICAL
+        contenedor.setPadding(dp(22), dp(4), dp(22), dp(8))
+        contenedor.addView(texto("VISTA PREVIA", 10f, ACENTO_TEXTO, dm700, 0.14f, 1.1f), lp(0, 10))
+
+        val tarjeta = LinearLayout(this)
+        tarjeta.orientation = LinearLayout.VERTICAL
+        tarjeta.background = rect(14, PAPEL, LINEA)
+        tarjeta.clipToOutline = true
+
+        val img = ImageView(this)
+        img.scaleType = ImageView.ScaleType.CENTER_CROP
+        img.background = rect(0, PAPEL_ALT)
+        img.contentDescription = "Portada de la vista previa"
+        tarjeta.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)))
+        if (fotoUri != null) {
+            cargarMiniatura(img, null, fotoUri)
+        } else if (!fotoUrl.isNullOrBlank()) {
+            cargarMiniatura(img, fotoUrl, null)
+        }
+
+        val cuerpo = LinearLayout(this)
+        cuerpo.orientation = LinearLayout.VERTICAL
+        cuerpo.setPadding(dp(14), dp(14), dp(14), dp(16))
+        if (etiqueta.isNotBlank()) {
+            cuerpo.addView(texto(etiqueta.uppercase(), 10f, ACENTO_TEXTO, dm700, 0.12f, 1.1f))
+        }
+        cuerpo.addView(texto(titulo, 20f, TINTA, outfit600, 0f, 1.15f), lp(0, 7))
+        if (meta.isNotBlank()) {
+            cuerpo.addView(texto(meta, 11f, APAGADO, dm500, 0f, 1.25f), lp(0, 6))
+        }
+        if (extracto.isNotBlank()) {
+            val ex = texto(extracto, 12f, TINTA_SUAVE, dm400, 0f, 1.45f)
+            ex.maxLines = 4
+            ex.ellipsize = android.text.TextUtils.TruncateAt.END
+            cuerpo.addView(ex, lp(0, 9))
+        }
+        tarjeta.addView(cuerpo)
+        contenedor.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+
+        AlertDialog.Builder(this)
+            .setTitle("¿Publicar en la web?")
+            .setView(contenedor)
+            .setNegativeButton("Volver a editar", null)
+            .setPositiveButton("Publicar") { _, _ -> onPublicar() }
+            .show()
+    }
+
     private fun publicarObraConFotos(
         esNueva: Boolean,
         slug: String,
@@ -1014,12 +1071,12 @@ class MainActivity : Activity() {
         cambiosFotos: Boolean,
         snapshot: String?,
         alEstado: (String) -> Unit
-    ): Pair<Boolean, String> {
+    ): Triple<Boolean, String, String> {
         for (f in fotos) {
             if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
-                val uri = f.uri ?: return Pair(false, "Falta una de las fotos nuevas.")
+                val uri = f.uri ?: return Triple(false, "Falta una de las fotos nuevas.", "")
                 val subida = subirFoto(uri, f.nombre)
-                if (!subida.first) return Pair(false, subida.second)
+                if (!subida.first) return Triple(false, subida.second, "")
                 f.key = subida.second
             }
         }
@@ -1047,17 +1104,23 @@ class MainActivity : Activity() {
             .put("cambiosFotos", cambiosFotos)
 
         val inicio = crearJob(payload, "publicar-obra")
-        if (!inicio.first) return Pair(false, inicio.second)
+        if (!inicio.first) return Triple(false, inicio.second, "")
         alEstado("Procesando y publicando…")
         val espera = esperarTrabajo(inicio.second, alEstado)
-        if (!espera.first) return Pair(false, espera.second)
+        if (!espera.first) return Triple(false, espera.second, "")
         alEstado("Actualizando la web…")
+        var slugEncontrado = slug
         val visto = esperarDatosWeb("$HTML_BASE/obras-datos.js") { raw ->
             val arr = parsearObras(raw)
             if (esNueva) {
                 var encontrada = false
                 for (i in 0 until arr.length()) {
-                    if (arr.optJSONObject(i)?.optString("t") == t) { encontrada = true; break }
+                    val o = arr.optJSONObject(i) ?: continue
+                    if (o.optString("t") == t) {
+                        slugEncontrado = o.optString("slug")
+                        encontrada = true
+                        break
+                    }
                 }
                 encontrada
             } else {
@@ -1069,7 +1132,7 @@ class MainActivity : Activity() {
                 actual != null && actual.toString() != (snapshot ?: "")
             }
         }
-        return Pair(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.")
+        return Triple(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.", slugEncontrado)
     }
 
     private fun abrirEditor(original: JSONObject, esNueva: Boolean = false) {
@@ -1381,7 +1444,8 @@ class MainActivity : Activity() {
             val cl = categoriaEtiqueta
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
-            guardar.isEnabled = false
+            val publicarAhora: () -> Unit = {
+guardar.isEnabled = false
             estado.setTextColor(APAGADO)
             estado.text = if (!esNueva && !cambiosFotos) "Guardando y publicando…" else "Subiendo fotos y publicando…"
             tEdit.isEnabled = false
@@ -1415,11 +1479,12 @@ class MainActivity : Activity() {
                         velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
                             .setTitle("Publicado")
-                            .setMessage(if (resultado.second.isBlank()) "Los cambios ya están en la web." else resultado.second)
+                            .setMessage(if (resultado.second.isBlank()) (if (esNueva) "La obra ya está en la web." else "Los cambios ya están en la web.") else resultado.second)
                             .setPositiveButton("Volver al listado") { _, _ -> }
                             .setOnDismissListener { cargarObras() }
-                        if (!esNueva) {
-                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/obras/$slug.html") }
+                        val slugFinal = resultado.third
+                        if (slugFinal.isNotBlank()) {
+                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/obras/$slugFinal.html") }
                         }
                         dialogo.show()
                     } else {
@@ -1439,8 +1504,19 @@ class MainActivity : Activity() {
                     }
                 }
             }
+}
+            val fotoPortada = fotos.getOrNull(portada) ?: fotos.firstOrNull()
+            val portadaUrl = if (fotoPortada?.tipo == "existente") "$HTML_BASE/imagenes/${miniaturaDe(original, fotoPortada.indice)}" else null
+            val portadaUri = if (fotoPortada?.tipo == "nueva") fotoPortada.uri else null
+            mostrarVistaPrevia(
+                categoriaEtiqueta,
+                t,
+                listOf(te, m).filter { it.isNotBlank() }.joinToString(" · "),
+                "",
+                portadaUrl,
+                portadaUri
+            ) { publicarAhora() }
         }
-
         if (!esNueva) {
             val eliminar = boton("Eliminar obra", false)
             eliminar.setTextColor(ERROR)
@@ -1746,12 +1822,12 @@ class MainActivity : Activity() {
         destacado: Boolean,
         snapshot: String?,
         alEstado: (String) -> Unit
-    ): Pair<Boolean, String> {
+    ): Triple<Boolean, String, String> {
         for (f in fotos) {
             if (f.tipo == "nueva" && f.key.isNullOrBlank()) {
-                val uri = f.uri ?: return Pair(false, "Falta una de las fotos nuevas.")
+                val uri = f.uri ?: return Triple(false, "Falta una de las fotos nuevas.", "")
                 val subida = subirFoto(uri, f.nombre)
-                if (!subida.first) return Pair(false, subida.second)
+                if (!subida.first) return Triple(false, subida.second, "")
                 f.key = subida.second
             }
         }
@@ -1780,18 +1856,24 @@ class MainActivity : Activity() {
             .put("portada", portada)
 
         val inicio = crearJob(payload, "publicar-diario")
-        if (!inicio.first) return Pair(false, inicio.second)
+        if (!inicio.first) return Triple(false, inicio.second, "")
         alEstado("Procesando y publicando…")
         val espera = esperarTrabajo(inicio.second, alEstado)
-        if (!espera.first) return Pair(false, espera.second)
+        if (!espera.first) return Triple(false, espera.second, "")
         alEstado("Actualizando la web…")
+        var slugEncontrado = slug
         val visto = esperarDatosWeb("$HTML_BASE/diario-datos.js") { raw ->
             val d = parsearDiario(raw)
             val posts = d.optJSONArray("posts") ?: JSONArray()
             if (esNueva) {
                 var encontrada = false
                 for (i in 0 until posts.length()) {
-                    if (posts.optJSONObject(i)?.optString("titulo") == titulo) { encontrada = true; break }
+                    val post = posts.optJSONObject(i) ?: continue
+                    if (post.optString("titulo") == titulo) {
+                        slugEncontrado = post.optString("slug")
+                        encontrada = true
+                        break
+                    }
                 }
                 encontrada
             } else {
@@ -1803,7 +1885,7 @@ class MainActivity : Activity() {
                 actual != null && actual.toString() != (snapshot ?: "")
             }
         }
-        return Pair(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.")
+        return Triple(true, if (visto) "" else "Publicado. La web puede tardar unos segundos en reflejarse.", slugEncontrado)
     }
 
     private fun abrirEditorDiario(original: JSONObject, esNueva: Boolean = false) {
@@ -2171,7 +2253,8 @@ class MainActivity : Activity() {
             }
             val cuerpo = JSONArray()
             bEdit.text.toString().split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }.forEach { cuerpo.put(it) }
-            guardar.isEnabled = false
+            val publicarAhora: () -> Unit = {
+guardar.isEnabled = false
             estado.setTextColor(APAGADO)
             estado.text = "Subiendo fotos y publicando…"
             tEdit.isEnabled = false
@@ -2206,11 +2289,12 @@ class MainActivity : Activity() {
                         velo.ocultar()
                         val dialogo = AlertDialog.Builder(this)
                             .setTitle("Publicado")
-                            .setMessage(if (res.second.isBlank()) "La entrada ya está en la web." else res.second)
+                            .setMessage(if (res.second.isBlank()) (if (esNueva) "La entrada ya está en la web." else "Los cambios ya están en la web.") else res.second)
                             .setPositiveButton("Volver al listado") { _, _ -> }
                             .setOnDismissListener { cargarDiario() }
-                        if (!esNueva) {
-                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/diario/$slug.html") }
+                        val slugFinal = res.third
+                        if (slugFinal.isNotBlank()) {
+                            dialogo.setNegativeButton("Ver en la web") { _, _ -> abrirUrl("$HTML_BASE/diario/$slugFinal.html") }
                         }
                         dialogo.show()
                     } else {
@@ -2231,8 +2315,19 @@ class MainActivity : Activity() {
                     }
                 }
             }
+}
+            val fotoPortada = fotos.getOrNull(portada) ?: fotos.firstOrNull()
+            val portadaUrl = if (fotoPortada?.tipo == "existente") "$HTML_BASE/imagenes/taller-${fotoPortada.id.toString().padStart(2, '0')}-800.webp" else null
+            val portadaUri = if (fotoPortada?.tipo == "nueva") fotoPortada.uri else null
+            mostrarVistaPrevia(
+                categoria,
+                titulo,
+                "${fotos.size} ${if (fotos.size == 1) "foto" else "fotos"}",
+                extracto,
+                portadaUrl,
+                portadaUri
+            ) { publicarAhora() }
         }
-
         if (!esNueva) {
             val eliminar = boton("Eliminar entrada", false)
             eliminar.setTextColor(ERROR)
