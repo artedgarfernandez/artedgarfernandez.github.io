@@ -25,17 +25,19 @@ function imagenDiario(root, diario) {
   try {
     const m = JSON.parse(fs.readFileSync(path.join(root, 'auditoria', 'taller-manifest.json'), 'utf8'));
     const photos = m.photos || [];
-    const primero = posts.find(p => Number.isInteger(p.portada));
-    if (primero) {
-      const id = parseInt(String(primero.portada), 10);
-      const p = photos.find(x => parseInt(String(x.id || '').split('-')[1], 10) === id);
-      if (p) {
-        const outputs = p.outputs || [];
-        const grande = outputs.find(o => o.file.endsWith('.webp') && !o.file.endsWith('-400.webp') && !o.file.endsWith('-800.webp'))
-          || outputs.find(o => o.file.endsWith('-800.webp'))
-          || outputs.find(o => o.file.endsWith('-400.webp'));
-        if (grande && fs.existsSync(path.join(root, 'imagenes', grande.file))) return grande.file;
-      }
+    const portadas = posts.map(p => p.portada).filter(Number.isInteger);
+    const candidatas = [];
+    for (const n of portadas) {
+      const p = photos.find(x => parseInt(String(x.id || '').split('-')[1], 10) === parseInt(String(n), 10));
+      if (p) candidatas.push(p);
+    }
+    const ordenadas = candidatas.filter(p => p.height && p.width && p.height > p.width).concat(candidatas);
+    for (const p of ordenadas) {
+      const outputs = p.outputs || [];
+      const grande = outputs.find(o => o.file.endsWith('.webp') && !o.file.endsWith('-400.webp') && !o.file.endsWith('-800.webp'))
+        || outputs.find(o => o.file.endsWith('-800.webp'))
+        || outputs.find(o => o.file.endsWith('-400.webp'));
+      if (grande && fs.existsSync(path.join(root, 'imagenes', grande.file))) return grande.file;
     }
   } catch (e) { }
   return 'taller-15-800.webp';
