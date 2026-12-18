@@ -6,3 +6,6 @@ workers_dev = true
 [[r2_buckets]]
 binding = "ORIGINALES"
 bucket_name = "panel-contenido-originales"
+
+[triggers]
+crons = ["0 4 * * *"]

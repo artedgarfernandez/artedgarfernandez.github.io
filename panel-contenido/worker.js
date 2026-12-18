@@ -233,6 +233,55 @@ async function publicarDiario(request, env) {
     return json({ ok: true, jobToken });
 }
 
+const VEINTICUATRO_HORAS = 24 * 60 * 60 * 1000;
+const SEIS_HORAS = 6 * 60 * 60 * 1000;
+
+async function listarObjetos(env, prefix) {
+    const objetos = [];
+    let cursor;
+    do {
+        const r = await env.ORIGINALES.list({ prefix, cursor, limit: 1000 });
+        objetos.push(...(r.objects || []));
+        cursor = r.truncated ? r.cursor : undefined;
+    } while (cursor);
+    return objetos;
+}
+
+async function limpiarTrabajosAntiguos(env) {
+    if (!env.ORIGINALES) return;
+    const ahora = Date.now();
+    const clavesVivas = new Set();
+    const manifiestos = await listarObjetos(env, 'trabajos/');
+    for (const objeto of manifiestos) {
+        let manifiesto = null;
+        try {
+            const guardado = await env.ORIGINALES.get(objeto.key);
+            if (guardado) manifiesto = JSON.parse(await guardado.text());
+        } catch (e) { }
+        if (!manifiesto) {
+            await env.ORIGINALES.delete(objeto.key);
+            continue;
+        }
+        const creado = Date.parse(manifiesto.createdAt || '') || (objeto.uploaded ? objeto.uploaded.getTime() : 0);
+        const edad = ahora - creado;
+        const limite = manifiesto.estado === 'error' ? SEIS_HORAS : VEINTICUATRO_HORAS;
+        if (edad > limite) {
+            for (const key of (manifiesto.keys || [])) await env.ORIGINALES.delete(key);
+            await env.ORIGINALES.delete(objeto.key);
+        } else {
+            for (const key of (manifiesto.keys || [])) clavesVivas.add(key);
+        }
+    }
+    const originales = await listarObjetos(env, 'originales/');
+    for (const objeto of originales) {
+        if (clavesVivas.has(objeto.key)) continue;
+        const subido = objeto.uploaded ? objeto.uploaded.getTime() : 0;
+        if (ahora - subido > VEINTICUATRO_HORAS) {
+            await env.ORIGINALES.delete(objeto.key);
+        }
+    }
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -247,5 +296,9 @@ export default {
         } catch (e) {
             return json({ ok: false, error: String(e && e.message ? e.message : e) }, 500);
         }
+    },
+
+    async scheduled(event, env, ctx) {
+        ctx.waitUntil(limpiarTrabajosAntiguos(env));
     }
 };
