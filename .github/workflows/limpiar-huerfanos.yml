@@ -1,4 +1,4 @@
-name: Revisar imágenes huérfanas
+name: Revisar imágenes huérfanas y rotas
 
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   revisar:
@@ -28,12 +29,31 @@ jobs:
           else
             node auditoria/revisar-huerfanos.mjs
           fi
-      - name: Guardar reporte
+      - name: Buscar imágenes rotas
+        run: node auditoria/revisar-rotas.mjs
+      - name: Guardar reportes
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: imagenes-huerfanas
-          path: auditoria/huerfanos.json
+          name: reporte-imagenes
+          path: |
+            auditoria/huerfanos.json
+            auditoria/imagenes-rotas.json
       - name: Publicar limpieza
         if: github.event_name == 'workflow_dispatch' && inputs.limpiar == true
         run: |
-          bash auditoria/publicar-cambios.sh "Limpiar imágenes huérfanas" imagenes auditoria/huerfanos.json
+          bash auditoria/publicar-cambios.sh "Limpiar imágenes huérfanas" imagenes auditoria/huerfanos.json auditoria/imagenes-rotas.json
+      - name: Avisar fallo del workflow
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WF_NAME: ${{ github.workflow }}
+        run: |
+          TITULO="Fallo automático: $WF_NAME"
+          CUERPO="Falló una ejecución de **$WF_NAME**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$CUERPO" || true
+          else
+            gh issue create --title "$TITULO" --body "$CUERPO" || true
+          fi

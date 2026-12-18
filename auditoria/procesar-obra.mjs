@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
+import { crearIndiceReferencias } from './referencias.mjs';
 
 const ROOT = process.cwd();
 const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
@@ -76,15 +77,6 @@ async function main() {
         if (!o) throw new Error('No se encontró la obra a eliminar.');
         const viejos = archivosDe(o);
         obras.splice(obras.indexOf(o), 1);
-        const usados = new Set();
-        for (const x of obras) for (const f of archivosDe(x)) usados.add(f);
-        for (const f of viejos) {
-            if (usados.has(f)) continue;
-            for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
-                const ruta = path.join(ROOT, 'imagenes', nombre);
-                if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
-            }
-        }
         const pagina = path.join(ROOT, 'obras', payload.slug + '.html');
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
         const ogVieja = path.join(ROOT, 'imagenes', 'og-obra-' + payload.slug + '.jpg');
@@ -127,7 +119,22 @@ async function main() {
             execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
         }
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
-        console.log('Obra eliminada:', payload.slug, '· enlaces limpiados en Diario:', diarioCambio, '· fotos del taller:', manifestCambio);
+        const refs = crearIndiceReferencias(ROOT);
+        const usados = new Set();
+        for (const x of obras) for (const f of archivosDe(x)) usados.add(f);
+        let conservadas = 0;
+        for (const f of viejos) {
+            if (usados.has(f)) continue;
+            for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
+                if (refs.referencias.has(nombre)) {
+                    conservadas++;
+                    continue;
+                }
+                const ruta = path.join(ROOT, 'imagenes', nombre);
+                if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
+            }
+        }
+        console.log('Obra eliminada:', payload.slug, '· enlaces limpiados en Diario:', diarioCambio, '· fotos del taller:', manifestCambio, '· imágenes conservadas por referencia:', conservadas);
         return;
     }
 
@@ -218,21 +225,23 @@ async function main() {
     if (esNueva) obras.push(nuevo);
     else obras[obras.indexOf(original)] = nuevo;
 
-    // Limpiar imágenes antiguas de esta obra que ya no se usan.
+    fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+    execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+
+    // Limpiar imágenes antiguas solo si ya no están referenciadas en ninguna página.
     if (original) {
+        const refs = crearIndiceReferencias(ROOT);
         const usados = new Set();
-        for (const o of obras) for (const f of archivosDe(o)) usados.add(f);
+        for (const x of obras) for (const f of archivosDe(x)) usados.add(f);
         for (const f of viejos) {
             if (usados.has(f)) continue;
             for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
+                if (refs.referencias.has(nombre)) continue;
                 const p = path.join(ROOT, 'imagenes', nombre);
                 if (fs.existsSync(p)) fs.unlinkSync(p);
             }
         }
     }
-
-    fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
-    execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
     console.log('Obra publicada:', slug, '· fotos:', largos.length, '· portada:', portada + 1);
 }
 

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
+import { crearIndiceReferencias } from './referencias.mjs';
 
 const ROOT = process.cwd();
 const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
@@ -63,18 +64,14 @@ async function main() {
         if (!post) throw new Error('No se encontró la entrada a eliminar.');
         const ids = post.fotos || [];
         const fotos = manifest.photos.filter(p => ids.includes(idFoto(p)));
+        const salidas = [];
+        for (const f of fotos) for (const o of f.outputs || []) salidas.push(o.file);
         diario.posts = diario.posts.filter(x => x.slug !== post.slug);
         diario.home = (diario.home || []).filter(s => s !== post.slug);
         for (const k of Object.keys(diario.redirecciones || {})) {
             if (diario.redirecciones[k] === post.slug) delete diario.redirecciones[k];
         }
         manifest.photos = manifest.photos.filter(p => !ids.includes(idFoto(p)));
-        for (const f of fotos) {
-            for (const o of f.outputs || []) {
-                const ruta = path.join(ROOT, 'imagenes', o.file);
-                if (fs.existsSync(ruta)) fs.unlinkSync(ruta);
-            }
-        }
         const pagina = path.join(ROOT, 'diario', post.slug + '.html');
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
         const historia = path.join(ROOT, 'imagenes', 'story-diario-' + post.slug + '.jpg');
@@ -85,7 +82,20 @@ async function main() {
         fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
-        console.log('Entrada eliminada:', post.slug);
+        const refs = crearIndiceReferencias(ROOT);
+        let conservadas = 0;
+        let eliminadas = 0;
+        for (const nombre of salidas) {
+            const ruta = path.join(ROOT, 'imagenes', nombre);
+            if (!fs.existsSync(ruta)) continue;
+            if (refs.referencias.has(nombre)) {
+                conservadas++;
+                continue;
+            }
+            fs.unlinkSync(ruta);
+            eliminadas++;
+        }
+        console.log('Entrada eliminada:', post.slug, '· fotos eliminadas:', eliminadas, '· conservadas por estar referenciadas:', conservadas);
         return;
     }
 
