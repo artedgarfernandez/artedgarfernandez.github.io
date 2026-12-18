@@ -24,4 +24,3 @@ jobs:
       - name: Commit si hay cambios
         run: |
           bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html
-          fi

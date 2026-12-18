@@ -37,4 +37,3 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.limpiar == true
         run: |
           bash auditoria/publicar-cambios.sh "Limpiar imágenes huérfanas" imagenes auditoria/huerfanos.json
-          fi
