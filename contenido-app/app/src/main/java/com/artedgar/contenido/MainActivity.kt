@@ -3,6 +3,7 @@ package com.artedgar.contenido
 import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Context
 import android.content.ClipData
 import android.content.ContentValues
@@ -17,6 +18,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.media.ExifInterface
@@ -37,6 +39,8 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -711,9 +715,7 @@ class MainActivity : Activity() {
         nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        val gestionarCat = boton("Gestionar categorías", false, true)
-        gestionarCat.setOnClickListener { abrirGestorCategoriasObras() }
-        col.addView(gestionarCat, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonGestionarCategorias { abrirGestorCategoriasObras() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val etiquetasCat = mutableMapOf<String, String>()
         val conteoCat = mutableMapOf<String, Int>()
@@ -1188,34 +1190,151 @@ class MainActivity : Activity() {
             .show()
     }
 
+    private fun contenedorDialogo(): LinearLayout {
+        val c = LinearLayout(this)
+        c.orientation = LinearLayout.VERTICAL
+        c.background = rect(18, PAPEL, LINEA)
+        c.setPadding(dp(22), dp(20), dp(22), dp(18))
+        return c
+    }
+
+    private fun crearDialogoApp(contenido: View, cancelable: Boolean = true): Dialog {
+        val d = Dialog(this)
+        d.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        d.setContentView(contenido)
+        d.setCancelable(cancelable)
+        val ancho = (resources.displayMetrics.widthPixels * 0.92f).toInt()
+        d.window?.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+            val attrs = attributes
+            attrs.dimAmount = 0.55f
+            attrs.width = ancho
+            attrs.height = WindowManager.LayoutParams.WRAP_CONTENT
+            attributes = attrs
+        }
+        d.setOnShowListener {
+            d.window?.setLayout(ancho, WindowManager.LayoutParams.WRAP_CONTENT)
+        }
+        return d
+    }
+
+    private fun agregarCabeceraDialogo(cont: LinearLayout, eyebrow: String, titulo: String, subtitulo: String? = null) {
+        cont.addView(etiqueta(eyebrow, ACENTO_TEXTO))
+        cont.addView(texto(titulo, 22f, TINTA, outfit500, -0.01f), lp(6, 0))
+        if (!subtitulo.isNullOrBlank()) {
+            cont.addView(texto(subtitulo, 13f, APAGADO, dm400, 0f, 1.45f), lp(7, 0))
+        }
+    }
+
+    private fun botonDialogo(txt: String, primario: Boolean = false, peligro: Boolean = false): Button {
+        val b = boton(txt, primario, true)
+        if (peligro && !primario) {
+            b.setTextColor(ERROR)
+            b.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
+        }
+        return b
+    }
+
+    private fun agregarBotonesDialogo(cont: LinearLayout, botones: List<Button>) {
+        if (botones.isEmpty()) return
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        fila.gravity = Gravity.CENTER_VERTICAL
+        fila.setPadding(0, dp(18), 0, 0)
+        botones.forEachIndexed { idx, b ->
+            val p = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            if (idx > 0) p.marginStart = dp(8)
+            fila.addView(b, p)
+        }
+        cont.addView(fila)
+    }
+
+    private fun accionMini(txt: String, color: Int): TextView {
+        val t = texto(txt, 11.5f, color, dm500)
+        t.setPadding(dp(9), dp(7), dp(9), dp(7))
+        t.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, LINEA).crear()
+        t.isClickable = true
+        t.isFocusable = true
+        return t
+    }
+
+    private fun botonGestionarCategorias(onClick: () -> Unit): LinearLayout {
+        val b = LinearLayout(this)
+        b.orientation = LinearLayout.HORIZONTAL
+        b.gravity = Gravity.CENTER_VERTICAL
+        b.setPadding(dp(14), dp(11), dp(14), dp(11))
+        b.background = EstadoPresionado(10, PAPEL, PAPEL_ALT, LINEA).crear()
+        b.isClickable = true
+        b.isFocusable = true
+        val marca = View(this)
+        marca.setBackgroundColor(ACENTO)
+        b.addView(marca, LinearLayout.LayoutParams(dp(3), dp(16)).apply { marginEnd = dp(10) })
+        b.addView(texto("Gestionar categorías", 13f, TINTA, dm500), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        b.addView(texto("→", 16f, ACENTO_TEXTO, dm400))
+        b.setOnClickListener { onClick() }
+        return b
+    }
+
+    private fun dialogoConfirmarEliminar(titulo: String, mensaje: String, alConfirmar: () -> Unit) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "ELIMINAR", titulo, mensaje)
+        val cancelar = botonDialogo("Cancelar")
+        val eliminar = botonDialogo("Eliminar", false, true)
+        agregarBotonesDialogo(cont, listOf(cancelar, eliminar))
+        val dlg = crearDialogoApp(cont, true)
+        cancelar.setOnClickListener { dlg.dismiss() }
+        eliminar.setOnClickListener {
+            dlg.dismiss()
+            alConfirmar()
+        }
+        dlg.show()
+    }
+
     private fun confirmarConDeshacer(titulo: String, accion: () -> Unit) {
         val handler = Handler(Looper.getMainLooper())
         var cancelado = false
-        lateinit var dialogo: AlertDialog
-        val ejecutar = Runnable {
-            if (!cancelado) {
-                if (dialogo.isShowing) dialogo.dismiss()
-                accion()
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "ELIMINAR", titulo, "La eliminación se publica en la web. Puedes cancelarla durante unos segundos.")
+        val cuenta = texto("Se eliminará en 8 s", 13f, TINTA_SUAVE, dm500)
+        cuenta.setPadding(0, dp(14), 0, 0)
+        cont.addView(cuenta)
+        val deshacer = botonDialogo("Deshacer", true)
+        val ahora = botonDialogo("Eliminar ahora", false, true)
+        agregarBotonesDialogo(cont, listOf(deshacer, ahora))
+        val dlg = crearDialogoApp(cont, false)
+        var restante = 8
+        val tick = object : Runnable {
+            override fun run() {
+                if (cancelado) return
+                restante--
+                if (restante <= 0) {
+                    cancelado = true
+                    if (dlg.isShowing) dlg.dismiss()
+                    accion()
+                    return
+                }
+                cuenta.text = "Se eliminará en $restante s"
+                handler.postDelayed(this, 1000)
             }
         }
-        dialogo = AlertDialog.Builder(this)
-            .setTitle(titulo)
-            .setMessage("Se eliminará en unos segundos. Puedes deshacer ahora.")
-            .setCancelable(false)
-            .setNegativeButton("Deshacer") { _, _ ->
-                cancelado = true
-                handler.removeCallbacks(ejecutar)
-                avisoCorto("Eliminación cancelada")
-            }
-            .setPositiveButton("Eliminar ahora") { _, _ ->
-                cancelado = true
-                handler.removeCallbacks(ejecutar)
-                accion()
-            }
-            .create()
-        dialogo.show()
-        handler.postDelayed(ejecutar, 8000)
+        deshacer.setOnClickListener {
+            cancelado = true
+            handler.removeCallbacksAndMessages(null)
+            dlg.dismiss()
+            avisoCorto("Eliminación cancelada")
+        }
+        ahora.setOnClickListener {
+            cancelado = true
+            handler.removeCallbacksAndMessages(null)
+            dlg.dismiss()
+            accion()
+        }
+        dlg.setOnDismissListener { handler.removeCallbacksAndMessages(null) }
+        dlg.show()
+        handler.postDelayed(tick, 1000)
     }
+
 
     private fun actualizarDatosObra(cambio: (JSONArray) -> Boolean, verificar: (JSONArray) -> Boolean): Pair<Boolean, String> {
         var ultimoError = "No se pudo guardar."
@@ -1294,19 +1413,16 @@ class MainActivity : Activity() {
     }
 
     private fun ejecutarConProgreso(mensaje: String, tarea: () -> Pair<Boolean, String>, alTerminar: (Boolean, String) -> Unit) {
-        val cont = LinearLayout(this)
-        cont.orientation = LinearLayout.VERTICAL
-        cont.gravity = Gravity.CENTER
-        cont.setPadding(dp(26), dp(24), dp(26), dp(18))
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "CONTENIDO", "Guardando cambios", mensaje)
         val pb = ProgressBar(this)
         pb.isIndeterminate = true
         pb.indeterminateTintList = ColorStateList.valueOf(ACENTO)
-        cont.addView(pb, LinearLayout.LayoutParams(dp(38), dp(38)))
-        val tv = texto(mensaje, 13f, TINTA_SUAVE, dm400, 0f, 1.4f)
-        tv.gravity = Gravity.CENTER
-        tv.setPadding(0, dp(14), 0, 0)
-        cont.addView(tv)
-        val dlg = AlertDialog.Builder(this).setView(cont).setCancelable(false).create()
+        cont.addView(pb, LinearLayout.LayoutParams(dp(34), dp(34)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            topMargin = dp(18)
+        })
+        val dlg = crearDialogoApp(cont, false)
         dlg.show()
         executor.execute {
             val res = tarea()
@@ -1317,25 +1433,72 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun dialogoRenombrarCategoria(titulo: String, actual: String, alGuardar: (String) -> Unit) {
-        val entrada = editText("Nuevo nombre de la categoría", actual)
-        val cont = LinearLayout(this)
-        cont.orientation = LinearLayout.VERTICAL
-        cont.setPadding(dp(22), dp(8), dp(22), dp(4))
-        cont.addView(entrada)
-        AlertDialog.Builder(this)
-            .setTitle(titulo)
-            .setView(cont)
-            .setNegativeButton("Cancelar", null)
-            .setPositiveButton("Guardar") { _, _ ->
-                val nuevo = entrada.text.toString().trim()
-                if (nuevo.isEmpty()) {
-                    avisoCorto("Escribe un nombre para la categoría")
-                    return@setPositiveButton
-                }
-                alGuardar(nuevo)
+    private fun dialogoRenombrarCategoria(titulo: String, actual: String, otrosNombres: List<String>, alGuardar: (String) -> Unit) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "CATEGORÍA", titulo)
+        cont.addView(etiqueta("NUEVO NOMBRE"), lp(16, 0))
+        val entrada = editText("Nombre de la categoría", actual)
+        cont.addView(entrada, lp(8, 0))
+        val error = texto("", 12f, ERROR, dm400, 0f, 1.35f)
+        error.visibility = View.GONE
+        cont.addView(error, lp(8, 0))
+        val cancelar = botonDialogo("Cancelar")
+        val guardar = botonDialogo("Guardar", true)
+        agregarBotonesDialogo(cont, listOf(cancelar, guardar))
+        val dlg = crearDialogoApp(cont, true)
+        dlg.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        cancelar.setOnClickListener { dlg.dismiss() }
+        guardar.setOnClickListener {
+            val nuevo = entrada.text.toString().trim()
+            val msg = when {
+                nuevo.isEmpty() -> "Escribe un nombre para la categoría."
+                nuevo.equals(actual, ignoreCase = true) -> "El nombre es el mismo que el actual."
+                otrosNombres.any { it.equals(nuevo, ignoreCase = true) } -> "Ya existe una categoría con ese nombre."
+                else -> null
             }
-            .show()
+            if (msg != null) {
+                error.text = msg
+                error.visibility = View.VISIBLE
+                return@setOnClickListener
+            }
+            dlg.dismiss()
+            alGuardar(nuevo)
+        }
+        dlg.show()
+        entrada.requestFocus()
+        entrada.setSelection(entrada.text.length)
+    }
+
+    private fun dialogoElegirCategoria(titulo: String, descripcion: String, opciones: List<String>, alElegir: (Int) -> Unit) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "CATEGORÍA", titulo, descripcion)
+        val lista = LinearLayout(this)
+        lista.orientation = LinearLayout.VERTICAL
+        lateinit var dlg: Dialog
+        opciones.forEachIndexed { idx, nombre ->
+            val fila = LinearLayout(this)
+            fila.orientation = LinearLayout.HORIZONTAL
+            fila.gravity = Gravity.CENTER_VERTICAL
+            fila.background = EstadoPresionado(10, PAPEL_ALT, ACENTO_SUAVE, LINEA).crear()
+            fila.setPadding(dp(14), dp(12), dp(14), dp(12))
+            fila.isClickable = true
+            fila.isFocusable = true
+            fila.addView(texto(nombre, 14f, TINTA, dm500), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            fila.addView(texto("→", 16f, ACENTO_TEXTO, dm400))
+            val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            if (idx > 0) params.topMargin = dp(8)
+            fila.setOnClickListener {
+                dlg.dismiss()
+                alElegir(idx)
+            }
+            lista.addView(fila, params)
+        }
+        cont.addView(lista, lp(14, 0))
+        val cancelar = botonDialogo("Cancelar")
+        agregarBotonesDialogo(cont, listOf(cancelar))
+        dlg = crearDialogoApp(cont, true)
+        cancelar.setOnClickListener { dlg.dismiss() }
+        dlg.show()
     }
 
     private fun abrirGestorCategoriasObras() {
@@ -1359,35 +1522,34 @@ class MainActivity : Activity() {
             avisoCorto("No hay categorías para gestionar")
             return
         }
-        val cont = LinearLayout(this)
-        cont.orientation = LinearLayout.VERTICAL
-        cont.setPadding(dp(18), dp(8), dp(18), dp(8))
-        val scroll = ScrollView(this)
-        scroll.addView(cont)
-        lateinit var gestor: AlertDialog
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "CONTENIDO", "Categorías de Obras", "Renombra una categoría o elimina una eligiendo a dónde mover sus obras.")
+        val lista = LinearLayout(this)
+        lista.orientation = LinearLayout.VERTICAL
+        lateinit var gestor: Dialog
         for (c in claves) {
             val nombre = etiquetas[c] ?: c
-            val row = LinearLayout(this)
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(dp(4), dp(8), dp(4), dp(8))
+            val fila = LinearLayout(this)
+            fila.orientation = LinearLayout.VERTICAL
+            fila.background = rect(12, PAPEL_ALT, LINEA)
+            fila.setPadding(dp(13), dp(11), dp(13), dp(10))
             val info = LinearLayout(this)
             info.orientation = LinearLayout.VERTICAL
             info.addView(texto(nombre, 15f, TINTA, dm500))
-            info.addView(etiqueta("${conteo[c]} ${if (conteo[c] == 1) "obra" else "obras"}"), lp(2, 0))
-            row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val renombrar = texto("Renombrar", 12f, ACENTO_TEXTO, dm500)
-            renombrar.setPadding(dp(8), dp(10), dp(8), dp(10))
-            renombrar.isClickable = true
-            renombrar.isFocusable = true
+            info.addView(etiqueta("${conteo[c]} ${if (conteo[c] == 1) "obra" else "obras"}"), lp(3, 0))
+            fila.addView(info, lp(0, 0))
+            val acciones = LinearLayout(this)
+            acciones.orientation = LinearLayout.HORIZONTAL
+            acciones.gravity = Gravity.END
+            acciones.setPadding(0, dp(9), 0, 0)
+            val renombrar = accionMini("Renombrar", ACENTO_TEXTO)
             renombrar.setOnClickListener {
                 gestor.dismiss()
-                dialogoRenombrarCategoria("Renombrar categoría", nombre) { nuevo ->
-                    if (nuevo.equals(nombre, ignoreCase = true)) return@dialogoRenombrarCategoria
-                    if (etiquetas.any { it.key != c && it.value.equals(nuevo, ignoreCase = true) }) {
-                        avisoCorto("Ya existe una categoría con ese nombre")
-                        return@dialogoRenombrarCategoria
-                    }
+                dialogoRenombrarCategoria(
+                    "Renombrar categoría",
+                    nombre,
+                    etiquetas.filter { it.key != c }.map { it.value }
+                ) { nuevo ->
                     ejecutarConProgreso("Actualizando categoría…", {
                         actualizarDatosObra(
                             { lista ->
@@ -1420,11 +1582,8 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            row.addView(renombrar)
-            val eliminar = texto("Eliminar", 12f, ERROR, dm500)
-            eliminar.setPadding(dp(8), dp(10), dp(8), dp(10))
-            eliminar.isClickable = true
-            eliminar.isFocusable = true
+            acciones.addView(renombrar)
+            val eliminar = accionMini("Eliminar", ERROR)
             eliminar.setOnClickListener {
                 gestor.dismiss()
                 val otras = claves.filter { it != c }
@@ -1432,61 +1591,63 @@ class MainActivity : Activity() {
                     avisoCorto("No puedes eliminar la única categoría")
                     return@setOnClickListener
                 }
-                val etiquetasOtras = otras.map { etiquetas[it] ?: it }.toTypedArray()
-                AlertDialog.Builder(this)
-                    .setTitle("Eliminar categoría")
-                    .setMessage("¿A qué categoría quieres mover las ${conteo[c]} ${if (conteo[c] == 1) "obra" else "obras"} de «$nombre»?")
-                    .setItems(etiquetasOtras) { _, idx ->
-                        val destino = otras[idx]
-                        val destinoLabel = etiquetas[destino] ?: destino
-                        ejecutarConProgreso("Moviendo obras…", {
-                            actualizarDatosObra(
-                                { lista ->
-                                    var cambios = 0
-                                    for (i in 0 until lista.length()) {
-                                        val o = lista.optJSONObject(i) ?: continue
-                                        if (o.optString("c") == c) {
-                                            o.put("c", destino)
-                                            o.put("cl", destinoLabel)
-                                            cambios++
-                                        }
+                val etiquetasOtras = otras.map { etiquetas[it] ?: it }
+                dialogoElegirCategoria(
+                    "Eliminar categoría",
+                    "¿A qué categoría quieres mover las ${conteo[c]} ${if (conteo[c] == 1) "obra" else "obras"} de «$nombre»?",
+                    etiquetasOtras
+                ) { idx ->
+                    val destino = otras[idx]
+                    val destinoLabel = etiquetas[destino] ?: destino
+                    ejecutarConProgreso("Moviendo obras…", {
+                        actualizarDatosObra(
+                            { lista ->
+                                var cambios = 0
+                                for (i in 0 until lista.length()) {
+                                    val o = lista.optJSONObject(i) ?: continue
+                                    if (o.optString("c") == c) {
+                                        o.put("c", destino)
+                                        o.put("cl", destinoLabel)
+                                        cambios++
                                     }
-                                    cambios > 0
-                                },
-                                { lista ->
-                                    var quedan = false
-                                    for (i in 0 until lista.length()) {
-                                        if (lista.optJSONObject(i)?.optString("c") == c) {
-                                            quedan = true
-                                            break
-                                        }
-                                    }
-                                    !quedan
                                 }
-                            )
-                        }) { ok, msg ->
-                            if (ok) {
-                                avisoCorto("Categoría eliminada")
-                                cargarObras()
-                            } else {
-                                avisoCorto(msg.ifBlank { "No se pudo eliminar la categoría" })
+                                cambios > 0
+                            },
+                            { lista ->
+                                var quedan = false
+                                for (i in 0 until lista.length()) {
+                                    if (lista.optJSONObject(i)?.optString("c") == c) {
+                                        quedan = true
+                                        break
+                                    }
+                                }
+                                !quedan
                             }
+                        )
+                    }) { ok, msg ->
+                        if (ok) {
+                            avisoCorto("Categoría eliminada")
+                            cargarObras()
+                        } else {
+                            avisoCorto(msg.ifBlank { "No se pudo eliminar la categoría" })
                         }
                     }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                }
             }
-            row.addView(eliminar)
-            cont.addView(row)
-            val linea = View(this)
-            linea.setBackgroundColor(LINEA)
-            cont.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            acciones.addView(eliminar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(6) })
+            fila.addView(acciones, lp(0, 0))
+            val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            if (lista.childCount > 0) params.topMargin = dp(8)
+            lista.addView(fila, params)
         }
-        gestor = AlertDialog.Builder(this)
-            .setTitle("Categorías de Obras")
-            .setView(scroll)
-            .setNegativeButton("Cerrar", null)
-            .show()
+        val scroll = ScrollView(this)
+        scroll.addView(lista)
+        cont.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        val cerrar = botonDialogo("Cerrar")
+        agregarBotonesDialogo(cont, listOf(cerrar))
+        gestor = crearDialogoApp(cont, true)
+        cerrar.setOnClickListener { gestor.dismiss() }
+        gestor.show()
     }
 
     private fun abrirGestorCategoriasDiario() {
@@ -1504,41 +1665,40 @@ class MainActivity : Activity() {
             avisoCorto("No hay categorías para gestionar")
             return
         }
-        val cont = LinearLayout(this)
-        cont.orientation = LinearLayout.VERTICAL
-        cont.setPadding(dp(18), dp(8), dp(18), dp(8))
-        val scroll = ScrollView(this)
-        scroll.addView(cont)
-        lateinit var gestor: AlertDialog
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "BITÁCORA", "Categorías del Diario", "Renombra una categoría o elimina una eligiendo a dónde mover sus entradas.")
+        val lista = LinearLayout(this)
+        lista.orientation = LinearLayout.VERTICAL
+        lateinit var gestor: Dialog
         for ((nombre, cantidad) in conteo) {
-            val row = LinearLayout(this)
-            row.orientation = LinearLayout.HORIZONTAL
-            row.gravity = Gravity.CENTER_VERTICAL
-            row.setPadding(dp(4), dp(8), dp(4), dp(8))
+            val fila = LinearLayout(this)
+            fila.orientation = LinearLayout.VERTICAL
+            fila.background = rect(12, PAPEL_ALT, LINEA)
+            fila.setPadding(dp(13), dp(11), dp(13), dp(10))
             val info = LinearLayout(this)
             info.orientation = LinearLayout.VERTICAL
             info.addView(texto(nombre, 15f, TINTA, dm500))
-            info.addView(etiqueta("$cantidad ${if (cantidad == 1) "entrada" else "entradas"}"), lp(2, 0))
-            row.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            val renombrar = texto("Renombrar", 12f, ACENTO_TEXTO, dm500)
-            renombrar.setPadding(dp(8), dp(10), dp(8), dp(10))
-            renombrar.isClickable = true
-            renombrar.isFocusable = true
+            info.addView(etiqueta("$cantidad ${if (cantidad == 1) "entrada" else "entradas"}"), lp(3, 0))
+            fila.addView(info, lp(0, 0))
+            val acciones = LinearLayout(this)
+            acciones.orientation = LinearLayout.HORIZONTAL
+            acciones.gravity = Gravity.END
+            acciones.setPadding(0, dp(9), 0, 0)
+            val renombrar = accionMini("Renombrar", ACENTO_TEXTO)
             renombrar.setOnClickListener {
                 gestor.dismiss()
-                dialogoRenombrarCategoria("Renombrar categoría", nombre) { nuevo ->
-                    if (nuevo.equals(nombre, ignoreCase = true)) return@dialogoRenombrarCategoria
-                    if (conteo.keys.any { it != nombre && it.equals(nuevo, ignoreCase = true) }) {
-                        avisoCorto("Ya existe una categoría con ese nombre")
-                        return@dialogoRenombrarCategoria
-                    }
+                dialogoRenombrarCategoria(
+                    "Renombrar categoría",
+                    nombre,
+                    conteo.keys.filter { it != nombre }
+                ) { nuevo ->
                     ejecutarConProgreso("Actualizando categoría…", {
                         actualizarDatosDiario(
                             { d ->
-                                val lista = d.optJSONArray("posts") ?: return@actualizarDatosDiario false
+                                val listaPosts = d.optJSONArray("posts") ?: return@actualizarDatosDiario false
                                 var cambios = 0
-                                for (i in 0 until lista.length()) {
-                                    val post = lista.optJSONObject(i) ?: continue
+                                for (i in 0 until listaPosts.length()) {
+                                    val post = listaPosts.optJSONObject(i) ?: continue
                                     if (post.optString("categoria") == nombre) {
                                         post.put("categoria", nuevo)
                                         cambios++
@@ -1547,10 +1707,10 @@ class MainActivity : Activity() {
                                 cambios > 0
                             },
                             { d ->
-                                val lista = d.optJSONArray("posts") ?: JSONArray()
+                                val listaPosts = d.optJSONArray("posts") ?: JSONArray()
                                 var quedan = false
-                                for (i in 0 until lista.length()) {
-                                    if (lista.optJSONObject(i)?.optString("categoria") == nombre) {
+                                for (i in 0 until listaPosts.length()) {
+                                    if (listaPosts.optJSONObject(i)?.optString("categoria") == nombre) {
                                         quedan = true
                                         break
                                     }
@@ -1568,11 +1728,8 @@ class MainActivity : Activity() {
                     }
                 }
             }
-            row.addView(renombrar)
-            val eliminar = texto("Eliminar", 12f, ERROR, dm500)
-            eliminar.setPadding(dp(8), dp(10), dp(8), dp(10))
-            eliminar.isClickable = true
-            eliminar.isFocusable = true
+            acciones.addView(renombrar)
+            val eliminar = accionMini("Eliminar", ERROR)
             eliminar.setOnClickListener {
                 gestor.dismiss()
                 val otras = conteo.keys.filter { it != nombre }
@@ -1580,61 +1737,64 @@ class MainActivity : Activity() {
                     avisoCorto("No puedes eliminar la única categoría")
                     return@setOnClickListener
                 }
-                AlertDialog.Builder(this)
-                    .setTitle("Eliminar categoría")
-                    .setMessage("¿A qué categoría quieres mover las $cantidad ${if (cantidad == 1) "entrada" else "entradas"} de «$nombre»?")
-                    .setItems(otras.toTypedArray()) { _, idx ->
-                        val destino = otras[idx]
-                        ejecutarConProgreso("Moviendo entradas…", {
-                            actualizarDatosDiario(
-                                { d ->
-                                    val lista = d.optJSONArray("posts") ?: return@actualizarDatosDiario false
-                                    var cambios = 0
-                                    for (i in 0 until lista.length()) {
-                                        val post = lista.optJSONObject(i) ?: continue
-                                        if (post.optString("categoria") == nombre) {
-                                            post.put("categoria", destino)
-                                            cambios++
-                                        }
+                dialogoElegirCategoria(
+                    "Eliminar categoría",
+                    "¿A qué categoría quieres mover las $cantidad ${if (cantidad == 1) "entrada" else "entradas"} de «$nombre»?",
+                    otras
+                ) { idx ->
+                    val destino = otras[idx]
+                    ejecutarConProgreso("Moviendo entradas…", {
+                        actualizarDatosDiario(
+                            { d ->
+                                val listaPosts = d.optJSONArray("posts") ?: return@actualizarDatosDiario false
+                                var cambios = 0
+                                for (i in 0 until listaPosts.length()) {
+                                    val post = listaPosts.optJSONObject(i) ?: continue
+                                    if (post.optString("categoria") == nombre) {
+                                        post.put("categoria", destino)
+                                        cambios++
                                     }
-                                    cambios > 0
-                                },
-                                { d ->
-                                    val lista = d.optJSONArray("posts") ?: JSONArray()
-                                    var quedan = false
-                                    for (i in 0 until lista.length()) {
-                                        if (lista.optJSONObject(i)?.optString("categoria") == nombre) {
-                                            quedan = true
-                                            break
-                                        }
-                                    }
-                                    !quedan
                                 }
-                            )
-                        }) { ok, msg ->
-                            if (ok) {
-                                avisoCorto("Categoría eliminada")
-                                cargarDiario()
-                            } else {
-                                avisoCorto(msg.ifBlank { "No se pudo eliminar la categoría" })
+                                cambios > 0
+                            },
+                            { d ->
+                                val listaPosts = d.optJSONArray("posts") ?: JSONArray()
+                                var quedan = false
+                                for (i in 0 until listaPosts.length()) {
+                                    if (listaPosts.optJSONObject(i)?.optString("categoria") == nombre) {
+                                        quedan = true
+                                        break
+                                    }
+                                }
+                                !quedan
                             }
+                        )
+                    }) { ok, msg ->
+                        if (ok) {
+                            avisoCorto("Categoría eliminada")
+                            cargarDiario()
+                        } else {
+                            avisoCorto(msg.ifBlank { "No se pudo eliminar la categoría" })
                         }
                     }
-                    .setNegativeButton("Cancelar", null)
-                    .show()
+                }
             }
-            row.addView(eliminar)
-            cont.addView(row)
-            val linea = View(this)
-            linea.setBackgroundColor(LINEA)
-            cont.addView(linea, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)))
+            acciones.addView(eliminar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginStart = dp(6) })
+            fila.addView(acciones, lp(0, 0))
+            val params = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            if (lista.childCount > 0) params.topMargin = dp(8)
+            lista.addView(fila, params)
         }
-        gestor = AlertDialog.Builder(this)
-            .setTitle("Categorías del Diario")
-            .setView(scroll)
-            .setNegativeButton("Cerrar", null)
-            .show()
+        val scroll = ScrollView(this)
+        scroll.addView(lista)
+        cont.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(14) })
+        val cerrar = botonDialogo("Cerrar")
+        agregarBotonesDialogo(cont, listOf(cerrar))
+        gestor = crearDialogoApp(cont, true)
+        cerrar.setOnClickListener { gestor.dismiss() }
+        gestor.show()
     }
+
 
     private fun publicarObraConFotos(
         esNueva: Boolean,
@@ -2181,14 +2341,12 @@ guardar.isEnabled = false
                         }
             }
             fun confirmarEliminarObra(extra: String) {
-                AlertDialog.Builder(this)
-                    .setTitle("Eliminar obra")
-                    .setMessage("¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos.$extra La eliminación se publica en la web.")
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        confirmarConDeshacer("Eliminar obra") { ejecutarEliminarObra() }
-                    }
-                    .show()
+                dialogoConfirmarEliminar(
+                    "Eliminar obra",
+                    "¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos.$extra La eliminación se publica en la web."
+                ) {
+                    confirmarConDeshacer("Eliminar obra") { ejecutarEliminarObra() }
+                }
             }
             eliminar.setOnClickListener {
                 eliminar.isEnabled = false
@@ -2339,9 +2497,7 @@ guardar.isEnabled = false
         nueva.setOnClickListener { abrirEditorDiario(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        val gestionarCat = boton("Gestionar categorías", false, true)
-        gestionarCat.setOnClickListener { abrirGestorCategoriasDiario() }
-        col.addView(gestionarCat, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonGestionarCategorias { abrirGestorCategoriasDiario() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val conteoCat = linkedMapOf<String, Int>()
         for (i in 0 until posts.length()) {
@@ -3052,14 +3208,12 @@ guardar.isEnabled = false
                             }
                         }
                 }
-                AlertDialog.Builder(this)
-                    .setTitle("Eliminar entrada")
-                    .setMessage("¿Eliminar «" + original.optString("titulo") + "»? Se borrarán su página y sus fotos. La eliminación se publica en la web.")
-                    .setNegativeButton("Cancelar", null)
-                    .setPositiveButton("Eliminar") { _, _ ->
-                        confirmarConDeshacer("Eliminar entrada") { ejecutarEliminarEntrada() }
-                    }
-                    .show()
+                dialogoConfirmarEliminar(
+                    "Eliminar entrada",
+                    "¿Eliminar «" + original.optString("titulo") + "»? Se borrarán su página y sus fotos. La eliminación se publica en la web."
+                ) {
+                    confirmarConDeshacer("Eliminar entrada") { ejecutarEliminarEntrada() }
+                }
             }
         }
 
