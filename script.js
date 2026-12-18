@@ -1057,10 +1057,28 @@
                 aplicarFiltro(b.getAttribute('data-filtro'), 'push');
             });
         });
+        var botonLimpiar = document.querySelector('[data-limpiar-busqueda]');
+        var actualizarLimpiar = function () {
+            if (botonLimpiar) botonLimpiar.hidden = !buscador || buscador.value.trim() === '';
+        };
         if (buscador) {
-            buscador.addEventListener('input', aplicarVisibilidad);
-            buscador.addEventListener('search', aplicarVisibilidad);
+            var alCambiarBusqueda = function () {
+                actualizarLimpiar();
+                aplicarVisibilidad();
+            };
+            buscador.addEventListener('input', alCambiarBusqueda);
+            buscador.addEventListener('search', alCambiarBusqueda);
         }
+        if (botonLimpiar) {
+            botonLimpiar.addEventListener('click', function () {
+                if (!buscador) return;
+                buscador.value = '';
+                actualizarLimpiar();
+                aplicarVisibilidad();
+                buscador.focus();
+            });
+        }
+        actualizarLimpiar();
         window.addEventListener('popstate', function () {
             aplicarFiltro(leerFiltroURL(), null);
         });
