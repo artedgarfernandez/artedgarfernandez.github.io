@@ -416,9 +416,10 @@ const diarioHtml = `<!DOCTYPE html>
     <meta property="og:title" content="Diario de Taller — Edgar Fernández">
     <meta property="og:description" content="Proceso, bocetos y vida de estudio: ${totalFotos} fotografías repartidas en ${posts.length} entradas.">
     <meta property="og:image" content="${BASE}/og-taller.jpg">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Edgar Fernández en su taller, con obras en las paredes">
+    <meta property="og:image:alt" content="Diario de Taller de Edgar Fernández">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Diario de Taller — Edgar Fernández">
     <meta name="twitter:description" content="Proceso, bocetos y vida de estudio: ${totalFotos} fotografías repartidas en ${posts.length} entradas.">

@@ -26,7 +26,7 @@ jobs:
         run: node auditoria/generar-obras.mjs
       - name: Commit si hay cambios
         run: |
-          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html imagenes
+          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html imagenes og-*.jpg
       - name: Avisar fallo del workflow
         if: failure()
         env:

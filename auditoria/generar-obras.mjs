@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { generarHistoria } from './historias.mjs';
+import { generarOGGenerales } from './og-generales.mjs';
 
 let sharp = null;
 try {
@@ -101,6 +102,12 @@ function sincronizarObraHtml() {
   }).join('\n                    ');
   html = html.replace(/<div class="filtros" role="group" aria-label="Filtrar por técnica">[\s\S]*?<\/div>/, '<div class="filtros" role="group" aria-label="Filtrar por técnica">\n                    ' + botonesFiltro + '\n                    </div>');
   html = html.replace(/(<p class="obras-cuenta"[^>]*>)\d+ obras(<\/p>)/, '$1' + obras.length + ' obras$2');
+  const descObra = obras.length + ' obras originales: dibujos a grafito, claroscuros, autorretratos, retratos y pinturas al óleo y acrílico.';
+  html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(descObra) + '">');
+  html = html.replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(descObra) + '">');
+  html = html.replace(/<meta name="twitter:description" content="[^"]*">/, '<meta name="twitter:description" content="' + esc(descObra) + '">');
+  html = html.replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="Obras originales de Edgar Fernández">');
+  html = html.replace(/<meta name="twitter:image:alt" content="[^"]*">/, '<meta name="twitter:image:alt" content="Obras originales de Edgar Fernández">');
 
   const tarjetas = obras.map(function (o) {
     const s400 = (o.s && o.s[0] && o.s[0][0]) || o.g;
@@ -363,6 +370,7 @@ async function generarHistoriasObras() {
 
 await generarOGObras();
 await generarHistoriasObras();
+await generarOGGenerales({ sharp, root: ROOT, obras, diario });
 
 for (const o of obras) {
   const url = `${BASE}/obras/${o.slug}.html`;
@@ -572,11 +580,15 @@ const faqHtml = `<!DOCTYPE html>
     <meta property="og:url" content="${BASE}/faq.html">
     <meta property="og:title" content="Preguntas frecuentes — Edgar Fernández">
     <meta property="og:description" content="Encargos, obras originales, envíos, clases y pagos: respuestas claras antes de empezar.">
-    <meta property="og:image" content="${BASE}/og-inicio.jpg">
+    <meta property="og:image" content="${BASE}/og-faq.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Preguntas frecuentes de Edgar Fernández">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Preguntas frecuentes — Edgar Fernández">
     <meta name="twitter:description" content="Encargos, obras originales, envíos, clases y pagos.">
-    <meta name="twitter:image" content="${BASE}/og-inicio.jpg">
+    <meta name="twitter:image" content="${BASE}/og-faq.jpg">
 
 ${temaScript}
 

@@ -31,7 +31,7 @@ jobs:
         env:
           JOB_TOKEN: ${{ github.event.client_payload.jobToken }}
         run: |
-          bash auditoria/publicar-cambios.sh "App: publicar obra (${JOB_TOKEN:0:8})" obras-datos.js imagenes obras obra.html sitemap.xml faq.html diario-datos.js auditoria/taller-manifest.json diario diario.html index.html
+          bash auditoria/publicar-cambios.sh "App: publicar obra (${JOB_TOKEN:0:8})" obras-datos.js imagenes obras obra.html sitemap.xml faq.html diario-datos.js auditoria/taller-manifest.json diario diario.html index.html og-*.jpg
       - name: Borrar originales de R2
         if: success()
         env:
