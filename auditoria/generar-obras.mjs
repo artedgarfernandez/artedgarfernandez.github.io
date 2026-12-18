@@ -506,7 +506,7 @@ ${vistasHtml}
                         <p class="obra-detalle-desc">${esc(desc)}</p>
                         <div class="obra-detalle-acciones">
                             <a class="btn btn--primario" href="../contacto.html?obra=${encodeURIComponent(o.t)}">Consultar por esta obra</a>
-                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}" data-story-image="../imagenes/${storyFileName(o.slug)}?v=2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}" data-story-image="../imagenes/${storyFileName(o.slug)}?v=3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                             <a class="btn btn--contorno" href="../obra.html">Volver a la galería</a>
                         </div>
                         <p class="obra-detalle-ayuda">

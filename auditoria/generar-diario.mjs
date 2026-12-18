@@ -532,7 +532,7 @@ ${headerPost}
                         <p class="diario-post-extracto">${esc(post.extracto)}</p>
                         <div class="diario-post-meta">
                             <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
-                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                         </div>
                         ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
                     </header>
