@@ -3200,3 +3200,70 @@ button:active,
     font-size: var(--text-md);
 }
 .faq-item[hidden] { display: none; }
+
+
+/* ============================================================
+   Obra: buscador y orden aleatorio
+   ============================================================ */
+.obras-herramientas {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.2rem;
+    flex-wrap: wrap;
+    margin: -0.9rem 0 1.6rem;
+}
+.obras-buscador {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 260px;
+    max-width: 420px;
+}
+.obras-buscador svg {
+    position: absolute;
+    left: 0.75rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--apagado);
+    pointer-events: none;
+}
+.obras-buscador input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0.55rem 0.8rem 0.55rem 2.2rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-s);
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-sm);
+}
+.obras-buscador input::placeholder { color: var(--apagado); }
+.obras-buscador input:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: 2px;
+    border-color: var(--acento);
+}
+.obras-orden {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0;
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--apagado);
+    white-space: nowrap;
+}
+.obras-orden-punto {
+    display: inline-block;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--acento);
+}
+@media (max-width: 620px) {
+    .obras-herramientas { margin: -0.4rem 0 1rem; }
+    .obras-buscador { max-width: none; }
+}

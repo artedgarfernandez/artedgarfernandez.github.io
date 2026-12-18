@@ -958,14 +958,25 @@
         });
     }
 
-    /* ---------------- Filtros de la galería ---------------- */
+    /* ---------------- Filtros y búsqueda de la galería ---------------- */
     var botonesFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-filtro]:not(.taller-filtro)'));
 
     if (botonesFiltro.length) {
         var tarjetasFiltro = Array.prototype.slice.call(document.querySelectorAll('[data-categoria]'));
         var cuenta = document.querySelector('[data-cuenta]');
         var vacio = document.querySelector('[data-vacio]');
+        var buscador = document.querySelector('[data-buscar-obra]');
+        var filtroActual = 'todas';
 
+        var normalizarTexto = function (texto) {
+            return (texto || '')
+                .toString()
+                .replace(/\u00a0/g, ' ')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .toLowerCase()
+                .trim();
+        };
         var claveValida = function (clave) {
             return botonesFiltro.some(function (b) { return b.getAttribute('data-filtro') === clave; });
         };
@@ -987,26 +998,58 @@
                 else history.replaceState({ filtro: clave }, '', destino);
             } catch (e) { }
         };
-        var aplicarFiltro = function (clave, modo) {
-            if (!claveValida(clave)) clave = 'todas';
+        var terminosBusqueda = function () {
+            var q = normalizarTexto(buscador ? buscador.value : '');
+            return q ? q.split(/\s+/).filter(Boolean) : [];
+        };
+        var tarjetaCoincideBusqueda = function (t, terminos) {
+            if (!terminos.length) return true;
+            var texto = normalizarTexto([
+                t.getAttribute('data-titulo') || '',
+                t.getAttribute('data-tecnica') || '',
+                t.getAttribute('data-medidas') || '',
+                t.getAttribute('data-categoria') || '',
+                t.textContent || ''
+            ].join(' '));
+            return terminos.every(function (termino) { return texto.indexOf(termino) !== -1; });
+        };
+        var actualizarContadores = function (terminos) {
             botonesFiltro.forEach(function (b) {
-                var activo = b.getAttribute('data-filtro') === clave;
-                b.classList.toggle('is-activo', activo);
-                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+                var clave = b.getAttribute('data-filtro');
+                var num = b.querySelector('.filtro-num');
+                if (!num) return;
+                var n = tarjetasFiltro.filter(function (t) {
+                    var coincideCat = clave === 'todas' || t.getAttribute('data-categoria') === clave;
+                    return coincideCat && tarjetaCoincideBusqueda(t, terminos);
+                }).length;
+                num.textContent = n;
             });
-
+        };
+        var aplicarVisibilidad = function () {
+            var terminos = terminosBusqueda();
             var mostradas = 0;
             tarjetasFiltro.forEach(function (t) {
-                var coincide = clave === 'todas' || t.getAttribute('data-categoria') === clave;
+                var coincide = (filtroActual === 'todas' || t.getAttribute('data-categoria') === filtroActual) &&
+                    tarjetaCoincideBusqueda(t, terminos);
                 t.classList.toggle('oculto', !coincide);
                 if (coincide) mostradas++;
             });
-
-            if (cuenta) {
-                cuenta.textContent = mostradas + (mostradas === 1 ? ' obra' : ' obras');
+            if (cuenta) cuenta.textContent = mostradas + (mostradas === 1 ? ' obra' : ' obras');
+            if (vacio) {
+                vacio.hidden = mostradas > 0;
+                vacio.textContent = terminos.length ? 'No hay obras que coincidan con la búsqueda.' : 'No hay obras con ese filtro.';
             }
-            if (vacio) vacio.hidden = mostradas > 0;
-            escribirFiltroURL(clave, modo);
+            actualizarContadores(terminos);
+        };
+        var aplicarFiltro = function (clave, modo) {
+            filtroActual = claveValida(clave) ? clave : 'todas';
+            botonesFiltro.forEach(function (b) {
+                var activo = b.getAttribute('data-filtro') === filtroActual;
+                b.classList.toggle('is-activo', activo);
+                b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+            });
+            aplicarVisibilidad();
+            escribirFiltroURL(filtroActual, modo);
         };
 
         botonesFiltro.forEach(function (b) {
@@ -1014,27 +1057,13 @@
                 aplicarFiltro(b.getAttribute('data-filtro'), 'push');
             });
         });
-
-        window.addEventListener('popstate', function () {
-            });
-        aplicarFiltro(leerFiltroURL(), null);
-
-        // Los contadores de los filtros se calculan del propio HTML: al añadir
-        // obras nuevas no hay que tocar las etiquetas de los botones.
-        var contar = function (clave) {
-            if (clave === 'todas') return tarjetasFiltro.length;
-            return tarjetasFiltro.filter(function (t) {
-                return t.getAttribute('data-categoria') === clave;
-            }).length;
-        };
-        botonesFiltro.forEach(function (b) {
-            var num = b.querySelector('.filtro-num');
-            if (num) num.textContent = contar(b.getAttribute('data-filtro'));
-        });
-        if (cuenta) {
-            cuenta.textContent = tarjetasFiltro.length +
-                (tarjetasFiltro.length === 1 ? ' obra' : ' obras');
+        if (buscador) {
+            buscador.addEventListener('input', aplicarVisibilidad);
+            buscador.addEventListener('search', aplicarVisibilidad);
         }
+        window.addEventListener('popstate', function () {
+            aplicarFiltro(leerFiltroURL(), null);
+        });
         aplicarFiltro(leerFiltroURL(), null);
     }
 
