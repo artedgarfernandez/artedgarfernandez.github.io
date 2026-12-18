@@ -106,6 +106,66 @@ function partirTextoHistoria(texto, maxChars, maxLineas) {
   return lineas;
 }
 
+function ogDiarioFileName(slug) {
+  return 'og-diario-' + slug + '.jpg';
+}
+
+async function generarOGDiario() {
+  if (!sharp) return;
+  for (const post of diario.posts) {
+    const cover = photoById.get(post.portada);
+    if (!cover) continue;
+    const coverPath = path.join(ROOT, 'imagenes', cover.large.file);
+    if (!fs.existsSync(coverPath)) continue;
+    try {
+      const arte = await sharp(coverPath)
+        .rotate()
+        .resize({ width: 500, height: 510, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 88 })
+        .toBuffer();
+      const metaArte = await sharp(arte).metadata();
+      const ancho = metaArte.width || 400;
+      const alto = metaArte.height || 510;
+      const left = Math.round(50 + (520 - ancho) / 2);
+      const top = Math.round(60 + (510 - alto) / 2);
+
+      const lineas = partirTextoHistoria(post.titulo, 20, 3);
+      const tituloSize = lineas.length >= 3 ? 42 : 48;
+      const lineHeight = Math.round(tituloSize * 1.18);
+      const tituloY = 230;
+      const tspans = lineas.map(function (linea, i) {
+        return '<tspan x="640" dy="' + (i === 0 ? 0 : lineHeight) + '">' + esc(linea) + '</tspan>';
+      }).join('');
+      const finTitulo = tituloY + (lineas.length - 1) * lineHeight;
+      const extractoLineas = partirTextoHistoria(post.extracto, 44, 2);
+      const extractoSvg = extractoLineas.map(function (linea, i) {
+        return '<tspan x="640" dy="' + (i === 0 ? 0 : 31) + '">' + esc(linea) + '</tspan>';
+      }).join('');
+
+      const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
+        '<rect width="1200" height="630" fill="#0b0b0b"/>' +
+        '<rect x="40" y="50" width="540" height="530" rx="18" fill="#131313" stroke="#262626" stroke-width="1"/>' +
+        '<rect x="640" y="100" width="40" height="3" rx="1.5" fill="#4c8fd8"/>' +
+        '</svg>';
+      const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
+        '<text x="640" y="165" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3">DIARIO DE TALLER · ' + esc(String(post.categoria || '').toUpperCase()) + '</text>' +
+        '<text x="640" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        (extractoSvg ? '<text x="640" y="' + (finTitulo + 52) + '" fill="#b8b8b8" font-family="Arial, Helvetica, sans-serif" font-size="23">' + extractoSvg + '</text>' : '') +
+        '<line x1="640" y1="540" x2="1140" y2="540" stroke="#262626" stroke-width="1"/>' +
+        '<text x="640" y="580" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '</svg>';
+
+      await sharp(Buffer.from(baseSvg))
+        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(path.join(ROOT, 'imagenes', ogDiarioFileName(post.slug)));
+    } catch (e) {
+      console.warn('No se pudo generar OG del diario', post.slug, e && e.message ? e.message : e);
+    }
+  }
+  console.log('Imágenes OG del Diario generadas:', diario.posts.length);
+}
+
 async function generarHistoriasDiario() {
   if (!sharp) return;
   let claras = 0;
@@ -133,6 +193,7 @@ async function generarHistoriasDiario() {
   }
   console.log('Historias IG del Diario generadas:', diario.posts.length, '· claras:', claras, '· oscuras:', oscuras);
 }
+await generarOGDiario();
 await generarHistoriasDiario();
 
 function marcaActiva(html) {
@@ -437,6 +498,7 @@ for (const post of posts) {
   const next = posts[idx + 1];
   const [cw, ch] = dims(cover.large.file);
   const coverUrl = BASE + '/imagenes/' + cover.large.file;
+  const ogDiarioUrl = BASE + '/imagenes/' + ogDiarioFileName(post.slug);
   const title = post.titulo + ' — Diario de Taller | Edgar Fernández';
   const desc = post.extracto;
 
@@ -492,14 +554,15 @@ ${next ? `                    <a class="siguiente" href="${next.slug}.html"><spa
     <meta property="og:url" content="${BASE}/diario/${post.slug}.html">
     <meta property="og:title" content="${escAttr(post.titulo)} — Diario de Taller">
     <meta property="og:description" content="${escAttr(desc)}">
-    <meta property="og:image" content="${coverUrl}">
-    <meta property="og:image:width" content="${cw}">
-    <meta property="og:image:height" content="${ch}">
-    <meta property="og:image:alt" content="${escAttr(cover.caption)}">
+    <meta property="og:image" content="${ogDiarioUrl}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${escAttr(post.titulo)} — ${escAttr(post.categoria)}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escAttr(post.titulo)} — Diario de Taller">
     <meta name="twitter:description" content="${escAttr(desc)}">
-    <meta name="twitter:image" content="${coverUrl}">
+    <meta name="twitter:image" content="${ogDiarioUrl}">
 
 ${temaScript}
 
