@@ -106,6 +106,9 @@ function sincronizarObraHtml() {
   html = html.replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="' + esc(descObra) + '">');
   html = html.replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(descObra) + '">');
   html = html.replace(/<meta name="twitter:description" content="[^"]*">/, '<meta name="twitter:description" content="' + esc(descObra) + '">');
+  if (!/property="og:image:type"/.test(html)) {
+    html = html.replace(/(<meta property="og:image" content="[^"]*">\n)/, '$1    <meta property="og:image:type" content="image/jpeg">\n');
+  }
   html = html.replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="Obras originales de Edgar Fernández">');
   html = html.replace(/<meta name="twitter:image:alt" content="[^"]*">/, '<meta name="twitter:image:alt" content="Obras originales de Edgar Fernández">');
 

@@ -25,13 +25,20 @@ function imagenDiario(root, diario) {
   try {
     const m = JSON.parse(fs.readFileSync(path.join(root, 'auditoria', 'taller-manifest.json'), 'utf8'));
     const photos = m.photos || [];
-    const primero = posts[0];
+    const primero = posts.find(p => Number.isInteger(p.portada));
     if (primero) {
-      const p = photos.find(x => x.id === primero.portada);
-      if (p && p.large && p.large.file) return p.large.file;
+      const id = parseInt(String(primero.portada), 10);
+      const p = photos.find(x => parseInt(String(x.id || '').split('-')[1], 10) === id);
+      if (p) {
+        const outputs = p.outputs || [];
+        const grande = outputs.find(o => o.file.endsWith('.webp') && !o.file.endsWith('-400.webp') && !o.file.endsWith('-800.webp'))
+          || outputs.find(o => o.file.endsWith('-800.webp'))
+          || outputs.find(o => o.file.endsWith('-400.webp'));
+        if (grande && fs.existsSync(path.join(root, 'imagenes', grande.file))) return grande.file;
+      }
     }
   } catch (e) { }
-  return 'taller-12-800.webp';
+  return 'taller-15-800.webp';
 }
 
 function existeImagen(root, file) {
