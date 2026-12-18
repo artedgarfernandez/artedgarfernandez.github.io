@@ -1063,8 +1063,17 @@
         };
         if (buscador) {
             var alCambiarBusqueda = function () {
-                actualizarLimpiar();
-                aplicarVisibilidad();
+                        actualizarLimpiar();
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+            var el = e.target;
+            var tag = el && el.tagName ? el.tagName.toLowerCase() : '';
+            if (tag === 'input' || tag === 'textarea' || tag === 'select' || (el && el.isContentEditable)) return;
+            if (!buscador) return;
+            e.preventDefault();
+            buscador.focus();
+            buscador.select();
+        });         aplicarVisibilidad();
             };
             buscador.addEventListener('input', alCambiarBusqueda);
             buscador.addEventListener('search', alCambiarBusqueda);

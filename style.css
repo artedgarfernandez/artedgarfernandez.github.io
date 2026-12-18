@@ -3206,101 +3206,151 @@ button:active,
    Obra: buscador y orden aleatorio
    ============================================================ */
 .obras-busqueda {
-    background: var(--papel-alt);
+    background: var(--papel);
     border-bottom: 1px solid var(--linea);
 }
 .obras-busqueda-env {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.8rem 1.2rem;
+    gap: 1rem 1.5rem;
     flex-wrap: wrap;
-    padding-top: 0.9rem;
-    padding-bottom: 0.9rem;
+    padding-top: 1rem;
+    padding-bottom: 1rem;
 }
 .obras-buscador {
     position: relative;
     display: flex;
     align-items: center;
-    flex: 1 1 280px;
-    max-width: 460px;
+    flex: 1 1 300px;
+    max-width: 560px;
 }
-.obras-buscador svg {
+.obras-buscador > svg {
     position: absolute;
-    left: 0.95rem;
-    width: 1.05rem;
-    height: 1.05rem;
-    color: var(--apagado);
+    left: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    color: var(--acento);
     pointer-events: none;
+    transition: background-color var(--trans), color var(--trans);
 }
 .obras-buscador input {
     width: 100%;
-    min-height: 48px;
-    padding: 0.65rem 2.6rem 0.65rem 2.55rem;
-    border: 1px solid var(--linea-fuerte);
-    border-radius: var(--radio-m);
-    background: var(--papel);
+    min-height: 56px;
+    padding: 0.75rem 3.1rem 0.75rem 3.55rem;
+    border: 1px solid var(--linea);
+    border-radius: 16px;
+    background: var(--papel-alt);
     color: var(--tinta);
     font-family: var(--fuente-texto);
-    font-size: var(--text-md);
-    transition: border-color var(--trans), box-shadow var(--trans);
+    font-size: var(--text-base);
+    transition: background-color var(--trans), border-color var(--trans), box-shadow var(--trans);
 }
 .obras-buscador input::placeholder { color: var(--apagado); }
 .obras-buscador input::-webkit-search-cancel-button { display: none; }
+.obras-buscador input:hover { border-color: var(--linea-fuerte); }
 .obras-buscador input:focus-visible {
-    outline: 2px solid var(--foco);
-    outline-offset: 2px;
+    outline: none;
+    background: var(--papel);
     border-color: var(--acento);
+    box-shadow: 0 0 0 4px var(--acento-suave);
+}
+.obras-buscador:focus-within > svg {
+    background: var(--acento);
+    color: var(--papel);
 }
 .obras-buscar-limpiar {
     position: absolute;
-    right: 0.45rem;
+    right: 0.55rem;
+    top: 50%;
+    transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 36px;
     height: 36px;
-    border: 0;
+    border: 1px solid var(--linea);
     border-radius: 50%;
-    background: transparent;
+    background: var(--papel);
     color: var(--apagado);
     font-family: var(--fuente-texto);
-    font-size: 1.15rem;
+    font-size: 1.05rem;
     line-height: 1;
     cursor: pointer;
+    transition: border-color var(--trans), color var(--trans), background-color var(--trans);
 }
 .obras-buscar-limpiar:hover {
-    background: var(--papel-alt);
-    color: var(--tinta);
+    border-color: var(--acento);
+    background: var(--acento-suave);
+    color: var(--acento);
 }
 .obras-buscar-limpiar:focus-visible {
     outline: 2px solid var(--foco);
-    outline-offset: 1px;
+    outline-offset: 2px;
 }
 .obras-buscar-limpiar[hidden] { display: none; }
+.obras-buscar-atajo {
+    position: absolute;
+    right: 0.7rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 0.4rem;
+    border: 1px solid var(--linea-fuerte);
+    border-radius: 8px;
+    background: var(--papel);
+    color: var(--apagado);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-xs);
+    line-height: 1;
+    pointer-events: none;
+}
+.obras-buscador input:not(:placeholder-shown) ~ .obras-buscar-atajo,
+.obras-buscador:focus-within .obras-buscar-atajo {
+    display: none;
+}
 .obras-orden {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     margin: 0;
-    padding: 0.42rem 0.75rem;
+    padding: 0.46rem 0.8rem;
     border: 1px solid var(--linea);
     border-radius: 999px;
     background: var(--papel);
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--apagado);
     white-space: nowrap;
 }
 .obras-orden-punto {
     display: inline-block;
-    width: 0.45rem;
-    height: 0.45rem;
+    width: 0.42rem;
+    height: 0.42rem;
     border-radius: 50%;
     background: var(--acento);
+    box-shadow: 0 0 0 3px var(--acento-suave);
 }
 @media (max-width: 620px) {
     .obras-busqueda-env { padding-top: 0.75rem; padding-bottom: 0.75rem; }
     .obras-buscador { max-width: none; flex-basis: 100%; }
+    .obras-buscador input {
+        min-height: 52px;
+        padding-left: 3.35rem;
+        font-size: var(--text-md);
+    }
+    .obras-buscador > svg { width: 36px; height: 36px; padding: 9px; left: 0.5rem; }
+    .obras-orden { padding: 0.4rem 0.7rem; }
+    .obras-buscar-atajo { display: none; }
 }
