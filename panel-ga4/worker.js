@@ -79,6 +79,7 @@ html{scroll-behavior:smooth}
 .flotantes > *:hover{border-color:var(--acento);color:var(--acento);transform:translateY(-1px)}
 .flotantes > *:disabled{opacity:.35;cursor:default;transform:none}
 .flotantes .ajustes-app[hidden]{display:none}
+.flotantes[hidden]{display:none}
 main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.7rem;margin-bottom:.9rem}
 .realtime{display:grid;grid-template-columns:minmax(140px,0.75fr) minmax(0,2fr);gap:1.1rem;align-items:center;background:var(--superficie);border:1px solid var(--linea);border-radius:var(--radio);padding:1rem 1.1rem;margin-bottom:.9rem;box-shadow:none}
@@ -629,7 +630,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v41';
+  var PANEL_VERSION = 'v42';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1278,6 +1279,13 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
     navigator.serviceWorker.register('/sw.js').catch(function () {});
   }
   var btnAjustes = document.getElementById('abrirAjustes');
+  if (window.PanelAndroid) {
+    var barraWebOculta = document.querySelector('.flotantes');
+    if (barraWebOculta) {
+      barraWebOculta.hidden = true;
+      barraWebOculta.style.display = 'none';
+    }
+  }
   if (btnAjustes && window.PanelAndroid && typeof window.PanelAndroid.abrirAjustes === 'function') {
     btnAjustes.hidden = false;
     btnAjustes.addEventListener('click', function () { window.PanelAndroid.abrirAjustes(); });

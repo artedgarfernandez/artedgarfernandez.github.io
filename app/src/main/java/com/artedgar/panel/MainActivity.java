@@ -114,7 +114,7 @@ public class MainActivity extends Activity {
                     android.webkit.CookieManager.getInstance().flush();
                 } catch (Exception e) { }
                 aplicarTemaPanel();
-                if (!login) web.evaluateJavascript("document.body.style.paddingBottom='150px';", null);
+                if (!login) web.evaluateJavascript("(function(){var f=document.querySelector('.flotantes'); if(f){f.style.display='none';} document.body.style.paddingBottom='150px';})()", null);
                 try {
                     com.google.firebase.messaging.FirebaseMessaging.getInstance().getToken()
                             .addOnCompleteListener(task -> {
