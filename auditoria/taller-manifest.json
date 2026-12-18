@@ -1796,6 +1796,40 @@
           "bytes": 26224
         }
       ]
+    },
+    {
+      "id": "taller-55",
+      "original": "148149.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Un retrato de homenaje",
+      "work": null,
+      "privacy": "",
+      "width": 1200,
+      "height": 1600,
+      "bytes": 201494,
+      "outputs": [
+        {
+          "file": "taller-55-400.webp",
+          "width": 400,
+          "bytes": 30750
+        },
+        {
+          "file": "taller-55-800.webp",
+          "width": 800,
+          "bytes": 100312
+        },
+        {
+          "file": "taller-55-1400.webp",
+          "width": 1400,
+          "bytes": 202452
+        },
+        {
+          "file": "taller-55-1400.avif",
+          "width": 1400,
+          "bytes": 87646
+        }
+      ]
     }
   ]
 }
