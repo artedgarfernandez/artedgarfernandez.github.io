@@ -1660,6 +1660,142 @@
           "bytes": 70596
         }
       ]
+    },
+    {
+      "id": "taller-51",
+      "original": "148134.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Retratando estando enamorado",
+      "work": null,
+      "privacy": "",
+      "width": 5184,
+      "height": 2920,
+      "bytes": 3771550,
+      "outputs": [
+        {
+          "file": "taller-51-400.webp",
+          "width": 400,
+          "bytes": 11914
+        },
+        {
+          "file": "taller-51-800.webp",
+          "width": 800,
+          "bytes": 33940
+        },
+        {
+          "file": "taller-51-1400.webp",
+          "width": 1400,
+          "bytes": 100446
+        },
+        {
+          "file": "taller-51-1400.avif",
+          "width": 1400,
+          "bytes": 30852
+        }
+      ]
+    },
+    {
+      "id": "taller-52",
+      "original": "148128.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Retratando estando enamorado",
+      "work": null,
+      "privacy": "",
+      "width": 5184,
+      "height": 2920,
+      "bytes": 3553365,
+      "outputs": [
+        {
+          "file": "taller-52-400.webp",
+          "width": 400,
+          "bytes": 17574
+        },
+        {
+          "file": "taller-52-800.webp",
+          "width": 800,
+          "bytes": 67690
+        },
+        {
+          "file": "taller-52-1400.webp",
+          "width": 1400,
+          "bytes": 215894
+        },
+        {
+          "file": "taller-52-1400.avif",
+          "width": 1400,
+          "bytes": 54019
+        }
+      ]
+    },
+    {
+      "id": "taller-53",
+      "original": "148125.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Retratando estando enamorado",
+      "work": null,
+      "privacy": "",
+      "width": 5184,
+      "height": 2920,
+      "bytes": 4175964,
+      "outputs": [
+        {
+          "file": "taller-53-400.webp",
+          "width": 400,
+          "bytes": 26596
+        },
+        {
+          "file": "taller-53-800.webp",
+          "width": 800,
+          "bytes": 135192
+        },
+        {
+          "file": "taller-53-1400.webp",
+          "width": 1400,
+          "bytes": 386332
+        },
+        {
+          "file": "taller-53-1400.avif",
+          "width": 1400,
+          "bytes": 128837
+        }
+      ]
+    },
+    {
+      "id": "taller-54",
+      "original": "148131.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Retratando estando enamorado",
+      "work": null,
+      "privacy": "",
+      "width": 4624,
+      "height": 2600,
+      "bytes": 1741412,
+      "outputs": [
+        {
+          "file": "taller-54-400.webp",
+          "width": 400,
+          "bytes": 13152
+        },
+        {
+          "file": "taller-54-800.webp",
+          "width": 800,
+          "bytes": 32504
+        },
+        {
+          "file": "taller-54-1400.webp",
+          "width": 1400,
+          "bytes": 72590
+        },
+        {
+          "file": "taller-54-1400.avif",
+          "width": 1400,
+          "bytes": 26224
+        }
+      ]
     }
   ]
 }
