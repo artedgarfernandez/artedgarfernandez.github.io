@@ -10,11 +10,16 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
+import android.media.ExifInterface
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -27,6 +32,7 @@ import android.util.Base64
 import android.util.LruCache
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
@@ -41,6 +47,9 @@ import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.text.Normalizer
 import java.net.URL
@@ -833,6 +842,17 @@ class MainActivity : Activity() {
         return original.optString("g")
     }
 
+    private fun abrirFlujo(uri: Uri): java.io.InputStream? {
+        return try {
+            if (uri.scheme == "file") {
+                val ruta = uri.path ?: return null
+                FileInputStream(File(ruta))
+            } else {
+                contentResolver.openInputStream(uri)
+            }
+        } catch (_: Exception) { null }
+    }
+
     private fun cargarMiniatura(vista: ImageView, url: String?, uri: Uri?) {
         val clave = uri?.toString() ?: url
         if (!clave.isNullOrBlank()) {
@@ -847,7 +867,7 @@ class MainActivity : Activity() {
                 val opciones = BitmapFactory.Options()
                 opciones.inSampleSize = 4
                 val bmp = when {
-                    uri != null -> contentResolver.openInputStream(uri)?.use {
+                    uri != null -> abrirFlujo(uri)?.use {
                         BitmapFactory.decodeStream(it, null, opciones)
                     }
                     !url.isNullOrBlank() -> URL(url).openStream().use {
@@ -961,8 +981,8 @@ class MainActivity : Activity() {
 
     private fun subirFoto(uri: Uri, nombre: String): Pair<Boolean, String> {
         return try {
-            val mime = contentResolver.getType(uri) ?: "image/jpeg"
-            val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            val mime = if (uri.scheme == "file") "image/jpeg" else (contentResolver.getType(uri) ?: "image/jpeg")
+            val bytes = abrirFlujo(uri)?.use { it.readBytes() }
                 ?: return Pair(false, "No se pudo leer la foto.")
             if (bytes.isEmpty()) return Pair(false, "La foto está vacía.")
             if (bytes.size > 25 * 1024 * 1024) return Pair(false, "La foto supera 25 MB.")
@@ -1054,60 +1074,112 @@ class MainActivity : Activity() {
         return false
     }
 
-    private fun mostrarVistaPrevia(
-        etiqueta: String,
-        titulo: String,
-        meta: String,
-        extracto: String,
-        fotoUrl: String?,
-        fotoUri: Uri?,
-        onPublicar: () -> Unit
-    ) {
+    private fun decodificarFoto(uri: Uri, maxLado: Int = 2048): Bitmap? {
+        return try {
+            val limites = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            abrirFlujo(uri)?.use { BitmapFactory.decodeStream(it, null, limites) }
+            if (limites.outWidth <= 0 || limites.outHeight <= 0) return null
+            var muestra = 1
+            while (maxOf(limites.outWidth, limites.outHeight) / muestra > maxLado) muestra *= 2
+            val opciones = BitmapFactory.Options().apply { inSampleSize = muestra }
+            var bmp = abrirFlujo(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) } ?: return null
+            if (Build.VERSION.SDK_INT >= 24) {
+                try {
+                    val orientacion = abrirFlujo(uri)?.use { ExifInterface(it) }?.getAttributeInt(
+                        ExifInterface.TAG_ORIENTATION,
+                        ExifInterface.ORIENTATION_NORMAL
+                    ) ?: ExifInterface.ORIENTATION_NORMAL
+                    val m = Matrix()
+                    when (orientacion) {
+                        ExifInterface.ORIENTATION_ROTATE_90 -> m.postRotate(90f)
+                        ExifInterface.ORIENTATION_ROTATE_180 -> m.postRotate(180f)
+                        ExifInterface.ORIENTATION_ROTATE_270 -> m.postRotate(270f)
+                        ExifInterface.ORIENTATION_FLIP_HORIZONTAL -> m.postScale(-1f, 1f)
+                        ExifInterface.ORIENTATION_FLIP_VERTICAL -> m.postScale(1f, -1f)
+                        ExifInterface.ORIENTATION_TRANSPOSE -> {
+                            m.postRotate(90f)
+                            m.postScale(-1f, 1f)
+                        }
+                        ExifInterface.ORIENTATION_TRANSVERSE -> {
+                            m.postRotate(270f)
+                            m.postScale(-1f, 1f)
+                        }
+                    }
+                    if (!m.isIdentity) {
+                        bmp = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, m, true)
+                    }
+                } catch (_: Exception) { }
+            }
+            val lado = maxOf(bmp.width, bmp.height)
+            if (lado > maxLado) {
+                val factor = maxLado.toFloat() / lado
+                bmp = Bitmap.createScaledBitmap(
+                    bmp,
+                    (bmp.width * factor).toInt().coerceAtLeast(1),
+                    (bmp.height * factor).toInt().coerceAtLeast(1),
+                    true
+                )
+            }
+            bmp
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun guardarBitmapCache(bmp: Bitmap): Uri? {
+        return try {
+            val archivo = File(cacheDir, "foto-editada-" + System.currentTimeMillis() + ".jpg")
+            FileOutputStream(archivo).use { salida ->
+                if (!bmp.compress(Bitmap.CompressFormat.JPEG, 92, salida)) return null
+            }
+            Uri.fromFile(archivo)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun editarFoto(uri: Uri, onGuardada: (Uri) -> Unit) {
+        val bitmap = decodificarFoto(uri)
+        if (bitmap == null) {
+            avisoCorto("No se pudo abrir la foto")
+            return
+        }
+        val cropView = FotoCropView(this)
+        cropView.setBitmap(bitmap)
         val contenedor = LinearLayout(this)
         contenedor.orientation = LinearLayout.VERTICAL
-        contenedor.setPadding(dp(22), dp(4), dp(22), dp(8))
-        contenedor.addView(texto("VISTA PREVIA", 10f, ACENTO_TEXTO, dm700, 0.14f, 1.1f), lp(0, 10))
-
-        val tarjeta = LinearLayout(this)
-        tarjeta.orientation = LinearLayout.VERTICAL
-        tarjeta.background = rect(14, PAPEL, LINEA)
-        tarjeta.clipToOutline = true
-
-        val img = ImageView(this)
-        img.scaleType = ImageView.ScaleType.CENTER_CROP
-        img.background = rect(0, PAPEL_ALT)
-        img.contentDescription = "Portada de la vista previa"
-        tarjeta.addView(img, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(190)))
-        if (fotoUri != null) {
-            cargarMiniatura(img, null, fotoUri)
-        } else if (!fotoUrl.isNullOrBlank()) {
-            cargarMiniatura(img, fotoUrl, null)
-        }
-
-        val cuerpo = LinearLayout(this)
-        cuerpo.orientation = LinearLayout.VERTICAL
-        cuerpo.setPadding(dp(14), dp(14), dp(14), dp(16))
-        if (etiqueta.isNotBlank()) {
-            cuerpo.addView(texto(etiqueta.uppercase(), 10f, ACENTO_TEXTO, dm700, 0.12f, 1.1f))
-        }
-        cuerpo.addView(texto(titulo, 20f, TINTA, outfit600, 0f, 1.15f), lp(0, 7))
-        if (meta.isNotBlank()) {
-            cuerpo.addView(texto(meta, 11f, APAGADO, dm500, 0f, 1.25f), lp(0, 6))
-        }
-        if (extracto.isNotBlank()) {
-            val ex = texto(extracto, 12f, TINTA_SUAVE, dm400, 0f, 1.45f)
-            ex.maxLines = 4
-            ex.ellipsize = android.text.TextUtils.TruncateAt.END
-            cuerpo.addView(ex, lp(0, 9))
-        }
-        tarjeta.addView(cuerpo)
-        contenedor.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        contenedor.setPadding(dp(16), dp(8), dp(16), dp(4))
+        contenedor.addView(cropView, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(340)))
+        contenedor.addView(
+            texto("Arrastra las esquinas para recortar. Arrastra dentro del recuadro para moverlo.", 11f, APAGADO, dm400, 0f, 1.35f),
+            lp(0, 8)
+        )
+        val fila = LinearLayout(this)
+        fila.orientation = LinearLayout.HORIZONTAL
+        val girarIzq = boton("⟲ Girar", false, true)
+        val girarDer = boton("Girar ⟳", false, true)
+        val reiniciar = boton("Reiniciar", false, true)
+        girarIzq.setOnClickListener { cropView.rotar(-90) }
+        girarDer.setOnClickListener { cropView.rotar(90) }
+        reiniciar.setOnClickListener { cropView.reiniciarRecorte() }
+        fila.addView(girarIzq, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+        fila.addView(girarDer, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+        fila.addView(reiniciar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        contenedor.addView(fila, lp(0, 10))
 
         AlertDialog.Builder(this)
-            .setTitle("¿Publicar en la web?")
+            .setTitle("Rotar y recortar foto")
             .setView(contenedor)
-            .setNegativeButton("Volver a editar", null)
-            .setPositiveButton("Publicar") { _, _ -> onPublicar() }
+            .setNegativeButton("Cancelar", null)
+            .setPositiveButton("Usar foto") { _, _ ->
+                val recorte = cropView.recortar()
+                if (recorte == null) {
+                    avisoCorto("No se pudo recortar la foto")
+                } else {
+                    val nuevaUri = guardarBitmapCache(recorte)
+                    if (nuevaUri == null) avisoCorto("No se pudo guardar la foto") else onGuardada(nuevaUri)
+                }
+            }
             .show()
     }
 
@@ -1402,6 +1474,23 @@ class MainActivity : Activity() {
                 info.setPadding(dp(10), 0, dp(4), 0)
                 info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
                 info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                if (foto.tipo == "nueva") {
+                    val editar = texto("Editar foto", 11f, ACENTO_TEXTO, dm500)
+                    editar.setPadding(0, dp(4), 0, 0)
+                    editar.isClickable = true
+                    editar.isFocusable = true
+                    editar.setOnClickListener {
+                        val actual = foto.uri ?: return@setOnClickListener
+                        editarFoto(actual) { nuevaUri ->
+                            foto.uri = nuevaUri
+                            foto.key = null
+                            cambiosFotos = true
+                            vibracionSuave()
+                            renderFotos()
+                        }
+                    }
+                    info.addView(editar)
+                }
                 info.isClickable = true
                 info.setOnClickListener(marcarPortada)
                 fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -1571,17 +1660,7 @@ guardar.isEnabled = false
                 }
             }
 }
-            val fotoPortada = fotos.getOrNull(portada) ?: fotos.firstOrNull()
-            val portadaUrl = if (fotoPortada?.tipo == "existente") "$HTML_BASE/imagenes/${miniaturaDe(original, fotoPortada.indice)}" else null
-            val portadaUri = if (fotoPortada?.tipo == "nueva") fotoPortada.uri else null
-            mostrarVistaPrevia(
-                categoriaEtiqueta,
-                t,
-                listOf(te, m).filter { it.isNotBlank() }.joinToString(" · "),
-                "",
-                portadaUrl,
-                portadaUri
-            ) { publicarAhora() }
+            publicarAhora()
         }
         if (!esNueva) {
             val eliminar = boton("Eliminar obra", false)
@@ -2250,6 +2329,22 @@ guardar.isEnabled = false
                 info.setPadding(dp(10), 0, dp(4), 0)
                 info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
                 info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                if (foto.tipo == "nueva") {
+                    val editar = texto("Editar foto", 11f, ACENTO_TEXTO, dm500)
+                    editar.setPadding(0, dp(4), 0, 0)
+                    editar.isClickable = true
+                    editar.isFocusable = true
+                    editar.setOnClickListener {
+                        val actual = foto.uri ?: return@setOnClickListener
+                        editarFoto(actual) { nuevaUri ->
+                            foto.uri = nuevaUri
+                            foto.key = null
+                            vibracionSuave()
+                            renderFotos()
+                        }
+                    }
+                    info.addView(editar)
+                }
                 info.isClickable = true
                 info.setOnClickListener(marcarPortada)
                 fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -2432,17 +2527,7 @@ guardar.isEnabled = false
                 }
             }
 }
-            val fotoPortada = fotos.getOrNull(portada) ?: fotos.firstOrNull()
-            val portadaUrl = if (fotoPortada?.tipo == "existente") "$HTML_BASE/imagenes/taller-${fotoPortada.id.toString().padStart(2, '0')}-800.webp" else null
-            val portadaUri = if (fotoPortada?.tipo == "nueva") fotoPortada.uri else null
-            mostrarVistaPrevia(
-                categoria,
-                titulo,
-                "${fotos.size} ${if (fotos.size == 1) "foto" else "fotos"}",
-                extracto,
-                portadaUrl,
-                portadaUri
-            ) { publicarAhora() }
+            publicarAhora()
         }
         if (!esNueva) {
             val eliminar = boton("Eliminar entrada", false)
@@ -2764,6 +2849,184 @@ guardar.isEnabled = false
     }
 }
 
+class FotoCropView(context: Context) : View(context) {
+    private var bitmap: Bitmap? = null
+    private val imgRect = RectF()
+    private val cropRect = RectF()
+    private val inicioCrop = RectF()
+    private var modo = 0
+    private var downX = 0f
+    private var downY = 0f
+    private var listo = false
+    private val densidad = resources.displayMetrics.density
+    private fun d(v: Int): Float = v * densidad
+
+    private val pinturaFondo = Paint().apply { color = Color.BLACK }
+    private val pinturaBitmap = Paint(Paint.FILTER_BITMAP_FLAG)
+    private val pinturaMascara = Paint().apply { color = Color.argb(150, 0, 0, 0) }
+    private val pinturaBorde = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.STROKE
+        strokeWidth = d(2)
+    }
+    private val pinturaCuadricula = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(90, 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = d(1)
+    }
+    private val pinturaHandle = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        style = Paint.Style.FILL
+    }
+
+    init {
+        setBackgroundColor(Color.BLACK)
+        contentDescription = "Editor de recorte de foto"
+        isClickable = true
+    }
+
+    fun setBitmap(bmp: Bitmap) {
+        bitmap = bmp
+        listo = false
+        invalidate()
+    }
+
+    fun rotar(grados: Int) {
+        val actual = bitmap ?: return
+        bitmap = Bitmap.createBitmap(
+            actual, 0, 0, actual.width, actual.height,
+            Matrix().apply { postRotate(grados.toFloat()) }, true
+        )
+        listo = false
+        invalidate()
+    }
+
+    fun reiniciarRecorte() {
+        if (listo) {
+            cropRect.set(imgRect)
+            invalidate()
+        }
+    }
+
+    fun recortar(): Bitmap? {
+        val bmp = bitmap ?: return null
+        if (!listo || imgRect.width() <= 0f || cropRect.width() <= 0f) return bmp
+        val escalaX = bmp.width / imgRect.width()
+        val escalaY = bmp.height / imgRect.height()
+        val left = ((cropRect.left - imgRect.left) * escalaX).toInt().coerceIn(0, bmp.width - 1)
+        val top = ((cropRect.top - imgRect.top) * escalaY).toInt().coerceIn(0, bmp.height - 1)
+        val right = ((cropRect.right - imgRect.left) * escalaX).toInt().coerceIn(left + 1, bmp.width)
+        val bottom = ((cropRect.bottom - imgRect.top) * escalaY).toInt().coerceIn(top + 1, bmp.height)
+        return try {
+            Bitmap.createBitmap(bmp, left, top, right - left, bottom - top)
+        } catch (_: Exception) {
+            bmp
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        listo = false
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), pinturaFondo)
+        val bmp = bitmap ?: return
+        if (!listo || imgRect.width() <= 0f) {
+            val margen = d(16)
+            val anchoDisponible = width - margen * 2
+            val altoDisponible = height - margen * 2
+            if (anchoDisponible <= 0f || altoDisponible <= 0f) return
+            val escala = minOf(anchoDisponible / bmp.width, altoDisponible / bmp.height)
+            val w = bmp.width * escala
+            val h = bmp.height * escala
+            val left = (width - w) / 2f
+            val top = (height - h) / 2f
+            imgRect.set(left, top, left + w, top + h)
+            cropRect.set(imgRect)
+            listo = true
+        }
+
+        canvas.drawBitmap(bmp, null, imgRect, pinturaBitmap)
+
+        canvas.drawRect(imgRect.left, imgRect.top, imgRect.right, cropRect.top, pinturaMascara)
+        canvas.drawRect(imgRect.left, cropRect.bottom, imgRect.right, imgRect.bottom, pinturaMascara)
+        canvas.drawRect(imgRect.left, cropRect.top, cropRect.left, cropRect.bottom, pinturaMascara)
+        canvas.drawRect(cropRect.right, cropRect.top, imgRect.right, cropRect.bottom, pinturaMascara)
+
+        val w3 = cropRect.width() / 3f
+        val h3 = cropRect.height() / 3f
+        for (i in 1..2) {
+            canvas.drawLine(cropRect.left + w3 * i, cropRect.top, cropRect.left + w3 * i, cropRect.bottom, pinturaCuadricula)
+            canvas.drawLine(cropRect.left, cropRect.top + h3 * i, cropRect.right, cropRect.top + h3 * i, pinturaCuadricula)
+        }
+
+        canvas.drawRect(cropRect, pinturaBorde)
+        val radio = d(7)
+        canvas.drawCircle(cropRect.left, cropRect.top, radio, pinturaHandle)
+        canvas.drawCircle(cropRect.right, cropRect.top, radio, pinturaHandle)
+        canvas.drawCircle(cropRect.left, cropRect.bottom, radio, pinturaHandle)
+        canvas.drawCircle(cropRect.right, cropRect.bottom, radio, pinturaHandle)
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!listo) return false
+        val x = event.x
+        val y = event.y
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = x
+                downY = y
+                inicioCrop.set(cropRect)
+                val tol = d(34)
+                modo = when {
+                    Math.hypot((x - cropRect.left).toDouble(), (y - cropRect.top).toDouble()) <= tol -> 1
+                    Math.hypot((x - cropRect.right).toDouble(), (y - cropRect.top).toDouble()) <= tol -> 2
+                    Math.hypot((x - cropRect.left).toDouble(), (y - cropRect.bottom).toDouble()) <= tol -> 3
+                    Math.hypot((x - cropRect.right).toDouble(), (y - cropRect.bottom).toDouble()) <= tol -> 4
+                    cropRect.contains(x, y) -> 5
+                    else -> 0
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (modo == 0) return false
+                val dx = x - downX
+                val dy = y - downY
+                val minimo = d(48).coerceAtMost(minOf(imgRect.width(), imgRect.height()))
+                when (modo) {
+                    1 -> {
+                        cropRect.left = (inicioCrop.left + dx).coerceIn(imgRect.left, inicioCrop.right - minimo)
+                        cropRect.top = (inicioCrop.top + dy).coerceIn(imgRect.top, inicioCrop.bottom - minimo)
+                    }
+                    2 -> {
+                        cropRect.right = (inicioCrop.right + dx).coerceIn(inicioCrop.left + minimo, imgRect.right)
+                        cropRect.top = (inicioCrop.top + dy).coerceIn(imgRect.top, inicioCrop.bottom - minimo)
+                    }
+                    3 -> {
+                        cropRect.left = (inicioCrop.left + dx).coerceIn(imgRect.left, inicioCrop.right - minimo)
+                        cropRect.bottom = (inicioCrop.bottom + dy).coerceIn(inicioCrop.top + minimo, imgRect.bottom)
+                    }
+                    4 -> {
+                        cropRect.right = (inicioCrop.right + dx).coerceIn(inicioCrop.left + minimo, imgRect.right)
+                        cropRect.bottom = (inicioCrop.bottom + dy).coerceIn(inicioCrop.top + minimo, imgRect.bottom)
+                    }
+                    5 -> {
+                        val ancho = inicioCrop.width()
+                        val alto = inicioCrop.height()
+                        val left = (inicioCrop.left + dx).coerceIn(imgRect.left, imgRect.right - ancho)
+                        val top = (inicioCrop.top + dy).coerceIn(imgRect.top, imgRect.bottom - alto)
+                        cropRect.set(left, top, left + ancho, top + alto)
+                    }
+                }
+                invalidate()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> modo = 0
+            else -> return super.onTouchEvent(event)
+        }
+        return true
+    }
+}
+
 // ---------------------------------------------------------------------
 // Cliente GitHub
 // ---------------------------------------------------------------------
@@ -2773,7 +3036,7 @@ data class FotoItem(
     val tipo: String,
     val indice: Int = 0,
     var key: String? = null,
-    val uri: Uri? = null,
+    var uri: Uri? = null,
     val nombre: String = ""
 )
 
@@ -2781,7 +3044,7 @@ data class FotoDiarioItem(
     val tipo: String,
     val id: Int = 0,
     var key: String? = null,
-    val uri: Uri? = null,
+    var uri: Uri? = null,
     val nombre: String = "",
     var caption: String = "",
     var captionCargado: Boolean = false
