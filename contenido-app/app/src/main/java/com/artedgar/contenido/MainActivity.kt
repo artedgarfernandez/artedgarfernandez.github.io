@@ -102,6 +102,7 @@ class MainActivity : Activity() {
     private val imageExecutor = Executors.newFixedThreadPool(3)
     private val cacheImagenes = LruCache<String, Bitmap>(120)
     private var usandoCacheOffline: Boolean = false
+    private var volverPapelera: String = "obras"
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
     private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
@@ -282,7 +283,7 @@ class MainActivity : Activity() {
         prefs.edit().putBoolean("temaOscuro", temaOscuro).apply()
         aplicarTema()
         actualizarBarrasSistema()
-        if (activa == "diario") cargarDiario() else cargarObras()
+        if (activa == "diario") cargarDiario() else if (activa == "papelera") cargarPapelera() else cargarObras()
     }
 
     private fun cerrarSesion() {
@@ -623,6 +624,200 @@ class MainActivity : Activity() {
         col.addView(fila, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
     }
 
+    private fun abrirPapelera(volver: String) {
+        volverPapelera = volver
+        cargarPapelera()
+    }
+
+    private fun cargarPapelera() {
+        val (scroll, col) = pantalla()
+        agregarMarca(col)
+        agregarCabeceraSeccion(col, "Contenido", "Papelera", "Cargando elementos eliminados…")
+        mostrarSkeletonLista(col, 3)
+        agregarPie(col)
+        setContentView(scroll)
+        executor.execute {
+            val r = GitHubApi.request("GET", "$WORKER_URL/api/papelera", token, null)
+            if (r.code != 200) {
+                runOnUiThread { mostrarErrorPapelera(col, "No se pudo cargar la papelera. ${GitHubApi.mensaje(r.body)}") }
+                return@execute
+            }
+            try {
+                val j = JSONObject(r.body)
+                if (!j.optBoolean("ok")) throw IllegalStateException(j.optString("error", "No se pudo cargar la papelera."))
+                val items = j.optJSONArray("items") ?: JSONArray()
+                runOnUiThread { mostrarPapelera(col, items) }
+            } catch (e: Exception) {
+                runOnUiThread { mostrarErrorPapelera(col, "No se pudo leer la papelera. ${e.message ?: ""}") }
+            }
+        }
+    }
+
+    private fun mostrarErrorPapelera(col: LinearLayout, mensaje: String) {
+        runOnUiThread {
+            detenerSkeleton()
+            col.removeAllViews()
+            agregarMarca(col)
+            agregarTabs(col, volverPapelera)
+            agregarCabeceraSeccion(col, "Contenido", "Papelera", "No se pudo cargar la papelera.")
+            col.addView(texto(mensaje, 14f, TINTA_SUAVE, dm400, 0f, 1.45f), lp(4, 16))
+            val reintentar = boton("Volver a intentar")
+            reintentar.setOnClickListener { cargarPapelera() }
+            col.addView(reintentar, lp(0, 0))
+            agregarPie(col)
+            if (col.parent is ScrollView) setContentView(col.parent as ScrollView)
+        }
+    }
+
+    private fun fechaBonitaPapelera(iso: String): String {
+        val fecha = iso.take(10)
+        val p = fecha.split('-')
+        return if (p.size == 3) p[2] + '/' + p[1] + '/' + p[0] else fecha.ifBlank { "—" }
+    }
+
+    private fun mostrarPapelera(col: LinearLayout, items: JSONArray) {
+        detenerSkeleton()
+        col.removeAllViews()
+        agregarMarca(col)
+        agregarTabs(col, volverPapelera)
+        agregarCabeceraSeccion(col, "Contenido", "Papelera", "Elementos eliminados. Se conservan 30 días y puedes restaurarlos.")
+        val volver = enlace("← Volver a " + if (volverPapelera == "diario") "Diario" else "Obras")
+        volver.setOnClickListener {
+            if (volverPapelera == "diario") cargarDiario() else cargarObras()
+        }
+        col.addView(volver, lp(0, 2))
+        if (items.length() == 0) {
+            col.addView(texto("La papelera está vacía.", 14f, APAGADO, dm400, 0f, 1.45f), lp(14, 4))
+        } else {
+            for (i in 0 until items.length()) {
+                val item = items.optJSONObject(i) ?: continue
+                val id = item.optString("id")
+                val tipo = item.optString("tipo")
+                val slug = item.optString("slug")
+                val titulo = item.optString("titulo").ifBlank { slug }
+                val tarjeta = LinearLayout(this)
+                tarjeta.orientation = LinearLayout.VERTICAL
+                tarjeta.background = rect(12, PAPEL, LINEA)
+                tarjeta.setPadding(dp(14), dp(12), dp(14), dp(12))
+                tarjeta.addView(etiqueta(if (tipo == "diario") "Diario de Taller" else "Obra", ACENTO_TEXTO))
+                tarjeta.addView(texto(titulo, 17f, TINTA, outfit500, -0.01f), lp(4, 0))
+                val meta = "Eliminado el " + fechaBonitaPapelera(item.optString("eliminado")) +
+                    " · Disponible hasta " + fechaBonitaPapelera(item.optString("expira"))
+                tarjeta.addView(texto(meta, 11f, APAGADO, dm400, 0f, 1.35f), lp(5, 0))
+                val fila = LinearLayout(this)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.setPadding(0, dp(11), 0, 0)
+                val restaurar = boton("Restaurar", true, true)
+                restaurar.setOnClickListener {
+                    ejecutarConProgreso("Restaurando…", {
+                        restaurarElementoPapelera(id, tipo, slug)
+                    }) { ok, msg ->
+                        if (ok) {
+                            dialogoAviso(
+                                eyebrow = "RESTAURADO",
+                                titulo = if (tipo == "diario") "Entrada restaurada" else "Obra restaurada",
+                                mensaje = "El elemento vuelve a estar publicado en la web.",
+                                textoPrincipal = "Volver al listado",
+                                alCerrar = { if (tipo == "diario") cargarDiario() else cargarObras() }
+                            )
+                        } else {
+                            dialogoAviso(
+                                eyebrow = "ERROR",
+                                titulo = "No se pudo restaurar",
+                                mensaje = msg.ifBlank { "Ocurrió un problema al restaurar." },
+                                textoPrincipal = "Entendido"
+                            )
+                        }
+                    }
+                }
+                val eliminar = boton("Eliminar", false, true)
+                eliminar.setTextColor(ERROR)
+                eliminar.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
+                eliminar.setOnClickListener {
+                    dialogoConfirmarEliminar(
+                        "Eliminar definitivamente",
+                        "¿Eliminar «$titulo» de la papelera? Esta acción no se puede deshacer."
+                    ) {
+                        ejecutarConProgreso("Eliminando…", {
+                            eliminarElementoPapelera(id)
+                        }) { ok, msg ->
+                            if (ok) {
+                                avisoCorto("Elemento eliminado definitivamente")
+                                cargarPapelera()
+                            } else {
+                                dialogoAviso(
+                                    eyebrow = "ERROR",
+                                    titulo = "No se pudo eliminar",
+                                    mensaje = msg.ifBlank { "Ocurrió un problema al eliminar." },
+                                    textoPrincipal = "Entendido"
+                                )
+                            }
+                        }
+                    }
+                }
+                fila.addView(restaurar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+                fila.addView(eliminar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                tarjeta.addView(fila)
+                col.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+            }
+        }
+        agregarPie(col)
+        if (col.parent is ScrollView) mostrarConBarra(col.parent as ScrollView, crearBarraInferior("papelera") { cargarPapelera() })
+    }
+
+    private fun restaurarElementoPapelera(id: String, tipo: String, slug: String): Pair<Boolean, String> {
+        val r = GitHubApi.request("POST", "$WORKER_URL/api/papelera/$id/restaurar", token, JSONObject())
+        if (r.code !in 200..299) return Pair(false, "No se pudo restaurar (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        val j = try { JSONObject(r.body) } catch (e: Exception) { return Pair(false, "Respuesta inválida del Worker.") }
+        if (!j.optBoolean("ok")) return Pair(false, j.optString("error", "No se pudo restaurar."))
+        val job = j.optString("jobToken")
+        if (job.isBlank()) return Pair(false, "El Worker no devolvió el trabajo.")
+        val espera = esperarTrabajo(job) { }
+        if (!espera.first) return Pair(false, espera.second)
+        if (tipo == "obra") {
+            esperarDatosWeb("$HTML_BASE/obras-datos.js") { raw ->
+                try {
+                    val arr = parsearObras(raw)
+                    var encontrada = false
+                    for (i in 0 until arr.length()) {
+                        if (arr.optJSONObject(i)?.optString("slug") == slug) {
+                            encontrada = true
+                            break
+                        }
+                    }
+                    encontrada
+                } catch (_: Exception) { false }
+            }
+        } else {
+            esperarDatosWeb("$HTML_BASE/diario-datos.js") { raw ->
+                try {
+                    val d = parsearDiario(raw)
+                    val arr = d.optJSONArray("posts") ?: JSONArray()
+                    var encontrada = false
+                    for (i in 0 until arr.length()) {
+                        if (arr.optJSONObject(i)?.optString("slug") == slug) {
+                            encontrada = true
+                            break
+                        }
+                    }
+                    encontrada
+                } catch (_: Exception) { false }
+            }
+        }
+        return Pair(true, "")
+    }
+
+    private fun eliminarElementoPapelera(id: String): Pair<Boolean, String> {
+        val r = GitHubApi.request("DELETE", "$WORKER_URL/api/papelera/$id", token, null)
+        if (r.code !in 200..299) return Pair(false, "No se pudo eliminar (" + r.code + "): " + GitHubApi.mensaje(r.body))
+        return try {
+            val j = JSONObject(r.body)
+            if (j.optBoolean("ok")) Pair(true, "") else Pair(false, j.optString("error", "No se pudo eliminar."))
+        } catch (e: Exception) {
+            Pair(false, "Respuesta inválida del Worker.")
+        }
+    }
+
     private fun cargarObras() {
         val (scroll, col) = pantalla()
         agregarMarca(col)
@@ -752,7 +947,8 @@ class MainActivity : Activity() {
         nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        col.addView(botonGestionarCategorias { abrirGestorCategoriasObras() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasObras() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonAccionLista("Papelera") { abrirPapelera("obras") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val etiquetasCat = mutableMapOf<String, String>()
         val conteoCat = mutableMapOf<String, Int>()
@@ -1320,7 +1516,7 @@ class MainActivity : Activity() {
         return t
     }
 
-    private fun botonGestionarCategorias(onClick: () -> Unit): LinearLayout {
+    private fun botonAccionLista(etiqueta: String, onClick: () -> Unit): LinearLayout {
         val b = LinearLayout(this)
         b.orientation = LinearLayout.HORIZONTAL
         b.gravity = Gravity.CENTER_VERTICAL
@@ -1331,7 +1527,7 @@ class MainActivity : Activity() {
         val marca = View(this)
         marca.setBackgroundColor(ACENTO)
         b.addView(marca, LinearLayout.LayoutParams(dp(3), dp(16)).apply { marginEnd = dp(10) })
-        b.addView(texto("Gestionar categorías", 13f, TINTA, dm500), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        b.addView(texto(etiqueta, 13f, TINTA, dm500), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         b.addView(texto("→", 16f, ACENTO_TEXTO, dm400))
         b.setOnClickListener { onClick() }
         return b
@@ -2636,7 +2832,8 @@ guardar.isEnabled = false
         nueva.setOnClickListener { abrirEditorDiario(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        col.addView(botonGestionarCategorias { abrirGestorCategoriasDiario() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasDiario() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        col.addView(botonAccionLista("Papelera") { abrirPapelera("diario") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val conteoCat = linkedMapOf<String, Int>()
         for (i in 0 until posts.length()) {

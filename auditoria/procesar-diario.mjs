@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { crearIndiceReferencias } from './referencias.mjs';
+import { subirRespaldo, obtenerRespaldo, descargarArchivoRespaldo } from './respaldo.mjs';
 
 const ROOT = process.cwd();
 const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
@@ -59,6 +60,51 @@ async function main() {
     const manifestJob = j.manifest;
     const payload = manifestJob.payload || {};
     const campos = payload.campos || {};
+    if (payload.modo === 'restaurar') {
+        const respaldo = await obtenerRespaldo(WORKER, JOB);
+        if (respaldo.tipo !== 'diario' || !respaldo.datos) throw new Error('Respaldo del Diario inválido.');
+        const post = respaldo.datos;
+        if (!post.slug) throw new Error('La entrada respaldada no tiene slug.');
+        if (diario.posts.some(p => p.slug === post.slug)) throw new Error('Ya existe una entrada con el slug «' + post.slug + '».');
+        const fotos = Array.isArray(respaldo.fotos) ? respaldo.fotos : [];
+        const idsNuevos = new Set(fotos.map(idFoto));
+        for (const p of manifest.photos) {
+            if (idsNuevos.has(idFoto(p))) throw new Error('Una de las fotos de la entrada ya existe en el Diario.');
+        }
+        for (const nombre of (respaldo.archivos || [])) {
+            if (!/^[A-Za-z0-9._-]+$/.test(nombre)) throw new Error('Archivo de respaldo inválido.');
+            const buf = await descargarArchivoRespaldo(WORKER, JOB, nombre);
+            fs.writeFileSync(path.join(ROOT, 'imagenes', nombre), buf);
+        }
+        for (const f of fotos) manifest.photos.push(f);
+        if (post.obra) {
+            try {
+                const rawObras = fs.readFileSync(path.join(ROOT, 'obras-datos.js'), 'utf8');
+                const obras = JSON.parse(rawObras.slice(rawObras.indexOf('['), rawObras.lastIndexOf(']') + 1));
+                if (!obras.some(o => o.slug === post.obra)) post.obra = '';
+            } catch (e) { post.obra = ''; }
+        }
+        const pos = Number.isInteger(respaldo.posicion) ? Math.min(Math.max(respaldo.posicion, 0), diario.posts.length) : diario.posts.length;
+        diario.posts.splice(pos, 0, post);
+        if (respaldo.enInicio) {
+            const home = Array.isArray(diario.home) ? diario.home.filter(s => s !== post.slug) : [];
+            home.push(post.slug);
+            diario.home = home;
+        }
+        if (respaldo.destacado) {
+            post.destacado = true;
+            for (const p of diario.posts) if (p !== post) p.destacado = false;
+        } else if (typeof post.destacado !== 'boolean') {
+            post.destacado = false;
+        }
+        fs.writeFileSync(dataPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
+        fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        console.log('Entrada restaurada:', post.slug, '· fotos:', fotos.length);
+        return;
+    }
+
     if (payload.modo === 'eliminar') {
         const post = diario.posts.find(x => x.slug === payload.slug);
         if (!post) throw new Error('No se encontró la entrada a eliminar.');
@@ -66,6 +112,28 @@ async function main() {
         const fotos = manifest.photos.filter(p => ids.includes(idFoto(p)));
         const salidas = [];
         for (const f of fotos) for (const o of f.outputs || []) salidas.push(o.file);
+
+        // Respaldo en R2 para la papelera.
+        const archivosRespaldo = [];
+        for (const nombre of salidas) {
+            if (fs.existsSync(path.join(ROOT, 'imagenes', nombre)) && !archivosRespaldo.includes(nombre)) archivosRespaldo.push(nombre);
+        }
+        await subirRespaldo({
+            worker: WORKER,
+            job: JOB,
+            tipo: 'diario',
+            slug: post.slug,
+            titulo: post.titulo || post.slug,
+            datos: post,
+            extras: {
+                fotos,
+                posicion: diario.posts.indexOf(post),
+                enInicio: (diario.home || []).includes(post.slug),
+                destacado: !!post.destacado
+            },
+            archivos: archivosRespaldo,
+            root: ROOT
+        });
         diario.posts = diario.posts.filter(x => x.slug !== post.slug);
         diario.home = (diario.home || []).filter(s => s !== post.slug);
         for (const k of Object.keys(diario.redirecciones || {})) {

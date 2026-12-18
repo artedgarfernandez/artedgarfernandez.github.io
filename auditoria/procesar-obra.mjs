@@ -3,6 +3,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { crearIndiceReferencias } from './referencias.mjs';
+import { subirRespaldo, obtenerRespaldo, descargarArchivoRespaldo } from './respaldo.mjs';
 
 const ROOT = process.cwd();
 const WORKER = (process.env.WORKER_URL || '').replace(/\/$/, '');
@@ -72,10 +73,107 @@ async function main() {
     const manifest = j.manifest;
     const payload = manifest.payload || {};
     const campos = payload.campos || {};
+    if (payload.modo === 'restaurar') {
+        const respaldo = await obtenerRespaldo(WORKER, JOB);
+        if (respaldo.tipo !== 'obra' || !respaldo.datos) throw new Error('Respaldo de obra inválido.');
+        const obra = respaldo.datos;
+        if (!obra.slug) throw new Error('La obra respaldada no tiene slug.');
+        if (obras.some(x => x.slug === obra.slug)) throw new Error('Ya existe una obra con el slug «' + obra.slug + '».');
+        for (const nombre of (respaldo.archivos || [])) {
+            if (!/^[A-Za-z0-9._-]+$/.test(nombre)) throw new Error('Archivo de respaldo inválido.');
+            const buf = await descargarArchivoRespaldo(WORKER, JOB, nombre);
+            fs.writeFileSync(path.join(ROOT, 'imagenes', nombre), buf);
+        }
+        const pos = Number.isInteger(respaldo.posicion) ? Math.min(Math.max(respaldo.posicion, 0), obras.length) : obras.length;
+        obras.splice(pos, 0, obra);
+        fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+
+        let diarioCambio = false;
+        const diarioPath = path.join(ROOT, 'diario-datos.js');
+        if (fs.existsSync(diarioPath)) {
+            try {
+                const rd = fs.readFileSync(diarioPath, 'utf8');
+                const dd = JSON.parse(rd.slice(rd.indexOf('{'), rd.lastIndexOf('}') + 1));
+                for (const slug of (respaldo.enlacesDiario || [])) {
+                    const post = (dd.posts || []).find(p => p.slug === slug);
+                    if (post && !post.obra) {
+                        post.obra = obra.slug;
+                        diarioCambio = true;
+                    }
+                }
+                if (diarioCambio) fs.writeFileSync(diarioPath, 'window.DIARIO = ' + JSON.stringify(dd) + ';\n');
+            } catch (e) { }
+        }
+        let manifestCambio = false;
+        const manifestPath = path.join(ROOT, 'auditoria', 'taller-manifest.json');
+        if (fs.existsSync(manifestPath)) {
+            try {
+                const mm = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+                for (const photo of (mm.photos || [])) {
+                    const num = parseInt(String(photo.id || '').split('-')[1], 10);
+                    if ((respaldo.fotosTaller || []).includes(num) && !photo.work) {
+                        photo.work = obra.slug;
+                        manifestCambio = true;
+                    }
+                }
+                if (manifestCambio) fs.writeFileSync(manifestPath, JSON.stringify(mm, null, 2) + '\n');
+            } catch (e) { }
+        }
+        if (diarioCambio) {
+            execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        }
+        execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        console.log('Obra restaurada:', obra.slug, '· enlaces Diario:', diarioCambio, '· fotos del taller:', manifestCambio);
+        return;
+    }
+
     if (payload.modo === 'eliminar') {
         const o = obras.find(x => x.slug === payload.slug);
         if (!o) throw new Error('No se encontró la obra a eliminar.');
         const viejos = archivosDe(o);
+
+        // Respaldo en R2 para poder restaurar desde la papelera.
+        const archivosRespaldo = [];
+        for (const f of viejos) {
+            for (const nombre of [f, f.replace(/\.webp$/i, '.avif')]) {
+                const ruta = path.join(ROOT, 'imagenes', nombre);
+                if (fs.existsSync(ruta) && !archivosRespaldo.includes(nombre)) archivosRespaldo.push(nombre);
+            }
+        }
+        const enlacesDiario = [];
+        const diarioPathRespaldo = path.join(ROOT, 'diario-datos.js');
+        if (fs.existsSync(diarioPathRespaldo)) {
+            try {
+                const rd = fs.readFileSync(diarioPathRespaldo, 'utf8');
+                const dd = JSON.parse(rd.slice(rd.indexOf('{'), rd.lastIndexOf('}') + 1));
+                for (const post of (dd.posts || [])) if (post.obra === payload.slug) enlacesDiario.push(post.slug);
+            } catch (e) { }
+        }
+        const fotosTaller = [];
+        const manifestPathRespaldo = path.join(ROOT, 'auditoria', 'taller-manifest.json');
+        if (fs.existsSync(manifestPathRespaldo)) {
+            try {
+                const mm = JSON.parse(fs.readFileSync(manifestPathRespaldo, 'utf8'));
+                for (const photo of (mm.photos || [])) {
+                    if (photo.work === payload.slug) {
+                        const num = parseInt(String(photo.id || '').split('-')[1], 10);
+                        if (Number.isFinite(num)) fotosTaller.push(num);
+                    }
+                }
+            } catch (e) { }
+        }
+        await subirRespaldo({
+            worker: WORKER,
+            job: JOB,
+            tipo: 'obra',
+            slug: payload.slug,
+            titulo: o.t || payload.slug,
+            datos: o,
+            extras: { posicion: obras.indexOf(o), enlacesDiario, fotosTaller },
+            archivos: archivosRespaldo,
+            root: ROOT
+        });
+
         obras.splice(obras.indexOf(o), 1);
         const pagina = path.join(ROOT, 'obras', payload.slug + '.html');
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
