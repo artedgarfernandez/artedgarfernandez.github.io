@@ -1522,10 +1522,10 @@ guardar.isEnabled = false
             eliminar.setTextColor(ERROR)
             eliminar.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
             col.addView(eliminar, lp(12, 0))
-            eliminar.setOnClickListener {
+            fun confirmarEliminarObra(extra: String) {
                 AlertDialog.Builder(this)
                     .setTitle("Eliminar obra")
-                    .setMessage("¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos. La eliminación se publica en la web.")
+                    .setMessage("¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos.$extra La eliminación se publica en la web.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Eliminar") { _, _ ->
                         eliminar.isEnabled = false
@@ -1587,6 +1587,23 @@ guardar.isEnabled = false
                     }
                     .show()
             }
+            eliminar.setOnClickListener {
+                eliminar.isEnabled = false
+                estado.setTextColor(APAGADO)
+                estado.text = "Revisando enlaces del Diario…"
+                executor.execute {
+                    val refs = contarReferenciasDiario(slug)
+                    runOnUiThread {
+                        eliminar.isEnabled = true
+                        estado.text = ""
+                        val partes = mutableListOf<String>()
+                        if (refs.first > 0) partes.add("${refs.first} ${if (refs.first == 1) "entrada" else "entradas"} del Diario")
+                        if (refs.second > 0) partes.add("${refs.second} ${if (refs.second == 1) "foto" else "fotos"} del taller")
+                        val extra = if (partes.isNotEmpty()) " Está enlazada desde ${partes.joinToString(" y ")}; al eliminarla se quitarán esos enlaces." else ""
+                        confirmarEliminarObra(extra)
+                    }
+                }
+            }
         }
 
         agregarPie(col)
@@ -1615,6 +1632,34 @@ guardar.isEnabled = false
         val b = raw.lastIndexOf('}')
         if (a < 0 || b <= a) throw IllegalStateException("Formato de diario-datos.js no reconocido")
         return JSONObject(raw.substring(a, b + 1))
+    }
+
+    private fun contarReferenciasDiario(slug: String): Pair<Int, Int> {
+        var posts = 0
+        var fotos = 0
+        try {
+            val rd = GitHubApi.request("GET", "$HTML_BASE/diario-datos.js?t=${System.currentTimeMillis()}", null, null)
+            if (rd.code == 200) {
+                val d = parsearDiario(rd.body)
+                val arr = d.optJSONArray("posts") ?: JSONArray()
+                for (i in 0 until arr.length()) {
+                    val post = arr.optJSONObject(i) ?: continue
+                    if (post.optString("obra") == slug) posts++
+                }
+            }
+        } catch (_: Exception) { }
+        try {
+            val rm = GitHubApi.request("GET", "$HTML_BASE/auditoria/taller-manifest.json?t=${System.currentTimeMillis()}", null, null)
+            if (rm.code == 200) {
+                val m = JSONObject(rm.body)
+                val arr = m.optJSONArray("photos") ?: JSONArray()
+                for (i in 0 until arr.length()) {
+                    val photo = arr.optJSONObject(i) ?: continue
+                    if (!photo.isNull("work") && photo.optString("work") == slug) fotos++
+                }
+            }
+        } catch (_: Exception) { }
+        return Pair(posts, fotos)
     }
 
     private fun cargarDiario() {

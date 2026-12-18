@@ -88,8 +88,42 @@ async function main() {
         const pagina = path.join(ROOT, 'obras', payload.slug + '.html');
         if (fs.existsSync(pagina)) fs.unlinkSync(pagina);
         fs.writeFileSync(dataPath, 'window.OBRAS = ' + JSON.stringify(obras) + ';\n');
+
+        // Limpiar enlaces del Diario y referencias de fotos del taller a esta obra.
+        let diarioCambio = false;
+        let manifestCambio = false;
+        const diarioPath = path.join(ROOT, 'diario-datos.js');
+        if (fs.existsSync(diarioPath)) {
+            const rawDiario = fs.readFileSync(diarioPath, 'utf8');
+            const diario = JSON.parse(rawDiario.slice(rawDiario.indexOf('{'), rawDiario.lastIndexOf('}') + 1));
+            for (const post of diario.posts || []) {
+                if (post.obra === payload.slug) {
+                    post.obra = '';
+                    diarioCambio = true;
+                }
+            }
+            if (diarioCambio) {
+                fs.writeFileSync(diarioPath, 'window.DIARIO = ' + JSON.stringify(diario) + ';\n');
+            }
+        }
+        const manifestPath = path.join(ROOT, 'auditoria', 'taller-manifest.json');
+        if (fs.existsSync(manifestPath)) {
+            const m = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+            for (const photo of m.photos || []) {
+                if (photo.work === payload.slug) {
+                    photo.work = null;
+                    manifestCambio = true;
+                }
+            }
+            if (manifestCambio) {
+                fs.writeFileSync(manifestPath, JSON.stringify(m, null, 2) + '\n');
+            }
+        }
+        if (diarioCambio || manifestCambio) {
+            execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-diario.mjs')], { cwd: ROOT, stdio: 'inherit' });
+        }
         execFileSync(process.execPath, [path.join(ROOT, 'auditoria', 'generar-obras.mjs')], { cwd: ROOT, stdio: 'inherit' });
-        console.log('Obra eliminada:', payload.slug);
+        console.log('Obra eliminada:', payload.slug, '· enlaces limpiados en Diario:', diarioCambio, '· fotos del taller:', manifestCambio);
         return;
     }
 
