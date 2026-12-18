@@ -340,43 +340,64 @@ async function generarHistoriasObras() {
     const coverPath = path.join(ROOT, 'imagenes', coverFile);
     if (!fs.existsSync(coverPath)) continue;
     try {
+      const fondo = await sharp(coverPath)
+        .rotate()
+        .resize({ width: 1080, height: 1920, fit: 'cover' })
+        .blur(32)
+        .modulate({ brightness: 0.42, saturation: 1.12 })
+        .jpeg({ quality: 82 })
+        .toBuffer();
       const arte = await sharp(coverPath)
         .rotate()
-        .resize({ width: 940, height: 960, fit: 'inside', withoutEnlargement: false })
-        .jpeg({ quality: 88 })
+        .resize({ width: 820, height: 1000, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 90 })
         .toBuffer();
       const metaArte = await sharp(arte).metadata();
       const ancho = metaArte.width || 700;
-      const alto = metaArte.height || 960;
+      const alto = metaArte.height || 1000;
       const left = Math.round((1080 - ancho) / 2);
-      const top = Math.round(140 + (960 - alto) / 2);
+      const top = Math.round(230 + (1000 - alto) / 2);
+      const mascara = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + ancho + '" height="' + alto + '"><rect width="' + ancho + '" height="' + alto + '" rx="26" fill="#fff"/></svg>');
+      const arteRedondeado = await sharp(arte).composite([{ input: mascara, blend: 'dest-in' }]).png().toBuffer();
 
-      const lineas = partirTexto(o.t, 24, 3);
-      const tituloSize = lineas.length >= 3 ? 50 : 56;
-      const lineHeight = Math.round(tituloSize * 1.16);
-      const tituloY = 1210;
+      const lineas = partirTexto(o.t, 22, 3);
+      const tituloSize = lineas.length >= 3 ? 56 : 62;
+      const lineHeight = Math.round(tituloSize * 1.14);
+      const tituloY = 1350;
       const tspans = lineas.map(function (linea, i) {
-        return '<tspan x="70" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
+        return '<tspan x="90" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
       }).join('');
       const finTitulo = tituloY + (lineas.length - 1) * lineHeight;
-      const tecY = finTitulo + 52;
-      const medY = tecY + 42;
+      const medY = finTitulo + 58;
 
-      const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
-        '<rect width="1080" height="1920" fill="#0b0b0b"/>' +
-        '<rect x="70" y="78" width="44" height="3" rx="1.5" fill="#4c8fd8"/>' +
-        '<line x1="70" y1="1690" x2="1010" y2="1690" stroke="#262626" stroke-width="1"/>' +
+      const gradiente = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<defs><linearGradient id="velo" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#050505" stop-opacity="0.90"/>' +
+        '<stop offset="0.34" stop-color="#050505" stop-opacity="0.28"/>' +
+        '<stop offset="0.68" stop-color="#050505" stop-opacity="0.62"/>' +
+        '<stop offset="1" stop-color="#050505" stop-opacity="0.98"/>' +
+        '</linearGradient></defs>' +
+        '<rect width="1080" height="1920" fill="url(#velo)"/>' +
         '</svg>';
-      const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
-        '<text x="132" y="87" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3">EDGAR FERNÁNDEZ · OBRA</text>' +
-        '<text x="70" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
-        '<text x="70" y="' + tecY + '" fill="#c9c9c9" font-family="Arial, Helvetica, sans-serif" font-size="28">' + escXml(o.te || '') + '</text>' +
-        (o.m ? '<text x="70" y="' + medY + '" fill="#8f8f8f" font-family="Arial, Helvetica, sans-serif" font-size="22">' + escXml(o.m) + '</text>' : '') +
-        '<text x="70" y="1746" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="20" letter-spacing="1">artedgarfernandez.github.io</text>' +
+      const texto = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
+        '<line x1="90" y1="146" x2="140" y2="146" stroke="#8fbcff" stroke-width="3" stroke-linecap="round"/>' +
+        '<text x="156" y="154" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4">EDGAR FERNÁNDEZ</text>' +
+        '<text x="990" y="154" text-anchor="end" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="3">OBRA ORIGINAL</text>' +
+        '<rect x="' + (left - 4) + '" y="' + (top - 4) + '" width="' + (ancho + 8) + '" height="' + (alto + 8) + '" rx="30" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2"/>' +
+        '<text x="90" y="1264" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3">' + escXml(String(o.te || '').toUpperCase()) + '</text>' +
+        '<text x="90" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        (o.m ? '<text x="90" y="' + medY + '" fill="#cfcfcf" font-family="Arial, Helvetica, sans-serif" font-size="24">' + escXml(o.m) + '</text>' : '') +
+        '<line x1="90" y1="1660" x2="990" y2="1660" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1"/>' +
+        '<text x="90" y="1714" fill="#b9c2cf" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="1">artedgarfernandez.github.io</text>' +
         '</svg>';
-      await sharp(Buffer.from(baseSvg))
-        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
-        .jpeg({ quality: 84, mozjpeg: true })
+
+      await sharp(fondo)
+        .composite([
+          { input: Buffer.from(gradiente) },
+          { input: arteRedondeado, left: left, top: top },
+          { input: Buffer.from(texto) }
+        ])
+        .jpeg({ quality: 86, mozjpeg: true })
         .toFile(path.join(ROOT, 'imagenes', storyFileName(o.slug)));
     } catch (e) {
       console.warn('No se pudo generar historia para', o.slug, e && e.message ? e.message : e);
