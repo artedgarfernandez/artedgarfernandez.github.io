@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   publicar:
@@ -45,3 +46,17 @@ jobs:
         run: |
           URL=$(cat contenido-worker-url.txt 2>/dev/null || echo "https://panel-contenido.artedgarfernandez.workers.dev")
           curl -sS -X POST -H 'Content-Type: application/json' -d '{"error":"No se pudo procesar la publicación."}' "$URL/api/trabajo/${JOB_TOKEN}/fallo" >/dev/null || true
+      - name: Avisar fallo del workflow
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WF_NAME: ${{ github.workflow }}
+        run: |
+          TITULO="Fallo automático: $WF_NAME"
+          CUERPO="Falló una ejecución de **$WF_NAME**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$CUERPO" || true
+          else
+            gh issue create --title "$TITULO" --body "$CUERPO" || true
+          fi

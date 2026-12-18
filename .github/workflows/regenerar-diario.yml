@@ -11,6 +11,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 jobs:
   generar:
@@ -29,3 +30,17 @@ jobs:
       - name: Commit si hay cambios
         run: |
           bash auditoria/publicar-cambios.sh "Diario: regenerar entradas, Inicio y sitemap" diario.html diario index.html sitemap.xml obra.html obras faq.html imagenes
+      - name: Avisar fallo del workflow
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WF_NAME: ${{ github.workflow }}
+        run: |
+          TITULO="Fallo automático: $WF_NAME"
+          CUERPO="Falló una ejecución de **$WF_NAME**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$CUERPO" || true
+          else
+            gh issue create --title "$TITULO" --body "$CUERPO" || true
+          fi

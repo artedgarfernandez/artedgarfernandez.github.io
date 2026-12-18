@@ -10,6 +10,12 @@
  *   DASH_PASS         (secreto) contraseña del panel
  */
 
+const WORKER_VERSION = 'v45';
+const LOGIN_MAX_INTENTOS = 5;
+const LOGIN_VENTANA_MS = 15 * 60 * 1000;
+const LOGIN_BLOQUEO_MS = 15 * 60 * 1000;
+const intentosLogin = new Map();
+
 // Panel UI minimal alineado con el portafolio
 const PANEL_HTML = `<!DOCTYPE html>
 <html lang="es">
@@ -672,7 +678,7 @@ main{max-width:1180px;margin:0 auto;padding:1.2rem var(--lado) 0}
 
 <script>
 (function () {
-  var PANEL_VERSION = 'v44';
+  var PANEL_VERSION = 'v45';
   var TOKEN_APP = 'app_e20d3230cf29621f572d4c5bd8cc93671dacad1885438a44';
   var ultimoData = null;
   var state = { days: 28, start: null, end: null };
@@ -1571,7 +1577,8 @@ const ICON_512 = 'iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQMAAADOtka5AAAAIGNIUk0AAHomAA
 const SW_JS = "self.addEventListener('install',function(e){self.skipWaiting();});self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim());});self.addEventListener('fetch',function(e){});";
 
 function loginPage(error) {
-  const mensaje = error ? '<p class="err" role="alert">Usuario o contraseña incorrectos.</p>' : '';
+  const texto = error === true ? 'Usuario o contraseña incorrectos.' : (typeof error === 'string' ? error : '');
+  const mensaje = texto ? '<p class="err" role="alert">' + texto.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</p>' : '';
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
@@ -1701,21 +1708,104 @@ function loginPage(error) {
 </html>`;
 }
 
+function ipCliente(request) {
+  const cf = request.headers.get('CF-Connecting-IP');
+  if (cf) return cf.trim();
+  const xff = request.headers.get('X-Forwarded-For');
+  if (xff) return xff.split(',')[0].trim();
+  return 'desconocida';
+}
+
+function limpiarMapaIntentos() {
+  if (intentosLogin.size < 2000) return;
+  const ahora = Date.now();
+  for (const [ip, r] of intentosLogin) {
+    const fin = Math.max(r.ultimo || 0, r.bloqueadoHasta || 0);
+    if (ahora - fin > LOGIN_BLOQUEO_MS * 2) intentosLogin.delete(ip);
+  }
+}
+
+function estadoIntento(ip) {
+  const r = intentosLogin.get(ip);
+  const ahora = Date.now();
+  if (!r) return { bloqueado: false, intentos: 0, restantes: LOGIN_MAX_INTENTOS };
+  if (r.bloqueadoHasta && ahora < r.bloqueadoHasta) {
+    return { bloqueado: true, intentos: r.intentos, restantes: 0, esperaMs: r.bloqueadoHasta - ahora };
+  }
+  if (ahora - r.inicio > LOGIN_VENTANA_MS) {
+    intentosLogin.delete(ip);
+    return { bloqueado: false, intentos: 0, restantes: LOGIN_MAX_INTENTOS };
+  }
+  return { bloqueado: false, intentos: r.intentos, restantes: Math.max(0, LOGIN_MAX_INTENTOS - r.intentos) };
+}
+
+function registrarFalloLogin(ip) {
+  limpiarMapaIntentos();
+  const ahora = Date.now();
+  let r = intentosLogin.get(ip);
+  if (!r || ahora - r.inicio > LOGIN_VENTANA_MS) r = { inicio: ahora, intentos: 0, bloqueadoHasta: 0 };
+  r.intentos += 1;
+  r.ultimo = ahora;
+  if (r.intentos >= LOGIN_MAX_INTENTOS) r.bloqueadoHasta = ahora + LOGIN_BLOQUEO_MS;
+  intentosLogin.set(ip, r);
+  return estadoIntento(ip);
+}
+
+function igualSeguro(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) return false;
+  let diff = a.length ^ b.length;
+  const n = Math.max(a.length, b.length, 1);
+  for (let i = 0; i < n; i++) {
+    diff |= (a.charCodeAt(i % a.length) || 0) ^ (b.charCodeAt(i % b.length) || 0);
+  }
+  return diff === 0;
+}
+
 async function handleLogin(request, env) {
   if (request.method === 'GET') {
     return new Response(loginPage(false), { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
   }
   if (request.method !== 'POST') return new Response('Método no permitido', { status: 405 });
+  const ip = ipCliente(request);
+  const estado = estadoIntento(ip);
+  if (estado.bloqueado) {
+    const minutos = Math.max(1, Math.ceil(estado.esperaMs / 60000));
+    return new Response(loginPage('Demasiados intentos. Espera ' + minutos + (minutos === 1 ? ' minuto' : ' minutos') + ' antes de volver a intentar.'), {
+      status: 429,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'Retry-After': String(Math.ceil(estado.esperaMs / 1000))
+      }
+    });
+  }
   const form = await request.formData();
   const user = String(form.get('usuario') || '');
   const pass = String(form.get('clave') || '');
-  if (user === env.DASH_USER && pass === env.DASH_PASS) {
+  const correcto = !!env.DASH_USER && !!env.DASH_PASS && igualSeguro(user, env.DASH_USER) && igualSeguro(pass, env.DASH_PASS);
+  if (correcto) {
+    intentosLogin.delete(ip);
     const exp = Date.now() + 30 * 24 * 3600 * 1000;
     const sig = await sign(String(exp), sessionSecret(env));
     const cookie = 'panel_session=' + exp + '.' + sig + '; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000';
     return new Response(null, { status: 302, headers: { Location: '/', 'Set-Cookie': cookie } });
   }
-  return new Response(loginPage(true), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  const trasFallo = registrarFalloLogin(ip);
+  if (trasFallo.bloqueado) {
+    return new Response(loginPage('Demasiados intentos fallidos. El acceso queda bloqueado temporalmente durante ' + Math.ceil(LOGIN_BLOQUEO_MS / 60000) + ' minutos.'), {
+      status: 429,
+      headers: {
+        'content-type': 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+        'Retry-After': String(Math.ceil(LOGIN_BLOQUEO_MS / 1000))
+      }
+    });
+  }
+  const restantes = trasFallo.restantes;
+  const aviso = restantes <= 2
+    ? 'Usuario o contraseña incorrectos. Te quedan ' + restantes + (restantes === 1 ? ' intento.' : ' intentos.')
+    : 'Usuario o contraseña incorrectos.';
+  return new Response(loginPage(aviso), { status: 401, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 function handleLogout() {
@@ -1779,10 +1869,46 @@ async function sign(value, secret) {
   return b64urlBytes(new Uint8Array(sig));
 }
 
+async function handleSalud(request, env) {
+  const inicio = Date.now();
+  const out = {
+    ok: true,
+    servicio: 'panel-trafico',
+    version: WORKER_VERSION,
+    tiempo: new Date().toISOString(),
+    config: {
+      dashUser: !!env.DASH_USER,
+      dashPass: !!env.DASH_PASS,
+      sessionSecret: !!env.SESSION_SECRET,
+      appToken: !!env.APP_TOKEN,
+      ga4Property: env.GA4_PROPERTY_ID || '531795568'
+    },
+    login: { maxIntentos: LOGIN_MAX_INTENTOS, ventanaMin: 15, bloqueoMin: 15 },
+    servicios: {}
+  };
+  try {
+    const t0 = Date.now();
+    const token = await accessToken(env);
+    await runReport(token, env.GA4_PROPERTY_ID || '531795568', {
+      dateRanges: [{ startDate: 'yesterday', endDate: 'yesterday' }],
+      metrics: [{ name: 'activeUsers' }]
+    });
+    out.servicios.ga4 = { ok: true, ms: Date.now() - t0 };
+  } catch (e) {
+    out.ok = false;
+    out.servicios.ga4 = { ok: false, error: e && e.message ? e.message : String(e) };
+  }
+  out.ms = Date.now() - inicio;
+  return json(out, out.ok ? 200 : 503);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    if (url.pathname === '/health') {
+      return json({ ok: true, servicio: 'panel-trafico', version: WORKER_VERSION, tiempo: new Date().toISOString() });
+    }
     if (url.pathname === '/login') return handleLogin(request, env);
     if (url.pathname === '/logout') return handleLogout();
     if (url.pathname === '/manifest.webmanifest') return manifestResponse();
@@ -1797,7 +1923,7 @@ export default {
 
     const appToken = url.searchParams.get('token') || request.headers.get('x-app-token') || '';
     const appOk = env.APP_TOKEN && appToken === env.APP_TOKEN &&
-      (url.pathname === '/api/data' || url.pathname === '/api/obras' || url.pathname === '/api/diag');
+      (url.pathname === '/api/data' || url.pathname === '/api/obras' || url.pathname === '/api/diag' || url.pathname === '/api/salud');
     if (!appOk && !(await authorized(request, env))) {
       if (url.pathname.startsWith('/api/')) return json({ error: 'No autorizado' }, 401);
       return Response.redirect(new URL('/login', url).toString(), 302);
@@ -1808,6 +1934,8 @@ export default {
         headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }
       });
     }
+
+    if (url.pathname === '/api/salud') return handleSalud(request, env);
 
     if (url.pathname === '/api/data') {
       const days = clamp(parseInt(url.searchParams.get('days') || '28', 10), 1, 365);

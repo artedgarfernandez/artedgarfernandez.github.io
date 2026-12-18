@@ -1,4 +1,5 @@
-// Worker contenido v0.3
+// Worker contenido v0.4
+const WORKER_VERSION = 'v0.4';
 const OWNER = 'artedgarfernandez';
 const REPO = 'artedgarfernandez.github.io';
 
@@ -282,12 +283,46 @@ async function limpiarTrabajosAntiguos(env) {
     }
 }
 
+async function saludWorker(env) {
+    const out = {
+        ok: true,
+        servicio: 'panel-contenido',
+        version: WORKER_VERSION,
+        tiempo: new Date().toISOString(),
+        r2: { ok: false },
+        limpieza: { cron: '0 4 * * *', ultima: null }
+    };
+    if (!env.ORIGINALES) {
+        out.ok = false;
+        out.r2 = { ok: false, error: 'Falta el binding ORIGINALES.' };
+        return out;
+    }
+    try {
+        const t0 = Date.now();
+        await env.ORIGINALES.list({ limit: 1 });
+        out.r2 = { ok: true, ms: Date.now() - t0 };
+    } catch (e) {
+        out.ok = false;
+        out.r2 = { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+    try {
+        const guardado = await env.ORIGINALES.get('salud/limpieza.json');
+        if (guardado) out.limpieza.ultima = JSON.parse(await guardado.text());
+    } catch (e) {
+        out.limpieza.error = String(e && e.message ? e.message : e);
+    }
+    return out;
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         if (request.method === 'OPTIONS') return new Response(null, { headers: CORS });
         try {
-            if (url.pathname === '/api/health') return json({ ok: true, bucket: !!env.ORIGINALES });
+            if (url.pathname === '/api/health' || url.pathname === '/api/salud') {
+                const res = await saludWorker(env);
+                return json(res, res.ok ? 200 : 503);
+            }
             if (url.pathname === '/api/subir' && request.method === 'POST') return await subir(request, env);
             if (url.pathname === '/api/publicar-obra' && request.method === 'POST') return await publicar(request, env);
             if (url.pathname === '/api/publicar-diario' && request.method === 'POST') return await publicarDiario(request, env);
@@ -299,6 +334,27 @@ export default {
     },
 
     async scheduled(event, env, ctx) {
-        ctx.waitUntil(limpiarTrabajosAntiguos(env));
+        ctx.waitUntil((async () => {
+            const inicio = Date.now();
+            let ok = true;
+            let error = '';
+            try {
+                await limpiarTrabajosAntiguos(env);
+            } catch (e) {
+                ok = false;
+                error = String(e && e.message ? e.message : e);
+            }
+            try {
+                if (env.ORIGINALES) {
+                    await env.ORIGINALES.put('salud/limpieza.json', JSON.stringify({
+                        ejecutada: new Date().toISOString(),
+                        cron: event && event.cron ? event.cron : '',
+                        ok,
+                        error: error || undefined,
+                        duracionMs: Date.now() - inicio
+                    }), { httpMetadata: { contentType: 'application/json' } });
+                }
+            } catch (e) { }
+        })());
     }
 };
