@@ -3354,3 +3354,61 @@ button:active,
     .obras-orden { padding: 0.4rem 0.7rem; }
     .obras-buscar-atajo { display: none; }
 }
+
+
+/* ============================================================
+   Compartir obra / entrada
+   ============================================================ */
+.btn--compartir {
+    text-transform: none;
+    letter-spacing: 0.01em;
+}
+.diario-post-meta .btn--compartir {
+    min-height: 42px;
+    padding: 0.45rem 0.8rem;
+}
+.share-menu {
+    position: fixed;
+    z-index: 260;
+    min-width: 196px;
+    max-width: calc(100vw - 24px);
+    padding: 0.4rem;
+    background: var(--papel);
+    border: 1px solid var(--linea-fuerte);
+    border-radius: var(--radio-m);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+    font-family: var(--fuente-texto);
+}
+.share-menu[hidden] { display: none; }
+.share-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.65rem 0.75rem;
+    border: 0;
+    border-radius: var(--radio-s);
+    background: transparent;
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: var(--text-sm);
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+}
+.share-menu-item:hover,
+.share-menu-item:focus-visible {
+    background: var(--papel-alt);
+    color: var(--acento);
+    outline: none;
+}
+.share-menu-item svg {
+    width: 1rem;
+    height: 1rem;
+    flex: 0 0 auto;
+}
+.share-menu-sep {
+    height: 1px;
+    margin: 0.3rem 0;
+    background: var(--linea);
+}
