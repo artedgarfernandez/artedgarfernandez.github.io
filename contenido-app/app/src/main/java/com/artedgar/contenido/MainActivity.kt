@@ -2186,7 +2186,7 @@ guardar.isEnabled = false
                     .setMessage("¿Eliminar «" + original.optString("t") + "»? Se borrarán su ficha y sus fotos.$extra La eliminación se publica en la web.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Eliminar") { _, _ ->
-                        confirmarConDeshacer("Eliminar obra", ejecutarEliminarObra)
+                        confirmarConDeshacer("Eliminar obra") { ejecutarEliminarObra() }
                     }
                     .show()
             }
@@ -3057,7 +3057,7 @@ guardar.isEnabled = false
                     .setMessage("¿Eliminar «" + original.optString("titulo") + "»? Se borrarán su página y sus fotos. La eliminación se publica en la web.")
                     .setNegativeButton("Cancelar", null)
                     .setPositiveButton("Eliminar") { _, _ ->
-                        confirmarConDeshacer("Eliminar entrada", ejecutarEliminarEntrada)
+                        confirmarConDeshacer("Eliminar entrada") { ejecutarEliminarEntrada() }
                     }
                     .show()
             }
