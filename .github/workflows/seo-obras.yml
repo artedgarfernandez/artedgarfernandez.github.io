@@ -19,8 +19,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Instalar dependencias de imagen
+        run: npm install --prefix auditoria --no-package-lock
       - name: Generar páginas y sitemap
         run: node auditoria/generar-obras.mjs
       - name: Commit si hay cambios
         run: |
-          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html
+          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html imagenes

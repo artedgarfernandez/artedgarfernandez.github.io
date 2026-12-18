@@ -20,10 +20,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Instalar dependencias de imagen
+        run: npm install --prefix auditoria --no-package-lock
       - name: Generar Diario y sitemap
         run: |
           node auditoria/generar-diario.mjs
           node auditoria/generar-obras.mjs
       - name: Commit si hay cambios
         run: |
-          bash auditoria/publicar-cambios.sh "Diario: regenerar entradas, Inicio y sitemap" diario.html diario index.html sitemap.xml obra.html obras faq.html
+          bash auditoria/publicar-cambios.sh "Diario: regenerar entradas, Inicio y sitemap" diario.html diario index.html sitemap.xml obra.html obras faq.html imagenes

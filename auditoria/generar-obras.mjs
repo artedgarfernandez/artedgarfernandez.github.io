@@ -1,6 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+let sharp = null;
+try {
+  const moduloSharp = await import('sharp');
+  sharp = moduloSharp.default || moduloSharp;
+} catch (e) {
+  console.warn('sharp no disponible: no se generarán imágenes Open Graph.');
+}
+
 const ROOT = process.cwd();
 const dataPath = path.join(ROOT, 'obras-datos.js');
 const raw = fs.readFileSync(dataPath, 'utf8');
@@ -12,7 +20,7 @@ const diarioRaw = fs.readFileSync(path.join(ROOT, 'diario-datos.js'), 'utf8');
 const diario = JSON.parse(diarioRaw.slice(diarioRaw.indexOf('{'), diarioRaw.lastIndexOf('}') + 1));
 
 const BASE = 'https://artedgarfernandez.github.io';
-const HOY = '2026-12-14';
+const HOY = '2026-12-18';
 const dimCache = new Map();
 function dims(file) {
   if (!dimCache.has(file)) {
@@ -239,10 +247,95 @@ const temaScript = `    <script>
         })();
     </script>`;
 
+function ogFileName(slug) {
+  return 'og-obra-' + slug + '.jpg';
+}
+
+function partirTexto(texto, maxChars, maxLineas) {
+  const palabras = String(texto || '').trim().split(/\s+/).filter(Boolean);
+  const lineas = [];
+  let actual = '';
+  for (const palabra of palabras) {
+    const prueba = actual ? actual + ' ' + palabra : palabra;
+    if (prueba.length > maxChars && actual) {
+      lineas.push(actual);
+      actual = palabra;
+    } else {
+      actual = prueba;
+    }
+  }
+  if (actual) lineas.push(actual);
+  if (lineas.length > maxLineas) {
+    const recorte = lineas.slice(0, maxLineas);
+    recorte[maxLineas - 1] = recorte[maxLineas - 1].replace(/\s+\S*$/, '') + '…';
+    return recorte;
+  }
+  return lineas;
+}
+
+async function generarOGObras() {
+  if (!sharp) return;
+  for (const o of obras) {
+    const coverFile = o.s && o.s.length ? o.s[o.s.length - 1][0] : o.g;
+    const coverPath = path.join(ROOT, 'imagenes', coverFile);
+    if (!fs.existsSync(coverPath)) {
+      console.warn('Sin portada para OG:', o.slug);
+      continue;
+    }
+    try {
+      const arte = await sharp(coverPath)
+        .rotate()
+        .resize({ width: 500, height: 510, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 88 })
+        .toBuffer();
+      const metaArte = await sharp(arte).metadata();
+      const ancho = metaArte.width || 400;
+      const alto = metaArte.height || 510;
+      const left = Math.round(50 + (520 - ancho) / 2);
+      const top = Math.round(60 + (510 - alto) / 2);
+
+      const lineas = partirTexto(o.t, 20, 3);
+      const tituloSize = lineas.length >= 3 ? 44 : 50;
+      const lineHeight = Math.round(tituloSize * 1.18);
+      const tituloY = 205;
+      const tspans = lineas.map(function (linea, i) {
+        return '<tspan x="640" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
+      }).join('');
+      const finTitulo = tituloY + (lineas.length - 1) * lineHeight;
+      const tecY = finTitulo + 58;
+      const medY = tecY + 40;
+
+      const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
+        '<rect width="1200" height="630" fill="#0b0b0b"/>' +
+        '<rect x="40" y="50" width="540" height="530" rx="18" fill="#131313" stroke="#262626" stroke-width="1"/>' +
+        '<rect x="640" y="100" width="40" height="3" rx="1.5" fill="#4c8fd8"/>' +
+        '</svg>';
+      const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
+        '<text x="640" y="165" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" letter-spacing="3">EDGAR FERNÁNDEZ · OBRA</text>' +
+        '<text x="640" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        '<text x="640" y="' + tecY + '" fill="#c9c9c9" font-family="Arial, Helvetica, sans-serif" font-size="24">' + escXml(o.te || '') + '</text>' +
+        (o.m ? '<text x="640" y="' + medY + '" fill="#8f8f8f" font-family="Arial, Helvetica, sans-serif" font-size="20">' + escXml(o.m) + '</text>' : '') +
+        '<line x1="640" y1="540" x2="1140" y2="540" stroke="#262626" stroke-width="1"/>' +
+        '<text x="640" y="580" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '</svg>';
+      await sharp(Buffer.from(baseSvg))
+        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
+        .jpeg({ quality: 84, mozjpeg: true })
+        .toFile(path.join(ROOT, 'imagenes', ogFileName(o.slug)));
+    } catch (e) {
+      console.warn('No se pudo generar OG para', o.slug, e && e.message ? e.message : e);
+    }
+  }
+  console.log('Imágenes OG de obras generadas:', obras.length);
+}
+
+await generarOGObras();
+
 for (const o of obras) {
   const url = `${BASE}/obras/${o.slug}.html`;
   const img = `${BASE}/imagenes/${o.g}`;
   const img800 = o.s && o.s.length ? `${BASE}/imagenes/${o.s[o.s.length - 1][0]}` : img;
+  const ogUrl = `${BASE}/imagenes/${ogFileName(o.slug)}`;
   const dim = medidas(o);
   const desc = descripcion(o);
   const ld = {
@@ -323,14 +416,15 @@ ${vistas.map(function (v, i) { return '                                <button t
     <meta property="og:url" content="${url}">
     <meta property="og:title" content="${esc(o.t)} — Edgar Fernández">
     <meta property="og:description" content="${esc(desc)}">
-    <meta property="og:image" content="${img}">
-    <meta property="og:image:width" content="${o.w || 800}">
-    <meta property="og:image:height" content="${o.h || 800}">
-    <meta property="og:image:alt" content="${esc(alt)}">
+    <meta property="og:image" content="${ogUrl}">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="${esc(o.t)} — ${esc(o.te)}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${esc(o.t)} — Edgar Fernández">
     <meta name="twitter:description" content="${esc(desc)}">
-    <meta name="twitter:image" content="${img800}">
+    <meta name="twitter:image" content="${ogUrl}">
 
 ${temaScript}
 
