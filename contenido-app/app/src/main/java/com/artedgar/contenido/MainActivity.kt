@@ -4,11 +4,15 @@ import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
+import android.app.job.JobInfo
+import android.app.job.JobScheduler
+import android.content.ComponentName
 import android.content.Context
 import android.content.ClipData
 import android.content.ContentValues
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -60,7 +64,9 @@ import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.RandomAccessFile
 import java.net.HttpURLConnection
+import java.nio.channels.FileLock
 import java.text.Normalizer
 import java.text.SimpleDateFormat
 import java.net.URL
@@ -76,6 +82,8 @@ class MainActivity : Activity() {
         const val WORKER_URL = "https://panel-contenido.artedgarfernandez.workers.dev"
         const val REQ_FOTOS = 7001
         const val REQ_CAMARA = 7002
+        const val REQ_NOTIFICACIONES = 7003
+        const val COLA_JOB_ID = 7301
 
         var PAPEL = Color.parseColor("#FFFFFF")
         var PAPEL_ALT = Color.parseColor("#F6F6F6")
@@ -150,7 +158,45 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        if (token.isNotBlank()) procesarColaOffline()
+        if (token.isNotBlank()) {
+            cancelarJobCola()
+            procesarColaOffline()
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        if (token.isNotBlank() && contarColaOffline() > 0) programarJobCola()
+    }
+
+    private fun programarJobCola() {
+        if (contarColaOffline() == 0) return
+        try {
+            val js = getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler
+            val job = JobInfo.Builder(COLA_JOB_ID, ComponentName(this, ColaOfflineService::class.java))
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPersisted(true)
+                .setBackoffCriteria(15000L, JobInfo.BACKOFF_POLICY_LINEAR)
+                .build()
+            js.schedule(job)
+        } catch (_: Exception) { }
+    }
+
+    private fun cancelarJobCola() {
+        try {
+            (getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler).cancel(COLA_JOB_ID)
+        } catch (_: Exception) { }
+    }
+
+    private fun solicitarPermisoNotificaciones() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            try {
+                val perm = android.Manifest.permission.POST_NOTIFICATIONS
+                if (checkSelfPermission(perm) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(perm), REQ_NOTIFICACIONES)
+                }
+            } catch (_: Exception) { }
+        }
     }
 
     override fun onDestroy() {
@@ -768,6 +814,7 @@ class MainActivity : Activity() {
                 val cola = leerColaOffline()
                 cola.put(item)
                 guardarColaOffline(cola)
+                programarJobCola()
                 runOnUiThread { alTerminar(true, "") }
             } catch (e: Exception) {
                 limpiarDirCola(id)
@@ -825,6 +872,7 @@ class MainActivity : Activity() {
                 val cola = leerColaOffline()
                 cola.put(item)
                 guardarColaOffline(cola)
+                programarJobCola()
                 runOnUiThread { alTerminar(true, "") }
             } catch (e: Exception) {
                 limpiarDirCola(id)
@@ -903,41 +951,58 @@ class MainActivity : Activity() {
         if (leerColaOffline().length() == 0) return
         procesandoCola = true
         executor.execute {
-            var publicados = 0
-            var corteRed = false
-            val cola = leerColaOffline()
-            val pendientes = JSONArray()
-            for (i in 0 until cola.length()) {
-                val item = cola.optJSONObject(i) ?: continue
-                if (corteRed) {
-                    pendientes.put(item)
-                    continue
+            var lock: FileLock? = null
+            try {
+                lock = try {
+                    RandomAccessFile(File(filesDir, "cola-offline.lock"), "rw").channel.tryLock()
+                } catch (e: Exception) {
+                    null
                 }
-                val id = item.optString("id")
-                val res = try { publicarItemCola(item) } catch (e: Exception) { Pair(false, e.message ?: "Error al publicar.") }
-                if (res.first) {
-                    publicados++
-                    limpiarDirCola(id)
-                } else {
-                    item.put("intentos", item.optInt("intentos") + 1)
-                    item.put("error", res.second)
-                    pendientes.put(item)
-                    if (esErrorRed(res.second)) corteRed = true
+                if (lock == null) {
+                    runOnUiThread { procesandoCola = false }
+                    return@execute
                 }
-            }
-            guardarColaOffline(pendientes)
-            runOnUiThread {
-                procesandoCola = false
-                if (publicados > 0) {
-                    avisoCorto(if (publicados == 1) "Borrador pendiente publicado" else "$publicados borradores publicados")
-                    when (pantallaActual) {
-                        "obras" -> cargarObras()
-                        "diario" -> cargarDiario()
-                        "cola" -> cargarColaOffline()
+                var publicados = 0
+                var corteRed = false
+                val cola = leerColaOffline()
+                val pendientes = JSONArray()
+                for (i in 0 until cola.length()) {
+                    val item = cola.optJSONObject(i) ?: continue
+                    if (corteRed) {
+                        pendientes.put(item)
+                        continue
                     }
-                } else if (pantallaActual == "cola") {
-                    cargarColaOffline()
+                    val id = item.optString("id")
+                    val res = try { publicarItemCola(item) } catch (e: Exception) { Pair(false, e.message ?: "Error al publicar.") }
+                    if (res.first) {
+                        publicados++
+                        limpiarDirCola(id)
+                    } else {
+                        item.put("intentos", item.optInt("intentos") + 1)
+                        item.put("error", res.second)
+                        pendientes.put(item)
+                        if (esErrorRed(res.second)) corteRed = true
+                    }
                 }
+                guardarColaOffline(pendientes)
+                if (pendientes.length() == 0) cancelarJobCola()
+                runOnUiThread {
+                    procesandoCola = false
+                    if (publicados > 0) {
+                        avisoCorto(if (publicados == 1) "Borrador pendiente publicado" else "$publicados borradores publicados")
+                        when (pantallaActual) {
+                            "obras" -> cargarObras()
+                            "diario" -> cargarDiario()
+                            "cola" -> cargarColaOffline()
+                        }
+                    } else if (pantallaActual == "cola") {
+                        cargarColaOffline()
+                    }
+                }
+            } catch (e: Exception) {
+                runOnUiThread { procesandoCola = false }
+            } finally {
+                try { lock?.release() } catch (_: Exception) { }
             }
         }
     }
@@ -2942,6 +3007,7 @@ class MainActivity : Activity() {
                         estado.text = "Guardada sin conexión."
                         guardar.text = "En cola"
                         guardar.isEnabled = true
+                        solicitarPermisoNotificaciones()
                         vibracionSuave()
                         dialogoAviso(
                             eyebrow = "SIN CONEXIÓN",
@@ -3871,6 +3937,7 @@ guardar.isEnabled = false
                         estado.text = "Guardada sin conexión."
                         guardar.text = "En cola"
                         guardar.isEnabled = true
+                        solicitarPermisoNotificaciones()
                         vibracionSuave()
                         dialogoAviso(
                             eyebrow = "SIN CONEXIÓN",
