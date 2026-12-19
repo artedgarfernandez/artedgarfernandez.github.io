@@ -1,0 +1,1624 @@
+{
+  "actualizado": "2026-12-19T05:21:39.025Z",
+  "antesBytes": 73766831,
+  "despuesBytes": 56412857,
+  "ahorroBytes": 17353974,
+  "ahorroPorcentaje": 23.5,
+  "cambios": [
+    {
+      "archivo": "abuelo-de-alvana-1080.webp",
+      "antes": 334600,
+      "despues": 281582
+    },
+    {
+      "archivo": "abuelo-de-alvana-800.webp",
+      "antes": 157250,
+      "despues": 134548
+    },
+    {
+      "archivo": "ali-1080.webp",
+      "antes": 73948,
+      "despues": 61148
+    },
+    {
+      "archivo": "andres-y-alvana-i-1080.webp",
+      "antes": 179780,
+      "despues": 150208
+    },
+    {
+      "archivo": "andres-y-alvana-i-800.webp",
+      "antes": 109250,
+      "despues": 92468
+    },
+    {
+      "archivo": "andres-y-alvana-ii-1080.webp",
+      "antes": 186418,
+      "despues": 145944
+    },
+    {
+      "archivo": "andres-y-alvana-ii-800.webp",
+      "antes": 119060,
+      "despues": 94464
+    },
+    {
+      "archivo": "andres-y-su-bebe-1080.webp",
+      "antes": 96428,
+      "despues": 81870
+    },
+    {
+      "archivo": "andres-y-su-bebe-800.webp",
+      "antes": 61142,
+      "despues": 51606
+    },
+    {
+      "archivo": "autorretrato-al-oleo-1400.webp",
+      "antes": 503066,
+      "despues": 378950
+    },
+    {
+      "archivo": "autorretrato-al-oleo-800.webp",
+      "antes": 183880,
+      "despues": 129248
+    },
+    {
+      "archivo": "autorretrato-i-1400.webp",
+      "antes": 342910,
+      "despues": 267678
+    },
+    {
+      "archivo": "autorretrato-i-800.webp",
+      "antes": 112806,
+      "despues": 84142
+    },
+    {
+      "archivo": "autorretrato-ii-1400.webp",
+      "antes": 476602,
+      "despues": 410464
+    },
+    {
+      "archivo": "autorretrato-ii-800.webp",
+      "antes": 168276,
+      "despues": 144084
+    },
+    {
+      "archivo": "autorretrato-iii-1400.webp",
+      "antes": 600076,
+      "despues": 520206
+    },
+    {
+      "archivo": "autorretrato-iii-800.webp",
+      "antes": 206044,
+      "despues": 175364
+    },
+    {
+      "archivo": "autorretrato-iv-1400.webp",
+      "antes": 291530,
+      "despues": 230954
+    },
+    {
+      "archivo": "autorretrato-iv-800.webp",
+      "antes": 106312,
+      "despues": 81550
+    },
+    {
+      "archivo": "autorretrato-ix-1080.webp",
+      "antes": 175142,
+      "despues": 152942
+    },
+    {
+      "archivo": "autorretrato-ix-800.webp",
+      "antes": 108364,
+      "despues": 95670
+    },
+    {
+      "archivo": "autorretrato-v-1080.webp",
+      "antes": 71466,
+      "despues": 60332
+    },
+    {
+      "archivo": "autorretrato-vi-1080.webp",
+      "antes": 175654,
+      "despues": 151970
+    },
+    {
+      "archivo": "autorretrato-vi-800.webp",
+      "antes": 109698,
+      "despues": 95522
+    },
+    {
+      "archivo": "autorretrato-vii-1080.webp",
+      "antes": 115208,
+      "despues": 100650
+    },
+    {
+      "archivo": "autorretrato-vii-800.webp",
+      "antes": 70772,
+      "despues": 62588
+    },
+    {
+      "archivo": "autorretrato-viii-1080.webp",
+      "antes": 189830,
+      "despues": 163606
+    },
+    {
+      "archivo": "autorretrato-viii-800.webp",
+      "antes": 117708,
+      "despues": 102446
+    },
+    {
+      "archivo": "autorretrato-x-1080.webp",
+      "antes": 188632,
+      "despues": 164174
+    },
+    {
+      "archivo": "autorretrato-x-800.webp",
+      "antes": 116750,
+      "despues": 102000
+    },
+    {
+      "archivo": "autorretrato-xi-1-1400.webp",
+      "antes": 194338,
+      "despues": 130614
+    },
+    {
+      "archivo": "autorretrato-xi-1-800.webp",
+      "antes": 77736,
+      "despues": 55088
+    },
+    {
+      "archivo": "autorretrato-xi-2-1400.webp",
+      "antes": 234768,
+      "despues": 180652
+    },
+    {
+      "archivo": "autorretrato-xii-1400.webp",
+      "antes": 297302,
+      "despues": 214186
+    },
+    {
+      "archivo": "autorretrato-xii-800.webp",
+      "antes": 98854,
+      "despues": 71228
+    },
+    {
+      "archivo": "autorretrato-xiii-1-800.webp",
+      "antes": 99222,
+      "despues": 70310
+    },
+    {
+      "archivo": "autorretrato-xiii-1-864.webp",
+      "antes": 167234,
+      "despues": 112086
+    },
+    {
+      "archivo": "autorretrato-xiii-2-864.webp",
+      "antes": 77928,
+      "despues": 50996
+    },
+    {
+      "archivo": "autorretrato-xiv-1-1400.webp",
+      "antes": 470430,
+      "despues": 339990
+    },
+    {
+      "archivo": "autorretrato-xiv-1-800.webp",
+      "antes": 155864,
+      "despues": 111512
+    },
+    {
+      "archivo": "autorretrato-xiv-2-864.webp",
+      "antes": 104148,
+      "despues": 75578
+    },
+    {
+      "archivo": "autorretrato-xv-400.webp",
+      "antes": 60282,
+      "despues": 44146
+    },
+    {
+      "archivo": "autorretrato-xv-800.webp",
+      "antes": 208544,
+      "despues": 150448
+    },
+    {
+      "archivo": "autorretrato-xv-864.webp",
+      "antes": 281594,
+      "despues": 207892
+    },
+    {
+      "archivo": "bacon-1080.webp",
+      "antes": 144470,
+      "despues": 123632
+    },
+    {
+      "archivo": "bacon-800.webp",
+      "antes": 74312,
+      "despues": 63374
+    },
+    {
+      "archivo": "bebe-1080.webp",
+      "antes": 252450,
+      "despues": 212426
+    },
+    {
+      "archivo": "bebe-800.webp",
+      "antes": 143464,
+      "despues": 121488
+    },
+    {
+      "archivo": "buho-1080.webp",
+      "antes": 143006,
+      "despues": 123680
+    },
+    {
+      "archivo": "buho-800.webp",
+      "antes": 79208,
+      "despues": 69448
+    },
+    {
+      "archivo": "demoniangelical-1400.webp",
+      "antes": 499456,
+      "despues": 377276
+    },
+    {
+      "archivo": "demoniangelical-400.webp",
+      "antes": 55998,
+      "despues": 43328
+    },
+    {
+      "archivo": "demoniangelical-800.webp",
+      "antes": 213850,
+      "despues": 159286
+    },
+    {
+      "archivo": "diseno-dibujos-1080.webp",
+      "antes": 105252,
+      "despues": 78770
+    },
+    {
+      "archivo": "diseno-dibujos-800.webp",
+      "antes": 61936,
+      "despues": 46680
+    },
+    {
+      "archivo": "dos-enamorados-1-1080.webp",
+      "antes": 515804,
+      "despues": 439746
+    },
+    {
+      "archivo": "dos-enamorados-1-800.webp",
+      "antes": 259722,
+      "despues": 224298
+    },
+    {
+      "archivo": "dos-enamorados-2-1080.webp",
+      "antes": 325822,
+      "despues": 287056
+    },
+    {
+      "archivo": "edgar-de-nino-1080.webp",
+      "antes": 121084,
+      "despues": 96160
+    },
+    {
+      "archivo": "edgar-de-nino-800.webp",
+      "antes": 84084,
+      "despues": 68706
+    },
+    {
+      "archivo": "eros-y-psique-1-1400.webp",
+      "antes": 412404,
+      "despues": 295316
+    },
+    {
+      "archivo": "eros-y-psique-1-800.webp",
+      "antes": 141370,
+      "despues": 103584
+    },
+    {
+      "archivo": "eros-y-psique-2-1400.webp",
+      "antes": 217484,
+      "despues": 155278
+    },
+    {
+      "archivo": "eros-y-psique-3-1400.webp",
+      "antes": 310952,
+      "despues": 224368
+    },
+    {
+      "archivo": "eros-y-psique-4-1400.webp",
+      "antes": 335548,
+      "despues": 250750
+    },
+    {
+      "archivo": "eros-y-psique-5-1400.webp",
+      "antes": 254154,
+      "despues": 180140
+    },
+    {
+      "archivo": "eros-y-psique-6-1400.webp",
+      "antes": 389100,
+      "despues": 283008
+    },
+    {
+      "archivo": "eros-y-psique-7-1400.webp",
+      "antes": 337704,
+      "despues": 245286
+    },
+    {
+      "archivo": "jade-i-864.webp",
+      "antes": 65596,
+      "despues": 41424
+    },
+    {
+      "archivo": "jade-ii-864.webp",
+      "antes": 65044,
+      "despues": 40788
+    },
+    {
+      "archivo": "jade-iii-864.webp",
+      "antes": 53088,
+      "despues": 29588
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-1-1400.webp",
+      "antes": 573856,
+      "despues": 428660
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-1-400.webp",
+      "antes": 66794,
+      "despues": 51584
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-1-800.webp",
+      "antes": 232584,
+      "despues": 172056
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-2-1400.webp",
+      "antes": 666632,
+      "despues": 491290
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-2-400.webp",
+      "antes": 58836,
+      "despues": 42274
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-3-1400.webp",
+      "antes": 731580,
+      "despues": 532994
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-3-400.webp",
+      "antes": 60810,
+      "despues": 44248
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-4-1400.webp",
+      "antes": 349904,
+      "despues": 247958
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-5-1400.webp",
+      "antes": 608724,
+      "despues": 456990
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-5-400.webp",
+      "antes": 58884,
+      "despues": 43604
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-6-1400.webp",
+      "antes": 621612,
+      "despues": 471280
+    },
+    {
+      "archivo": "jesus-en-el-huerto-de-los-olivos-6-400.webp",
+      "antes": 69450,
+      "despues": 54384
+    },
+    {
+      "archivo": "la-senora-gorda-1400.webp",
+      "antes": 225514,
+      "despues": 140408
+    },
+    {
+      "archivo": "la-senora-gorda-800.webp",
+      "antes": 94992,
+      "despues": 68548
+    },
+    {
+      "archivo": "la-tregua-del-pensamiento-1400.webp",
+      "antes": 721916,
+      "despues": 553750
+    },
+    {
+      "archivo": "la-tregua-del-pensamiento-app-cc75dc12-cover-800.webp",
+      "antes": 202514,
+      "despues": 154212
+    },
+    {
+      "archivo": "manos-llenas-de-energia-1-1080.webp",
+      "antes": 175924,
+      "despues": 132802
+    },
+    {
+      "archivo": "manos-llenas-de-energia-app-054cde12-cover-800.webp",
+      "antes": 84914,
+      "despues": 62004
+    },
+    {
+      "archivo": "mis-manos-1-1080.webp",
+      "antes": 124996,
+      "despues": 92634
+    },
+    {
+      "archivo": "mis-manos-1-800.webp",
+      "antes": 79082,
+      "despues": 59144
+    },
+    {
+      "archivo": "mis-manos-2-1080.webp",
+      "antes": 174750,
+      "despues": 142140
+    },
+    {
+      "archivo": "misterioso-conocimiento-1400.webp",
+      "antes": 65556,
+      "despues": 48484
+    },
+    {
+      "archivo": "mujer-en-una-silla-1-1080.webp",
+      "antes": 471854,
+      "despues": 406912
+    },
+    {
+      "archivo": "mujer-en-una-silla-1-400.webp",
+      "antes": 64674,
+      "despues": 55886
+    },
+    {
+      "archivo": "mujer-en-una-silla-1-800.webp",
+      "antes": 276574,
+      "despues": 241478
+    },
+    {
+      "archivo": "mujer-en-una-silla-2-1080.webp",
+      "antes": 455374,
+      "despues": 396842
+    },
+    {
+      "archivo": "mujer-en-una-silla-2-400.webp",
+      "antes": 73508,
+      "despues": 63516
+    },
+    {
+      "archivo": "mujer-en-una-silla-3-1080.webp",
+      "antes": 285714,
+      "despues": 247920
+    },
+    {
+      "archivo": "mujer-en-una-silla-3-400.webp",
+      "antes": 52938,
+      "despues": 45320
+    },
+    {
+      "archivo": "mujer-en-una-silla-4-1080.webp",
+      "antes": 238966,
+      "despues": 204218
+    },
+    {
+      "archivo": "mujer-en-una-silla-5-1080.webp",
+      "antes": 246572,
+      "despues": 208766
+    },
+    {
+      "archivo": "mujer-en-una-silla-6-1080.webp",
+      "antes": 276232,
+      "despues": 231648
+    },
+    {
+      "archivo": "nahiara-azulada-1400.webp",
+      "antes": 90966,
+      "despues": 62006
+    },
+    {
+      "archivo": "nahiara-cabello-largo-app-81d152f3-0-1400.webp",
+      "antes": 732744,
+      "despues": 600518
+    },
+    {
+      "archivo": "nahiara-cabello-largo-app-81d152f3-0-400.webp",
+      "antes": 66372,
+      "despues": 54158
+    },
+    {
+      "archivo": "nahiara-cabello-largo-app-81d152f3-cover-400.webp",
+      "antes": 66372,
+      "despues": 54158
+    },
+    {
+      "archivo": "nahiara-cabello-largo-app-81d152f3-cover-800.webp",
+      "antes": 278210,
+      "despues": 228748
+    },
+    {
+      "archivo": "nahiara-i-1080.webp",
+      "antes": 92200,
+      "despues": 81034
+    },
+    {
+      "archivo": "nahiara-i-800.webp",
+      "antes": 57174,
+      "despues": 49832
+    },
+    {
+      "archivo": "nahiara-ii-1-1080.webp",
+      "antes": 76374,
+      "despues": 62948
+    },
+    {
+      "archivo": "nahiara-ii-2-1080.webp",
+      "antes": 310294,
+      "despues": 270102
+    },
+    {
+      "archivo": "nahiara-iii-1080.webp",
+      "antes": 371506,
+      "despues": 319256
+    },
+    {
+      "archivo": "nahiara-iii-400.webp",
+      "antes": 53738,
+      "despues": 46184
+    },
+    {
+      "archivo": "nahiara-iii-800.webp",
+      "antes": 214018,
+      "despues": 182160
+    },
+    {
+      "archivo": "nahiara-iv-1080.webp",
+      "antes": 251842,
+      "despues": 218542
+    },
+    {
+      "archivo": "nahiara-iv-800.webp",
+      "antes": 134878,
+      "despues": 117446
+    },
+    {
+      "archivo": "nahiara-ix-1080.webp",
+      "antes": 447196,
+      "despues": 385818
+    },
+    {
+      "archivo": "nahiara-ix-400.webp",
+      "antes": 61318,
+      "despues": 52732
+    },
+    {
+      "archivo": "nahiara-ix-800.webp",
+      "antes": 248416,
+      "despues": 213354
+    },
+    {
+      "archivo": "nahiara-pikachu-app-41cfb740-0-1400.webp",
+      "antes": 360868,
+      "despues": 278410
+    },
+    {
+      "archivo": "nahiara-pikachu-app-41cfb740-cover-800.webp",
+      "antes": 151762,
+      "despues": 117028
+    },
+    {
+      "archivo": "nahiara-v-1080.webp",
+      "antes": 300594,
+      "despues": 261456
+    },
+    {
+      "archivo": "nahiara-v-800.webp",
+      "antes": 158988,
+      "despues": 137588
+    },
+    {
+      "archivo": "nahiara-vi-1080.webp",
+      "antes": 229488,
+      "despues": 197092
+    },
+    {
+      "archivo": "nahiara-vi-800.webp",
+      "antes": 152308,
+      "despues": 134132
+    },
+    {
+      "archivo": "nahiara-vii-1400.webp",
+      "antes": 531390,
+      "despues": 457792
+    },
+    {
+      "archivo": "nahiara-vii-800.webp",
+      "antes": 193584,
+      "despues": 164474
+    },
+    {
+      "archivo": "nahiara-viii-1080.webp",
+      "antes": 271916,
+      "despues": 227838
+    },
+    {
+      "archivo": "nahiara-viii-800.webp",
+      "antes": 172678,
+      "despues": 143606
+    },
+    {
+      "archivo": "nahiara-x-1080.webp",
+      "antes": 180410,
+      "despues": 166894
+    },
+    {
+      "archivo": "nahiara-x-800.webp",
+      "antes": 68138,
+      "despues": 45800
+    },
+    {
+      "archivo": "nahiara-xi-1080.webp",
+      "antes": 335356,
+      "despues": 288416
+    },
+    {
+      "archivo": "nahiara-xi-800.webp",
+      "antes": 198266,
+      "despues": 171302
+    },
+    {
+      "archivo": "nahiara-xii-1-1080.webp",
+      "antes": 134088,
+      "despues": 93544
+    },
+    {
+      "archivo": "nahiara-xii-1-800.webp",
+      "antes": 76098,
+      "despues": 62252
+    },
+    {
+      "archivo": "nahiara-xii-2-1080.webp",
+      "antes": 183098,
+      "despues": 156382
+    },
+    {
+      "archivo": "omaly-1400.webp",
+      "antes": 790206,
+      "despues": 617100
+    },
+    {
+      "archivo": "omaly-400.webp",
+      "antes": 54812,
+      "despues": 40420
+    },
+    {
+      "archivo": "omaly-800.webp",
+      "antes": 254198,
+      "despues": 199292
+    },
+    {
+      "archivo": "paulin-7-anos-1080.webp",
+      "antes": 204586,
+      "despues": 178572
+    },
+    {
+      "archivo": "paulin-7-anos-800.webp",
+      "antes": 143062,
+      "despues": 125740
+    },
+    {
+      "archivo": "paulina-9-anos-1400.webp",
+      "antes": 915210,
+      "despues": 655790
+    },
+    {
+      "archivo": "paulina-9-anos-400.webp",
+      "antes": 84796,
+      "despues": 56910
+    },
+    {
+      "archivo": "paulina-9-anos-800.webp",
+      "antes": 359630,
+      "despues": 255264
+    },
+    {
+      "archivo": "paulina-al-oleo-1400.webp",
+      "antes": 554966,
+      "despues": 405622
+    },
+    {
+      "archivo": "paulina-al-oleo-800.webp",
+      "antes": 208308,
+      "despues": 149068
+    },
+    {
+      "archivo": "paulina-i-1-800.webp",
+      "antes": 108594,
+      "despues": 76794
+    },
+    {
+      "archivo": "paulina-i-1-864.webp",
+      "antes": 167416,
+      "despues": 115762
+    },
+    {
+      "archivo": "paulina-i-2-864.webp",
+      "antes": 136584,
+      "despues": 98066
+    },
+    {
+      "archivo": "paulina-i-3-864.webp",
+      "antes": 107408,
+      "despues": 75260
+    },
+    {
+      "archivo": "paulina-i-4-864.webp",
+      "antes": 87734,
+      "despues": 61072
+    },
+    {
+      "archivo": "romero-1400.webp",
+      "antes": 532346,
+      "despues": 417766
+    },
+    {
+      "archivo": "romero-400.webp",
+      "antes": 59250,
+      "despues": 48016
+    },
+    {
+      "archivo": "romero-800.webp",
+      "antes": 207256,
+      "despues": 165658
+    },
+    {
+      "archivo": "socci-1400.webp",
+      "antes": 447230,
+      "despues": 377072
+    },
+    {
+      "archivo": "socci-800.webp",
+      "antes": 140562,
+      "despues": 118510
+    },
+    {
+      "archivo": "soledad-no-deseada-1052.webp",
+      "antes": 140528,
+      "despues": 108378
+    },
+    {
+      "archivo": "soledad-no-deseada-800.webp",
+      "antes": 95724,
+      "despues": 72490
+    },
+    {
+      "archivo": "taller-01-1392.avif",
+      "antes": 225355,
+      "despues": 136879
+    },
+    {
+      "archivo": "taller-01-1392.webp",
+      "antes": 382474,
+      "despues": 272652
+    },
+    {
+      "archivo": "taller-01-800.webp",
+      "antes": 132486,
+      "despues": 85068
+    },
+    {
+      "archivo": "taller-02-1400.avif",
+      "antes": 58785,
+      "despues": 38298
+    },
+    {
+      "archivo": "taller-02-1400.webp",
+      "antes": 95492,
+      "despues": 71004
+    },
+    {
+      "archivo": "taller-03-1400.avif",
+      "antes": 106033,
+      "despues": 53474
+    },
+    {
+      "archivo": "taller-03-1400.webp",
+      "antes": 184162,
+      "despues": 114574
+    },
+    {
+      "archivo": "taller-03-800.webp",
+      "antes": 73844,
+      "despues": 51318
+    },
+    {
+      "archivo": "taller-04-1400.avif",
+      "antes": 198750,
+      "despues": 145869
+    },
+    {
+      "archivo": "taller-04-1400.webp",
+      "antes": 339044,
+      "despues": 252322
+    },
+    {
+      "archivo": "taller-04-800.webp",
+      "antes": 130450,
+      "despues": 101590
+    },
+    {
+      "archivo": "taller-05-1400.avif",
+      "antes": 238922,
+      "despues": 179559
+    },
+    {
+      "archivo": "taller-05-1400.webp",
+      "antes": 394304,
+      "despues": 303122
+    },
+    {
+      "archivo": "taller-05-800.webp",
+      "antes": 155706,
+      "despues": 116658
+    },
+    {
+      "archivo": "taller-06-1400.avif",
+      "antes": 217363,
+      "despues": 129921
+    },
+    {
+      "archivo": "taller-06-1400.webp",
+      "antes": 341348,
+      "despues": 247506
+    },
+    {
+      "archivo": "taller-06-800.webp",
+      "antes": 140372,
+      "despues": 103780
+    },
+    {
+      "archivo": "taller-07-1391.avif",
+      "antes": 185501,
+      "despues": 83818
+    },
+    {
+      "archivo": "taller-07-1391.webp",
+      "antes": 319438,
+      "despues": 190296
+    },
+    {
+      "archivo": "taller-07-800.webp",
+      "antes": 124564,
+      "despues": 81706
+    },
+    {
+      "archivo": "taller-08-1400.avif",
+      "antes": 132728,
+      "despues": 67246
+    },
+    {
+      "archivo": "taller-08-1400.webp",
+      "antes": 229616,
+      "despues": 139086
+    },
+    {
+      "archivo": "taller-08-800.webp",
+      "antes": 94448,
+      "despues": 67710
+    },
+    {
+      "archivo": "taller-09-1400.avif",
+      "antes": 105072,
+      "despues": 61587
+    },
+    {
+      "archivo": "taller-09-1400.webp",
+      "antes": 187164,
+      "despues": 121068
+    },
+    {
+      "archivo": "taller-09-800.webp",
+      "antes": 70986,
+      "despues": 52230
+    },
+    {
+      "archivo": "taller-10-1400.avif",
+      "antes": 135849,
+      "despues": 79369
+    },
+    {
+      "archivo": "taller-10-1400.webp",
+      "antes": 226142,
+      "despues": 157628
+    },
+    {
+      "archivo": "taller-10-800.webp",
+      "antes": 92182,
+      "despues": 67694
+    },
+    {
+      "archivo": "taller-11-1400.avif",
+      "antes": 173313,
+      "despues": 81697
+    },
+    {
+      "archivo": "taller-11-1400.webp",
+      "antes": 271766,
+      "despues": 185910
+    },
+    {
+      "archivo": "taller-11-800.webp",
+      "antes": 122858,
+      "despues": 83772
+    },
+    {
+      "archivo": "taller-12-800.webp",
+      "antes": 120928,
+      "despues": 88986
+    },
+    {
+      "archivo": "taller-13-1400.avif",
+      "antes": 144455,
+      "despues": 74471
+    },
+    {
+      "archivo": "taller-13-1400.webp",
+      "antes": 241646,
+      "despues": 164512
+    },
+    {
+      "archivo": "taller-13-800.webp",
+      "antes": 115192,
+      "despues": 81504
+    },
+    {
+      "archivo": "taller-14-1400.avif",
+      "antes": 70601,
+      "despues": 22898
+    },
+    {
+      "archivo": "taller-14-1400.webp",
+      "antes": 122418,
+      "despues": 60444
+    },
+    {
+      "archivo": "taller-15-1400.avif",
+      "antes": 160107,
+      "despues": 88195
+    },
+    {
+      "archivo": "taller-15-1400.webp",
+      "antes": 259772,
+      "despues": 177568
+    },
+    {
+      "archivo": "taller-15-800.webp",
+      "antes": 122224,
+      "despues": 88266
+    },
+    {
+      "archivo": "taller-16-1400.avif",
+      "antes": 129701,
+      "despues": 68060
+    },
+    {
+      "archivo": "taller-16-1400.webp",
+      "antes": 206726,
+      "despues": 140956
+    },
+    {
+      "archivo": "taller-16-800.webp",
+      "antes": 96324,
+      "despues": 68314
+    },
+    {
+      "archivo": "taller-17-1400.avif",
+      "antes": 129683,
+      "despues": 64116
+    },
+    {
+      "archivo": "taller-17-1400.webp",
+      "antes": 205596,
+      "despues": 134644
+    },
+    {
+      "archivo": "taller-17-800.webp",
+      "antes": 95110,
+      "despues": 66198
+    },
+    {
+      "archivo": "taller-18-1400.avif",
+      "antes": 134617,
+      "despues": 77498
+    },
+    {
+      "archivo": "taller-18-1400.webp",
+      "antes": 216558,
+      "despues": 159646
+    },
+    {
+      "archivo": "taller-18-800.webp",
+      "antes": 110206,
+      "despues": 82114
+    },
+    {
+      "archivo": "taller-19-1400.avif",
+      "antes": 133982,
+      "despues": 81508
+    },
+    {
+      "archivo": "taller-19-1400.webp",
+      "antes": 231684,
+      "despues": 169666
+    },
+    {
+      "archivo": "taller-19-800.webp",
+      "antes": 82984,
+      "despues": 60892
+    },
+    {
+      "archivo": "taller-20-1393.avif",
+      "antes": 141575,
+      "despues": 63598
+    },
+    {
+      "archivo": "taller-20-1393.webp",
+      "antes": 241956,
+      "despues": 141244
+    },
+    {
+      "archivo": "taller-20-800.webp",
+      "antes": 93214,
+      "despues": 64302
+    },
+    {
+      "archivo": "taller-21-1400.avif",
+      "antes": 164562,
+      "despues": 95594
+    },
+    {
+      "archivo": "taller-21-1400.webp",
+      "antes": 273940,
+      "despues": 198128
+    },
+    {
+      "archivo": "taller-21-800.webp",
+      "antes": 90518,
+      "despues": 65152
+    },
+    {
+      "archivo": "taller-22-1350.avif",
+      "antes": 125939,
+      "despues": 47201
+    },
+    {
+      "archivo": "taller-22-1350.webp",
+      "antes": 227592,
+      "despues": 119146
+    },
+    {
+      "archivo": "taller-22-800.webp",
+      "antes": 68092,
+      "despues": 46076
+    },
+    {
+      "archivo": "taller-23-800.webp",
+      "antes": 67160,
+      "despues": 51144
+    },
+    {
+      "archivo": "taller-23-810.webp",
+      "antes": 75230,
+      "despues": 57574
+    },
+    {
+      "archivo": "taller-24-1400.avif",
+      "antes": 57188,
+      "despues": 30442
+    },
+    {
+      "archivo": "taller-24-1400.webp",
+      "antes": 91780,
+      "despues": 68540
+    },
+    {
+      "archivo": "taller-25-1400.avif",
+      "antes": 60726,
+      "despues": 35552
+    },
+    {
+      "archivo": "taller-25-1400.webp",
+      "antes": 91142,
+      "despues": 67756
+    },
+    {
+      "archivo": "taller-26-1400.avif",
+      "antes": 133465,
+      "despues": 76944
+    },
+    {
+      "archivo": "taller-26-1400.webp",
+      "antes": 210536,
+      "despues": 152948
+    },
+    {
+      "archivo": "taller-26-800.webp",
+      "antes": 89806,
+      "despues": 67028
+    },
+    {
+      "archivo": "taller-27-1400.avif",
+      "antes": 175208,
+      "despues": 81793
+    },
+    {
+      "archivo": "taller-27-1400.webp",
+      "antes": 283572,
+      "despues": 185622
+    },
+    {
+      "archivo": "taller-27-800.webp",
+      "antes": 116290,
+      "despues": 75744
+    },
+    {
+      "archivo": "taller-28-1400.avif",
+      "antes": 187392,
+      "despues": 102170
+    },
+    {
+      "archivo": "taller-28-1400.webp",
+      "antes": 323824,
+      "despues": 214176
+    },
+    {
+      "archivo": "taller-28-800.webp",
+      "antes": 136792,
+      "despues": 100234
+    },
+    {
+      "archivo": "taller-29-1400.avif",
+      "antes": 266083,
+      "despues": 199380
+    },
+    {
+      "archivo": "taller-29-1400.webp",
+      "antes": 508520,
+      "despues": 380272
+    },
+    {
+      "archivo": "taller-29-400.webp",
+      "antes": 54132,
+      "despues": 39226
+    },
+    {
+      "archivo": "taller-29-800.webp",
+      "antes": 213092,
+      "despues": 150678
+    },
+    {
+      "archivo": "taller-30-1400.avif",
+      "antes": 70755,
+      "despues": 32148
+    },
+    {
+      "archivo": "taller-30-1400.webp",
+      "antes": 118490,
+      "despues": 74784
+    },
+    {
+      "archivo": "taller-31-1400.avif",
+      "antes": 116137,
+      "despues": 42237
+    },
+    {
+      "archivo": "taller-31-1400.webp",
+      "antes": 190940,
+      "despues": 106766
+    },
+    {
+      "archivo": "taller-31-800.webp",
+      "antes": 79680,
+      "despues": 45022
+    },
+    {
+      "archivo": "taller-32-1400.avif",
+      "antes": 91638,
+      "despues": 50628
+    },
+    {
+      "archivo": "taller-32-1400.webp",
+      "antes": 137512,
+      "despues": 101044
+    },
+    {
+      "archivo": "taller-32-800.webp",
+      "antes": 64400,
+      "despues": 48300
+    },
+    {
+      "archivo": "taller-33-1400.avif",
+      "antes": 292051,
+      "despues": 241391
+    },
+    {
+      "archivo": "taller-33-1400.webp",
+      "antes": 587880,
+      "despues": 456720
+    },
+    {
+      "archivo": "taller-33-800.webp",
+      "antes": 219984,
+      "despues": 164972
+    },
+    {
+      "archivo": "taller-34-1400.avif",
+      "antes": 333034,
+      "despues": 271018
+    },
+    {
+      "archivo": "taller-34-1400.webp",
+      "antes": 591308,
+      "despues": 466154
+    },
+    {
+      "archivo": "taller-34-400.webp",
+      "antes": 84496,
+      "despues": 60610
+    },
+    {
+      "archivo": "taller-34-800.webp",
+      "antes": 278344,
+      "despues": 207070
+    },
+    {
+      "archivo": "taller-35-1400.avif",
+      "antes": 352242,
+      "despues": 272207
+    },
+    {
+      "archivo": "taller-35-1400.webp",
+      "antes": 640252,
+      "despues": 473898
+    },
+    {
+      "archivo": "taller-35-400.webp",
+      "antes": 59780,
+      "despues": 41614
+    },
+    {
+      "archivo": "taller-35-800.webp",
+      "antes": 238586,
+      "despues": 171792
+    },
+    {
+      "archivo": "taller-36-1400.webp",
+      "antes": 996382,
+      "despues": 793812
+    },
+    {
+      "archivo": "taller-36-400.webp",
+      "antes": 69952,
+      "despues": 47570
+    },
+    {
+      "archivo": "taller-36-800.webp",
+      "antes": 356582,
+      "despues": 286900
+    },
+    {
+      "archivo": "taller-37-1400.avif",
+      "antes": 180411,
+      "despues": 84751
+    },
+    {
+      "archivo": "taller-37-1400.webp",
+      "antes": 275614,
+      "despues": 182174
+    },
+    {
+      "archivo": "taller-37-800.webp",
+      "antes": 121952,
+      "despues": 77550
+    },
+    {
+      "archivo": "taller-38-1400.avif",
+      "antes": 352567,
+      "despues": 268557
+    },
+    {
+      "archivo": "taller-38-1400.webp",
+      "antes": 652330,
+      "despues": 491116
+    },
+    {
+      "archivo": "taller-38-400.webp",
+      "antes": 57306,
+      "despues": 40406
+    },
+    {
+      "archivo": "taller-38-800.webp",
+      "antes": 255866,
+      "despues": 186214
+    },
+    {
+      "archivo": "taller-39-1400.avif",
+      "antes": 193741,
+      "despues": 133544
+    },
+    {
+      "archivo": "taller-39-1400.webp",
+      "antes": 334306,
+      "despues": 248680
+    },
+    {
+      "archivo": "taller-39-800.webp",
+      "antes": 122650,
+      "despues": 90768
+    },
+    {
+      "archivo": "taller-40-1400.avif",
+      "antes": 282034,
+      "despues": 197625
+    },
+    {
+      "archivo": "taller-40-1400.webp",
+      "antes": 488458,
+      "despues": 355932
+    },
+    {
+      "archivo": "taller-40-400.webp",
+      "antes": 65182,
+      "despues": 46054
+    },
+    {
+      "archivo": "taller-40-800.webp",
+      "antes": 216708,
+      "despues": 156902
+    },
+    {
+      "archivo": "taller-41-1400.avif",
+      "antes": 383143,
+      "despues": 313404
+    },
+    {
+      "archivo": "taller-41-1400.webp",
+      "antes": 747922,
+      "despues": 556534
+    },
+    {
+      "archivo": "taller-41-400.webp",
+      "antes": 57108,
+      "despues": 38996
+    },
+    {
+      "archivo": "taller-41-800.webp",
+      "antes": 272294,
+      "despues": 194576
+    },
+    {
+      "archivo": "taller-42-1400.avif",
+      "antes": 78800,
+      "despues": 38068
+    },
+    {
+      "archivo": "taller-42-1400.webp",
+      "antes": 127132,
+      "despues": 85472
+    },
+    {
+      "archivo": "taller-42-800.webp",
+      "antes": 60592,
+      "despues": 44108
+    },
+    {
+      "archivo": "taller-43-1400.webp",
+      "antes": 1206630,
+      "despues": 934396
+    },
+    {
+      "archivo": "taller-43-400.webp",
+      "antes": 113972,
+      "despues": 90224
+    },
+    {
+      "archivo": "taller-43-800.webp",
+      "antes": 470374,
+      "despues": 370954
+    },
+    {
+      "archivo": "taller-44-1400.webp",
+      "antes": 159876,
+      "despues": 90014
+    },
+    {
+      "archivo": "taller-44-800.webp",
+      "antes": 52266,
+      "despues": 34002
+    },
+    {
+      "archivo": "taller-45-1400.avif",
+      "antes": 76906,
+      "despues": 63286
+    },
+    {
+      "archivo": "taller-45-1400.webp",
+      "antes": 199120,
+      "despues": 120146
+    },
+    {
+      "archivo": "taller-45-800.webp",
+      "antes": 84994,
+      "despues": 53272
+    },
+    {
+      "archivo": "taller-46-1400.webp",
+      "antes": 136768,
+      "despues": 80528
+    },
+    {
+      "archivo": "taller-46-800.webp",
+      "antes": 54414,
+      "despues": 34260
+    },
+    {
+      "archivo": "taller-47-1400.avif",
+      "antes": 281703,
+      "despues": 245637
+    },
+    {
+      "archivo": "taller-47-1400.webp",
+      "antes": 619578,
+      "despues": 431842
+    },
+    {
+      "archivo": "taller-47-800.webp",
+      "antes": 185294,
+      "despues": 125882
+    },
+    {
+      "archivo": "taller-48-1400.avif",
+      "antes": 93678,
+      "despues": 75533
+    },
+    {
+      "archivo": "taller-48-1400.webp",
+      "antes": 294288,
+      "despues": 163054
+    },
+    {
+      "archivo": "taller-48-800.webp",
+      "antes": 82818,
+      "despues": 47052
+    },
+    {
+      "archivo": "taller-49-1400.avif",
+      "antes": 140912,
+      "despues": 120986
+    },
+    {
+      "archivo": "taller-49-1400.webp",
+      "antes": 391064,
+      "despues": 235900
+    },
+    {
+      "archivo": "taller-49-800.webp",
+      "antes": 100704,
+      "despues": 60944
+    },
+    {
+      "archivo": "taller-50-1400.avif",
+      "antes": 70596,
+      "despues": 61152
+    },
+    {
+      "archivo": "taller-50-1400.webp",
+      "antes": 152420,
+      "despues": 109040
+    },
+    {
+      "archivo": "taller-50-800.webp",
+      "antes": 80408,
+      "despues": 58194
+    },
+    {
+      "archivo": "taller-51-1400.webp",
+      "antes": 100446,
+      "despues": 64262
+    },
+    {
+      "archivo": "taller-52-1400.avif",
+      "antes": 54019,
+      "despues": 41712
+    },
+    {
+      "archivo": "taller-52-1400.webp",
+      "antes": 215894,
+      "despues": 128718
+    },
+    {
+      "archivo": "taller-52-800.webp",
+      "antes": 67690,
+      "despues": 35722
+    },
+    {
+      "archivo": "taller-53-1400.avif",
+      "antes": 128837,
+      "despues": 108137
+    },
+    {
+      "archivo": "taller-53-1400.webp",
+      "antes": 386332,
+      "despues": 286252
+    },
+    {
+      "archivo": "taller-53-800.webp",
+      "antes": 135192,
+      "despues": 85386
+    },
+    {
+      "archivo": "taller-54-1400.webp",
+      "antes": 72590,
+      "despues": 47838
+    },
+    {
+      "archivo": "taller-55-1400.avif",
+      "antes": 87646,
+      "despues": 71671
+    },
+    {
+      "archivo": "taller-55-1400.webp",
+      "antes": 202452,
+      "despues": 150090
+    },
+    {
+      "archivo": "taller-55-800.webp",
+      "antes": 100312,
+      "despues": 76718
+    },
+    {
+      "archivo": "tomando-una-siesta-1400.webp",
+      "antes": 180754,
+      "despues": 142278
+    },
+    {
+      "archivo": "tomando-una-siesta-800.webp",
+      "antes": 75202,
+      "despues": 59812
+    },
+    {
+      "archivo": "tyr-1-1400.webp",
+      "antes": 224376,
+      "despues": 137974
+    },
+    {
+      "archivo": "tyr-1-800.webp",
+      "antes": 89960,
+      "despues": 59042
+    },
+    {
+      "archivo": "tyr-2-1400.webp",
+      "antes": 296434,
+      "despues": 214392
+    },
+    {
+      "archivo": "tyr-3-1400.webp",
+      "antes": 395160,
+      "despues": 283242
+    },
+    {
+      "archivo": "tyr-3-400.webp",
+      "antes": 59270,
+      "despues": 41036
+    }
+  ]
+}

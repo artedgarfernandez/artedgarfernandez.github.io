@@ -26,17 +26,17 @@
         {
           "file": "taller-01-800.webp",
           "width": 800,
-          "bytes": 132486
+          "bytes": 85068
         },
         {
           "file": "taller-01-1392.webp",
           "width": 1392,
-          "bytes": 382474
+          "bytes": 272652
         },
         {
           "file": "taller-01-1392.avif",
           "width": 1392,
-          "bytes": 225355
+          "bytes": 136879
         }
       ]
     },
@@ -65,12 +65,12 @@
         {
           "file": "taller-02-1400.webp",
           "width": 1400,
-          "bytes": 95492
+          "bytes": 71004
         },
         {
           "file": "taller-02-1400.avif",
           "width": 1400,
-          "bytes": 58785
+          "bytes": 38298
         }
       ]
     },
@@ -94,17 +94,17 @@
         {
           "file": "taller-03-800.webp",
           "width": 800,
-          "bytes": 73844
+          "bytes": 51318
         },
         {
           "file": "taller-03-1400.webp",
           "width": 1400,
-          "bytes": 184162
+          "bytes": 114574
         },
         {
           "file": "taller-03-1400.avif",
           "width": 1400,
-          "bytes": 106033
+          "bytes": 53474
         }
       ]
     },
@@ -128,17 +128,17 @@
         {
           "file": "taller-04-800.webp",
           "width": 800,
-          "bytes": 130450
+          "bytes": 101590
         },
         {
           "file": "taller-04-1400.webp",
           "width": 1400,
-          "bytes": 339044
+          "bytes": 252322
         },
         {
           "file": "taller-04-1400.avif",
           "width": 1400,
-          "bytes": 198750
+          "bytes": 145869
         }
       ]
     },
@@ -162,17 +162,17 @@
         {
           "file": "taller-05-800.webp",
           "width": 800,
-          "bytes": 155706
+          "bytes": 116658
         },
         {
           "file": "taller-05-1400.webp",
           "width": 1400,
-          "bytes": 394304
+          "bytes": 303122
         },
         {
           "file": "taller-05-1400.avif",
           "width": 1400,
-          "bytes": 238922
+          "bytes": 179559
         }
       ]
     },
@@ -196,17 +196,17 @@
         {
           "file": "taller-06-800.webp",
           "width": 800,
-          "bytes": 140372
+          "bytes": 103780
         },
         {
           "file": "taller-06-1400.webp",
           "width": 1400,
-          "bytes": 341348
+          "bytes": 247506
         },
         {
           "file": "taller-06-1400.avif",
           "width": 1400,
-          "bytes": 217363
+          "bytes": 129921
         }
       ]
     },
@@ -230,17 +230,17 @@
         {
           "file": "taller-07-800.webp",
           "width": 800,
-          "bytes": 124564
+          "bytes": 81706
         },
         {
           "file": "taller-07-1391.webp",
           "width": 1391,
-          "bytes": 319438
+          "bytes": 190296
         },
         {
           "file": "taller-07-1391.avif",
           "width": 1391,
-          "bytes": 185501
+          "bytes": 83818
         }
       ]
     },
@@ -264,17 +264,17 @@
         {
           "file": "taller-08-800.webp",
           "width": 800,
-          "bytes": 94448
+          "bytes": 67710
         },
         {
           "file": "taller-08-1400.webp",
           "width": 1400,
-          "bytes": 229616
+          "bytes": 139086
         },
         {
           "file": "taller-08-1400.avif",
           "width": 1400,
-          "bytes": 132728
+          "bytes": 67246
         }
       ]
     },
@@ -298,17 +298,17 @@
         {
           "file": "taller-09-800.webp",
           "width": 800,
-          "bytes": 70986
+          "bytes": 52230
         },
         {
           "file": "taller-09-1400.webp",
           "width": 1400,
-          "bytes": 187164
+          "bytes": 121068
         },
         {
           "file": "taller-09-1400.avif",
           "width": 1400,
-          "bytes": 105072
+          "bytes": 61587
         }
       ]
     },
@@ -332,17 +332,17 @@
         {
           "file": "taller-10-800.webp",
           "width": 800,
-          "bytes": 92182
+          "bytes": 67694
         },
         {
           "file": "taller-10-1400.webp",
           "width": 1400,
-          "bytes": 226142
+          "bytes": 157628
         },
         {
           "file": "taller-10-1400.avif",
           "width": 1400,
-          "bytes": 135849
+          "bytes": 79369
         }
       ]
     },
@@ -366,17 +366,17 @@
         {
           "file": "taller-11-800.webp",
           "width": 800,
-          "bytes": 122858
+          "bytes": 83772
         },
         {
           "file": "taller-11-1400.webp",
           "width": 1400,
-          "bytes": 271766
+          "bytes": 185910
         },
         {
           "file": "taller-11-1400.avif",
           "width": 1400,
-          "bytes": 173313
+          "bytes": 81697
         }
       ]
     },
@@ -400,17 +400,17 @@
         {
           "file": "taller-13-800.webp",
           "width": 800,
-          "bytes": 115192
+          "bytes": 81504
         },
         {
           "file": "taller-13-1400.webp",
           "width": 1400,
-          "bytes": 241646
+          "bytes": 164512
         },
         {
           "file": "taller-13-1400.avif",
           "width": 1400,
-          "bytes": 144455
+          "bytes": 74471
         }
       ]
     },
@@ -439,12 +439,12 @@
         {
           "file": "taller-14-1400.webp",
           "width": 1400,
-          "bytes": 122418
+          "bytes": 60444
         },
         {
           "file": "taller-14-1400.avif",
           "width": 1400,
-          "bytes": 70601
+          "bytes": 22898
         }
       ]
     },
@@ -468,17 +468,17 @@
         {
           "file": "taller-15-800.webp",
           "width": 800,
-          "bytes": 122224
+          "bytes": 88266
         },
         {
           "file": "taller-15-1400.webp",
           "width": 1400,
-          "bytes": 259772
+          "bytes": 177568
         },
         {
           "file": "taller-15-1400.avif",
           "width": 1400,
-          "bytes": 160107
+          "bytes": 88195
         }
       ]
     },
@@ -502,17 +502,17 @@
         {
           "file": "taller-16-800.webp",
           "width": 800,
-          "bytes": 96324
+          "bytes": 68314
         },
         {
           "file": "taller-16-1400.webp",
           "width": 1400,
-          "bytes": 206726
+          "bytes": 140956
         },
         {
           "file": "taller-16-1400.avif",
           "width": 1400,
-          "bytes": 129701
+          "bytes": 68060
         }
       ]
     },
@@ -536,17 +536,17 @@
         {
           "file": "taller-17-800.webp",
           "width": 800,
-          "bytes": 95110
+          "bytes": 66198
         },
         {
           "file": "taller-17-1400.webp",
           "width": 1400,
-          "bytes": 205596
+          "bytes": 134644
         },
         {
           "file": "taller-17-1400.avif",
           "width": 1400,
-          "bytes": 129683
+          "bytes": 64116
         }
       ]
     },
@@ -570,17 +570,17 @@
         {
           "file": "taller-18-800.webp",
           "width": 800,
-          "bytes": 110206
+          "bytes": 82114
         },
         {
           "file": "taller-18-1400.webp",
           "width": 1400,
-          "bytes": 216558
+          "bytes": 159646
         },
         {
           "file": "taller-18-1400.avif",
           "width": 1400,
-          "bytes": 134617
+          "bytes": 77498
         }
       ]
     },
@@ -604,17 +604,17 @@
         {
           "file": "taller-19-800.webp",
           "width": 800,
-          "bytes": 82984
+          "bytes": 60892
         },
         {
           "file": "taller-19-1400.webp",
           "width": 1400,
-          "bytes": 231684
+          "bytes": 169666
         },
         {
           "file": "taller-19-1400.avif",
           "width": 1400,
-          "bytes": 133982
+          "bytes": 81508
         }
       ]
     },
@@ -638,17 +638,17 @@
         {
           "file": "taller-20-800.webp",
           "width": 800,
-          "bytes": 93214
+          "bytes": 64302
         },
         {
           "file": "taller-20-1393.webp",
           "width": 1393,
-          "bytes": 241956
+          "bytes": 141244
         },
         {
           "file": "taller-20-1393.avif",
           "width": 1393,
-          "bytes": 141575
+          "bytes": 63598
         }
       ]
     },
@@ -672,17 +672,17 @@
         {
           "file": "taller-21-800.webp",
           "width": 800,
-          "bytes": 90518
+          "bytes": 65152
         },
         {
           "file": "taller-21-1400.webp",
           "width": 1400,
-          "bytes": 273940
+          "bytes": 198128
         },
         {
           "file": "taller-21-1400.avif",
           "width": 1400,
-          "bytes": 164562
+          "bytes": 95594
         }
       ]
     },
@@ -706,17 +706,17 @@
         {
           "file": "taller-22-800.webp",
           "width": 800,
-          "bytes": 68092
+          "bytes": 46076
         },
         {
           "file": "taller-22-1350.webp",
           "width": 1350,
-          "bytes": 227592
+          "bytes": 119146
         },
         {
           "file": "taller-22-1350.avif",
           "width": 1350,
-          "bytes": 125939
+          "bytes": 47201
         }
       ]
     },
@@ -740,12 +740,12 @@
         {
           "file": "taller-23-800.webp",
           "width": 800,
-          "bytes": 67160
+          "bytes": 51144
         },
         {
           "file": "taller-23-810.webp",
           "width": 810,
-          "bytes": 75230
+          "bytes": 57574
         },
         {
           "file": "taller-23-810.avif",
@@ -779,12 +779,12 @@
         {
           "file": "taller-24-1400.webp",
           "width": 1400,
-          "bytes": 91780
+          "bytes": 68540
         },
         {
           "file": "taller-24-1400.avif",
           "width": 1400,
-          "bytes": 57188
+          "bytes": 30442
         }
       ]
     },
@@ -813,12 +813,12 @@
         {
           "file": "taller-25-1400.webp",
           "width": 1400,
-          "bytes": 91142
+          "bytes": 67756
         },
         {
           "file": "taller-25-1400.avif",
           "width": 1400,
-          "bytes": 60726
+          "bytes": 35552
         }
       ],
       "webWidth": 1536,
@@ -844,17 +844,17 @@
         {
           "file": "taller-26-800.webp",
           "width": 800,
-          "bytes": 89806
+          "bytes": 67028
         },
         {
           "file": "taller-26-1400.webp",
           "width": 1400,
-          "bytes": 210536
+          "bytes": 152948
         },
         {
           "file": "taller-26-1400.avif",
           "width": 1400,
-          "bytes": 133465
+          "bytes": 76944
         }
       ]
     },
@@ -878,17 +878,17 @@
         {
           "file": "taller-27-800.webp",
           "width": 800,
-          "bytes": 116290
+          "bytes": 75744
         },
         {
           "file": "taller-27-1400.webp",
           "width": 1400,
-          "bytes": 283572
+          "bytes": 185622
         },
         {
           "file": "taller-27-1400.avif",
           "width": 1400,
-          "bytes": 175208
+          "bytes": 81793
         }
       ]
     },
@@ -912,17 +912,17 @@
         {
           "file": "taller-28-800.webp",
           "width": 800,
-          "bytes": 136792
+          "bytes": 100234
         },
         {
           "file": "taller-28-1400.webp",
           "width": 1400,
-          "bytes": 323824
+          "bytes": 214176
         },
         {
           "file": "taller-28-1400.avif",
           "width": 1400,
-          "bytes": 187392
+          "bytes": 102170
         }
       ]
     },
@@ -941,22 +941,22 @@
         {
           "file": "taller-29-400.webp",
           "width": 400,
-          "bytes": 54132
+          "bytes": 39226
         },
         {
           "file": "taller-29-800.webp",
           "width": 800,
-          "bytes": 213092
+          "bytes": 150678
         },
         {
           "file": "taller-29-1400.webp",
           "width": 1400,
-          "bytes": 508520
+          "bytes": 380272
         },
         {
           "file": "taller-29-1400.avif",
           "width": 1400,
-          "bytes": 266083
+          "bytes": 199380
         }
       ]
     },
@@ -985,12 +985,12 @@
         {
           "file": "taller-30-1400.webp",
           "width": 1400,
-          "bytes": 118490
+          "bytes": 74784
         },
         {
           "file": "taller-30-1400.avif",
           "width": 1400,
-          "bytes": 70755
+          "bytes": 32148
         }
       ]
     },
@@ -1013,17 +1013,17 @@
         {
           "file": "taller-31-800.webp",
           "width": 800,
-          "bytes": 79680
+          "bytes": 45022
         },
         {
           "file": "taller-31-1400.webp",
           "width": 1400,
-          "bytes": 190940
+          "bytes": 106766
         },
         {
           "file": "taller-31-1400.avif",
           "width": 1400,
-          "bytes": 116137
+          "bytes": 42237
         }
       ]
     },
@@ -1046,17 +1046,17 @@
         {
           "file": "taller-32-800.webp",
           "width": 800,
-          "bytes": 64400
+          "bytes": 48300
         },
         {
           "file": "taller-32-1400.webp",
           "width": 1400,
-          "bytes": 137512
+          "bytes": 101044
         },
         {
           "file": "taller-32-1400.avif",
           "width": 1400,
-          "bytes": 91638
+          "bytes": 50628
         }
       ]
     },
@@ -1079,17 +1079,17 @@
         {
           "file": "taller-33-800.webp",
           "width": 800,
-          "bytes": 219984
+          "bytes": 164972
         },
         {
           "file": "taller-33-1400.webp",
           "width": 1400,
-          "bytes": 587880
+          "bytes": 456720
         },
         {
           "file": "taller-33-1400.avif",
           "width": 1400,
-          "bytes": 292051
+          "bytes": 241391
         }
       ]
     },
@@ -1107,22 +1107,22 @@
         {
           "file": "taller-34-400.webp",
           "width": 400,
-          "bytes": 84496
+          "bytes": 60610
         },
         {
           "file": "taller-34-800.webp",
           "width": 800,
-          "bytes": 278344
+          "bytes": 207070
         },
         {
           "file": "taller-34-1400.webp",
           "width": 1400,
-          "bytes": 591308
+          "bytes": 466154
         },
         {
           "file": "taller-34-1400.avif",
           "width": 1400,
-          "bytes": 333034
+          "bytes": 271018
         }
       ]
     },
@@ -1140,22 +1140,22 @@
         {
           "file": "taller-35-400.webp",
           "width": 400,
-          "bytes": 59780
+          "bytes": 41614
         },
         {
           "file": "taller-35-800.webp",
           "width": 800,
-          "bytes": 238586
+          "bytes": 171792
         },
         {
           "file": "taller-35-1400.webp",
           "width": 1400,
-          "bytes": 640252
+          "bytes": 473898
         },
         {
           "file": "taller-35-1400.avif",
           "width": 1400,
-          "bytes": 352242
+          "bytes": 272207
         }
       ]
     },
@@ -1173,17 +1173,17 @@
         {
           "file": "taller-36-400.webp",
           "width": 400,
-          "bytes": 69952
+          "bytes": 47570
         },
         {
           "file": "taller-36-800.webp",
           "width": 800,
-          "bytes": 356582
+          "bytes": 286900
         },
         {
           "file": "taller-36-1400.webp",
           "width": 1400,
-          "bytes": 996382
+          "bytes": 793812
         },
         {
           "file": "taller-36-1400.avif",
@@ -1211,17 +1211,17 @@
         {
           "file": "taller-37-800.webp",
           "width": 800,
-          "bytes": 121952
+          "bytes": 77550
         },
         {
           "file": "taller-37-1400.webp",
           "width": 1400,
-          "bytes": 275614
+          "bytes": 182174
         },
         {
           "file": "taller-37-1400.avif",
           "width": 1400,
-          "bytes": 180411
+          "bytes": 84751
         }
       ]
     },
@@ -1239,22 +1239,22 @@
         {
           "file": "taller-38-400.webp",
           "width": 400,
-          "bytes": 57306
+          "bytes": 40406
         },
         {
           "file": "taller-38-800.webp",
           "width": 800,
-          "bytes": 255866
+          "bytes": 186214
         },
         {
           "file": "taller-38-1400.webp",
           "width": 1400,
-          "bytes": 652330
+          "bytes": 491116
         },
         {
           "file": "taller-38-1400.avif",
           "width": 1400,
-          "bytes": 352567
+          "bytes": 268557
         }
       ]
     },
@@ -1277,17 +1277,17 @@
         {
           "file": "taller-39-800.webp",
           "width": 800,
-          "bytes": 122650
+          "bytes": 90768
         },
         {
           "file": "taller-39-1400.webp",
           "width": 1400,
-          "bytes": 334306
+          "bytes": 248680
         },
         {
           "file": "taller-39-1400.avif",
           "width": 1400,
-          "bytes": 193741
+          "bytes": 133544
         }
       ]
     },
@@ -1305,22 +1305,22 @@
         {
           "file": "taller-40-400.webp",
           "width": 400,
-          "bytes": 65182
+          "bytes": 46054
         },
         {
           "file": "taller-40-800.webp",
           "width": 800,
-          "bytes": 216708
+          "bytes": 156902
         },
         {
           "file": "taller-40-1400.webp",
           "width": 1400,
-          "bytes": 488458
+          "bytes": 355932
         },
         {
           "file": "taller-40-1400.avif",
           "width": 1400,
-          "bytes": 282034
+          "bytes": 197625
         }
       ]
     },
@@ -1338,22 +1338,22 @@
         {
           "file": "taller-41-400.webp",
           "width": 400,
-          "bytes": 57108
+          "bytes": 38996
         },
         {
           "file": "taller-41-800.webp",
           "width": 800,
-          "bytes": 272294
+          "bytes": 194576
         },
         {
           "file": "taller-41-1400.webp",
           "width": 1400,
-          "bytes": 747922
+          "bytes": 556534
         },
         {
           "file": "taller-41-1400.avif",
           "width": 1400,
-          "bytes": 383143
+          "bytes": 313404
         }
       ]
     },
@@ -1376,17 +1376,17 @@
         {
           "file": "taller-42-800.webp",
           "width": 800,
-          "bytes": 60592
+          "bytes": 44108
         },
         {
           "file": "taller-42-1400.webp",
           "width": 1400,
-          "bytes": 127132
+          "bytes": 85472
         },
         {
           "file": "taller-42-1400.avif",
           "width": 1400,
-          "bytes": 78800
+          "bytes": 38068
         }
       ]
     },
@@ -1404,17 +1404,17 @@
         {
           "file": "taller-43-400.webp",
           "width": 400,
-          "bytes": 113972
+          "bytes": 90224
         },
         {
           "file": "taller-43-800.webp",
           "width": 800,
-          "bytes": 470374
+          "bytes": 370954
         },
         {
           "file": "taller-43-1400.webp",
           "width": 1400,
-          "bytes": 1206630
+          "bytes": 934396
         },
         {
           "file": "taller-43-1400.avif",
@@ -1443,12 +1443,12 @@
         {
           "file": "taller-44-800.webp",
           "width": 800,
-          "bytes": 52266
+          "bytes": 34002
         },
         {
           "file": "taller-44-1400.webp",
           "width": 1400,
-          "bytes": 159876
+          "bytes": 90014
         },
         {
           "file": "taller-44-1400.avif",
@@ -1477,17 +1477,17 @@
         {
           "file": "taller-45-800.webp",
           "width": 800,
-          "bytes": 84994
+          "bytes": 53272
         },
         {
           "file": "taller-45-1400.webp",
           "width": 1400,
-          "bytes": 199120
+          "bytes": 120146
         },
         {
           "file": "taller-45-1400.avif",
           "width": 1400,
-          "bytes": 76906
+          "bytes": 63286
         }
       ]
     },
@@ -1511,12 +1511,12 @@
         {
           "file": "taller-46-800.webp",
           "width": 800,
-          "bytes": 54414
+          "bytes": 34260
         },
         {
           "file": "taller-46-1400.webp",
           "width": 1400,
-          "bytes": 136768
+          "bytes": 80528
         },
         {
           "file": "taller-46-1400.avif",
@@ -1545,17 +1545,17 @@
         {
           "file": "taller-47-800.webp",
           "width": 800,
-          "bytes": 185294
+          "bytes": 125882
         },
         {
           "file": "taller-47-1400.webp",
           "width": 1400,
-          "bytes": 619578
+          "bytes": 431842
         },
         {
           "file": "taller-47-1400.avif",
           "width": 1400,
-          "bytes": 281703
+          "bytes": 245637
         }
       ]
     },
@@ -1579,17 +1579,17 @@
         {
           "file": "taller-48-800.webp",
           "width": 800,
-          "bytes": 82818
+          "bytes": 47052
         },
         {
           "file": "taller-48-1400.webp",
           "width": 1400,
-          "bytes": 294288
+          "bytes": 163054
         },
         {
           "file": "taller-48-1400.avif",
           "width": 1400,
-          "bytes": 93678
+          "bytes": 75533
         }
       ]
     },
@@ -1613,17 +1613,17 @@
         {
           "file": "taller-49-800.webp",
           "width": 800,
-          "bytes": 100704
+          "bytes": 60944
         },
         {
           "file": "taller-49-1400.webp",
           "width": 1400,
-          "bytes": 391064
+          "bytes": 235900
         },
         {
           "file": "taller-49-1400.avif",
           "width": 1400,
-          "bytes": 140912
+          "bytes": 120986
         }
       ]
     },
@@ -1647,17 +1647,17 @@
         {
           "file": "taller-50-800.webp",
           "width": 800,
-          "bytes": 80408
+          "bytes": 58194
         },
         {
           "file": "taller-50-1400.webp",
           "width": 1400,
-          "bytes": 152420
+          "bytes": 109040
         },
         {
           "file": "taller-50-1400.avif",
           "width": 1400,
-          "bytes": 70596
+          "bytes": 61152
         }
       ]
     },
@@ -1686,7 +1686,7 @@
         {
           "file": "taller-51-1400.webp",
           "width": 1400,
-          "bytes": 100446
+          "bytes": 64262
         },
         {
           "file": "taller-51-1400.avif",
@@ -1715,17 +1715,17 @@
         {
           "file": "taller-52-800.webp",
           "width": 800,
-          "bytes": 67690
+          "bytes": 35722
         },
         {
           "file": "taller-52-1400.webp",
           "width": 1400,
-          "bytes": 215894
+          "bytes": 128718
         },
         {
           "file": "taller-52-1400.avif",
           "width": 1400,
-          "bytes": 54019
+          "bytes": 41712
         }
       ]
     },
@@ -1749,17 +1749,17 @@
         {
           "file": "taller-53-800.webp",
           "width": 800,
-          "bytes": 135192
+          "bytes": 85386
         },
         {
           "file": "taller-53-1400.webp",
           "width": 1400,
-          "bytes": 386332
+          "bytes": 286252
         },
         {
           "file": "taller-53-1400.avif",
           "width": 1400,
-          "bytes": 128837
+          "bytes": 108137
         }
       ]
     },
@@ -1788,7 +1788,7 @@
         {
           "file": "taller-54-1400.webp",
           "width": 1400,
-          "bytes": 72590
+          "bytes": 47838
         },
         {
           "file": "taller-54-1400.avif",
@@ -1817,17 +1817,17 @@
         {
           "file": "taller-55-800.webp",
           "width": 800,
-          "bytes": 100312
+          "bytes": 76718
         },
         {
           "file": "taller-55-1400.webp",
           "width": 1400,
-          "bytes": 202452
+          "bytes": 150090
         },
         {
           "file": "taller-55-1400.avif",
           "width": 1400,
-          "bytes": 87646
+          "bytes": 71671
         }
       ]
     }
