@@ -40,7 +40,11 @@ jobs:
                 if (!r.ok || !j.ok) throw new Error('health no OK');
                 if (!j.r2 || !j.r2.ok) throw new Error('R2 no disponible');
                 const limpieza = j.limpieza && j.limpieza.ultima;
-                const estadoLimpieza = limpieza && limpieza.ejecutada ? ('limpieza ' + limpieza.ejecutada) : 'limpieza pendiente';
+                if (!limpieza || !limpieza.ejecutada) throw new Error('limpieza de R2 nunca ejecutada');
+                if (limpieza.ok === false) throw new Error('última limpieza de R2 con error');
+                const edadLimpieza = Date.now() - Date.parse(limpieza.ejecutada);
+                if (!isFinite(edadLimpieza) || edadLimpieza > 36 * 3600 * 1000) throw new Error('limpieza de R2 desactualizada');
+                const estadoLimpieza = 'limpieza ' + limpieza.ejecutada + ' (' + Math.round(edadLimpieza / 60000) + ' min)';
                 return String(j.version) + ' · R2 ' + (j.r2.ms || 0) + ' ms · ' + estadoLimpieza;
               }
             },
