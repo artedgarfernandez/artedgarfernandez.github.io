@@ -39,6 +39,10 @@ public final class PanelWatch {
         notificar(ctx, titulo, texto, null, "sec-resumen", false);
     }
 
+    public static void notificarAlerta(Context ctx, String titulo, String texto) {
+        notificar(ctx, titulo, texto, null, "sec-resumen", false);
+    }
+
     public static void registrarToken(Context ctx, String token) {
         if (token == null || token.isEmpty()) return;
         final String t = token;

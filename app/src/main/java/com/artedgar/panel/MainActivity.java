@@ -360,6 +360,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void notificarAlerta(String titulo, String texto) {
+            try {
+                String t = (titulo == null || titulo.isEmpty()) ? "Panel de tráfico" : titulo;
+                String c = (texto == null) ? "" : texto;
+                PanelWatch.notificarAlerta(MainActivity.this, t, c);
+            } catch (Exception e) { }
+        }
+
+        @JavascriptInterface
         public void abrirAjustes() {
             runOnUiThread(new Runnable() {
                 @Override
