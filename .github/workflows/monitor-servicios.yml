@@ -1,0 +1,126 @@
+name: Monitor de servicios
+
+on:
+  push:
+    paths:
+      - '.github/workflows/monitor-servicios.yml'
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Comprobar servicios
+        run: |
+          node - <<'NODE'
+          const checks = [
+            {
+              nombre: 'Panel de tráfico',
+              url: 'https://panel-trafico.artedgarfernandez.workers.dev/health',
+              validar: async (r, t) => {
+                const j = JSON.parse(t);
+                if (!r.ok || !j.ok) throw new Error('health no OK');
+                return String(j.version);
+              }
+            },
+            {
+              nombre: 'Worker de contenido',
+              url: 'https://panel-contenido.artedgarfernandez.workers.dev/api/health',
+              validar: async (r, t) => {
+                const j = JSON.parse(t);
+                if (!r.ok || !j.ok) throw new Error('health no OK');
+                if (!j.r2 || !j.r2.ok) throw new Error('R2 no disponible');
+                const limpieza = j.limpieza && j.limpieza.ultima;
+                const estadoLimpieza = limpieza && limpieza.ejecutada ? ('limpieza ' + limpieza.ejecutada) : 'limpieza pendiente';
+                return String(j.version) + ' · R2 ' + (j.r2.ms || 0) + ' ms · ' + estadoLimpieza;
+              }
+            },
+            {
+              nombre: 'Web pública',
+              url: 'https://artedgarfernandez.github.io/',
+              validar: async (r, t) => {
+                if (!r.ok || !t.includes('Edgar Fernández')) throw new Error('respuesta inesperada');
+                return 'OK';
+              }
+            },
+            {
+              nombre: 'Portada OG',
+              url: 'https://artedgarfernandez.github.io/og-inicio.jpg',
+              validar: async (r, t) => {
+                if (!r.ok) throw new Error('no responde');
+                if (!(r.headers.get('content-type') || '').includes('image/jpeg')) throw new Error('tipo incorrecto');
+                return 'OK';
+              }
+            },
+            {
+              nombre: 'APK de contenido',
+              url: 'https://artedgarfernandez.github.io/contenido/contenido-app.apk',
+              validar: async (r) => {
+                if (!r.ok) throw new Error('no responde');
+                const longitud = Number(r.headers.get('content-length') || 0);
+                if (longitud && longitud < 500000) throw new Error('APK demasiado pequeño');
+                return 'OK';
+              }
+            }
+          ];
+
+          (async () => {
+            let fallos = 0;
+            for (const check of checks) {
+              try {
+                const controller = new AbortController();
+                const timeout = setTimeout(() => controller.abort(), 25000);
+                const r = await fetch(check.url + '?t=' + Date.now(), { signal: controller.signal, cache: 'no-store' });
+                clearTimeout(timeout);
+                const texto = await r.text();
+                const detalle = await check.validar(r, texto);
+                console.log('OK  ' + check.nombre + ': ' + detalle);
+              } catch (e) {
+                fallos++;
+                console.log('FALLO ' + check.nombre + ': ' + (e && e.message ? e.message : e));
+              }
+            }
+            if (fallos > 0) {
+              console.log('Servicios con fallo: ' + fallos);
+              process.exit(1);
+            }
+            console.log('Todos los servicios responden correctamente.');
+          })();
+          NODE
+
+      - name: Avisar fallo de monitorización
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          WF_NAME: ${{ github.workflow }}
+        run: |
+          TITULO="Fallo de monitorización de servicios"
+          CUERPO="La comprobación automática falló: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$CUERPO" || true
+          else
+            gh issue create --title "$TITULO" --body "$CUERPO" || true
+          fi
+
+      - name: Cerrar aviso si todo está bien
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          TITULO="Fallo de monitorización de servicios"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue close "$NUM" --comment "Servicios recuperados. Comprobación automática correcta." || true
+          fi
