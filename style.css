@@ -3474,3 +3474,48 @@ img.img-visible {
     ::view-transition-old(*),
     ::view-transition-new(*) { animation: none !important; }
 }
+
+
+/* ============================================================
+   Visor web: zoom, arrastre y pantalla completa
+   ============================================================ */
+.lb-stage { overflow: hidden; }
+.lb-media img {
+    transform-origin: center center;
+    cursor: zoom-in;
+    -webkit-user-drag: none;
+    user-select: none;
+    touch-action: none;
+}
+.lb-media img.con-zoom { cursor: grab; }
+.lb-media img.arrastrando {
+    cursor: grabbing;
+    transition: opacity 0.2s ease;
+}
+.lb-zoom {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+}
+.lb-zoom-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.35rem;
+    height: 2.35rem;
+    padding: 0 0.55rem;
+    border-radius: var(--radio-s);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+    font-family: var(--fuente-texto);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--trans), border-color var(--trans), opacity var(--trans);
+}
+.lb-zoom-btn:hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.55); }
+.lb-zoom-btn:disabled { opacity: 0.35; cursor: default; }
+.lb-zoom-nivel { min-width: 3.1rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.lightbox:fullscreen { background: #090909; }
