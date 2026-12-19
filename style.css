@@ -3608,3 +3608,53 @@ html.tema-cambiando *::after {
     html.tema-cambiando, html.tema-cambiando * { transition: none !important; }
     .volver-arriba { transition: opacity 0.01s linear, visibility 0s linear; }
 }
+
+
+/* ============================================================
+   Inicio editorial: numeracion, filetes y aire
+   ============================================================ */
+#contenido { counter-reset: seccion; }
+#contenido > .seccion {
+    counter-increment: seccion;
+    padding-top: 2.8rem;
+    padding-bottom: 2.8rem;
+}
+#contenido > .seccion > .env > .seccion-cabecera {
+    padding-top: 1rem;
+    margin-bottom: 1.7rem;
+    border-top: 1px solid var(--linea-fuerte);
+}
+#contenido > .seccion > .env > .seccion-cabecera h2 {
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+}
+#contenido > .seccion .seccion-cabecera > div:first-child > .etiqueta::before {
+    content: counter(seccion, decimal-leading-zero);
+    display: inline-block;
+    margin-right: 0.65rem;
+    padding-right: 0.65rem;
+    border-right: 1px solid var(--linea-fuerte);
+    color: var(--tinta);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.site-footer {
+    border-top: 1px solid var(--linea-fuerte);
+}
+.pie-firma {
+    padding-top: 1.7rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--linea);
+}
+.pie {
+    padding-top: 1.8rem;
+    padding-bottom: 2.8rem;
+    gap: 2.5rem 3rem;
+}
+@media (max-width: 800px) {
+    #contenido > .seccion {
+        padding-top: 2.2rem;
+        padding-bottom: 2.2rem;
+    }
+}
