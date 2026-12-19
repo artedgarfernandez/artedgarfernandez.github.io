@@ -266,6 +266,7 @@ class ColaOfflineService : JobService() {
 
     private fun notificar(titulo: String, texto: String) {
         try {
+            if (!getSharedPreferences("contenido", Context.MODE_PRIVATE).getBoolean("notificarCola", true)) return
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= 26) {
                 nm.createNotificationChannel(NotificationChannel("cola_offline", "Borradores sin conexión", NotificationManager.IMPORTANCE_DEFAULT))

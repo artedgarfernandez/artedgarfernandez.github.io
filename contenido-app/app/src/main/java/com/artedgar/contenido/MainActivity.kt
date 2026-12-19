@@ -50,6 +50,7 @@ import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.ImageButton
@@ -200,6 +201,7 @@ class MainActivity : Activity() {
     }
 
     private fun solicitarPermisoNotificaciones() {
+        if (!prefs.getBoolean("notificarCola", true)) return
         if (Build.VERSION.SDK_INT >= 33) {
             try {
                 val perm = android.Manifest.permission.POST_NOTIFICATIONS
@@ -1041,16 +1043,74 @@ class MainActivity : Activity() {
         filaVolver.addView(irObras)
         filaVolver.addView(irDiario)
         col.addView(filaVolver, lp(0, 2))
-        if (cola.length() == 0) {
-            col.addView(texto("No hay borradores pendientes.", 14f, APAGADO, dm400, 0f, 1.45f), lp(14, 4))
-        } else {
+
+        val filaNotif = LinearLayout(this)
+        filaNotif.orientation = LinearLayout.HORIZONTAL
+        filaNotif.gravity = Gravity.CENTER_VERTICAL
+        filaNotif.background = rect(10, PAPEL, LINEA)
+        filaNotif.setPadding(dp(12), dp(8), dp(12), dp(8))
+        val chkNotif = CheckBox(this)
+        chkNotif.text = "Avisarme cuando se publiquen los borradores"
+        chkNotif.setTextColor(TINTA)
+        chkNotif.textSize = 12f
+        chkNotif.typeface = dm400
+        chkNotif.includeFontPadding = false
+        chkNotif.isChecked = prefs.getBoolean("notificarCola", true)
+        try { chkNotif.buttonTintList = ColorStateList.valueOf(ACENTO) } catch (_: Exception) { }
+        chkNotif.setOnCheckedChangeListener { _, checked ->
+            prefs.edit().putBoolean("notificarCola", checked).apply()
+            if (checked) solicitarPermisoNotificaciones() else avisoCorto("Notificaciones de la cola desactivadas")
+        }
+        filaNotif.addView(chkNotif, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        col.addView(filaNotif, lp(0, 10))
+
+        val buscarCola = editText("Buscar por título, categoría o error", "")
+        col.addView(buscarCola, lp(0, 10))
+
+        val filtrosCola = LinearLayout(this)
+        filtrosCola.orientation = LinearLayout.HORIZONTAL
+        val scrollFiltrosCola = android.widget.HorizontalScrollView(this)
+        scrollFiltrosCola.isHorizontalScrollBarEnabled = false
+        scrollFiltrosCola.addView(filtrosCola)
+        col.addView(scrollFiltrosCola, lp(0, 8))
+        var filtroCola = "todas"
+
+        val listaCola = LinearLayout(this)
+        listaCola.orientation = LinearLayout.VERTICAL
+        col.addView(listaCola, lp(0, 6))
+        val vacioCola = texto("No hay borradores pendientes.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacioCola.visibility = View.GONE
+        col.addView(vacioCola, lp(14, 4))
+
+        lateinit var renderFiltrosCola: () -> Unit
+        lateinit var renderCola: () -> Unit
+        renderFiltrosCola = {
+            filtrosCola.removeAllViews()
+            listOf("todas" to "Todas", "obra" to "Obras", "diario" to "Diario").forEach { (valor, etiqueta) ->
+                val chip = chipBoton(etiqueta, filtroCola == valor) {
+                    filtroCola = valor
+                    renderFiltrosCola()
+                    renderCola()
+                }
+                filtrosCola.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { marginEnd = dp(6) })
+            }
+        }
+        renderCola = {
+            listaCola.removeAllViews()
             val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+            val consulta = buscarCola.text.toString().trim().lowercase()
+            var visibles = 0
             for (i in 0 until cola.length()) {
                 val item = cola.optJSONObject(i) ?: continue
                 val id = item.optString("id")
                 val tipo = item.optString("tipo")
+                if (filtroCola != "todas" && tipo != filtroCola) continue
                 val campos = item.optJSONObject("campos") ?: JSONObject()
                 val titulo = if (tipo == "diario") campos.optString("titulo") else campos.optString("t")
+                val error = item.optString("error")
+                val textoBusqueda = (titulo + " " + tipo + " " + campos.optString("categoria") + " " + campos.optString("te") + " " + error).lowercase()
+                if (consulta.isNotEmpty() && !textoBusqueda.contains(consulta)) continue
+                visibles++
                 val tarjeta = LinearLayout(this)
                 tarjeta.orientation = LinearLayout.VERTICAL
                 tarjeta.background = rect(12, PAPEL, LINEA)
@@ -1058,8 +1118,9 @@ class MainActivity : Activity() {
                 tarjeta.addView(etiqueta(if (tipo == "diario") "Diario de Taller" else "Obra", ACENTO_TEXTO))
                 tarjeta.addView(texto(titulo.ifBlank { "Sin título" }, 17f, TINTA, outfit500, -0.01f), lp(4, 0))
                 val fecha = formato.format(java.util.Date(item.optLong("creado")))
-                tarjeta.addView(texto("Guardado el $fecha · intentos: ${item.optInt("intentos")}", 11f, APAGADO, dm400, 0f, 1.35f), lp(5, 0))
-                val error = item.optString("error")
+                val categoria = if (tipo == "diario") campos.optString("categoria") else campos.optString("te")
+                val meta = (if (categoria.isNotBlank()) categoria + " · " else "") + "Guardado el $fecha · intentos: " + item.optInt("intentos")
+                tarjeta.addView(texto(meta, 11f, APAGADO, dm400, 0f, 1.35f), lp(5, 0))
                 if (error.isNotBlank()) {
                     tarjeta.addView(texto(error, 11f, ERROR, dm400, 0f, 1.35f), lp(5, 0))
                 }
@@ -1095,9 +1156,22 @@ class MainActivity : Activity() {
                 fila.addView(publicar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
                 fila.addView(descartar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
                 tarjeta.addView(fila)
-                col.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+                listaCola.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+            }
+            if (visibles == 0) {
+                vacioCola.text = if (cola.length() == 0) "No hay borradores pendientes." else "No hay borradores que coincidan con la búsqueda o filtro."
+                vacioCola.visibility = View.VISIBLE
+            } else {
+                vacioCola.visibility = View.GONE
             }
         }
+        buscarCola.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) { renderCola() }
+        })
+        renderFiltrosCola()
+        renderCola()
         agregarPie(col)
         setContentView(scroll)
     }
