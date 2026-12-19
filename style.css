@@ -798,15 +798,18 @@ body.menu-abierto {
     position: relative;
     width: 100%;
     aspect-ratio: 1;
-    border-radius: var(--radio-s);
+    padding: clamp(0.4rem, 0.9vw, 0.65rem);
+    border-radius: calc(var(--radio-s) + 0.5rem);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 24px 55px -36px rgba(0, 0, 0, 0.4);
     overflow: hidden;
 }
 
-/* Anillo fino sobre el borde del cuadrado */
+/* Anillo fino sobre el borde de la foto */
 .hero-retrato::after {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: clamp(0.4rem, 0.9vw, 0.65rem);
     border-radius: var(--radio-s);
     border: 1px solid var(--linea-fuerte);
     z-index: 2;
