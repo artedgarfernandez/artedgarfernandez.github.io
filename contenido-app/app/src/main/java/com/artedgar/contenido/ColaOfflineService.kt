@@ -18,6 +18,8 @@ import java.io.RandomAccessFile
 import java.net.HttpURLConnection
 import java.net.URL
 
+private const val WORKER_URL = "https://panel-contenido.artedgarfernandez.workers.dev"
+
 class ColaOfflineService : JobService() {
     private val handler = Handler(Looper.getMainLooper())
 
