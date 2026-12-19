@@ -1573,60 +1573,92 @@ class MainActivity : Activity() {
         return miniaturaDe(original, indice)
     }
 
-    private fun mostrarVisorFoto(url: String?, uri: Uri?, titulo: String) {
+    private fun mostrarVisorFotos(fotosVisor: List<VisorFoto>, indiceInicial: Int) {
+        if (fotosVisor.isEmpty()) return
+        var indiceActual = indiceInicial.coerceIn(0, fotosVisor.size - 1)
+        var generacion = 0
         val cont = contenedorDialogo()
-        agregarCabeceraDialogo(cont, "FOTO", titulo.ifBlank { "Vista de foto" })
+        cont.addView(etiqueta("FOTO", ACENTO_TEXTO))
+        val tituloTv = texto("", 22f, TINTA, outfit500, -0.01f)
+        cont.addView(tituloTv, lp(6, 0))
         val marco = FrameLayout(this)
         marco.background = rect(12, Color.parseColor("#0B0B0B"), LINEA)
-        val img = ImageView(this)
-        img.scaleType = ImageView.ScaleType.FIT_CENTER
-        img.contentDescription = titulo
-        val lpImg = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        lpImg.setMargins(dp(8), dp(8), dp(8), dp(8))
-        marco.addView(img, lpImg)
+        val visor = VisorFotoView(this)
+        visor.contentDescription = "Visor de fotos"
+        marco.addView(visor, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val pb = ProgressBar(this)
         pb.isIndeterminate = true
         pb.indeterminateTintList = ColorStateList.valueOf(Color.parseColor("#9EC6EA"))
         marco.addView(pb, FrameLayout.LayoutParams(dp(34), dp(34)).apply { gravity = Gravity.CENTER })
-        val alto = minOf(dp(420), (resources.displayMetrics.heightPixels * 0.52f).toInt())
+        val errorTv = texto("No se pudo cargar la foto.", 13f, Color.parseColor("#D2D2D2"), dm400)
+        errorTv.gravity = Gravity.CENTER
+        errorTv.visibility = View.GONE
+        marco.addView(errorTv, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER })
+        val alto = minOf(dp(400), (resources.displayMetrics.heightPixels * 0.48f).toInt())
         cont.addView(marco, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto).apply { topMargin = dp(12) })
+        val ayuda = texto("Pellizca para ampliar · doble toque para zoom · desliza para cambiar", 11f, APAGADO, dm400, 0f, 1.35f)
+        ayuda.gravity = Gravity.CENTER_HORIZONTAL
+        cont.addView(ayuda, lp(8, 0))
+        val anterior = botonDialogo("‹ Anterior")
+        val siguiente = botonDialogo("Siguiente ›")
         val cerrar = botonDialogo("Cerrar", true)
-        agregarBotonesDialogo(cont, listOf(cerrar))
+        agregarBotonesDialogo(cont, listOf(anterior, siguiente, cerrar))
         val dlg = crearDialogoApp(cont, true)
-        cerrar.setOnClickListener { dlg.dismiss() }
-        dlg.show()
-        imageExecutor.execute {
-            try {
-                val opciones = BitmapFactory.Options()
-                opciones.inSampleSize = 2
-                val bmp = when {
-                    uri != null -> abrirFlujo(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
-                    !url.isNullOrBlank() -> {
-                        try {
-                            URL(url).openStream().use { BitmapFactory.decodeStream(it, null, opciones) }
-                        } catch (_: Exception) { null }
+        fun cargar(nuevo: Int) {
+            if (nuevo < 0 || nuevo >= fotosVisor.size) return
+            indiceActual = nuevo
+            generacion++
+            val gen = generacion
+            val item = fotosVisor[indiceActual]
+            tituloTv.text = "Foto ${indiceActual + 1} de ${fotosVisor.size}"
+            anterior.isEnabled = indiceActual > 0
+            anterior.alpha = if (indiceActual > 0) 1f else 0.35f
+            siguiente.isEnabled = indiceActual < fotosVisor.size - 1
+            siguiente.alpha = if (indiceActual < fotosVisor.size - 1) 1f else 0.35f
+            pb.visibility = View.VISIBLE
+            errorTv.visibility = View.GONE
+            visor.setBitmap(null)
+            imageExecutor.execute {
+                try {
+                    val opciones = BitmapFactory.Options()
+                    opciones.inSampleSize = 2
+                    val bmp = when {
+                        item.uri != null -> abrirFlujo(item.uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
+                        !item.url.isNullOrBlank() -> {
+                            try {
+                                URL(item.url).openStream().use { BitmapFactory.decodeStream(it, null, opciones) }
+                            } catch (_: Exception) { null }
+                        }
+                        else -> null
                     }
-                    else -> null
-                }
-                runOnUiThread {
-                    pb.visibility = View.GONE
-                    if (bmp != null) {
-                        img.setImageBitmap(bmp)
-                    } else {
-                        val err = texto("No se pudo cargar la foto.", 13f, Color.parseColor("#D2D2D2"), dm400)
-                        err.gravity = Gravity.CENTER
-                        marco.addView(err, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER })
+                    runOnUiThread {
+                        if (gen != generacion) return@runOnUiThread
+                        pb.visibility = View.GONE
+                        if (bmp != null) {
+                            visor.setBitmap(bmp)
+                        } else {
+                            errorTv.visibility = View.VISIBLE
+                        }
                     }
-                }
-            } catch (_: Exception) {
-                runOnUiThread {
-                    pb.visibility = View.GONE
-                    val err = texto("No se pudo cargar la foto.", 13f, Color.parseColor("#D2D2D2"), dm400)
-                    err.gravity = Gravity.CENTER
-                    marco.addView(err, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER })
+                } catch (_: Exception) {
+                    runOnUiThread {
+                        if (gen != generacion) return@runOnUiThread
+                        pb.visibility = View.GONE
+                        errorTv.visibility = View.VISIBLE
+                    }
                 }
             }
         }
+        visor.listener = object : VisorFotoView.Listener {
+            override fun onSwipeLeft() { cargar(indiceActual + 1) }
+            override fun onSwipeRight() { cargar(indiceActual - 1) }
+            override fun onTap() { }
+        }
+        anterior.setOnClickListener { cargar(indiceActual - 1) }
+        siguiente.setOnClickListener { cargar(indiceActual + 1) }
+        cerrar.setOnClickListener { dlg.dismiss() }
+        dlg.show()
+        cargar(indiceActual)
     }
 
     private fun abrirFlujo(uri: Uri): java.io.InputStream? {
@@ -2958,8 +2990,11 @@ class MainActivity : Activity() {
                 ver.isClickable = true
                 ver.isFocusable = true
                 ver.setOnClickListener {
-                    val url = if (foto.tipo == "existente") "$HTML_BASE/imagenes/${vistaDe(original, foto.indice)}" else null
-                    mostrarVisorFoto(url, if (foto.tipo == "nueva") foto.uri else null, "Foto ${idx + 1}")
+                    val itemsVisor = fotos.mapIndexed { i, f ->
+                        val url = if (f.tipo == "existente") "$HTML_BASE/imagenes/${vistaDe(original, f.indice)}" else null
+                        VisorFoto("Foto ${i + 1}", url, if (f.tipo == "nueva") f.uri else null)
+                    }
+                    mostrarVisorFotos(itemsVisor, idx)
                 }
                 accionesFoto.addView(ver)
                 if (foto.tipo == "nueva") {
@@ -3890,8 +3925,11 @@ guardar.isEnabled = false
                 ver.isClickable = true
                 ver.isFocusable = true
                 ver.setOnClickListener {
-                    val url = if (foto.tipo == "existente") "$HTML_BASE/imagenes/taller-" + foto.id.toString().padStart(2, '0') + "-800.webp" else null
-                    mostrarVisorFoto(url, if (foto.tipo == "nueva") foto.uri else null, "Foto ${idx + 1}")
+                    val itemsVisor = fotos.mapIndexed { i, f ->
+                        val url = if (f.tipo == "existente") "$HTML_BASE/imagenes/taller-" + f.id.toString().padStart(2, '0') + "-800.webp" else null
+                        VisorFoto("Foto ${i + 1}", url, if (f.tipo == "nueva") f.uri else null)
+                    }
+                    mostrarVisorFotos(itemsVisor, idx)
                 }
                 accionesFoto.addView(ver)
                 if (foto.tipo == "nueva") {
@@ -4649,6 +4687,12 @@ class FotoCropView(context: Context) : View(context) {
 // Cliente GitHub
 // ---------------------------------------------------------------------
 data class Respuesta(val code: Int, val body: String, val error: String? = null)
+
+data class VisorFoto(
+    val titulo: String,
+    val url: String?,
+    val uri: Uri?
+)
 
 data class FotoItem(
     val tipo: String,
