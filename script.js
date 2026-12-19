@@ -1608,13 +1608,23 @@
 /* ---------------- Aparición suave de imágenes ---------------- */
 (function () {
     if (!('querySelectorAll' in document)) return;
+    var mapa = window.LQIP || null;
     var imagenes = document.querySelectorAll('img');
     Array.prototype.forEach.call(imagenes, function (img) {
         if (img.closest && img.closest('.lightbox')) return;
         if (img.id === 'lightboxImg') return;
         if (img.complete && img.naturalWidth > 0) return;
+        var src = img.getAttribute('src') || '';
+        var nombre = src.split('/').pop().split('?')[0];
+        var lqip = mapa && mapa[nombre];
+        if (lqip) {
+            img.style.backgroundImage = 'url("' + lqip + '")';
+            var pos = img.style.objectPosition;
+            if (pos) img.style.backgroundPosition = pos;
+        }
         img.classList.add('img-pendiente');
         var mostrar = function () {
+            img.style.backgroundImage = '';
             img.classList.remove('img-pendiente');
             img.classList.add('img-visible');
         };
@@ -1622,7 +1632,7 @@
         img.addEventListener('error', mostrar, { once: true });
         if (img.complete) window.setTimeout(mostrar, 0);
     });
-})();
+})();;
 
 
 /* ---------------- Progreso de lectura y volver arriba ---------------- */

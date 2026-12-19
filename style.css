@@ -3462,15 +3462,22 @@ button:active,
     }
 }
 img.img-pendiente {
-    opacity: 0;
+    opacity: 1;
+    background-color: var(--papel-alt);
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 img.img-visible {
-    opacity: 1;
-    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: imagen-aparecer 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes imagen-aparecer {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
     .img-pendiente { opacity: 1 !important; }
-    img.img-visible { transition: none !important; }
+    img.img-visible { animation: none !important; transition: none !important; }
     ::view-transition-old(root),
     ::view-transition-new(root),
     ::view-transition-group(*),
@@ -3657,4 +3664,87 @@ html.tema-cambiando *::after {
         padding-top: 2.2rem;
         padding-bottom: 2.2rem;
     }
+}
+
+
+/* ============================================================
+   Página 404 y páginas legales
+   ============================================================ */
+.legal {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: 1.2rem 0 2.5rem;
+}
+.legal h1 {
+    margin: 0.2rem 0 1rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: var(--tinta);
+}
+.legal h2 {
+    margin: 2.1rem 0 0.65rem;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    color: var(--tinta);
+}
+.legal p,
+.legal li {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--tinta-suave);
+}
+.legal p { margin: 0 0 0.85rem; }
+.legal ul {
+    margin: 0 0 1rem;
+    padding-left: 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+}
+.legal a {
+    color: var(--acento-texto);
+    text-underline-offset: 2px;
+}
+.pagina-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: clamp(3.5rem, 10vh, 7rem) 0;
+    text-align: center;
+}
+.pagina-error-num {
+    margin: 0;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(6.5rem, 22vw, 12rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: var(--linea-fuerte);
+}
+.pagina-error h1 {
+    margin: 1rem 0 0.5rem;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.9rem, 4.2vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--tinta);
+}
+.pagina-error-texto {
+    max-width: 42ch;
+    margin: 0 0 1.7rem;
+    font-size: 0.98rem;
+    line-height: 1.65;
+    color: var(--apagado);
+}
+.pagina-error-acciones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.7rem;
 }

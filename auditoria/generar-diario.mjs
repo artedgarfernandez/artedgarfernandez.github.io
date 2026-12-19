@@ -12,9 +12,9 @@ try {
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261216o';
+const STYLE_VER = '20261216p';
 const TALLER_CSS_VER = '20261215j';
-const SCRIPT_VER = '20261216t';
+const SCRIPT_VER = '20261216u';
 const TALLER_JS_VER = '20261215g';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
@@ -483,6 +483,8 @@ ${cardGridHtml()}
 
 ${footerIndex}
 
+    <script src="lqip.js?v=20261219a"></script>
+
     <script src="script.js?v=${SCRIPT_VER}"></script>
 </body>
 </html>
@@ -633,6 +635,8 @@ ${navHtml}
 ${lightboxHtml}
 
 ${footerPost}
+
+    <script src="../lqip.js?v=20261219a"></script>
 
     <script src="../script.js?v=${SCRIPT_VER}"></script>
     <script>window.TG_OBRAS_BASE = '../obras/';</script>
