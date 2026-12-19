@@ -1,0 +1,48 @@
+name: Optimizar imágenes
+
+on:
+  push:
+    paths:
+      - 'auditoria/optimizar-imagenes.mjs'
+      - '.github/workflows/optimizar-imagenes.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  optimizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Instalar dependencias de imagen
+        run: npm install --prefix auditoria --no-package-lock
+      - name: Optimizar WebP y AVIF
+        run: node auditoria/optimizar-imagenes.mjs
+      - name: Guardar reporte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: optimizacion-imagenes
+          path: auditoria/optimizar-imagenes.json
+      - name: Publicar imágenes optimizadas
+        run: |
+          bash auditoria/publicar-cambios.sh "Optimizar imágenes del sitio" imagenes auditoria/taller-manifest.json auditoria/optimizar-imagenes.json
+      - name: Avisar fallo del workflow
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WF_NAME: ${{ github.workflow }}
+        run: |
+          TITULO="Fallo automático: $WF_NAME"
+          CUERPO="Falló una ejecución de **$WF_NAME**: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+          NUM=$(gh issue list --state open --limit 100 --json number,title --jq ".[] | select(.title == \"$TITULO\") | .number" 2>/dev/null | head -n 1 || true)
+          if [ -n "$NUM" ]; then
+            gh issue comment "$NUM" --body "$CUERPO" || true
+          else
+            gh issue create --title "$TITULO" --body "$CUERPO" || true
+          fi
