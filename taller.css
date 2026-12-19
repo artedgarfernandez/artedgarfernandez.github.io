@@ -552,9 +552,11 @@ body.tg-open {
     text-decoration: none;
 }
 .diario-card-media {
+    position: relative;
     display: block;
     overflow: hidden;
     aspect-ratio: 16 / 10;
+    border-radius: var(--radio-s);
     background: var(--papel-alt);
     box-shadow: 0 0 0 1px var(--linea);
 }
@@ -626,6 +628,16 @@ body.tg-open {
 .diario-card--destacado .diario-card-media {
     grid-row: 1 / span 4;
     aspect-ratio: 16 / 9;
+    padding: clamp(0.45rem, 0.8vw, 0.7rem);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 24px 55px -36px rgba(0, 0, 0, 0.4);
+}
+.diario-card--destacado .diario-card-media img {
+    border-radius: calc(var(--radio-s) - 0.25rem);
+}
+.diario-card--destacado .diario-card-cab {
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--linea-fuerte);
 }
 .diario-card--destacado h2 {
     font-size: clamp(2.1rem, 4.4vw, 3.7rem);
@@ -637,6 +649,29 @@ body.tg-open {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2.4rem 1.6rem;
+    counter-reset: diario-entrada;
+}
+.diario-grid .diario-card {
+    counter-increment: diario-entrada;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--linea-fuerte);
+}
+.diario-grid .diario-card-media::after {
+    content: counter(diario-entrada, decimal-leading-zero);
+    position: absolute;
+    top: 0.65rem;
+    left: 0.65rem;
+    z-index: 2;
+    padding: 0.28rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.52);
+    color: #fff;
+    font-size: 0.56rem;
+    line-height: 1;
+    letter-spacing: 0.12em;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    backdrop-filter: blur(4px);
 }
 .diario-grid .diario-card-media { aspect-ratio: 16 / 10; }
 

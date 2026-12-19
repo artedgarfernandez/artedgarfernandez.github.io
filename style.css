@@ -3522,3 +3522,89 @@ img.img-visible {
 .lb-zoom-btn:disabled { opacity: 0.35; cursor: default; }
 .lb-zoom-nivel { min-width: 3.1rem; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
 .lightbox:fullscreen { background: #090909; }
+
+
+/* ============================================================
+   Tema, scroll y lectura
+   ============================================================ */
+html.tema-cambiando,
+html.tema-cambiando *,
+html.tema-cambiando *::before,
+html.tema-cambiando *::after {
+    transition: background-color 0.28s ease, color 0.28s ease, border-color 0.28s ease, fill 0.28s ease, stroke 0.28s ease !important;
+}
+.diario-grid.reveal--armado .diario-card,
+.obras.reveal--armado .obra-card {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1), transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.diario-grid.reveal--armado.visible .diario-card,
+.obras.reveal--armado.visible .obra-card {
+    opacity: 1;
+    transform: none;
+}
+.diario-grid.reveal--armado.visible .diario-card:nth-child(2),
+.obras.reveal--armado.visible .obra-card:nth-child(2) { transition-delay: 0.06s; }
+.diario-grid.reveal--armado.visible .diario-card:nth-child(3),
+.obras.reveal--armado.visible .obra-card:nth-child(3) { transition-delay: 0.12s; }
+.diario-grid.reveal--armado.visible .diario-card:nth-child(4),
+.obras.reveal--armado.visible .obra-card:nth-child(4) { transition-delay: 0.18s; }
+.diario-grid.reveal--armado.visible .diario-card:nth-child(5),
+.obras.reveal--armado.visible .obra-card:nth-child(5) { transition-delay: 0.24s; }
+.diario-grid.reveal--armado.visible .diario-card:nth-child(6),
+.obras.reveal--armado.visible .obra-card:nth-child(6) { transition-delay: 0.30s; }
+.barra-lectura {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    z-index: 210;
+    pointer-events: none;
+    background: var(--acento);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+.barra-lectura.activa { opacity: 1; }
+.volver-arriba {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1.1rem, env(safe-area-inset-bottom));
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--linea-fuerte);
+    background: var(--papel);
+    color: var(--tinta);
+    font-family: var(--fuente-texto);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    box-shadow: 0 8px 22px -14px rgba(0, 0, 0, 0.45);
+    transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s, background-color 0.2s ease, border-color 0.2s ease;
+}
+.volver-arriba.visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.22s ease, transform 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+.volver-arriba:hover { background: var(--papel-alt); border-color: var(--tinta); }
+.volver-arriba:focus-visible { outline: 2px solid var(--foco); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+    .diario-grid.reveal--armado .diario-card,
+    .obras.reveal--armado .obra-card { opacity: 1 !important; transform: none !important; transition: none !important; }
+    html.tema-cambiando, html.tema-cambiando * { transition: none !important; }
+    .volver-arriba { transition: opacity 0.01s linear, visibility 0s linear; }
+}

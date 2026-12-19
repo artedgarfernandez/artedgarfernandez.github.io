@@ -771,6 +771,11 @@
 
         botonTema.addEventListener('click', function () {
             var nuevo = raiz.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+            var sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (!sinMovimiento) {
+                raiz.classList.add('tema-cambiando');
+                window.setTimeout(function () { raiz.classList.remove('tema-cambiando'); }, 380);
+            }
             raiz.setAttribute('data-tema', nuevo);
             pintarBoton(nuevo);
             try { localStorage.setItem('tema', nuevo); } catch (e) { /* modo privado */ }
@@ -1617,4 +1622,53 @@
         img.addEventListener('error', mostrar, { once: true });
         if (img.complete) window.setTimeout(mostrar, 0);
     });
+})();
+
+
+/* ---------------- Progreso de lectura y volver arriba ---------------- */
+(function () {
+    var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var articulo = document.querySelector('.diario-post-cuerpo');
+    var barra = null;
+    if (articulo) {
+        barra = document.createElement('div');
+        barra.className = 'barra-lectura';
+        barra.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(barra);
+    }
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'volver-arriba';
+    boton.setAttribute('aria-label', 'Volver arriba');
+    boton.textContent = '↑';
+    document.body.appendChild(boton);
+    boton.addEventListener('click', function () {
+        try { window.scrollTo({ top: 0, behavior: reducido ? 'auto' : 'smooth' }); }
+        catch (e) { window.scrollTo(0, 0); }
+    });
+
+    var programado = false;
+    var actualizar = function () {
+        programado = false;
+        var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+        boton.classList.toggle('visible', y > 650);
+        if (barra && articulo) {
+            var inicio = articulo.getBoundingClientRect().top + y - 90;
+            var fin = articulo.getBoundingClientRect().bottom + y - window.innerHeight + 90;
+            var total = fin - inicio;
+            var progreso = total > 0 ? (y - inicio) / total : 0;
+            progreso = Math.max(0, Math.min(1, progreso));
+            barra.style.transform = 'scaleX(' + progreso + ')';
+            barra.classList.toggle('activa', progreso > 0.005 && progreso < 0.995);
+        }
+    };
+    var pedir = function () {
+        if (programado) return;
+        programado = true;
+        window.requestAnimationFrame(actualizar);
+    };
+    window.addEventListener('scroll', pedir, { passive: true });
+    window.addEventListener('resize', pedir);
+    actualizar();
 })();
