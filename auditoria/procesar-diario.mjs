@@ -46,8 +46,8 @@ async function variante(input, ancho, formato, nombre) {
     const salida = path.join(ROOT, 'imagenes', nombre);
     let pipeline = sharp(input, { animated: false }).rotate();
     if (ancho) pipeline = pipeline.resize({ width: ancho, withoutEnlargement: false });
-    if (formato === 'avif') pipeline = pipeline.avif({ quality: 50 });
-    else pipeline = pipeline.webp({ quality: 82 });
+    if (formato === 'avif') pipeline = pipeline.avif({ quality: 45, effort: 4 });
+    else pipeline = pipeline.webp({ quality: 72, effort: 5, smartSubsample: true });
     const info = await pipeline.toFile(salida);
     return { file: nombre, width: info.width, height: info.height, bytes: fs.statSync(salida).size };
 }

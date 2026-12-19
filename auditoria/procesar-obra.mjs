@@ -54,7 +54,7 @@ async function variante(input, ancho, nombre) {
     const info = await sharp(input, { animated: false })
         .rotate()
         .resize({ width: ancho, withoutEnlargement: false })
-        .webp({ quality: 82 })
+        .webp({ quality: 72, effort: 5, smartSubsample: true })
         .toFile(salida);
     return { archivo: nombre, ancho: info.width, alto: info.height };
 }

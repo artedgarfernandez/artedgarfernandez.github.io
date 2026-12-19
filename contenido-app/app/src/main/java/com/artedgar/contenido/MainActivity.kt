@@ -3326,11 +3326,9 @@ guardar.isEnabled = false
                         altEdit.isEnabled = false
                         agregarFotos.isEnabled = false
                         btnCamara.isEnabled = false
-            btnCamara.isEnabled = false
                         fotosContenedor.alpha = 0.55f
                         chips.forEach { it.first.isEnabled = false }
                         botonMas?.isEnabled = false
-            botonMas?.isEnabled = false
                         val alEstado: (String) -> Unit = { msg -> runOnUiThread { estado.text = msg; velo.actualizar(msg) } }
                         velo.mostrar(
                             "Eliminando obra",
@@ -3367,11 +3365,9 @@ guardar.isEnabled = false
                                     altEdit.isEnabled = true
                                     agregarFotos.isEnabled = true
                                     btnCamara.isEnabled = true
-                        btnCamara.isEnabled = true
                                     fotosContenedor.alpha = 1f
                                     chips.forEach { it.first.isEnabled = true }
                                     botonMas?.isEnabled = true
-                        botonMas?.isEnabled = true
                                 }
                             }
                         }
@@ -4351,56 +4347,6 @@ guardar.isEnabled = false
             !existe
         }
         return Pair(true, "")
-    }
-
-    private fun guardarObra(slug: String, t: String, te: String, m: String, c: String, cl: String, alt: String): Pair<Boolean, String> {
-        var ultimoError = "No se pudo guardar."
-        for (intento in 0 until 2) {
-            val get = GitHubApi.request("GET", "https://api.github.com/repos/$OWNER/$REPO/contents/obras-datos.js?ref=main", token, null)
-            if (get.code != 200) {
-                return Pair(false, "No se pudo leer obras-datos.js (${get.code}). ${GitHubApi.mensaje(get.body)}")
-            }
-            try {
-                val meta = JSONObject(get.body)
-                val sha = meta.getString("sha")
-                val contenido = Base64.decode(meta.getString("content"), Base64.DEFAULT).toString(Charsets.UTF_8)
-                val arr = parsearObras(contenido)
-                var encontrada = false
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    if (o.optString("slug") == slug) {
-                        o.put("t", t)
-                        o.put("te", te)
-                        o.put("m", m)
-                        o.put("c", c)
-                        o.put("cl", cl)
-                        o.put("alt", alt)
-                        arr.put(i, o)
-                        encontrada = true
-                        break
-                    }
-                }
-                if (!encontrada) return Pair(false, "No se encontró la obra en el archivo de datos.")
-                val nuevo = "window.OBRAS = " + arr.toString() + ";\n"
-                val body = JSONObject()
-                    .put("message", "App: actualizar obra $slug")
-                    .put("content", Base64.encodeToString(nuevo.toByteArray(Charsets.UTF_8), Base64.NO_WRAP))
-                    .put("sha", sha)
-                    .put("branch", "main")
-                val put = GitHubApi.request("PUT", "https://api.github.com/repos/$OWNER/$REPO/contents/obras-datos.js", token, body)
-                if (put.code in 200..299) return Pair(true, "")
-                if (put.code == 409 || put.code == 422) {
-                    ultimoError = "El archivo cambió mientras editabas. Intenta guardar de nuevo."
-                    continue
-                }
-                if (put.code == 401) return Pair(false, "Token inválido o caducado. Cierra sesión y vuelve a entrar.")
-                if (put.code == 403) return Pair(false, "El token no tiene permiso para escribir en el repositorio. Activa Contents: Read and write.")
-                return Pair(false, "GitHub respondió ${put.code}: ${GitHubApi.mensaje(put.body)}")
-            } catch (e: Exception) {
-                return Pair(false, "Error al guardar: ${e.message ?: "desconocido"}")
-            }
-        }
-        return Pair(false, ultimoError)
     }
 
     private inner class VeloProgreso {

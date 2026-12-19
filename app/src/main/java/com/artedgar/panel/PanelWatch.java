@@ -57,14 +57,7 @@ public final class PanelWatch {
     }
 
     public static void probarNotificacion(Context ctx) {
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                try {
-                    Api.getJson("api/test-push");
-                } catch (Exception e) { }
-            }
-        }).start();
+        notificarFcmTecnico(ctx, "Prueba de notificación", "Las notificaciones del panel funcionan correctamente.");
     }
 
     private static void notificar(Context ctx, String titulo, String texto, String imagenUrl, String seccion, boolean guardar) {
