@@ -85,6 +85,7 @@ class ColaOfflineService : JobService() {
             }
             prefs.edit().putString("colaOffline", pendientes.toString()).apply()
             if (publicados > 0) {
+                prefs.edit().putLong("colaUltimaPublicacion", System.currentTimeMillis()).apply()
                 val texto = if (publicados == 1) "Se publicó 1 borrador guardado sin conexión." else "Se publicaron ${publicados} borradores guardados sin conexión."
                 notificar("Borradores publicados", texto)
             } else if (ultimoError.isNotBlank() && !corteRed) {
@@ -272,7 +273,7 @@ class ColaOfflineService : JobService() {
             val intent = Intent(this, MainActivity::class.java)
             val pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "cola_offline") else Notification.Builder(this)
-            builder.setSmallIcon(R.mipmap.ic_launcher)
+            builder.setSmallIcon(R.drawable.ic_cola_offline)
                 .setContentTitle(titulo)
                 .setContentText(texto)
                 .setStyle(Notification.BigTextStyle().bigText(texto))

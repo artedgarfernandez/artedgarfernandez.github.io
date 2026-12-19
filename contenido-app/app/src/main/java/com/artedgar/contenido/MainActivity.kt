@@ -120,6 +120,7 @@ class MainActivity : Activity() {
     private var pantallaActual: String = ""
     private var procesandoCola: Boolean = false
     private var callbackRed: ConnectivityManager.NetworkCallback? = null
+    private var ultimaPublicacionColaVista: Long = 0L
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
     private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
@@ -135,6 +136,7 @@ class MainActivity : Activity() {
         aplicarTema()
         actualizarBarrasSistema()
         token = prefs.getString("token", "") ?: ""
+        ultimaPublicacionColaVista = prefs.getLong("colaUltimaPublicacion", 0L)
         registrarCallbackRed()
         if (token.isBlank()) {
             mostrarLogin()
@@ -160,6 +162,15 @@ class MainActivity : Activity() {
         super.onResume()
         if (token.isNotBlank()) {
             cancelarJobCola()
+            val publicada = prefs.getLong("colaUltimaPublicacion", 0L)
+            if (publicada > ultimaPublicacionColaVista) {
+                ultimaPublicacionColaVista = publicada
+                when (pantallaActual) {
+                    "obras" -> cargarObras()
+                    "diario" -> cargarDiario()
+                    "cola" -> cargarColaOffline()
+                }
+            }
             procesarColaOffline()
         }
     }
@@ -1553,6 +1564,71 @@ class MainActivity : Activity() {
         return original.optString("g")
     }
 
+    private fun vistaDe(original: JSONObject, indice: Int): String {
+        val vis = original.optJSONArray("v")
+        if (vis != null && indice < vis.length()) {
+            val f = vis.optString(indice)
+            if (f.isNotBlank()) return f
+        }
+        return miniaturaDe(original, indice)
+    }
+
+    private fun mostrarVisorFoto(url: String?, uri: Uri?, titulo: String) {
+        val cont = contenedorDialogo()
+        agregarCabeceraDialogo(cont, "FOTO", titulo.ifBlank { "Vista de foto" })
+        val marco = FrameLayout(this)
+        marco.background = rect(12, Color.parseColor("#0B0B0B"), LINEA)
+        val img = ImageView(this)
+        img.scaleType = ImageView.ScaleType.FIT_CENTER
+        img.contentDescription = titulo
+        val lpImg = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        lpImg.setMargins(dp(8), dp(8), dp(8), dp(8))
+        marco.addView(img, lpImg)
+        val pb = ProgressBar(this)
+        pb.isIndeterminate = true
+        pb.indeterminateTintList = ColorStateList.valueOf(Color.parseColor("#9EC6EA"))
+        marco.addView(pb, FrameLayout.LayoutParams(dp(34), dp(34)).apply { gravity = Gravity.CENTER })
+        val alto = minOf(dp(420), (resources.displayMetrics.heightPixels * 0.52f).toInt())
+        cont.addView(marco, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, alto).apply { topMargin = dp(12) })
+        val cerrar = botonDialogo("Cerrar", true)
+        agregarBotonesDialogo(cont, listOf(cerrar))
+        val dlg = crearDialogoApp(cont, true)
+        cerrar.setOnClickListener { dlg.dismiss() }
+        dlg.show()
+        imageExecutor.execute {
+            try {
+                val opciones = BitmapFactory.Options()
+                opciones.inSampleSize = 2
+                val bmp = when {
+                    uri != null -> abrirFlujo(uri)?.use { BitmapFactory.decodeStream(it, null, opciones) }
+                    !url.isNullOrBlank() -> {
+                        try {
+                            URL(url).openStream().use { BitmapFactory.decodeStream(it, null, opciones) }
+                        } catch (_: Exception) { null }
+                    }
+                    else -> null
+                }
+                runOnUiThread {
+                    pb.visibility = View.GONE
+                    if (bmp != null) {
+                        img.setImageBitmap(bmp)
+                    } else {
+                        val err = texto("No se pudo cargar la foto.", 13f, Color.parseColor("#D2D2D2"), dm400)
+                        err.gravity = Gravity.CENTER
+                        marco.addView(err, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER })
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    pb.visibility = View.GONE
+                    val err = texto("No se pudo cargar la foto.", 13f, Color.parseColor("#D2D2D2"), dm400)
+                    err.gravity = Gravity.CENTER
+                    marco.addView(err, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { gravity = Gravity.CENTER })
+                }
+            }
+        }
+    }
+
     private fun abrirFlujo(uri: Uri): java.io.InputStream? {
         return try {
             if (uri.scheme == "file") {
@@ -2874,9 +2950,20 @@ class MainActivity : Activity() {
                 info.setPadding(dp(10), 0, dp(4), 0)
                 info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
                 info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                val accionesFoto = LinearLayout(this)
+                accionesFoto.orientation = LinearLayout.HORIZONTAL
+                accionesFoto.setPadding(0, dp(4), 0, 0)
+                val ver = texto("Ver foto", 11f, ACENTO_TEXTO, dm500)
+                ver.setPadding(0, 0, dp(12), 0)
+                ver.isClickable = true
+                ver.isFocusable = true
+                ver.setOnClickListener {
+                    val url = if (foto.tipo == "existente") "$HTML_BASE/imagenes/${vistaDe(original, foto.indice)}" else null
+                    mostrarVisorFoto(url, if (foto.tipo == "nueva") foto.uri else null, "Foto ${idx + 1}")
+                }
+                accionesFoto.addView(ver)
                 if (foto.tipo == "nueva") {
                     val editar = texto("Editar foto", 11f, ACENTO_TEXTO, dm500)
-                    editar.setPadding(0, dp(4), 0, 0)
                     editar.isClickable = true
                     editar.isFocusable = true
                     editar.setOnClickListener {
@@ -2889,8 +2976,9 @@ class MainActivity : Activity() {
                             renderFotos()
                         }
                     }
-                    info.addView(editar)
+                    accionesFoto.addView(editar)
                 }
+                info.addView(accionesFoto)
                 info.isClickable = true
                 info.setOnClickListener(marcarPortada)
                 fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
@@ -3794,9 +3882,20 @@ guardar.isEnabled = false
                 info.setPadding(dp(10), 0, dp(4), 0)
                 info.addView(texto(if (idx == portada) "Portada" else "Foto ${idx + 1}", 14f, if (idx == portada) ACENTO_TEXTO else TINTA, dm500))
                 info.addView(etiqueta(if (foto.tipo == "nueva") "Nueva" else "Actual"), lp(3, 0))
+                val accionesFoto = LinearLayout(this)
+                accionesFoto.orientation = LinearLayout.HORIZONTAL
+                accionesFoto.setPadding(0, dp(4), 0, 0)
+                val ver = texto("Ver foto", 11f, ACENTO_TEXTO, dm500)
+                ver.setPadding(0, 0, dp(12), 0)
+                ver.isClickable = true
+                ver.isFocusable = true
+                ver.setOnClickListener {
+                    val url = if (foto.tipo == "existente") "$HTML_BASE/imagenes/taller-" + foto.id.toString().padStart(2, '0') + "-800.webp" else null
+                    mostrarVisorFoto(url, if (foto.tipo == "nueva") foto.uri else null, "Foto ${idx + 1}")
+                }
+                accionesFoto.addView(ver)
                 if (foto.tipo == "nueva") {
                     val editar = texto("Editar foto", 11f, ACENTO_TEXTO, dm500)
-                    editar.setPadding(0, dp(4), 0, 0)
                     editar.isClickable = true
                     editar.isFocusable = true
                     editar.setOnClickListener {
@@ -3808,8 +3907,9 @@ guardar.isEnabled = false
                             renderFotos()
                         }
                     }
-                    info.addView(editar)
+                    accionesFoto.addView(editar)
                 }
+                info.addView(accionesFoto)
                 info.isClickable = true
                 info.setOnClickListener(marcarPortada)
                 fila.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
