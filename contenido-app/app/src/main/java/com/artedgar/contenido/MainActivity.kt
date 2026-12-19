@@ -22,6 +22,10 @@ import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.StateListDrawable
 import android.media.ExifInterface
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.Uri
 import android.provider.MediaStore
 import android.provider.OpenableColumns
@@ -58,8 +62,10 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.text.Normalizer
+import java.text.SimpleDateFormat
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.Locale
 
 class MainActivity : Activity() {
 
@@ -103,6 +109,9 @@ class MainActivity : Activity() {
     private val cacheImagenes = LruCache<String, Bitmap>(120)
     private var usandoCacheOffline: Boolean = false
     private var volverPapelera: String = "obras"
+    private var pantallaActual: String = ""
+    private var procesandoCola: Boolean = false
+    private var callbackRed: ConnectivityManager.NetworkCallback? = null
 
     private val outfit400: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-400.ttf") }
     private val outfit500: Typeface by lazy { Typeface.createFromAsset(assets, "fonts/Outfit-500.ttf") }
@@ -118,11 +127,39 @@ class MainActivity : Activity() {
         aplicarTema()
         actualizarBarrasSistema()
         token = prefs.getString("token", "") ?: ""
+        registrarCallbackRed()
         if (token.isBlank()) {
             mostrarLogin()
         } else {
             cargarObras()
         }
+    }
+
+    private fun registrarCallbackRed() {
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val cb = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) {
+                    runOnUiThread { if (token.isNotBlank()) procesarColaOffline() }
+                }
+            }
+            callbackRed = cb
+            cm.registerNetworkCallback(NetworkRequest.Builder().addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET).build(), cb)
+        } catch (_: Exception) { }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (token.isNotBlank()) procesarColaOffline()
+    }
+
+    override fun onDestroy() {
+        try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            callbackRed?.let { cm.unregisterNetworkCallback(it) }
+        } catch (_: Exception) { }
+        callbackRed = null
+        super.onDestroy()
     }
 
     // ---------------------------------------------------------------------
@@ -459,6 +496,7 @@ class MainActivity : Activity() {
     // Login
     // ---------------------------------------------------------------------
     private fun mostrarLogin(mensaje: String? = null) {
+        pantallaActual = "login"
         val (scroll, col) = pantalla()
         agregarMarca(col, grande = true)
 
@@ -624,12 +662,377 @@ class MainActivity : Activity() {
         col.addView(fila, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(10) })
     }
 
+    private fun leerColaOffline(): JSONArray {
+        return try {
+            JSONArray(prefs.getString("colaOffline", "[]") ?: "[]")
+        } catch (e: Exception) {
+            JSONArray()
+        }
+    }
+
+    private fun guardarColaOffline(cola: JSONArray) {
+        prefs.edit().putString("colaOffline", cola.toString()).apply()
+    }
+
+    private fun contarColaOffline(): Int = leerColaOffline().length()
+
+    private fun dirColaOffline(id: String): File {
+        val dir = File(File(filesDir, "cola-offline"), id)
+        if (!dir.exists()) dir.mkdirs()
+        return dir
+    }
+
+    private fun limpiarDirCola(id: String) {
+        if (id.isBlank()) return
+        try { File(File(filesDir, "cola-offline"), id).deleteRecursively() } catch (_: Exception) { }
+    }
+
+    private fun copiarFotoCola(uri: Uri, id: String, indice: Int, nombre: String): String? {
+        return try {
+            val seguro = nombre.replace(Regex("[^A-Za-z0-9._-]"), "_").take(48).ifBlank { "foto.jpg" }
+            val destino = File(dirColaOffline(id), "${indice}-$seguro")
+            abrirFlujo(uri)?.use { entrada ->
+                FileOutputStream(destino).use { salida -> entrada.copyTo(salida) }
+            } ?: return null
+            if (destino.length() <= 0L) return null
+            destino.absolutePath
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun hayConexion(): Boolean {
+        return try {
+            val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val red = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(red) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (e: Exception) {
+            true
+        }
+    }
+
+    private fun esErrorRed(mensaje: String): Boolean {
+        val m = mensaje.lowercase()
+        if (m.contains("sin conexión")) return true
+        if (m.contains("(-1)")) return true
+        if (m.contains("unable to resolve host") || m.contains("failed to connect") || m.contains("timed out") || m.contains("timeout")) return true
+        if (m.contains("connection") || m.contains("network")) return true
+        if (m.contains("no se pudo contactar")) return true
+        if (m.contains("no se pudo subir la foto") && (m.contains("resolve") || m.contains("connect") || m.contains("host") || m.contains("failed"))) return true
+        return false
+    }
+
+    private fun encolarObraOffline(
+        esNueva: Boolean,
+        slug: String,
+        t: String,
+        te: String,
+        m: String,
+        c: String,
+        cl: String,
+        alt: String,
+        fotos: List<FotoItem>,
+        portada: Int,
+        cambiosFotos: Boolean,
+        alTerminar: (Boolean, String) -> Unit
+    ) {
+        executor.execute {
+            val id = "obra-" + System.currentTimeMillis() + "-" + (1000..9999).random()
+            try {
+                val arrFotos = JSONArray()
+                for (i in fotos.indices) {
+                    val f = fotos[i]
+                    val obj = JSONObject()
+                    if (f.tipo == "existente") {
+                        obj.put("tipo", "existente").put("indice", f.indice)
+                    } else {
+                        val uri = f.uri ?: throw IllegalStateException("Falta una de las fotos nuevas.")
+                        val ruta = copiarFotoCola(uri, id, i, f.nombre) ?: throw IllegalStateException("No se pudo guardar una foto para publicar después.")
+                        obj.put("tipo", "nueva").put("archivo", ruta).put("nombre", f.nombre)
+                    }
+                    arrFotos.put(obj)
+                }
+                val item = JSONObject()
+                    .put("id", id)
+                    .put("tipo", "obra")
+                    .put("creado", System.currentTimeMillis())
+                    .put("esNueva", esNueva)
+                    .put("slug", slug)
+                    .put("campos", JSONObject().put("t", t).put("te", te).put("m", m).put("c", c).put("cl", cl).put("alt", alt))
+                    .put("fotos", arrFotos)
+                    .put("portada", portada)
+                    .put("cambiosFotos", cambiosFotos)
+                    .put("intentos", 0)
+                    .put("error", "")
+                val cola = leerColaOffline()
+                cola.put(item)
+                guardarColaOffline(cola)
+                runOnUiThread { alTerminar(true, "") }
+            } catch (e: Exception) {
+                limpiarDirCola(id)
+                runOnUiThread { alTerminar(false, e.message ?: "No se pudo guardar el borrador.") }
+            }
+        }
+    }
+
+    private fun encolarDiarioOffline(
+        esNueva: Boolean,
+        slug: String,
+        titulo: String,
+        categoria: String,
+        extracto: String,
+        cuerpo: JSONArray,
+        fotos: List<FotoDiarioItem>,
+        portada: Int,
+        enInicio: Boolean,
+        destacado: Boolean,
+        alTerminar: (Boolean, String) -> Unit
+    ) {
+        executor.execute {
+            val id = "diario-" + System.currentTimeMillis() + "-" + (1000..9999).random()
+            try {
+                val arrFotos = JSONArray()
+                for (i in fotos.indices) {
+                    val f = fotos[i]
+                    val obj = JSONObject()
+                    if (f.tipo == "existente") {
+                        obj.put("tipo", "existente").put("id", f.id).put("caption", f.caption).put("captionCargado", f.captionCargado)
+                    } else {
+                        val uri = f.uri ?: throw IllegalStateException("Falta una de las fotos nuevas.")
+                        val ruta = copiarFotoCola(uri, id, i, f.nombre) ?: throw IllegalStateException("No se pudo guardar una foto para publicar después.")
+                        obj.put("tipo", "nueva").put("archivo", ruta).put("nombre", f.nombre).put("caption", f.caption)
+                    }
+                    arrFotos.put(obj)
+                }
+                val item = JSONObject()
+                    .put("id", id)
+                    .put("tipo", "diario")
+                    .put("creado", System.currentTimeMillis())
+                    .put("esNueva", esNueva)
+                    .put("slug", slug)
+                    .put("campos", JSONObject()
+                        .put("titulo", titulo)
+                        .put("categoria", categoria)
+                        .put("extracto", extracto)
+                        .put("cuerpo", cuerpo)
+                        .put("enInicio", enInicio)
+                        .put("destacado", destacado))
+                    .put("fotos", arrFotos)
+                    .put("portada", portada)
+                    .put("intentos", 0)
+                    .put("error", "")
+                val cola = leerColaOffline()
+                cola.put(item)
+                guardarColaOffline(cola)
+                runOnUiThread { alTerminar(true, "") }
+            } catch (e: Exception) {
+                limpiarDirCola(id)
+                runOnUiThread { alTerminar(false, e.message ?: "No se pudo guardar el borrador.") }
+            }
+        }
+    }
+
+    private fun publicarItemCola(item: JSONObject): Pair<Boolean, String> {
+        val tipo = item.optString("tipo")
+        val esNueva = item.optBoolean("esNueva")
+        val slug = item.optString("slug")
+        val campos = item.optJSONObject("campos") ?: JSONObject()
+        val arrFotos = item.optJSONArray("fotos") ?: JSONArray()
+        if (tipo == "obra") {
+            val fotos = mutableListOf<FotoItem>()
+            for (i in 0 until arrFotos.length()) {
+                val f = arrFotos.optJSONObject(i) ?: continue
+                if (f.optString("tipo") == "existente") {
+                    fotos.add(FotoItem("existente", indice = f.optInt("indice")))
+                } else {
+                    val ruta = f.optString("archivo")
+                    if (ruta.isBlank() || !File(ruta).exists()) return Pair(false, "Una foto del borrador ya no está disponible.")
+                    fotos.add(FotoItem("nueva", uri = Uri.fromFile(File(ruta)), nombre = f.optString("nombre", "foto.jpg")))
+                }
+            }
+            if (fotos.isEmpty()) return Pair(false, "El borrador no tiene fotos.")
+            val res = publicarObraConFotos(
+                esNueva,
+                slug,
+                campos.optString("t"),
+                campos.optString("te"),
+                campos.optString("m"),
+                campos.optString("c"),
+                campos.optString("cl"),
+                campos.optString("alt"),
+                fotos,
+                item.optInt("portada"),
+                item.optBoolean("cambiosFotos", true),
+                null
+            ) { }
+            return Pair(res.first, res.second)
+        } else {
+            val fotos = mutableListOf<FotoDiarioItem>()
+            for (i in 0 until arrFotos.length()) {
+                val f = arrFotos.optJSONObject(i) ?: continue
+                if (f.optString("tipo") == "existente") {
+                    fotos.add(FotoDiarioItem("existente", id = f.optInt("id"), caption = f.optString("caption"), captionCargado = f.optBoolean("captionCargado")))
+                } else {
+                    val ruta = f.optString("archivo")
+                    if (ruta.isBlank() || !File(ruta).exists()) return Pair(false, "Una foto del borrador ya no está disponible.")
+                    fotos.add(FotoDiarioItem("nueva", uri = Uri.fromFile(File(ruta)), nombre = f.optString("nombre", "foto.jpg"), caption = f.optString("caption"), captionCargado = true))
+                }
+            }
+            if (fotos.isEmpty()) return Pair(false, "El borrador no tiene fotos.")
+            val cuerpo = campos.optJSONArray("cuerpo") ?: JSONArray()
+            val res = publicarDiarioConFotos(
+                esNueva,
+                slug,
+                campos.optString("titulo"),
+                campos.optString("categoria"),
+                campos.optString("extracto"),
+                cuerpo,
+                fotos,
+                item.optInt("portada"),
+                campos.optBoolean("enInicio"),
+                campos.optBoolean("destacado"),
+                null
+            ) { }
+            return Pair(res.first, res.second)
+        }
+    }
+
+    private fun procesarColaOffline() {
+        if (token.isBlank() || procesandoCola || !hayConexion()) return
+        if (leerColaOffline().length() == 0) return
+        procesandoCola = true
+        executor.execute {
+            var publicados = 0
+            var corteRed = false
+            val cola = leerColaOffline()
+            val pendientes = JSONArray()
+            for (i in 0 until cola.length()) {
+                val item = cola.optJSONObject(i) ?: continue
+                if (corteRed) {
+                    pendientes.put(item)
+                    continue
+                }
+                val id = item.optString("id")
+                val res = try { publicarItemCola(item) } catch (e: Exception) { Pair(false, e.message ?: "Error al publicar.") }
+                if (res.first) {
+                    publicados++
+                    limpiarDirCola(id)
+                } else {
+                    item.put("intentos", item.optInt("intentos") + 1)
+                    item.put("error", res.second)
+                    pendientes.put(item)
+                    if (esErrorRed(res.second)) corteRed = true
+                }
+            }
+            guardarColaOffline(pendientes)
+            runOnUiThread {
+                procesandoCola = false
+                if (publicados > 0) {
+                    avisoCorto(if (publicados == 1) "Borrador pendiente publicado" else "$publicados borradores publicados")
+                    when (pantallaActual) {
+                        "obras" -> cargarObras()
+                        "diario" -> cargarDiario()
+                        "cola" -> cargarColaOffline()
+                    }
+                } else if (pantallaActual == "cola") {
+                    cargarColaOffline()
+                }
+            }
+        }
+    }
+
+    private fun abrirColaOffline() {
+        pantallaActual = "cola"
+        cargarColaOffline()
+    }
+
+    private fun cargarColaOffline() {
+        pantallaActual = "cola"
+        mostrarColaOffline(leerColaOffline())
+    }
+
+    private fun mostrarColaOffline(cola: JSONArray) {
+        val (scroll, col) = pantalla()
+        agregarMarca(col)
+        agregarCabeceraSeccion(col, "Contenido", "Pendientes sin conexión", "Borradores guardados en este dispositivo. Se publican solos al volver la conexión.")
+        val filaVolver = LinearLayout(this)
+        filaVolver.orientation = LinearLayout.HORIZONTAL
+        val irObras = enlace("← Obras")
+        irObras.setOnClickListener { cargarObras() }
+        val irDiario = enlace("Diario →")
+        irDiario.setOnClickListener { cargarDiario() }
+        filaVolver.addView(irObras)
+        filaVolver.addView(irDiario)
+        col.addView(filaVolver, lp(0, 2))
+        if (cola.length() == 0) {
+            col.addView(texto("No hay borradores pendientes.", 14f, APAGADO, dm400, 0f, 1.45f), lp(14, 4))
+        } else {
+            val formato = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+            for (i in 0 until cola.length()) {
+                val item = cola.optJSONObject(i) ?: continue
+                val id = item.optString("id")
+                val tipo = item.optString("tipo")
+                val campos = item.optJSONObject("campos") ?: JSONObject()
+                val titulo = if (tipo == "diario") campos.optString("titulo") else campos.optString("t")
+                val tarjeta = LinearLayout(this)
+                tarjeta.orientation = LinearLayout.VERTICAL
+                tarjeta.background = rect(12, PAPEL, LINEA)
+                tarjeta.setPadding(dp(14), dp(12), dp(14), dp(12))
+                tarjeta.addView(etiqueta(if (tipo == "diario") "Diario de Taller" else "Obra", ACENTO_TEXTO))
+                tarjeta.addView(texto(titulo.ifBlank { "Sin título" }, 17f, TINTA, outfit500, -0.01f), lp(4, 0))
+                val fecha = formato.format(java.util.Date(item.optLong("creado")))
+                tarjeta.addView(texto("Guardado el $fecha · intentos: ${item.optInt("intentos")}", 11f, APAGADO, dm400, 0f, 1.35f), lp(5, 0))
+                val error = item.optString("error")
+                if (error.isNotBlank()) {
+                    tarjeta.addView(texto(error, 11f, ERROR, dm400, 0f, 1.35f), lp(5, 0))
+                }
+                val fila = LinearLayout(this)
+                fila.orientation = LinearLayout.HORIZONTAL
+                fila.setPadding(0, dp(11), 0, 0)
+                val publicar = boton("Publicar ahora", true, true)
+                publicar.setOnClickListener {
+                    if (!hayConexion()) {
+                        avisoCorto("Sin conexión. Se publicará al volver la señal.")
+                    } else {
+                        procesarColaOffline()
+                    }
+                }
+                val descartar = boton("Descartar", false, true)
+                descartar.setTextColor(ERROR)
+                descartar.background = EstadoPresionado(8, PAPEL, PAPEL_ALT, ERROR).crear()
+                descartar.setOnClickListener {
+                    dialogoConfirmarEliminar("Descartar borrador", "¿Descartar «${titulo.ifBlank { "este borrador" }}»? Se perderán los cambios guardados sin conexión.") {
+                        executor.execute {
+                            limpiarDirCola(id)
+                            val actual = leerColaOffline()
+                            val nueva = JSONArray()
+                            for (j in 0 until actual.length()) {
+                                val itObj = actual.optJSONObject(j) ?: continue
+                                if (itObj.optString("id") != id) nueva.put(itObj)
+                            }
+                            guardarColaOffline(nueva)
+                            runOnUiThread { cargarColaOffline() }
+                        }
+                    }
+                }
+                fila.addView(publicar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4) })
+                fila.addView(descartar, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                tarjeta.addView(fila)
+                col.addView(tarjeta, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(10) })
+            }
+        }
+        agregarPie(col)
+        setContentView(scroll)
+    }
+
     private fun abrirPapelera(volver: String) {
         volverPapelera = volver
         cargarPapelera()
     }
 
     private fun cargarPapelera() {
+        pantallaActual = "papelera"
         val (scroll, col) = pantalla()
         agregarMarca(col)
         agregarCabeceraSeccion(col, "Contenido", "Papelera", "Cargando elementos eliminados…")
@@ -819,6 +1222,7 @@ class MainActivity : Activity() {
     }
 
     private fun cargarObras() {
+        pantallaActual = "obras"
         val (scroll, col) = pantalla()
         agregarMarca(col)
         agregarCabeceraSeccion(
@@ -949,6 +1353,8 @@ class MainActivity : Activity() {
         col.addView(filaBuscar, lp(0, 10))
         col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasObras() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         col.addView(botonAccionLista("Papelera") { abrirPapelera("obras") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        val pendientesObra = contarColaOffline()
+        if (pendientesObra > 0) col.addView(botonAccionLista("Pendientes sin conexión ($pendientesObra)") { abrirColaOffline() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val etiquetasCat = mutableMapOf<String, String>()
         val conteoCat = mutableMapOf<String, Int>()
@@ -2200,6 +2606,7 @@ class MainActivity : Activity() {
     }
 
     private fun abrirEditor(original: JSONObject, esNueva: Boolean = false) {
+        pantallaActual = "editor"
         val slug = if (esNueva) "" else original.optString("slug")
         val (scroll, col) = pantalla()
         val velo = VeloProgreso()
@@ -2518,6 +2925,50 @@ class MainActivity : Activity() {
             val cl = categoriaEtiqueta
             val m = mEdit.text.toString().trim()
             val alt = altEdit.text.toString().trim()
+
+            fun guardarSinConexion() {
+                guardar.isEnabled = false
+                estado.setTextColor(APAGADO)
+                estado.text = "Guardando borrador sin conexión…"
+                velo.mostrar(
+                    "Guardando borrador",
+                    listOf("Guardando fotos", "Guardando en la cola", "Listo"),
+                    "Guardando fotos…"
+                )
+                encolarObraOffline(esNueva, slug, t, te, m, c, cl, alt, fotos, portada, esNueva || cambiosFotos) { ok, msg ->
+                    velo.ocultar()
+                    if (ok) {
+                        estado.setTextColor(ACENTO_TEXTO)
+                        estado.text = "Guardada sin conexión."
+                        guardar.text = "En cola"
+                        guardar.isEnabled = true
+                        vibracionSuave()
+                        dialogoAviso(
+                            eyebrow = "SIN CONEXIÓN",
+                            titulo = "Obra guardada para después",
+                            mensaje = "Se publicará automáticamente cuando vuelva la conexión. También puedes revisarla en Pendientes.",
+                            textoPrincipal = "Volver al listado",
+                            alCerrar = { cargarObras() }
+                        )
+                    } else {
+                        estado.setTextColor(ERROR)
+                        estado.text = msg
+                        guardar.isEnabled = true
+                        dialogoAviso(
+                            eyebrow = "ERROR",
+                            titulo = "No se pudo guardar el borrador",
+                            mensaje = msg.ifBlank { "Ocurrió un problema al guardar las fotos." },
+                            textoPrincipal = "Entendido"
+                        )
+                    }
+                }
+            }
+
+            if (!hayConexion()) {
+                guardarSinConexion()
+                return@setOnClickListener
+            }
+
             var publicarAhora: () -> Unit = {}
             publicarAhora = {
 guardar.isEnabled = false
@@ -2578,14 +3029,18 @@ guardar.isEnabled = false
                         fotosContenedor.alpha = 1f
                         chips.forEach { it.first.isEnabled = true }
                         botonMas?.isEnabled = true
-                        dialogoAviso(
-                            eyebrow = "ERROR",
-                            titulo = "No se pudo publicar",
-                            mensaje = resultado.second,
-                            textoPrincipal = "Reintentar",
-                            textoExtra = "Volver a editar",
-                            alPrincipal = { publicarAhora() }
-                        )
+                        if (esErrorRed(resultado.second)) {
+                            guardarSinConexion()
+                        } else {
+                            dialogoAviso(
+                                eyebrow = "ERROR",
+                                titulo = "No se pudo publicar",
+                                mensaje = resultado.second,
+                                textoPrincipal = "Reintentar",
+                                textoExtra = "Volver a editar",
+                                alPrincipal = { publicarAhora() }
+                            )
+                        }
                     }
                 }
             }
@@ -2742,6 +3197,7 @@ guardar.isEnabled = false
     }
 
     private fun cargarDiario() {
+        pantallaActual = "diario"
         val (scroll, col) = pantalla()
         agregarMarca(col)
         agregarCabeceraSeccion(col, "Bitácora", "Diario de Taller", "Cargando las entradas…")
@@ -2834,6 +3290,8 @@ guardar.isEnabled = false
         col.addView(filaBuscar, lp(0, 10))
         col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasDiario() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         col.addView(botonAccionLista("Papelera") { abrirPapelera("diario") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
+        val pendientesDiario = contarColaOffline()
+        if (pendientesDiario > 0) col.addView(botonAccionLista("Pendientes sin conexión ($pendientesDiario)") { abrirColaOffline() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
         val conteoCat = linkedMapOf<String, Int>()
         for (i in 0 until posts.length()) {
@@ -3023,6 +3481,7 @@ guardar.isEnabled = false
     }
 
     private fun abrirEditorDiario(original: JSONObject, esNueva: Boolean = false) {
+        pantallaActual = "editor"
         val slug = if (esNueva) "" else original.optString("slug")
         val (scroll, col) = pantalla()
         val velo = VeloProgreso()
@@ -3395,6 +3854,50 @@ guardar.isEnabled = false
             }
             val cuerpo = JSONArray()
             bEdit.text.toString().split(Regex("\\n\\s*\\n")).map { it.trim() }.filter { it.isNotEmpty() }.forEach { cuerpo.put(it) }
+
+            fun guardarSinConexionDiario() {
+                guardar.isEnabled = false
+                estado.setTextColor(APAGADO)
+                estado.text = "Guardando borrador sin conexión…"
+                velo.mostrar(
+                    "Guardando borrador",
+                    listOf("Guardando fotos", "Guardando en la cola", "Listo"),
+                    "Guardando fotos…"
+                )
+                encolarDiarioOffline(esNueva, slug, titulo, categoria, extracto, cuerpo, fotos, portada, enInicio, destacado) { ok, msg ->
+                    velo.ocultar()
+                    if (ok) {
+                        estado.setTextColor(ACENTO_TEXTO)
+                        estado.text = "Guardada sin conexión."
+                        guardar.text = "En cola"
+                        guardar.isEnabled = true
+                        vibracionSuave()
+                        dialogoAviso(
+                            eyebrow = "SIN CONEXIÓN",
+                            titulo = "Entrada guardada para después",
+                            mensaje = "Se publicará automáticamente cuando vuelva la conexión. También puedes revisarla en Pendientes.",
+                            textoPrincipal = "Volver al listado",
+                            alCerrar = { cargarDiario() }
+                        )
+                    } else {
+                        estado.setTextColor(ERROR)
+                        estado.text = msg
+                        guardar.isEnabled = true
+                        dialogoAviso(
+                            eyebrow = "ERROR",
+                            titulo = "No se pudo guardar el borrador",
+                            mensaje = msg.ifBlank { "Ocurrió un problema al guardar las fotos." },
+                            textoPrincipal = "Entendido"
+                        )
+                    }
+                }
+            }
+
+            if (!hayConexion()) {
+                guardarSinConexionDiario()
+                return@setOnClickListener
+            }
+
             var publicarAhora: () -> Unit = {}
             publicarAhora = {
 guardar.isEnabled = false
@@ -3457,14 +3960,18 @@ guardar.isEnabled = false
                         agregarFotos.isEnabled = true
                         btnCamara.isEnabled = true
                         fotosContenedor.alpha = 1f
-                        dialogoAviso(
-                            eyebrow = "ERROR",
-                            titulo = "No se pudo publicar",
-                            mensaje = res.second,
-                            textoPrincipal = "Reintentar",
-                            textoExtra = "Volver a editar",
-                            alPrincipal = { publicarAhora() }
-                        )
+                        if (esErrorRed(res.second)) {
+                            guardarSinConexionDiario()
+                        } else {
+                            dialogoAviso(
+                                eyebrow = "ERROR",
+                                titulo = "No se pudo publicar",
+                                mensaje = res.second,
+                                textoPrincipal = "Reintentar",
+                                textoExtra = "Volver a editar",
+                                alPrincipal = { publicarAhora() }
+                            )
+                        }
                     }
                 }
             }
