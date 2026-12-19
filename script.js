@@ -1365,3 +1365,23 @@
         aviso.textContent = 'Consulta sobre la obra «' + obra + '»';
     }
 })();
+
+
+/* ---------------- Aparición suave de imágenes ---------------- */
+(function () {
+    if (!('querySelectorAll' in document)) return;
+    var imagenes = document.querySelectorAll('img');
+    Array.prototype.forEach.call(imagenes, function (img) {
+        if (img.closest && img.closest('.lightbox')) return;
+        if (img.id === 'lightboxImg') return;
+        if (img.complete && img.naturalWidth > 0) return;
+        img.classList.add('img-pendiente');
+        var mostrar = function () {
+            img.classList.remove('img-pendiente');
+            img.classList.add('img-visible');
+        };
+        img.addEventListener('load', mostrar, { once: true });
+        img.addEventListener('error', mostrar, { once: true });
+        if (img.complete) window.setTimeout(mostrar, 0);
+    });
+})();

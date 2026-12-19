@@ -476,7 +476,7 @@ ${temaScript}
     <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261216j">
+    <link rel="stylesheet" href="../style.css?v=20261216k">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -535,7 +535,7 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../script.js?v=20261216q"></script>
+    <script src="../script.js?v=20261216r"></script>
 </body>
 </html>
 `;
@@ -597,7 +597,7 @@ ${temaScript}
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261216j">
+    <link rel="stylesheet" href="style.css?v=20261216k">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -635,7 +635,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="script.js?v=20261216q"></script>
+    <script src="script.js?v=20261216r"></script>
 </body>
 </html>
 `;

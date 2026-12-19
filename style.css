@@ -2275,14 +2275,16 @@ body.menu-abierto {
 .obra-detalle-figura {
     margin: 0;
     overflow: hidden;
+    padding: clamp(0.55rem, 1.1vw, 0.9rem);
     border-radius: var(--radio-l);
-    background: var(--papel-alt);
-    box-shadow: 0 0 0 1px var(--linea);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 22px 50px -34px rgba(0, 0, 0, 0.45);
 }
 .obra-detalle-figura img {
     display: block;
     width: 100%;
     height: auto;
+    border-radius: calc(var(--radio-l) - 0.45rem);
 }
 .obra-detalle-info { padding-top: 0.2rem; }
 .obra-detalle-info h1 {
@@ -3436,4 +3438,39 @@ button:active,
     line-height: 1.35;
     text-align: center;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+
+/* ============================================================
+   Microinteracciones visuales y transiciones de pagina
+   ============================================================ */
+@view-transition {
+    navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: 0.28s;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 801px) {
+    .obra-detalle-info {
+        position: sticky;
+        top: clamp(5rem, 8vh, 6.2rem);
+    }
+}
+img.img-pendiente {
+    opacity: 0;
+}
+img.img-visible {
+    opacity: 1;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    .img-pendiente { opacity: 1 !important; }
+    img.img-visible { transition: none !important; }
+    ::view-transition-old(root),
+    ::view-transition-new(root),
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation: none !important; }
 }
