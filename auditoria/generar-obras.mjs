@@ -77,6 +77,7 @@ function sincronizarObraHtml() {
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
 
+  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261216k').replace(/(script\.js\?v=)[^"']+/g, '$120261216r');
   const conteoCategoria = new Map();
   const etiquetasCategoria = new Map();
   for (const o of obras) {
