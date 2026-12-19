@@ -135,20 +135,20 @@
     color-scheme: dark;
 
     --papel: #0b0b0b;
-    --papel-alt: #111111;
-    --superficie: #0e0e0e;
-    --linea: #242424;
-    --linea-fuerte: #343434;
-    --borde-control: #7d7d7d;
+    --papel-alt: #141414;
+    --superficie: #101010;
+    --linea: #292929;
+    --linea-fuerte: #3c3c3c;
+    --borde-control: #868686;
 
-    --tinta: #f4f4f4;
-    --tinta-suave: #d2d2d2;
-    --apagado: #a3a3a3;
+    --tinta: #f5f5f5;
+    --tinta-suave: #d8d8d8;
+    --apagado: #b0b0b0;
 
     --acento: #4c8fd8;
     --acento-hover: #5ea2ed;
-    --acento-texto: #70aff4;
-    --acento-texto-hover: #89c2ff;
+    --acento-texto: #7dbbff;
+    --acento-texto-hover: #9acbff;
     --acento-suave: #06101b;
     --acento-borde: #182839;
 
@@ -3747,4 +3747,117 @@ html.tema-cambiando *::after {
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.7rem;
+}
+
+
+/* ============================================================
+   Modo oscuro: superficies, foco y seleccion
+   ============================================================ */
+:root[data-tema='oscuro'] .obra-card-figura,
+:root[data-tema='oscuro'] .diario-card-media,
+:root[data-tema='oscuro'] .obra-detalle-figura,
+:root[data-tema='oscuro'] .hero-retrato {
+    background: #171717;
+    box-shadow: 0 0 0 1px var(--linea-fuerte);
+}
+:root[data-tema='oscuro'] .diario-card--destacado .diario-card-media,
+:root[data-tema='oscuro'] .obra-detalle-figura,
+:root[data-tema='oscuro'] .hero-retrato {
+    background: linear-gradient(180deg, #1a1a1a, #111111);
+    box-shadow: 0 0 0 1px var(--linea-fuerte), 0 24px 55px -36px rgba(0, 0, 0, 0.85);
+}
+:root[data-tema='oscuro'] .faq summary,
+:root[data-tema='oscuro'] .faq-item summary { color: var(--tinta); }
+:root[data-tema='oscuro'] .pie-lista a:hover { color: var(--tinta); }
+:root[data-tema='oscuro'] ::selection { background: #2d5f95; color: #fff; }
+
+/* ============================================================
+   Menu de compartir: apertura, cierre y aviso
+   ============================================================ */
+.share-menu {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px) scale(0.97);
+    transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out), visibility 0s linear 0.18s;
+}
+.share-menu.abierto {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity 0.18s var(--ease-out), transform 0.18s var(--ease-out), visibility 0s;
+}
+.share-menu.cerrando {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px) scale(0.98);
+    transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s linear 0.15s;
+}
+.share-menu-item {
+    transition: background-color 0.16s ease, color 0.16s ease;
+}
+.share-menu-item.copiado { color: var(--acento-texto); }
+.share-aviso {
+    animation: aviso-subir 0.24s var(--ease-out) both;
+}
+@keyframes aviso-subir {
+    from { opacity: 0; transform: translate(-50%, 8px); }
+    to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ============================================================
+   FAQ y enlaces: transiciones suaves
+   ============================================================ */
+.faq summary::after,
+.faq-item summary::after {
+    transition: transform 0.24s var(--ease-out), color var(--trans);
+}
+.faq summary,
+.faq-item summary {
+    transition: color 0.18s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+    .faq summary:hover,
+    .faq-item summary:hover { color: var(--acento-texto); }
+}
+@supports (interpolate-size: allow-keywords) {
+    .faq details,
+    .faq-item { interpolate-size: allow-keywords; }
+    .faq details::details-content,
+    .faq-item::details-content {
+        block-size: 0;
+        overflow: clip;
+        opacity: 0;
+        transition: block-size 0.28s var(--ease-out), opacity 0.2s ease, content-visibility 0.28s allow-discrete;
+    }
+    .faq details[open]::details-content,
+    .faq-item[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+    }
+}
+.legal a {
+    text-decoration: underline;
+    text-decoration-color: var(--linea-fuerte);
+    text-underline-offset: 3px;
+    transition: color var(--trans), text-decoration-color var(--trans);
+}
+.legal a:hover { text-decoration-color: currentColor; }
+
+/* Entrada escalonada del menu movil */
+@media (max-width: 860px) {
+    .nav > a {
+        transform: translateY(18px);
+        transition: opacity 0.3s var(--ease-out), transform 0.3s var(--ease-out);
+    }
+    .nav.abierto > a:nth-child(1) { transition-delay: 0.04s; }
+    .nav.abierto > a:nth-child(2) { transition-delay: 0.09s; }
+    .nav.abierto > a:nth-child(3) { transition-delay: 0.14s; }
+    .nav.abierto > a:nth-child(4) { transition-delay: 0.19s; }
+    .nav.abierto > a:nth-child(5) { transition-delay: 0.24s; }
+    .nav.abierto > a:nth-child(6) { transition-delay: 0.29s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .share-menu, .share-menu-item, .share-aviso { transition: none !important; animation: none !important; }
+    .faq summary::after, .faq-item summary::after,
+    .nav > a, .nav > a::before { transition: none !important; }
 }

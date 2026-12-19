@@ -93,8 +93,13 @@
 
         function cerrarMenu() {
             if (menuAbierto) {
-                menuAbierto.remove();
+                var viejo = menuAbierto;
                 menuAbierto = null;
+                viejo.classList.remove('abierto');
+                viejo.classList.add('cerrando');
+                window.setTimeout(function () {
+                    if (viejo.parentNode) viejo.remove();
+                }, 180);
             }
             botonActivo = null;
         }
@@ -253,6 +258,8 @@
             copiar.addEventListener('click', function () {
                 copiarTexto(data.url).then(function () {
                     copiar.querySelector('span').textContent = 'Enlace copiado';
+                    copiar.classList.add('copiado');
+                    avisoCompartir('Enlace copiado al portapapeles.');
                     setTimeout(cerrarMenu, 900);
                 }).catch(function () {
                     copiar.querySelector('span').textContent = 'No se pudo copiar';
@@ -271,9 +278,13 @@
             }
             menu.style.left = left + 'px';
             menu.style.top = top + 'px';
+            var abreArriba = top < rect.top;
+            var origenX = (left + menuRect.width / 2 < rect.left + rect.width / 2) ? 'left' : 'right';
+            menu.style.transformOrigin = (abreArriba ? 'bottom ' : 'top ') + origenX;
             menu.hidden = false;
             menuAbierto = menu;
             botonActivo = boton;
+            window.requestAnimationFrame(function () { menu.classList.add('abierto'); });
             var primero = menu.querySelector('.share-menu-item');
             if (primero) primero.focus();
         }
