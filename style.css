@@ -4130,6 +4130,7 @@ h1, h2, h3, h4,
     padding: 2.8rem 0 2.8rem;
 }
 .hero-grid {
+    display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: center;
     text-align: left;
