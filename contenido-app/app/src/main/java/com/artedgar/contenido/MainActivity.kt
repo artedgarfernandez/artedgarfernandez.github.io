@@ -389,14 +389,18 @@ class MainActivity : Activity() {
         mostrarLogin("Sesión cerrada.")
     }
 
-    private fun botonIcono(id: Int, descripcion: String, onClick: () -> Unit): ImageButton {
+    private fun botonIcono(id: Int, descripcion: String, activo: Boolean = false, onClick: () -> Unit): ImageButton {
         val b = ImageButton(this)
         b.setImageResource(id)
         b.contentDescription = descripcion
         b.scaleType = ImageView.ScaleType.CENTER_INSIDE
-        b.setPadding(dp(12), dp(12), dp(12), dp(12))
-        b.background = fondoPresionable()
-        b.setColorFilter(APAGADO)
+        b.setPadding(dp(10), dp(10), dp(10), dp(10))
+        b.background = if (activo) {
+            EstadoPresionado(8, ACENTO_SUAVE, ACENTO_BORDE, ACENTO_BORDE).crear()
+        } else {
+            fondoPresionable()
+        }
+        b.setColorFilter(if (activo) ACENTO_TEXTO else APAGADO)
         b.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         b.setOnClickListener { onClick() }
         b.setOnLongClickListener {
@@ -411,20 +415,28 @@ class MainActivity : Activity() {
         barra.orientation = LinearLayout.HORIZONTAL
         barra.gravity = Gravity.CENTER_VERTICAL
         barra.setBackgroundColor(PAPEL)
-        barra.setPadding(dp(16), dp(6), dp(16), dp(8))
+        barra.setPadding(dp(6), dp(6), dp(6), dp(8))
 
+        val enDiario = activa == "diario" || (activa == "papelera" && volverPapelera == "diario")
+        val navObras = botonIcono(R.drawable.ic_obras, "Obras", activa == "obras") { cargarObras() }
+        val navDiario = botonIcono(R.drawable.ic_diario, "Diario de Taller", activa == "diario") { cargarDiario() }
+        val navCategorias = botonIcono(R.drawable.ic_categorias, "Gestionar categorías") {
+            if (enDiario) abrirGestorCategoriasDiario() else abrirGestorCategoriasObras()
+        }
+        val navPapelera = botonIcono(R.drawable.ic_papelera, "Papelera", activa == "papelera") {
+            abrirPapelera(if (enDiario) "diario" else "obras")
+        }
         val tema = botonIcono(
             if (temaOscuro) R.drawable.ic_sun else R.drawable.ic_moon,
             if (temaOscuro) "Activar modo claro" else "Activar modo oscuro"
         ) { alternarTema(activa) }
         val refrescar = botonIcono(R.drawable.ic_refresh, "Actualizar") { onRefresh() }
         val salir = botonIcono(R.drawable.ic_logout, "Cerrar sesión") { cerrarSesion() }
-        salir.layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginStart = dp(4) }
 
-        barra.addView(tema)
-        barra.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
-        barra.addView(refrescar)
-        barra.addView(salir)
+        val botones = listOf(navObras, navDiario, navCategorias, navPapelera, tema, refrescar, salir)
+        botones.forEach { b ->
+            barra.addView(b, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
         return barra
     }
 
@@ -1241,7 +1253,6 @@ class MainActivity : Activity() {
         detenerSkeleton()
         col.removeAllViews()
         agregarMarca(col)
-        agregarTabs(col, volverPapelera)
         agregarCabeceraSeccion(col, "Contenido", "Papelera", "Elementos eliminados. Se conservan 30 días y puedes restaurarlos.")
         val volver = enlace("← Volver a " + if (volverPapelera == "diario") "Diario" else "Obras")
         volver.setOnClickListener {
@@ -1492,7 +1503,6 @@ class MainActivity : Activity() {
         detenerSkeleton()
         col.removeAllViews()
         agregarMarca(col)
-        agregarTabs(col, "obras")
         agregarCabeceraSeccion(
             col,
             "Portafolio",
@@ -1510,8 +1520,6 @@ class MainActivity : Activity() {
         nueva.setOnClickListener { abrirEditor(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasObras() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-        col.addView(botonAccionLista("Papelera") { abrirPapelera("obras") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         val pendientesObra = contarColaOffline()
         if (pendientesObra > 0) col.addView(botonAccionLista("Pendientes sin conexión ($pendientesObra)") { abrirColaOffline() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
@@ -3565,7 +3573,6 @@ guardar.isEnabled = false
         detenerSkeleton()
         col.removeAllViews()
         agregarMarca(col)
-        agregarTabs(col, "diario")
 
         val posts = diario.optJSONArray("posts") ?: JSONArray()
         diarioPosts = posts
@@ -3593,8 +3600,6 @@ guardar.isEnabled = false
         nueva.setOnClickListener { abrirEditorDiario(JSONObject(), true) }
         filaBuscar.addView(nueva)
         col.addView(filaBuscar, lp(0, 10))
-        col.addView(botonAccionLista("Gestionar categorías") { abrirGestorCategoriasDiario() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
-        col.addView(botonAccionLista("Papelera") { abrirPapelera("diario") }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
         val pendientesDiario = contarColaOffline()
         if (pendientesDiario > 0) col.addView(botonAccionLista("Pendientes sin conexión ($pendientesDiario)") { abrirColaOffline() }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(8) })
 
