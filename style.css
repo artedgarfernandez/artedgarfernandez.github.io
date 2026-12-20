@@ -4701,3 +4701,36 @@ h1, h2, h3, h4,
 @media (prefers-reduced-motion: reduce) {
     .hero .hero-fondo .hero-fondo-img { transition: none !important; }
 }
+
+
+/* ============================================================
+   Hero movil: informacion abajo y rostro visible arriba
+   ============================================================ */
+@media (max-width: 980px) {
+    .hero {
+        min-height: 680px;
+        min-height: clamp(640px, 88svh, 800px);
+    }
+    .hero-grid {
+        align-items: flex-end;
+        padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+        padding-bottom: calc(2rem + env(safe-area-inset-bottom, 0px));
+    }
+    .hero-texto {
+        justify-content: flex-end;
+    }
+    .hero .hero-fondo .hero-fondo-img {
+        object-position: 18% 35%;
+    }
+    .hero .hero-fondo::after {
+        background:
+            linear-gradient(180deg, rgba(7, 9, 12, 0.08) 0%, rgba(7, 9, 12, 0.14) 25%, rgba(7, 9, 12, 0.42) 48%, rgba(7, 9, 12, 0.86) 72%, rgba(7, 9, 12, 0.96) 100%),
+            linear-gradient(0deg, rgba(7, 9, 12, 0.55) 0%, rgba(7, 9, 12, 0) 55%);
+    }
+    .hero-acciones {
+        margin-bottom: 0;
+    }
+    .hero-pausa {
+        bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    }
+}
