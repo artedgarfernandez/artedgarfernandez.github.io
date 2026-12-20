@@ -4143,7 +4143,7 @@ h1, h2, h3, h4,
 }
 .hero-nombre {
     justify-content: flex-start;
-    font-size: clamp(2.8rem, 4.4vw, 4.2rem);
+    font-size: clamp(2.3rem, 3.8vw, 4.2rem);
 }
 .hero-acciones {
     justify-content: flex-start;
