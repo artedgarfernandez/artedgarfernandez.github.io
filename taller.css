@@ -791,3 +791,60 @@ body.tg-open {
     .diario-post-nav a.siguiente { align-items: flex-start; text-align: left; }
     .diario-post-nav .vacio { display: none; }
 }
+
+
+/* ============================================================
+   Diario de Taller: menos lineas dentro del contenido
+   ============================================================ */
+.diario-card-media { box-shadow: none; }
+.diario-leer {
+    border-bottom: 0;
+    padding-bottom: 0;
+    color: var(--acento-texto);
+    font-weight: 600;
+}
+.diario-card--destacado {
+    padding-bottom: 1.6rem;
+    margin-bottom: 2.2rem;
+    border-bottom: 0;
+}
+.diario-card--destacado .diario-card-cab {
+    padding-top: 0;
+    border-top: 0;
+}
+.diario-grid .diario-card {
+    padding-top: 0;
+    border-top: 0;
+}
+.diario-post-cab {
+    padding-bottom: 0.4rem;
+    margin-bottom: 1.4rem;
+    border-bottom: 0;
+}
+.diario-post-nav {
+    padding-top: 0;
+    margin-top: 2.4rem;
+    border-top: 0;
+}
+.taller-num {
+    padding-top: 0;
+    border-top: 0;
+}
+.taller-titulo {
+    padding-left: 0;
+    border-left: 0;
+}
+.taller-pie a {
+    border-bottom: 0;
+}
+.taller-placa-pie .taller-num { border-top: 0; }
+.taller-placa-pie .taller-titulo { border-left: 0; }
+.taller-placa-pie .taller-titulo a { border-bottom: 0; }
+.taller-intro .taller-meta {
+    padding-top: 0;
+    border-top: 0;
+}
+@media (max-width: 700px) {
+    .diario-grid { gap: 1.9rem 1.2rem; }
+    .diario-card--destacado { gap: 0.7rem; margin-bottom: 1.9rem; padding-bottom: 1.2rem; }
+}

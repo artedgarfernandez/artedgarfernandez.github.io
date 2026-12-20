@@ -5207,3 +5207,28 @@ button.flotante {
         padding-top: 0.2rem;
     }
 }
+
+
+/* ============================================================
+   Inicio: restaurar filetes editoriales y pie
+   ============================================================ */
+.site-footer {
+    border-top: 1px solid var(--linea-fuerte);
+}
+.pie-firma {
+    border-bottom: 1px solid var(--linea);
+}
+.pagina-inicio #contenido > .seccion > .env > .seccion-cabecera {
+    padding-top: 1rem;
+    margin-bottom: 1.7rem;
+    border-top: 1px solid var(--linea-fuerte);
+}
+.pagina-inicio #contenido > .seccion .seccion-cabecera > div:first-child > .etiqueta::before {
+    padding-right: 0.65rem;
+    border-right: 1px solid var(--linea-fuerte);
+    margin-right: 0.65rem;
+}
+.pagina-inicio .diario-home-card {
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--linea-fuerte);
+}

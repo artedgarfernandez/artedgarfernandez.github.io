@@ -12,8 +12,8 @@ try {
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261217l';
-const TALLER_CSS_VER = '20261215j';
+const STYLE_VER = '20261217m';
+const TALLER_CSS_VER = '20261215k';
 const SCRIPT_VER = '20261217c';
 const TALLER_JS_VER = '20261215g';
 
