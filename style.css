@@ -3926,3 +3926,68 @@ h1, h2, h3, h4,
         scroll-behavior: auto !important;
     }
 }
+
+
+/* ============================================================
+   Paginas secundarias: Servicios, Sobre mi y Contacto
+   ============================================================ */
+#contenido > .seccion:first-child .sobre-ancho > .etiqueta::before {
+    content: "01";
+    display: inline-block;
+    margin-right: 0.65rem;
+    padding-right: 0.65rem;
+    border-right: 1px solid var(--linea-fuerte);
+    color: var(--tinta);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.sobre-columnas p:first-child {
+    grid-column: 1 / -1;
+    font-family: var(--fuente-titulo);
+    font-weight: 400;
+    font-size: clamp(1.45rem, 2.3vw, 1.95rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--tinta);
+    max-width: 28ch;
+    margin-bottom: 0.4rem;
+}
+.contacto-intro {
+    max-width: 58ch;
+    margin-top: 0.6rem;
+    font-size: clamp(1rem, 1.5vw, 1.12rem);
+    line-height: 1.7;
+    color: var(--tinta-suave);
+}
+.canal {
+    position: relative;
+    overflow: hidden;
+}
+.canal::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--acento);
+    transform: scaleY(0);
+    transform-origin: bottom center;
+    transition: transform 0.25s var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+    .canal:hover::before { transform: scaleY(1); }
+    .canal:hover .canal-flecha { transform: translateX(4px); }
+    .canal-flecha { transition: transform 0.22s var(--ease-out); }
+}
+.vistazo {
+    border-top: 1px solid var(--linea-fuerte);
+    border-bottom: 1px solid var(--linea-fuerte);
+    padding: 0.35rem 0;
+}
+.vistazo dt {
+    letter-spacing: 0.14em;
+}
+@media (max-width: 700px) {
+    .sobre-columnas p:first-child { grid-column: auto; }
+}

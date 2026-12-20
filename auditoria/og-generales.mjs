@@ -51,9 +51,9 @@ function velo(claro) {
   if (claro) {
     return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
       '<defs><linearGradient id="papel" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#fffdf8" stop-opacity="0.96"/>' +
-      '<stop offset="0.48" stop-color="#f4efe4" stop-opacity="0.82"/>' +
-      '<stop offset="1" stop-color="#fbf8f1" stop-opacity="0.97"/>' +
+      '<stop offset="0" stop-color="#fbfaf7" stop-opacity="0.97"/>' +
+      '<stop offset="0.48" stop-color="#f2f0ea" stop-opacity="0.86"/>' +
+      '<stop offset="1" stop-color="#f8f7f3" stop-opacity="0.98"/>' +
       '</linearGradient></defs><rect width="1200" height="630" fill="url(#papel)"/></svg>';
   }
   return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
@@ -88,9 +88,11 @@ async function prepararTarjeta(sharp, root, file, x, y, w, h) {
 function tarjetaSvg(x, y, w, h, claro, radio) {
   if (claro) {
     return '<rect x="' + (x + 8) + '" y="' + (y + 11) + '" width="' + w + '" height="' + h + '" rx="' + radio + '" fill="#111111" opacity="0.13"/>' +
-      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + radio + '" fill="#ffffff" stroke="#111111" stroke-opacity="0.16" stroke-width="1.5"/>';
+      '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + radio + '" fill="#ffffff" stroke="#111111" stroke-opacity="0.16" stroke-width="1.5"/>' +
+      '<rect x="' + (x + 6) + '" y="' + (y + 6) + '" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="' + (radio - 5) + '" fill="none" stroke="#111111" stroke-opacity="0.09" stroke-width="1"/>';
   }
-  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + radio + '" fill="#141414" stroke="#ffffff" stroke-opacity="0.20" stroke-width="1.5"/>';
+  return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + radio + '" fill="#141414" stroke="#ffffff" stroke-opacity="0.22" stroke-width="1.5"/>' +
+    '<rect x="' + (x + 6) + '" y="' + (y + 6) + '" width="' + (w - 12) + '" height="' + (h - 12) + '" rx="' + (radio - 5) + '" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1"/>';
 }
 
 async function generarUna(sharp, root, cfg, datos) {
@@ -145,8 +147,8 @@ async function generarUna(sharp, root, cfg, datos) {
   const texto = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
     '<line x1="70" y1="92" x2="118" y2="92" stroke="' + colores.acento + '" stroke-width="3" stroke-linecap="round"/>' +
     '<text x="134" y="100" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3.5">EDGAR FERNÁNDEZ</text>' +
-    (pill ? '<rect x="' + pillX + '" y="77" width="' + pillAncho + '" height="38" rx="19" fill="none" stroke="' + (claro ? '#111111' : '#ffffff') + '" stroke-opacity="' + colores.pillOp + '" stroke-width="1.5"/>' +
-      '<text x="' + pillCentro + '" y="102" text-anchor="middle" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">' + escXml(pill) + '</text>' : '') +
+    (pill ? '<rect x="' + pillX + '" y="77" width="' + pillAncho + '" height="38" rx="19" fill="' + colores.acento + '"/>' +
+      '<text x="' + pillCentro + '" y="102" text-anchor="middle" fill="' + (claro ? '#ffffff' : '#0b0b0b') + '" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2.2">' + escXml(pill) + '</text>' : '') +
     signo +
     '<text x="70" y="' + tituloY + '" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tituloSvg + '</text>' +
     '<text x="70" y="' + subY + '" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700">' + escXml(cfg.subtitulo || '') + '</text>' +
