@@ -4450,7 +4450,6 @@ h1, h2, h3, h4,
         aspect-ratio: auto;
         object-fit: cover;
         object-position: center center;
-# reemplazo de bloque
     }
     .hero .hero-fondo::after {
         display: none;
