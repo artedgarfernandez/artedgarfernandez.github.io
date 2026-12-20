@@ -77,7 +77,7 @@ function sincronizarObraHtml() {
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
 
-  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261216z').replace(/(script\.js\?v=)[^"']+/g, '$120261216z');
+  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261217a').replace(/(script\.js\?v=)[^"']+/g, '$120261217a');
   const conteoCategoria = new Map();
   const etiquetasCategoria = new Map();
   for (const o of obras) {
@@ -506,7 +506,7 @@ ${temaScript}
     <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261216z">
+    <link rel="stylesheet" href="../style.css?v=20261217a">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -565,9 +565,9 @@ ${vistasHtml}
 
 ${footer}
 
-    <script src="../lqip.js?v=20261219b"></script>
+    <script src="../lqip.js?v=20261219c"></script>
 
-    <script src="../script.js?v=20261216z"></script>
+    <script src="../script.js?v=20261217a"></script>
 </body>
 </html>
 `;
@@ -629,7 +629,7 @@ ${temaScript}
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261216z">
+    <link rel="stylesheet" href="style.css?v=20261217a">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -667,8 +667,8 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
         </section>
     </main>
 ${footerFaq}
-    <script src="lqip.js?v=20261219b"></script>
-    <script src="script.js?v=20261216z"></script>
+    <script src="lqip.js?v=20261219c"></script>
+    <script src="script.js?v=20261217a"></script>
 </body>
 </html>
 `;

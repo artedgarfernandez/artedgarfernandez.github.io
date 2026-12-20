@@ -1693,3 +1693,65 @@
     window.addEventListener('resize', pedir);
     actualizar();
 })();
+
+
+/* ---------------- Hero: rotacion suave de fondos ---------------- */
+(function () {
+    var fondo = document.querySelector('.hero-fondo');
+    if (!fondo) return;
+    var hero = document.querySelector('.hero');
+    var imagenes = Array.prototype.slice.call(fondo.querySelectorAll('.hero-fondo-img'));
+    if (imagenes.length < 2) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var actual = 0;
+    var timer = null;
+    var pausado = false;
+    var iconoPausa = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"></rect><rect x="13.5" y="5" width="3.5" height="14" rx="1"></rect></svg>';
+    var iconoPlay = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"></path></svg>';
+
+    function pintar(i) {
+        actual = i;
+        imagenes.forEach(function (img, k) {
+            img.classList.toggle('activa', k === i);
+        });
+    }
+    function iniciar() {
+        if (timer || pausado || reduce.matches) return;
+        timer = window.setInterval(function () {
+            if (document.hidden) return;
+            pintar((actual + 1) % imagenes.length);
+        }, 10000);
+    }
+    function detener() {
+        if (timer) { window.clearInterval(timer); timer = null; }
+    }
+
+    var boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = 'hero-pausa';
+    boton.setAttribute('aria-pressed', 'false');
+    boton.setAttribute('aria-label', 'Pausar cambio automático de fondo');
+    boton.innerHTML = iconoPausa;
+    boton.addEventListener('click', function () {
+        pausado = !pausado;
+        if (pausado) detener(); else iniciar();
+        boton.setAttribute('aria-pressed', pausado ? 'true' : 'false');
+        boton.setAttribute('aria-label', pausado ? 'Reanudar cambio automático de fondo' : 'Pausar cambio automático de fondo');
+        boton.innerHTML = pausado ? iconoPlay : iconoPausa;
+    });
+    if (hero) {
+        if (reduce.matches) boton.hidden = true;
+        hero.appendChild(boton);
+    }
+    if (reduce.addEventListener) {
+        reduce.addEventListener('change', function (e) {
+            if (e.matches) { detener(); boton.hidden = true; pintar(0); }
+            else { boton.hidden = false; iniciar(); }
+        });
+    }
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) detener(); else iniciar();
+    });
+    pintar(0);
+    iniciar();
+})();

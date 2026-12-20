@@ -45,12 +45,12 @@
         })();
     </script>
 
-    <link rel="preload" as="image" href="imagenes/hero-taller-3-960.webp"
-          imagesrcset="imagenes/hero-taller-3-600.webp 600w, imagenes/hero-taller-3-960.webp 960w, imagenes/hero-taller-3-1212.webp 1212w"
+    <link rel="preload" as="image" href="imagenes/hero-taller-3-1100.webp"
+          imagesrcset="imagenes/hero-taller-3-700.webp 700w, imagenes/hero-taller-3-1100.webp 1100w, imagenes/hero-taller-3-1600.webp 1600w, imagenes/hero-taller-3-2200.webp 2200w"
           imagesizes="100vw" fetchpriority="high">
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261216z">
+    <link rel="stylesheet" href="style.css?v=20261217a">
 
     <script type="application/ld+json">
     {
@@ -122,12 +122,16 @@
         <!-- Hero -->
         <section class="hero">
             <div class="hero-fondo">
-            <img src="imagenes/hero-taller-3-1212.webp"
-                 srcset="imagenes/hero-taller-3-600.webp 600w, imagenes/hero-taller-3-960.webp 960w, imagenes/hero-taller-3-1212.webp 1212w"
-                 sizes="100vw"
-                 width="1212" height="758"
+            <img class="hero-fondo-img activa" src="imagenes/hero-taller-3-1100.webp"
+                 srcset="imagenes/hero-taller-3-700.webp 700w, imagenes/hero-taller-3-1100.webp 1100w, imagenes/hero-taller-3-1600.webp 1600w, imagenes/hero-taller-3-2200.webp 2200w"
+                 sizes="100vw" width="2200" height="1241"
                  fetchpriority="high" decoding="async"
-                 alt="Edgar Fernández en su taller de San Cristóbal, rodeado de retratos y paisajes pintados al óleo">
+                 alt="Edgar Fernández en su taller de San Cristóbal, mirando a cámara junto a sus retratos y paisajes al óleo">
+            <img class="hero-fondo-img" src="imagenes/hero-taller-2-1100.webp"
+                 srcset="imagenes/hero-taller-2-700.webp 700w, imagenes/hero-taller-2-1100.webp 1100w, imagenes/hero-taller-2-1600.webp 1600w, imagenes/hero-taller-2-2200.webp 2200w"
+                 sizes="100vw" width="2200" height="1241"
+                 loading="lazy" decoding="async"
+                 alt="Edgar Fernández en su taller mirando sus obras, rodeado de retratos y paisajes pintados al óleo">
         </div>
             <div class="env hero-grid">
                 <div class="hero-texto">
@@ -376,10 +380,10 @@
                     </div>
 
                     <figure class="sobre-foto reveal">
-                        <img src="imagenes/sobre-taller-1-960.webp"
-                             srcset="imagenes/sobre-taller-1-600.webp 600w, imagenes/sobre-taller-1-960.webp 960w, imagenes/sobre-taller-1-1212.webp 1212w"
+                        <img src="imagenes/hero-taller-2-1100.webp"
+                             srcset="imagenes/hero-taller-2-700.webp 700w, imagenes/hero-taller-2-1100.webp 1100w, imagenes/hero-taller-2-1600.webp 1600w"
                              sizes="(max-width: 980px) 100vw, 900px"
-                             width="1212" height="758" loading="lazy" decoding="async"
+                             width="1600" height="903" loading="lazy" decoding="async"
                              alt="Edgar Fernández en su taller mirando varios retratos y paisajes al óleo">
                         <figcaption>En el taller, con obras recientes</figcaption>
                     </figure>
@@ -481,7 +485,7 @@
     </div>
 
     <script src="obras-datos.js?v=20261213a"></script>
-    <script src="lqip.js?v=20261219b"></script>
-    <script src="script.js?v=20261216v"></script>
+    <script src="lqip.js?v=20261219c"></script>
+    <script src="script.js?v=20261217a"></script>
 </body>
 </html>
