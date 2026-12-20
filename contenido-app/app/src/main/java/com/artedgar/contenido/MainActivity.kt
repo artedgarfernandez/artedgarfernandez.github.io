@@ -572,7 +572,11 @@ class MainActivity : Activity() {
             "",
             InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         )
-        agregarCampo(col, "Token de GitHub", tokenEdit)
+        val panelAcceso = LinearLayout(this)
+        panelAcceso.orientation = LinearLayout.VERTICAL
+        panelAcceso.background = rect(16, PAPEL, LINEA)
+        panelAcceso.setPadding(dp(16), dp(14), dp(16), dp(14))
+        agregarCampo(panelAcceso, "Token de GitHub", tokenEdit)
 
         col.addView(
             texto(
@@ -592,13 +596,14 @@ class MainActivity : Activity() {
         linkToken.setOnClickListener {
             abrirUrl("https://github.com/settings/personal-access-tokens/new")
         }
-        col.addView(linkToken, lp(0, 6))
+        panelAcceso.addView(linkToken, lp(0, 6))
 
         val estado = texto(mensaje ?: "", 13f, ERROR, dm500, 0f, 1.35f)
-        col.addView(estado, lp(6, 10))
+        panelAcceso.addView(estado, lp(6, 10))
 
         val entrar = boton("Entrar")
-        col.addView(entrar, lp(2, 0))
+        panelAcceso.addView(entrar, lp(2, 0))
+        col.addView(panelAcceso, lp(2, 4))
 
         entrar.setOnClickListener {
             val valor = tokenEdit.text.toString().trim()
@@ -1080,6 +1085,9 @@ class MainActivity : Activity() {
         listaCola.orientation = LinearLayout.VERTICAL
         col.addView(listaCola, lp(0, 6))
         val vacioCola = texto("No hay borradores pendientes.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacioCola.background = rect(14, PAPEL_ALT, LINEA)
+        vacioCola.setPadding(dp(16), dp(22), dp(16), dp(22))
+        vacioCola.gravity = Gravity.CENTER
         vacioCola.visibility = View.GONE
         col.addView(vacioCola, lp(14, 4))
 
@@ -1536,6 +1544,9 @@ class MainActivity : Activity() {
         col.addView(lista, lp(0, 0))
 
         val vacio = texto("No hay obras que coincidan con la búsqueda o el filtro.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacio.background = rect(14, PAPEL_ALT, LINEA)
+        vacio.setPadding(dp(16), dp(22), dp(16), dp(22))
+        vacio.gravity = Gravity.CENTER
         vacio.visibility = View.GONE
         col.addView(vacio, lp(18, 0))
 
@@ -3608,6 +3619,9 @@ guardar.isEnabled = false
         col.addView(lista, lp(0, 0))
 
         val vacio = texto("No hay entradas que coincidan con la búsqueda o el filtro.", 14f, APAGADO, dm400, 0f, 1.45f)
+        vacio.background = rect(14, PAPEL_ALT, LINEA)
+        vacio.setPadding(dp(16), dp(22), dp(16), dp(22))
+        vacio.gravity = Gravity.CENTER
         vacio.visibility = View.GONE
         col.addView(vacio, lp(18, 0))
 

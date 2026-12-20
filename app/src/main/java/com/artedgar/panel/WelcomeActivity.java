@@ -22,7 +22,8 @@ public class WelcomeActivity extends Activity {
 
     private int paso = 0;
     private LinearLayout contenido;
-    private TextView puntos;
+    private LinearLayout indicadores;
+    private View[] puntosVista;
     private TextView titulo;
     private TextView cuerpo;
     private Button siguiente;
@@ -59,6 +60,12 @@ public class WelcomeActivity extends Activity {
         contenido.setLayoutParams(new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         raiz.addView(contenido);
 
+        View linea = new View(this);
+        linea.setBackgroundColor(Ui.ACENTO);
+        LinearLayout.LayoutParams lpLinea = new LinearLayout.LayoutParams(dp(48), dp(3));
+        lpLinea.setMargins(0, dp(6), 0, dp(16));
+        contenido.addView(linea, lpLinea);
+
         titulo = new TextView(this);
         titulo.setTextColor(Ui.TEXTO);
         titulo.setTextSize(30);
@@ -74,14 +81,21 @@ public class WelcomeActivity extends Activity {
         cuerpo.setPadding(0, dp(14), 0, 0);
         contenido.addView(cuerpo);
 
-        puntos = new TextView(this);
-        puntos.setTextColor(Ui.SUAVE);
-        puntos.setTextSize(11);
-        puntos.setTypeface(Ui.texto(this));
-        puntos.setGravity(Gravity.CENTER);
-        puntos.setContentDescription("Paso 1 de 3");
-        puntos.setPadding(0, dp(18), 0, dp(12));
-        raiz.addView(puntos);
+        indicadores = new LinearLayout(this);
+        indicadores.setOrientation(LinearLayout.HORIZONTAL);
+        indicadores.setGravity(Gravity.CENTER);
+        indicadores.setContentDescription("Paso 1 de 3");
+        indicadores.setPadding(0, dp(18), 0, dp(12));
+        puntosVista = new View[PAGINAS.length];
+        for (int i = 0; i < PAGINAS.length; i++) {
+            View p = new View(this);
+            LinearLayout.LayoutParams lpP = new LinearLayout.LayoutParams(dp(i == 0 ? 22 : 8), dp(8));
+            lpP.setMargins(dp(3), 0, dp(3), 0);
+            p.setLayoutParams(lpP);
+            puntosVista[i] = p;
+            indicadores.addView(p);
+        }
+        raiz.addView(indicadores);
 
         siguiente = new Button(this);
         siguiente.setText("Siguiente");
@@ -125,10 +139,15 @@ public class WelcomeActivity extends Activity {
     private void mostrar() {
         titulo.setText(PAGINAS[paso][0]);
         cuerpo.setText(PAGINAS[paso][1]);
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < PAGINAS.length; i++) sb.append(i == paso ? "● " : "○ ");
-        puntos.setText(sb.toString().trim());
-        puntos.setContentDescription("Paso " + (paso + 1) + " de " + PAGINAS.length);
+        for (int i = 0; i < puntosVista.length; i++) {
+            View p = puntosVista[i];
+            LinearLayout.LayoutParams lpP = new LinearLayout.LayoutParams(dp(i == paso ? 22 : 8), dp(8));
+            lpP.setMargins(dp(3), 0, dp(3), 0);
+            p.setLayoutParams(lpP);
+            p.setBackground(Ui.fondo(i == paso ? Ui.ACENTO : Ui.SUAVE, dp(4)));
+            p.setAlpha(i == paso ? 1f : 0.35f);
+        }
+        indicadores.setContentDescription("Paso " + (paso + 1) + " de " + PAGINAS.length);
         siguiente.setText(paso == PAGINAS.length - 1 ? "Empezar" : "Siguiente");
     }
 
