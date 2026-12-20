@@ -4121,3 +4121,139 @@ h1, h2, h3, h4,
         border-radius: calc(var(--radio-s) + 0.65rem);
     }
 }
+
+
+/* ============================================================
+   Hero editorial con escena del taller
+   ============================================================ */
+.hero {
+    padding: 2.8rem 0 2.8rem;
+}
+.hero-grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    text-align: left;
+    gap: clamp(1.8rem, 4.5vw, 4rem);
+}
+.hero-texto {
+    order: 1;
+    align-items: flex-start;
+    text-align: left;
+}
+.hero-nombre {
+    justify-content: flex-start;
+    font-size: clamp(2.8rem, 4.4vw, 4.2rem);
+}
+.hero-acciones {
+    justify-content: flex-start;
+}
+.hero-datos {
+    justify-content: flex-start;
+}
+.hero-figura {
+    order: 2;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+.hero-retrato {
+    aspect-ratio: 16 / 10;
+    padding: clamp(0.4rem, 0.9vw, 0.65rem);
+    border-radius: calc(var(--radio-s) + 0.55rem);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 24px 55px -36px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+}
+.hero-retrato::after {
+    inset: clamp(0.4rem, 0.9vw, 0.65rem);
+    border-radius: var(--radio-s);
+}
+.hero-retrato img {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: center center;
+    border-radius: var(--radio-s);
+}
+.hero-pie {
+    margin-top: 0.8rem;
+    text-align: left;
+    font-size: 0.64rem;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--apagado);
+}
+:root[data-tema='oscuro'] .hero-retrato {
+    background: linear-gradient(180deg, #1a1a1a, #111111);
+    box-shadow: 0 0 0 1px var(--linea-fuerte), 0 24px 55px -36px rgba(0, 0, 0, 0.85);
+}
+@media (max-width: 980px) {
+    .hero {
+        padding: 1.8rem 0 2rem;
+    }
+    .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        text-align: center;
+    }
+    .hero-texto {
+        align-items: center;
+        text-align: center;
+    }
+    .hero-nombre {
+        justify-content: center;
+        font-size: clamp(2.1rem, 6vw, 3.6rem);
+    }
+    .hero-acciones {
+        justify-content: center;
+    }
+    .hero-datos {
+        justify-content: safe center;
+    }
+    .hero-figura {
+        max-width: 100%;
+        margin: 0 auto;
+    }
+    .hero-pie {
+        text-align: center;
+    }
+}
+@media (max-width: 620px) {
+    .hero-retrato {
+        aspect-ratio: 4 / 3;
+    }
+    .hero-retrato img {
+        object-position: 28% center;
+    }
+}
+
+/* Foto del taller en la seccion Sobre mi */
+.sobre-foto {
+    margin: 1.5rem 0 1.8rem;
+    padding: clamp(0.4rem, 0.8vw, 0.65rem);
+    border-radius: calc(var(--radio-s) + 0.4rem);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 22px 50px -34px rgba(0, 0, 0, 0.4);
+}
+.sobre-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radio-s);
+}
+.sobre-foto figcaption {
+    margin-top: 0.7rem;
+    text-align: left;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--apagado);
+}
+:root[data-tema='oscuro'] .sobre-foto {
+    background: linear-gradient(180deg, #1a1a1a, #111111);
+    box-shadow: 0 0 0 1px var(--linea-fuerte), 0 22px 50px -34px rgba(0, 0, 0, 0.85);
+}
+@media (max-width: 620px) {
+    .sobre-foto figcaption { text-align: center; }
+}
