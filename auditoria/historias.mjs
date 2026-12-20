@@ -111,10 +111,10 @@ export async function generarHistoria(opts) {
   const velo = claro
     ? '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
       '<defs><linearGradient id="tinte" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#fffdf8" stop-opacity="0.95"/>' +
-      '<stop offset="0.42" stop-color="#f4efe4" stop-opacity="0.80"/>' +
-      '<stop offset="0.72" stop-color="#f8f4eb" stop-opacity="0.90"/>' +
-      '<stop offset="1" stop-color="#fbf8f1" stop-opacity="0.97"/>' +
+      '<stop offset="0" stop-color="#fbfaf7" stop-opacity="0.96"/>' +
+      '<stop offset="0.42" stop-color="#f2f0ea" stop-opacity="0.84"/>' +
+      '<stop offset="0.72" stop-color="#f6f5f1" stop-opacity="0.92"/>' +
+      '<stop offset="1" stop-color="#f8f7f3" stop-opacity="0.98"/>' +
       '</linearGradient></defs>' +
       '<rect width="1080" height="1920" fill="url(#tinte)"/></svg>'
     : '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
@@ -146,8 +146,9 @@ export async function generarHistoria(opts) {
   const texto = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
     '<line x1="90" y1="146" x2="140" y2="146" stroke="' + colores.acento + '" stroke-width="3" stroke-linecap="round"/>' +
     '<text x="156" y="154" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4">EDGAR FERNÁNDEZ</text>' +
-    '<rect x="' + pillX + '" y="124" width="' + pillAncho + '" height="42" rx="21" fill="none" stroke="' + colores.marco + '" stroke-opacity="' + colores.pillOp + '" stroke-width="1.5"/>' +
-    '<text x="' + pillCentro + '" y="151" text-anchor="middle" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2.5">' + pillTexto + '</text>' +
+    '<rect x="' + pillX + '" y="124" width="' + pillAncho + '" height="42" rx="21" fill="' + colores.acento + '"/>' +
+    '<text x="' + pillCentro + '" y="151" text-anchor="middle" fill="' + (claro ? '#ffffff' : '#0b0b0b') + '" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" letter-spacing="2.5">' + pillTexto + '</text>' +
+    '<rect x="' + (left - 14) + '" y="' + (top - 14) + '" width="' + (ancho + 28) + '" height="' + (alto + 28) + '" rx="38" fill="none" stroke="' + colores.marco + '" stroke-opacity="0.10" stroke-width="1"/>' +
     '<rect x="' + (left - 4) + '" y="' + (top - 4) + '" width="' + (ancho + 8) + '" height="' + (alto + 8) + '" rx="30" fill="none" stroke="' + colores.marco + '" stroke-opacity="' + colores.marcoOp + '" stroke-width="2"/>' +
     '<text x="90" y="' + etiquetaY + '" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3">' + escXml(etiquetaTexto) + '</text>' +
     '<text x="90" y="' + tituloY + '" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +

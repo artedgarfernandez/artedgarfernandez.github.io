@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { generarHistoria } from './historias.mjs';
+import { generarHistoria, temaPara } from './historias.mjs';
 
 let sharp = null;
 try {
@@ -118,21 +118,27 @@ async function generarOGDiario() {
     const coverPath = path.join(ROOT, 'imagenes', cover.large.file);
     if (!fs.existsSync(coverPath)) continue;
     try {
+      const claro = temaPara(post.slug) === 'claro';
+      const fondo = claro
+        ? await sharp(coverPath).rotate().resize({ width: 1200, height: 630, fit: 'cover' }).blur(42).modulate({ brightness: 1.25, saturation: 0.76 }).toBuffer()
+        : await sharp(coverPath).rotate().resize({ width: 1200, height: 630, fit: 'cover' }).blur(26).modulate({ brightness: 0.42, saturation: 1.12 }).jpeg({ quality: 82 }).toBuffer();
       const arte = await sharp(coverPath)
         .rotate()
-        .resize({ width: 500, height: 510, fit: 'inside', withoutEnlargement: false })
-        .jpeg({ quality: 88 })
+        .resize({ width: 480, height: 490, fit: 'inside', withoutEnlargement: false })
+        .jpeg({ quality: 90 })
         .toBuffer();
       const metaArte = await sharp(arte).metadata();
       const ancho = metaArte.width || 400;
-      const alto = metaArte.height || 510;
-      const left = Math.round(50 + (520 - ancho) / 2);
-      const top = Math.round(60 + (510 - alto) / 2);
+      const alto = metaArte.height || 490;
+      const left = Math.round(70 + (480 - ancho) / 2);
+      const top = Math.round(70 + (490 - alto) / 2);
+      const mascara = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + ancho + '" height="' + alto + '"><rect width="' + ancho + '" height="' + alto + '" rx="12" fill="#fff"/></svg>');
+      const arteRedondeado = await sharp(arte).composite([{ input: mascara, blend: 'dest-in' }]).png().toBuffer();
 
       const lineas = partirTextoHistoria(post.titulo, 20, 3);
       const tituloSize = lineas.length >= 3 ? 42 : 48;
       const lineHeight = Math.round(tituloSize * 1.18);
-      const tituloY = 230;
+      const tituloY = 222;
       const tspans = lineas.map(function (linea, i) {
         return '<tspan x="640" dy="' + (i === 0 ? 0 : lineHeight) + '">' + esc(linea) + '</tspan>';
       }).join('');
@@ -142,22 +148,44 @@ async function generarOGDiario() {
         return '<tspan x="640" dy="' + (i === 0 ? 0 : 31) + '">' + esc(linea) + '</tspan>';
       }).join('');
 
+      const c = claro ? {
+        tinta: '#101010', suave: '#555555', apagado: '#6e6e6e', acento: '#004d91',
+        card: '#ffffff', stroke: '#111111', opacity: '0.16', linea: '#111111', lineaOp: '0.16'
+      } : {
+        tinta: '#f4f4f4', suave: '#b8b8b8', apagado: '#9aa4b2', acento: '#9ec6ea',
+        card: '#141414', stroke: '#ffffff', opacity: '0.22', linea: '#ffffff', lineaOp: '0.16'
+      };
+      const velo = claro
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfaf7" stop-opacity="0.96"/><stop offset="0.5" stop-color="#f2f0ea" stop-opacity="0.84"/><stop offset="1" stop-color="#f8f7f3" stop-opacity="0.98"/></linearGradient></defs><rect width="1200" height="630" fill="url(#p)"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630"><defs><linearGradient id="d" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050505" stop-opacity="0.90"/><stop offset="0.45" stop-color="#050505" stop-opacity="0.42"/><stop offset="1" stop-color="#050505" stop-opacity="0.92"/></linearGradient></defs><rect width="1200" height="630" fill="url(#d)"/></svg>';
+
+      const pillW = 224;
+      const pillX = 1130 - pillW;
       const baseSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
-        '<rect width="1200" height="630" fill="#0b0b0b"/>' +
-        '<rect x="40" y="50" width="540" height="530" rx="18" fill="#131313" stroke="#262626" stroke-width="1"/>' +
-        '<rect x="640" y="100" width="40" height="3" rx="1.5" fill="#4c8fd8"/>' +
+        (claro ? '<rect x="48" y="64" width="540" height="530" rx="18" fill="#111111" opacity="0.13"/>' : '') +
+        '<rect x="40" y="50" width="540" height="530" rx="18" fill="' + c.card + '" stroke="' + c.stroke + '" stroke-opacity="' + c.opacity + '" stroke-width="1.5"/>' +
+        '<rect x="52" y="62" width="516" height="506" rx="12" fill="none" stroke="' + c.stroke + '" stroke-opacity="0.08" stroke-width="1"/>' +
+        '<line x1="640" y1="88" x2="680" y2="88" stroke="' + c.acento + '" stroke-width="3" stroke-linecap="round"/>' +
         '</svg>';
       const textSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">' +
-        '<text x="640" y="165" fill="#9ec6ea" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3">DIARIO DE TALLER · ' + esc(String(post.categoria || '').toUpperCase()) + '</text>' +
-        '<text x="640" y="' + tituloY + '" fill="#f4f4f4" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
-        (extractoSvg ? '<text x="640" y="' + (finTitulo + 52) + '" fill="#b8b8b8" font-family="Arial, Helvetica, sans-serif" font-size="23">' + extractoSvg + '</text>' : '') +
-        '<line x1="640" y1="540" x2="1140" y2="540" stroke="#262626" stroke-width="1"/>' +
-        '<text x="640" y="580" fill="#9aa4b2" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '<text x="694" y="95" fill="' + c.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" letter-spacing="3.5">DIARIO DE TALLER</text>' +
+        '<rect x="' + pillX + '" y="74" width="' + pillW + '" height="36" rx="18" fill="' + c.acento + '"/>' +
+        '<text x="' + (pillX + pillW / 2) + '" y="98" text-anchor="middle" fill="' + (claro ? '#ffffff' : '#0b0b0b') + '" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" letter-spacing="2">' + esc(String(post.categoria || 'DIARIO').toUpperCase()) + '</text>' +
+        '<text x="640" y="' + tituloY + '" fill="' + c.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
+        (extractoSvg ? '<text x="640" y="' + (finTitulo + 52) + '" fill="' + c.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="23">' + extractoSvg + '</text>' : '') +
+        '<line x1="640" y1="540" x2="1140" y2="540" stroke="' + c.linea + '" stroke-opacity="' + c.lineaOp + '" stroke-width="1"/>' +
+        '<text x="640" y="580" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '<text x="1140" y="580" text-anchor="end" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2">DIARIO DE TALLER</text>' +
         '</svg>';
 
-      await sharp(Buffer.from(baseSvg))
-        .composite([{ input: arte, left: left, top: top }, { input: Buffer.from(textSvg) }])
-        .jpeg({ quality: 84, mozjpeg: true })
+      await sharp(fondo)
+        .composite([
+          { input: Buffer.from(velo) },
+          { input: Buffer.from(baseSvg) },
+          { input: arteRedondeado, left: left, top: top },
+          { input: Buffer.from(textSvg) }
+        ])
+        .jpeg({ quality: 86, mozjpeg: true })
         .toFile(path.join(ROOT, 'imagenes', ogDiarioFileName(post.slug)));
     } catch (e) {
       console.warn('No se pudo generar OG del diario', post.slug, e && e.message ? e.message : e);
@@ -598,7 +626,7 @@ ${headerPost}
                         <p class="diario-post-extracto">${esc(post.extracto)}</p>
                         <div class="diario-post-meta">
                             <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
-                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                         </div>
                         ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
                     </header>
