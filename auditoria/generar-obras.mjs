@@ -77,7 +77,7 @@ function sincronizarObraHtml() {
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
 
-  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261217k').replace(/(script\.js\?v=)[^"']+/g, '$120261217k');
+  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261217l').replace(/(script\.js\?v=)[^"']+/g, '$120261217l');
   const conteoCategoria = new Map();
   const etiquetasCategoria = new Map();
   for (const o of obras) {
@@ -503,7 +503,7 @@ ${temaScript}
     <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261217k">
+    <link rel="stylesheet" href="../style.css?v=20261217l">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -626,7 +626,7 @@ ${temaScript}
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261217k">
+    <link rel="stylesheet" href="style.css?v=20261217l">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];

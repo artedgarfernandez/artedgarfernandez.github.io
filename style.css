@@ -5096,3 +5096,114 @@ button.flotante {
         max-width: 100%;
     }
 }
+
+
+/* ============================================================
+   Limpieza visual: menos lineas y segmentos
+   ============================================================ */
+#contenido > .seccion > .env > .seccion-cabecera {
+    padding-top: 0;
+    margin-bottom: 1.5rem;
+    border-top: 0;
+}
+#contenido > .seccion .seccion-cabecera > div:first-child > .etiqueta::before,
+#contenido > .seccion:first-child .sobre-ancho > .etiqueta::before {
+    padding-right: 0;
+    border-right: 0;
+    margin-right: 0.55rem;
+}
+.site-footer {
+    border-top: 0;
+}
+.pie-firma {
+    padding-top: 1.4rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 0;
+}
+.diario-home-card {
+    padding-top: 0;
+    border-top: 0;
+}
+.diario-grid .diario-card {
+    padding-top: 0;
+    border-top: 0;
+}
+.diario-card--destacado {
+    padding-bottom: 1.8rem;
+    margin-bottom: 2.2rem;
+    border-bottom: 0;
+}
+.diario-card--destacado .diario-card-cab {
+    padding-top: 0;
+    border-top: 0;
+}
+.obras-relacionadas {
+    padding-top: 0;
+    border-top: 0;
+}
+.obras-busqueda {
+    border-bottom: 0;
+}
+.faq-lista {
+    border-top: 0;
+}
+.faq-item:last-child {
+    border-bottom: 0;
+}
+.faq-cta {
+    margin-top: 1.2rem;
+    padding-top: 0;
+    border-top: 0;
+}
+.diario-post-cab {
+    border-bottom: 0;
+}
+.diario-post-nav {
+    border-top: 0;
+}
+.vistazo {
+    border-top: 0;
+    border-bottom: 0;
+}
+@media (max-width: 700px) {
+    .faq-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+    .faq-item {
+        padding: 0 0.95rem;
+        border: 0;
+        border-radius: 12px;
+        background: var(--papel-alt);
+    }
+    .faq-item summary {
+        padding: 0.95rem 0;
+    }
+    .faq-item[open] summary {
+        padding-bottom: 0.35rem;
+    }
+    .faq-respuesta {
+        padding: 0 0.2rem 1rem 0;
+    }
+    .faq details {
+        margin-bottom: 0.55rem;
+        padding: 0.2rem 0.95rem;
+        border: 0;
+        border-radius: 12px;
+        background: var(--papel-alt);
+    }
+    .faq details:first-of-type {
+        border-top: 0;
+    }
+    .faq details summary {
+        padding: 0.85rem 0;
+    }
+    .faq details p {
+        padding-bottom: 0.75rem;
+        margin-top: 0;
+    }
+    .intereses {
+        padding-top: 0.2rem;
+    }
+}
