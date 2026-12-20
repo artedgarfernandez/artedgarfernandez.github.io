@@ -34,6 +34,9 @@ public class SplashActivity extends Activity {
         int id = getResources().getIdentifier("logo_splash", "drawable", getPackageName());
         if (id == 0) id = getResources().getIdentifier("ic_launcher", "mipmap", getPackageName());
         logo.setImageResource(id);
+        if (Ui.esClaro(this)) {
+            logo.setColorFilter(Ui.ACENTO_OSCURO, PorterDuff.Mode.SRC_IN);
+        }
         logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         logo.setAdjustViewBounds(true);
         logo.setLayoutParams(new LinearLayout.LayoutParams(dp(210), ViewGroup.LayoutParams.WRAP_CONTENT));
