@@ -5103,3 +5103,27 @@ button.flotante {
         max-width: none;
     }
 }
+
+
+/* ============================================================
+   Hero en tablet: horizontales con texto abajo
+   ============================================================ */
+@media (min-width: 701px) and (max-width: 980px) {
+    .hero .hero-fondo .hero-fondo-img--movil { display: none; }
+    .hero .hero-fondo .hero-fondo-img:not(.hero-fondo-img--movil) {
+        display: block;
+        object-position: 30% 38%;
+        transform: none;
+        transform-origin: center center;
+    }
+    .hero-texto {
+        max-width: 620px;
+        padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+        padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+    }
+    .hero-pausa {
+        top: calc(1rem + env(safe-area-inset-top, 0px));
+        right: max(1.5rem, env(safe-area-inset-right, 0px));
+        bottom: auto;
+    }
+}

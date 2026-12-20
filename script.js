@@ -1710,7 +1710,7 @@
     if (!fondo) return;
     var hero = document.querySelector('.hero');
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var movil = window.matchMedia('(max-width: 980px)');
+    var movil = window.matchMedia('(max-width: 700px)');
     var todas = Array.prototype.slice.call(fondo.querySelectorAll('.hero-fondo-img'));
     var imagenes = [];
     var actual = 0;

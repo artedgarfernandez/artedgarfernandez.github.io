@@ -12,7 +12,7 @@ try {
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261217o';
+const STYLE_VER = '20261217p';
 const TALLER_CSS_VER = '20261215k';
 const SCRIPT_VER = '20261217c';
 const TALLER_JS_VER = '20261215g';
@@ -275,7 +275,7 @@ const lightboxHtml = `    <div class="tg-lightbox" id="tgLightbox" role="dialog"
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"></path></svg>
         </button>
         <figure class="tg-figura">
-            <img id="tgImg" alt="">
+            <img id="tgImg" width="1200" height="1600" alt="">
             <figcaption class="tg-pie"><span id="tgCaption" aria-live="polite"></span><a id="tgObra" class="tg-obra" hidden>Ver la obra</a></figcaption>
         </figure>
         <span class="tg-contador" id="tgContador" aria-live="polite"></span>
