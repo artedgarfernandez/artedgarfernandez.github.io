@@ -837,4 +837,15 @@
             <image:caption>Nahiara dibujada a lápiz con pikachu</image:caption>
         </image:image>
     </url>
+    <url>
+        <loc>https://artedgarfernandez.github.io/obras/cesar-augusto-suarez-bautista.html</loc>
+        <lastmod>2026-12-18</lastmod>
+        <changefreq>yearly</changefreq>
+        <priority>0.6</priority>
+        <image:image>
+            <image:loc>https://artedgarfernandez.github.io/imagenes/cesar-augusto-suarez-bautista-app-85e3f32d-0-1400.webp</image:loc>
+            <image:title>Cesar Augusto Suárez Bautista</image:title>
+            <image:caption>Pintura al Óleo de César Suárez, joven de 27 años, homenaje</image:caption>
+        </image:image>
+    </url>
 </urlset>
