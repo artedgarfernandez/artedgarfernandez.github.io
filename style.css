@@ -4856,3 +4856,127 @@ h1, h2, h3, h4,
         padding-bottom: calc(3.35rem + env(safe-area-inset-bottom, 0px));
     }
 }
+
+
+/* ============================================================
+   Hero: tema claro/oscuro, bloque y zoom movil
+   ============================================================ */
+/* Tema claro por defecto */
+.hero {
+    background: #f4f2ed;
+}
+.hero .hero-fondo::after {
+    background:
+        linear-gradient(270deg, rgba(250, 249, 246, 0.96) 0%, rgba(250, 249, 246, 0.88) 36%, rgba(250, 249, 246, 0.55) 62%, rgba(250, 249, 246, 0.06) 100%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.25) 100%);
+}
+.hero-nombre { color: var(--tinta); }
+.hero-identidad .etiqueta,
+.hero-identidad .etiqueta span { color: var(--apagado); }
+.hero-tagline { color: var(--tinta); }
+.hero-tagline em { color: var(--acento-texto); }
+.hero-lead { color: var(--tinta-suave); }
+.hero-datos { color: var(--apagado); }
+.hero-datos span + span::before { color: var(--linea-fuerte); }
+.hero .btn--primario {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--texto-inverso);
+}
+.hero .btn--primario:hover {
+    background: var(--acento-hover);
+    border-color: var(--acento-hover);
+    color: var(--texto-inverso);
+}
+.hero .btn--contorno {
+    background: rgba(255, 255, 255, 0.55);
+    border-color: var(--linea-fuerte);
+    color: var(--tinta);
+}
+.hero .btn--contorno:hover {
+    background: #ffffff;
+    border-color: var(--tinta);
+    color: var(--tinta);
+}
+.hero-pausa {
+    background: rgba(255, 255, 255, 0.68);
+    border-color: rgba(0, 0, 0, 0.24);
+    color: var(--tinta);
+}
+.hero-pausa:hover {
+    background: rgba(255, 255, 255, 0.92);
+    border-color: var(--tinta);
+}
+@media (max-width: 980px) {
+    .hero .hero-fondo::after {
+        background:
+            linear-gradient(180deg, rgba(250, 249, 246, 0.02) 0%, rgba(250, 249, 246, 0.16) 24%, rgba(250, 249, 246, 0.64) 50%, rgba(250, 249, 246, 0.94) 72%, rgba(250, 249, 246, 0.98) 100%),
+            linear-gradient(0deg, rgba(250, 249, 246, 0.45) 0%, rgba(250, 249, 246, 0) 55%);
+    }
+    .hero-texto {
+        padding-bottom: calc(3.1rem + env(safe-area-inset-bottom, 0px));
+    }
+    .hero .hero-fondo .hero-fondo-img--movil {
+        transform: scale(1.18);
+        transform-origin: 50% 38%;
+    }
+}
+@media (max-width: 620px) {
+    .hero-texto {
+        padding-bottom: calc(3.15rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* Tema oscuro */
+:root[data-tema='oscuro'] .hero {
+    background: #090b0e;
+}
+:root[data-tema='oscuro'] .hero .hero-fondo::after {
+    background:
+        linear-gradient(270deg, rgba(7, 9, 12, 0.94) 0%, rgba(7, 9, 12, 0.86) 36%, rgba(7, 9, 12, 0.55) 62%, rgba(7, 9, 12, 0.10) 100%),
+        linear-gradient(180deg, rgba(7, 9, 12, 0.18) 0%, rgba(7, 9, 12, 0) 35%, rgba(7, 9, 12, 0.28) 100%);
+}
+:root[data-tema='oscuro'] .hero-nombre { color: #ffffff; }
+:root[data-tema='oscuro'] .hero-identidad .etiqueta,
+:root[data-tema='oscuro'] .hero-identidad .etiqueta span { color: rgba(255, 255, 255, 0.80); }
+:root[data-tema='oscuro'] .hero-tagline { color: #ffffff; }
+:root[data-tema='oscuro'] .hero-tagline em { color: #9ec6ea; }
+:root[data-tema='oscuro'] .hero-lead { color: rgba(255, 255, 255, 0.86); }
+:root[data-tema='oscuro'] .hero-datos { color: rgba(255, 255, 255, 0.74); }
+:root[data-tema='oscuro'] .hero-datos span + span::before { color: rgba(255, 255, 255, 0.40); }
+:root[data-tema='oscuro'] .hero .btn--primario {
+    background: #ffffff;
+    border-color: #ffffff;
+    color: #0b0b0b;
+}
+:root[data-tema='oscuro'] .hero .btn--primario:hover {
+    background: #e9edf2;
+    border-color: #e9edf2;
+    color: #0b0b0b;
+}
+:root[data-tema='oscuro'] .hero .btn--contorno {
+    background: rgba(7, 9, 12, 0.32);
+    border-color: rgba(255, 255, 255, 0.60);
+    color: #ffffff;
+}
+:root[data-tema='oscuro'] .hero .btn--contorno:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #ffffff;
+    color: #ffffff;
+}
+:root[data-tema='oscuro'] .hero-pausa {
+    background: rgba(7, 9, 12, 0.42);
+    border-color: rgba(255, 255, 255, 0.38);
+    color: #ffffff;
+}
+:root[data-tema='oscuro'] .hero-pausa:hover {
+    background: rgba(7, 9, 12, 0.72);
+    border-color: #ffffff;
+}
+@media (max-width: 980px) {
+    :root[data-tema='oscuro'] .hero .hero-fondo::after {
+        background:
+            linear-gradient(180deg, rgba(7, 9, 12, 0.06) 0%, rgba(7, 9, 12, 0.12) 24%, rgba(7, 9, 12, 0.56) 50%, rgba(7, 9, 12, 0.90) 72%, rgba(7, 9, 12, 0.97) 100%),
+            linear-gradient(0deg, rgba(7, 9, 12, 0.55) 0%, rgba(7, 9, 12, 0) 55%);
+    }
+}
