@@ -48,13 +48,13 @@ public final class Ui {
             EXITO = Color.parseColor("#1F8A55");
             PELIGRO = Color.parseColor("#C0392B");
         } else {
-            FONDO = Color.parseColor("#050505");
-            SUPERFICIE = Color.parseColor("#101010");
-            TARJETA = Color.parseColor("#151515");
-            BORDE = Color.parseColor("#262626");
-            TEXTO = Color.parseColor("#f4f7fb");
-            SUAVE = Color.parseColor("#9aa4b2");
-            ACENTO = Color.parseColor("#4c8fd8");
+            FONDO = Color.parseColor("#0B0B0B");
+            SUPERFICIE = Color.parseColor("#121212");
+            TARJETA = Color.parseColor("#171717");
+            BORDE = Color.parseColor("#2C2C2C");
+            TEXTO = Color.parseColor("#F5F5F5");
+            SUAVE = Color.parseColor("#B0B0B0");
+            ACENTO = Color.parseColor("#4C8FD8");
             ACENTO_OSCURO = Color.parseColor("#004d91");
             EXITO = Color.parseColor("#1f8a55");
             PELIGRO = Color.parseColor("#c0392b");

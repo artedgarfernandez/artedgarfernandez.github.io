@@ -47,6 +47,7 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
 import android.view.Window
 import android.view.WindowManager
 import android.widget.Button
@@ -347,18 +348,18 @@ class MainActivity : Activity() {
             ERROR = Color.parseColor("#A33A2A")
         } else {
             PAPEL = Color.parseColor("#0B0B0B")
-            PAPEL_ALT = Color.parseColor("#111111")
-            LINEA = Color.parseColor("#242424")
-            LINEA_FUERTE = Color.parseColor("#343434")
-            BORDE_CONTROL = Color.parseColor("#7D7D7D")
-            TINTA = Color.parseColor("#F4F4F4")
-            TINTA_SUAVE = Color.parseColor("#D2D2D2")
-            APAGADO = Color.parseColor("#A3A3A3")
+            PAPEL_ALT = Color.parseColor("#141414")
+            LINEA = Color.parseColor("#292929")
+            LINEA_FUERTE = Color.parseColor("#3C3C3C")
+            BORDE_CONTROL = Color.parseColor("#868686")
+            TINTA = Color.parseColor("#F5F5F5")
+            TINTA_SUAVE = Color.parseColor("#D8D8D8")
+            APAGADO = Color.parseColor("#B0B0B0")
             ACENTO = Color.parseColor("#4C8FD8")
             ACENTO_HOVER = Color.parseColor("#5EA2ED")
-            ACENTO_TEXTO = Color.parseColor("#70AFF4")
-            ACENTO_SUAVE = Color.parseColor("#06101B")
-            ACENTO_BORDE = Color.parseColor("#182839")
+            ACENTO_TEXTO = Color.parseColor("#7DBBFF")
+            ACENTO_SUAVE = Color.parseColor("#0A1522")
+            ACENTO_BORDE = Color.parseColor("#1D3147")
             ERROR = Color.parseColor("#E07A6A")
         }
     }
@@ -1520,6 +1521,7 @@ class MainActivity : Activity() {
         for (c in listOf("oleo", "acrilico", "dibujo")) if (conteoCat.containsKey(c)) catsOrden.add(c)
         for (c in conteoCat.keys) if (!catsOrden.contains(c)) catsOrden.add(c)
         var filtroCat = "todas"
+        var listaAnimada = false
 
         val filtros = LinearLayout(this)
         filtros.orientation = LinearLayout.HORIZONTAL
@@ -1583,6 +1585,10 @@ class MainActivity : Activity() {
                 agregarDivisor(lista, 0, 0)
             }
             vacio.visibility = if (visibles == 0) View.VISIBLE else View.GONE
+            if (!listaAnimada && visibles > 0) {
+                listaAnimada = true
+                animarEntradaLista(lista)
+            }
         }
 
         renderFiltros = {
@@ -2100,6 +2106,25 @@ class MainActivity : Activity() {
         dlg.show()
     }
 
+    private fun animarEntradaLista(contenedor: android.view.ViewGroup, max: Int = 10) {
+        val total = minOf(contenedor.childCount, max)
+        for (i in 0 until total) {
+            val v = contenedor.getChildAt(i)
+            v.alpha = 0f
+            v.translationY = dp(10).toFloat()
+            v.animate()
+                .alpha(1f)
+                .translationY(0f)
+                .setStartDelay((i * 28).toLong())
+                .setDuration(240)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+        }
+        for (i in total until contenedor.childCount) {
+            contenedor.getChildAt(i).alpha = 1f
+        }
+    }
+
     private fun contenedorDialogo(): LinearLayout {
         val c = LinearLayout(this)
         c.orientation = LinearLayout.VERTICAL
@@ -2125,6 +2150,16 @@ class MainActivity : Activity() {
         }
         d.setOnShowListener {
             d.window?.setLayout(ancho, WindowManager.LayoutParams.WRAP_CONTENT)
+            contenido.alpha = 0f
+            contenido.scaleX = 0.96f
+            contenido.scaleY = 0.96f
+            contenido.animate()
+                .alpha(1f)
+                .scaleX(1f)
+                .scaleY(1f)
+                .setDuration(190)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
         }
         return d
     }
@@ -3578,6 +3613,7 @@ guardar.isEnabled = false
 
         lateinit var renderFiltrosDiario: () -> Unit
 
+        var listaAnimadaDiario = false
         fun renderListaDiario() {
             val filtro = buscar.text.toString().trim().lowercase()
             lista.removeAllViews()
@@ -3626,6 +3662,10 @@ guardar.isEnabled = false
                 agregarDivisor(lista, 0, 0)
             }
             vacio.visibility = if (visibles == 0) View.VISIBLE else View.GONE
+            if (!listaAnimadaDiario && visibles > 0) {
+                listaAnimadaDiario = true
+                animarEntradaLista(lista)
+            }
         }
 
         renderFiltrosDiario = {
