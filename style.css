@@ -5035,3 +5035,20 @@ button.flotante {
 @media (max-width: 620px) {
     .sobre-retrato { max-width: 260px; margin-left: auto; margin-right: auto; }
 }
+
+
+/* Volver arriba: oculto hasta superar la mitad de la pagina */
+.flotante--arriba {
+    display: none;
+}
+.flotante--arriba.visible {
+    display: inline-flex;
+    animation: flotante-aparecer 0.22s var(--ease-out) both;
+}
+@keyframes flotante-aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .flotante--arriba.visible { animation: none !important; }
+}

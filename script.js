@@ -50,6 +50,15 @@
             try { window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' }); }
             catch (e) { window.scrollTo(0, 0); }
         });
+        var actualizarArriba = function () {
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var recorrido = document.documentElement.scrollHeight - window.innerHeight;
+            arriba.classList.toggle('visible', recorrido > 0 && y > recorrido / 2);
+        };
+        window.addEventListener('scroll', actualizarArriba, { passive: true });
+        window.addEventListener('resize', actualizarArriba);
+        window.addEventListener('load', actualizarArriba);
+        actualizarArriba();
 
         var faq = document.createElement('a');
         faq.className = 'flotante flotante--faq';
