@@ -1700,23 +1700,30 @@
     var fondo = document.querySelector('.hero-fondo');
     if (!fondo) return;
     var hero = document.querySelector('.hero');
-    var imagenes = Array.prototype.slice.call(fondo.querySelectorAll('.hero-fondo-img'));
-    if (imagenes.length < 2) return;
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var movil = window.matchMedia('(max-width: 980px)');
+    var todas = Array.prototype.slice.call(fondo.querySelectorAll('.hero-fondo-img'));
+    var imagenes = [];
     var actual = 0;
     var timer = null;
     var pausado = false;
     var iconoPausa = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"></rect><rect x="13.5" y="5" width="3.5" height="14" rx="1"></rect></svg>';
     var iconoPlay = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5z"></path></svg>';
 
+    function conjunto() {
+        return todas.filter(function (img) {
+            return img.classList.contains('hero-fondo-img--movil') === movil.matches;
+        });
+    }
     function pintar(i) {
+        if (!imagenes.length) return;
         actual = i;
         imagenes.forEach(function (img, k) {
             img.classList.toggle('activa', k === i);
         });
     }
     function iniciar() {
-        if (timer || pausado || reduce.matches) return;
+        if (timer || pausado || reduce.matches || imagenes.length < 2) return;
         timer = window.setInterval(function () {
             if (document.hidden) return;
             pintar((actual + 1) % imagenes.length);
@@ -1739,19 +1746,24 @@
         boton.setAttribute('aria-label', pausado ? 'Reanudar cambio automático de fondo' : 'Pausar cambio automático de fondo');
         boton.innerHTML = pausado ? iconoPlay : iconoPausa;
     });
-    if (hero) {
-        if (reduce.matches) boton.hidden = true;
-        hero.appendChild(boton);
+    if (hero) hero.appendChild(boton);
+
+    function reiniciar() {
+        detener();
+        pausado = false;
+        imagenes = conjunto();
+        pintar(0);
+        var sinRotacion = reduce.matches || imagenes.length < 2;
+        boton.hidden = sinRotacion;
+        boton.setAttribute('aria-pressed', 'false');
+        boton.setAttribute('aria-label', 'Pausar cambio automático de fondo');
+        boton.innerHTML = iconoPausa;
+        if (!sinRotacion) iniciar();
     }
-    if (reduce.addEventListener) {
-        reduce.addEventListener('change', function (e) {
-            if (e.matches) { detener(); boton.hidden = true; pintar(0); }
-            else { boton.hidden = false; iniciar(); }
-        });
-    }
+    if (reduce.addEventListener) reduce.addEventListener('change', reiniciar);
+    if (movil.addEventListener) movil.addEventListener('change', reiniciar);
     document.addEventListener('visibilitychange', function () {
         if (document.hidden) detener(); else iniciar();
     });
-    pintar(0);
-    iniciar();
+    reiniciar();
 })();

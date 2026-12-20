@@ -4819,3 +4819,21 @@ h1, h2, h3, h4,
         padding-bottom: calc(2.35rem + env(safe-area-inset-bottom, 0px));
     }
 }
+
+
+/* ============================================================
+   Hero: imagen vertical 9:16 para movil
+   ============================================================ */
+.hero .hero-fondo .hero-fondo-img--movil { display: none; }
+@media (max-width: 980px) {
+    .hero .hero-fondo .hero-fondo-img:not(.hero-fondo-img--movil) { display: none; }
+    .hero .hero-fondo .hero-fondo-img--movil {
+        display: block;
+        object-position: 50% 35%;
+        transform: none;
+        transform-origin: center center;
+    }
+}
+@media (min-width: 981px) {
+    .hero .hero-fondo .hero-fondo-img--movil { display: none; }
+}
