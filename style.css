@@ -5052,3 +5052,47 @@ button.flotante {
 @media (prefers-reduced-motion: reduce) {
     .flotante--arriba.visible { animation: none !important; }
 }
+
+
+/* ============================================================
+   Sobre mi: retrato junto al texto
+   ============================================================ */
+.sobre-presentacion {
+    display: grid;
+    grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+    gap: clamp(1.5rem, 3vw, 2.8rem);
+    align-items: start;
+    margin-top: 1.2rem;
+}
+.sobre-presentacion .sobre-retrato {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+.sobre-presentacion .sobre-columnas {
+    columns: 1;
+    column-gap: 0;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+.sobre-presentacion .sobre-columnas p {
+    max-width: 68ch;
+}
+.sobre-presentacion .sobre-columnas p:first-child {
+    grid-column: auto;
+    font-size: clamp(1.35rem, 1.8vw, 1.7rem);
+    margin-bottom: 0.7rem;
+}
+@media (max-width: 820px) {
+    .sobre-presentacion {
+        grid-template-columns: 1fr;
+        gap: 1.4rem;
+    }
+    .sobre-presentacion .sobre-retrato {
+        max-width: 250px;
+        margin: 0 auto;
+    }
+    .sobre-presentacion .sobre-columnas p {
+        max-width: 100%;
+    }
+}
