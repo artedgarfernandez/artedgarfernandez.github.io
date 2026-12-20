@@ -4799,3 +4799,23 @@ h1, h2, h3, h4,
         line-height: 1.5;
     }
 }
+
+
+/* ============================================================
+   Hero movil: mas aire inferior y encuadre del artista
+   ============================================================ */
+@media (max-width: 980px) {
+    .hero-texto {
+        padding-bottom: calc(2.3rem + env(safe-area-inset-bottom, 0px));
+    }
+    .hero .hero-fondo .hero-fondo-img {
+        object-position: 15% 30%;
+        transform: scale(1.18);
+        transform-origin: 24% 46%;
+    }
+}
+@media (max-width: 620px) {
+    .hero-texto {
+        padding-bottom: calc(2.35rem + env(safe-area-inset-bottom, 0px));
+    }
+}
