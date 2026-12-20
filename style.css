@@ -4980,3 +4980,20 @@ h1, h2, h3, h4,
             linear-gradient(0deg, rgba(7, 9, 12, 0.55) 0%, rgba(7, 9, 12, 0) 55%);
     }
 }
+
+
+/* ============================================================
+   Hero escritorio: degradado un poco mas transparente
+   ============================================================ */
+@media (min-width: 981px) {
+    .hero .hero-fondo::after {
+        background:
+            linear-gradient(270deg, rgba(250, 249, 246, 0.90) 0%, rgba(250, 249, 246, 0.80) 36%, rgba(250, 249, 246, 0.46) 62%, rgba(250, 249, 246, 0.04) 100%),
+            linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.16) 100%);
+    }
+    :root[data-tema='oscuro'] .hero .hero-fondo::after {
+        background:
+            linear-gradient(270deg, rgba(7, 9, 12, 0.88) 0%, rgba(7, 9, 12, 0.78) 36%, rgba(7, 9, 12, 0.44) 62%, rgba(7, 9, 12, 0.06) 100%),
+            linear-gradient(180deg, rgba(7, 9, 12, 0.12) 0%, rgba(7, 9, 12, 0) 35%, rgba(7, 9, 12, 0.20) 100%);
+    }
+}
