@@ -3861,3 +3861,68 @@ html.tema-cambiando *::after {
     .faq summary::after, .faq-item summary::after,
     .nav > a, .nav > a::before { transition: none !important; }
 }
+
+
+/* ============================================================
+   Auditoria de accesibilidad y movil
+   ============================================================ */
+input,
+select,
+textarea {
+    touch-action: manipulation;
+    scroll-margin-top: 110px;
+}
+h1, h2, h3, h4,
+.camino-titulo,
+.hero-tagline,
+.diario-card h2,
+.obra-card-velo-titulo {
+    overflow-wrap: anywhere;
+}
+.share-menu { overscroll-behavior: contain; }
+.share-menu-item:focus-visible {
+    outline: 2px solid var(--foco);
+    outline-offset: -2px;
+}
+.obra-card-velo-titulo,
+.diario-home-card h3,
+.obra-detalle-info h1 {
+    text-wrap: balance;
+}
+@media (pointer: coarse) {
+    .filtro {
+        min-height: 40px;
+        padding: 0.55rem 0.85rem;
+    }
+    .share-menu-item { min-height: 44px; }
+    .faq summary,
+    .faq-item summary {
+        min-height: 44px;
+        align-items: center;
+    }
+    .lb-zoom-btn {
+        min-width: 2.6rem;
+        height: 2.6rem;
+    }
+    .obras-buscar-limpiar {
+        min-width: 42px;
+        min-height: 42px;
+    }
+    .nav > a { min-height: 44px; }
+}
+@media (max-width: 700px) {
+    .faq-buscar,
+    .obras-buscador input {
+        font-size: 16px;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
