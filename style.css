@@ -3991,3 +3991,133 @@ h1, h2, h3, h4,
 @media (max-width: 700px) {
     .sobre-columnas p:first-child { grid-column: auto; }
 }
+
+
+/* ============================================================
+   Ultimo pulido: Obra, FAQ y hero responsive
+   ============================================================ */
+.obras-busqueda-env {
+    padding-top: 1.15rem;
+    padding-bottom: 1.15rem;
+}
+.obras-buscador input {
+    box-shadow: inset 0 0 0 1px transparent;
+}
+.obras-buscador input:hover {
+    background: var(--papel);
+}
+.filtros {
+    gap: 0.35rem;
+}
+.filtro {
+    border-color: var(--linea);
+    background: var(--papel);
+    color: var(--tinta-suave);
+    padding: 0.45rem 0.78rem;
+}
+.filtro:hover {
+    border-color: var(--linea-fuerte);
+    color: var(--tinta);
+}
+.filtro.is-activo {
+    background: var(--tinta);
+    border-color: var(--tinta);
+    color: var(--texto-inverso);
+}
+.filtro.is-activo .filtro-num {
+    opacity: 0.78;
+}
+.filtros + .obras-orden {
+    margin-left: auto;
+}
+.obras-cuenta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--linea);
+    border-radius: 999px;
+    background: var(--papel);
+}
+.faq-lista {
+    max-width: 860px;
+    border-top: 1px solid var(--linea-fuerte);
+}
+.faq-item {
+    border-bottom: 1px solid var(--linea);
+}
+.faq-item summary {
+    padding: 1.15rem 0;
+    gap: 1.25rem;
+    align-items: flex-start;
+    font-size: 1.08rem;
+    line-height: 1.35;
+}
+.faq-item summary::after {
+    margin-top: 0.05rem;
+    color: var(--acento-texto);
+}
+.faq-respuesta {
+    max-width: 68ch;
+    padding: 0 2.2rem 1.3rem 0;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--tinta-suave);
+}
+.faq-herramientas {
+    margin-top: 1.7rem;
+}
+.faq-buscar {
+    background: var(--papel-alt);
+    transition: background-color var(--trans), border-color var(--trans), box-shadow var(--trans);
+}
+.faq-buscar:hover { border-color: var(--acento); }
+.faq-buscar:focus-visible {
+    background: var(--papel);
+    box-shadow: 0 0 0 4px var(--acento-suave);
+}
+.faq-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.5rem;
+    margin-top: 1.7rem;
+    padding-top: 1.2rem;
+    border-top: 1px solid var(--linea);
+}
+@media (max-width: 620px) {
+    .faq-respuesta { padding-right: 1.4rem; }
+    .filtros + .obras-orden { margin-left: 0; }
+}
+@media (min-width: 700px) and (max-width: 980px) {
+    .hero {
+        padding: 2rem 0 2.2rem;
+    }
+    .hero-nombre {
+        font-size: clamp(2.4rem, 6.4vw, 3.4rem);
+    }
+    .hero-figura {
+        max-width: clamp(220px, 38vw, 320px);
+    }
+    .hero-tagline {
+        font-size: clamp(1.35rem, 2.8vw, 1.65rem);
+    }
+}
+@media (min-width: 1200px) {
+    .hero {
+        padding: 3.4rem 0 3rem;
+    }
+    .hero-figura {
+        max-width: 400px;
+    }
+    .hero-nombre {
+        font-size: clamp(3.2rem, 4.8vw, 4.6rem);
+    }
+    .hero-lead {
+        font-size: 1.1rem;
+        max-width: 48ch;
+    }
+    .hero-retrato {
+        border-radius: calc(var(--radio-s) + 0.65rem);
+    }
+}
