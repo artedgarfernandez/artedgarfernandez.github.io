@@ -48,10 +48,10 @@ public final class Navegacion {
         item.setFocusable(true);
         item.setPadding(0, Ui.dp(a, 5), 0, Ui.dp(a, 4));
         if (sel) {
-            GradientDrawable activo = new GradientDrawable();
-            activo.setColor(Color.argb(28, 76, 143, 216));
-            activo.setCornerRadius(Ui.dp(a, 14));
-            item.setBackground(activo);
+            GradientDrawable fondoSeleccionado = new GradientDrawable();
+            fondoSeleccionado.setColor(Color.argb(28, 76, 143, 216));
+            fondoSeleccionado.setCornerRadius(Ui.dp(a, 14));
+            item.setBackground(fondoSeleccionado);
         }
 
         ImageView iv = new ImageView(a);
