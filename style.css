@@ -5232,3 +5232,65 @@ button.flotante {
     padding-top: 0.75rem;
     border-top: 1px solid var(--linea-fuerte);
 }
+
+
+/* ============================================================
+   Inicio: Sobre mi con mejor jerarquia
+   ============================================================ */
+.pagina-inicio #contenido > .seccion .sobre-ancho {
+    padding-top: 1rem;
+    border-top: 1px solid var(--linea-fuerte);
+}
+.pagina-inicio .sobre-ancho > .etiqueta::before {
+    content: counter(seccion, decimal-leading-zero);
+    display: inline-block;
+    margin-right: 0.65rem;
+    padding-right: 0.65rem;
+    border-right: 1px solid var(--linea-fuerte);
+    color: var(--tinta);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+.pagina-inicio .sobre-cita {
+    max-width: 18ch;
+    margin-bottom: 1.4rem;
+}
+.pagina-inicio .sobre-ancho > .sobre-columnas {
+    columns: 2 28ch;
+    column-gap: 3.2rem;
+    margin-bottom: 1.7rem;
+}
+.pagina-inicio .sobre-ancho > .sobre-columnas p {
+    max-width: none;
+    margin-bottom: 1rem;
+    font-family: var(--fuente-texto);
+    font-size: 0.97rem;
+    font-weight: 400;
+    line-height: 1.7;
+    letter-spacing: normal;
+    color: var(--tinta-suave);
+}
+.pagina-inicio .sobre-ancho > .sobre-columnas p:first-child {
+    grid-column: auto;
+    column-span: all;
+    max-width: 52ch;
+    margin-bottom: 1.2rem;
+    font-family: var(--fuente-titulo);
+    font-size: clamp(1.2rem, 1.6vw, 1.4rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+}
+@media (max-width: 700px) {
+    .pagina-inicio .sobre-ancho > .sobre-columnas {
+        columns: 1;
+        column-gap: 0;
+    }
+    .pagina-inicio .sobre-ancho > .sobre-columnas p {
+        font-size: 0.95rem;
+    }
+    .pagina-inicio .sobre-ancho > .sobre-columnas p:first-child {
+        font-size: 1.15rem;
+        max-width: none;
+    }
+}
