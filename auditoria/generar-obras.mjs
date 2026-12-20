@@ -77,7 +77,7 @@ function sincronizarObraHtml() {
   if (!fs.existsSync(file)) return;
   let html = fs.readFileSync(file, 'utf8');
 
-  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261217h').replace(/(script\.js\?v=)[^"']+/g, '$120261217h');
+  html = html.replace(/(style\.css\?v=)[^"']+/g, '$120261217i').replace(/(script\.js\?v=)[^"']+/g, '$120261217i');
   const conteoCategoria = new Map();
   const etiquetasCategoria = new Map();
   for (const o of obras) {
@@ -239,9 +239,6 @@ const footer = `    <footer class="site-footer">
             <div class="pie-legal-interior">
                 <p>© 2026 Edgar Fernández — Todos los derechos reservados</p>
                 <p>Cookies de Google Analytics. <a href="../privacidad.html">Más info</a></p>
-                <a class="pie-arriba" href="#top" aria-label="Volver arriba">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
-                </a>
             </div>
         </div>
     </footer>`;
@@ -506,7 +503,7 @@ ${temaScript}
     <link rel="preload" href="../fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" as="image" href="../imagenes/${local800}"
           ${srcset ? `imagesrcset="${srcset}"` : ''} imagesizes="(max-width: 800px) 100vw, 55vw" fetchpriority="high">
-    <link rel="stylesheet" href="../style.css?v=20261217h">
+    <link rel="stylesheet" href="../style.css?v=20261217i">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -567,7 +564,7 @@ ${footer}
 
     <script src="../lqip.js?v=20261219e"></script>
 
-    <script src="../script.js?v=20261217h"></script>
+    <script src="../script.js?v=20261217i"></script>
 </body>
 </html>
 `;
@@ -629,7 +626,7 @@ ${temaScript}
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261217h">
+    <link rel="stylesheet" href="style.css?v=20261217i">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-2WDPK6LZJT"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -668,7 +665,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
     </main>
 ${footerFaq}
     <script src="lqip.js?v=20261219e"></script>
-    <script src="script.js?v=20261217h"></script>
+    <script src="script.js?v=20261217i"></script>
 </body>
 </html>
 `;

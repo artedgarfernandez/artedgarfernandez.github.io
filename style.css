@@ -4997,3 +4997,41 @@ h1, h2, h3, h4,
             linear-gradient(180deg, rgba(7, 9, 12, 0.12) 0%, rgba(7, 9, 12, 0) 35%, rgba(7, 9, 12, 0.20) 100%);
     }
 }
+
+
+/* ============================================================
+   Sobre mi: retrato editorial y boton flotante volver arriba
+   ============================================================ */
+.sobre-retrato {
+    max-width: 320px;
+    margin: 1.3rem 0 1.8rem;
+    padding: clamp(0.35rem, 0.7vw, 0.55rem);
+    border-radius: calc(var(--radio-s) + 0.35rem);
+    background: linear-gradient(180deg, var(--papel-alt), var(--papel));
+    box-shadow: 0 0 0 1px var(--linea), 0 22px 50px -34px rgba(0, 0, 0, 0.4);
+}
+.sobre-retrato img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radio-s);
+}
+.sobre-retrato figcaption {
+    margin-top: 0.65rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--apagado);
+    text-align: center;
+}
+:root[data-tema='oscuro'] .sobre-retrato {
+    background: linear-gradient(180deg, #1a1a1a, #111111);
+    box-shadow: 0 0 0 1px var(--linea-fuerte), 0 22px 50px -34px rgba(0, 0, 0, 0.85);
+}
+button.flotante {
+    font-family: inherit;
+    cursor: pointer;
+}
+@media (max-width: 620px) {
+    .sobre-retrato { max-width: 260px; margin-left: auto; margin-right: auto; }
+}
