@@ -1670,7 +1670,6 @@
 
 /* ---------------- Progreso de lectura y volver arriba ---------------- */
 (function () {
-    var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var articulo = document.querySelector('.diario-post-cuerpo');
     var barra = null;
     if (articulo) {

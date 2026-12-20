@@ -25,9 +25,11 @@ jobs:
         run: npm install --prefix auditoria --no-package-lock
       - name: Generar páginas y sitemap
         run: node auditoria/generar-obras.mjs
+      - name: Generar miniaturas LQIP
+        run: node auditoria/generar-lqip.mjs
       - name: Commit si hay cambios
         run: |
-          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html imagenes og-*.jpg
+          bash auditoria/publicar-cambios.sh "SEO: regenerar obras, FAQ y sitemap" obras sitemap.xml obras-datos.js faq.html obra.html imagenes og-*.jpg lqip.js
       - name: Avisar fallo del workflow
         if: failure()
         env:

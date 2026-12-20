@@ -27,11 +27,13 @@ jobs:
         env:
           JOB_TOKEN: ${{ github.event.client_payload.jobToken }}
         run: node auditoria/procesar-diario.mjs
+      - name: Generar miniaturas LQIP
+        run: node auditoria/generar-lqip.mjs
       - name: Commit de la entrada publicada
         env:
           JOB_TOKEN: ${{ github.event.client_payload.jobToken }}
         run: |
-          bash auditoria/publicar-cambios.sh "App: publicar diario (${JOB_TOKEN:0:8})" diario-datos.js diario.html diario index.html sitemap.xml auditoria/taller-manifest.json imagenes obras obra.html faq.html og-*.jpg
+          bash auditoria/publicar-cambios.sh "App: publicar diario (${JOB_TOKEN:0:8})" diario-datos.js diario.html diario index.html sitemap.xml auditoria/taller-manifest.json imagenes obras obra.html faq.html og-*.jpg lqip.js
       - name: Borrar originales de R2
         if: success()
         env:

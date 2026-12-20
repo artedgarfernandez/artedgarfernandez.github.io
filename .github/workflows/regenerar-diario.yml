@@ -28,9 +28,11 @@ jobs:
         run: |
           node auditoria/generar-diario.mjs
           node auditoria/generar-obras.mjs
+      - name: Generar miniaturas LQIP
+        run: node auditoria/generar-lqip.mjs
       - name: Commit si hay cambios
         run: |
-          bash auditoria/publicar-cambios.sh "Diario: regenerar entradas, Inicio y sitemap" diario.html diario index.html sitemap.xml obra.html obras faq.html imagenes og-*.jpg
+          bash auditoria/publicar-cambios.sh "Diario: regenerar entradas, Inicio y sitemap" diario.html diario index.html sitemap.xml obra.html obras faq.html imagenes og-*.jpg lqip.js
       - name: Avisar fallo del workflow
         if: failure()
         env:

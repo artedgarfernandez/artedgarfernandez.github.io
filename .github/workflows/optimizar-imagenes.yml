@@ -29,9 +29,11 @@ jobs:
         with:
           name: optimizacion-imagenes
           path: auditoria/optimizar-imagenes.json
+      - name: Actualizar miniaturas LQIP
+        run: node auditoria/generar-lqip.mjs
       - name: Publicar imágenes optimizadas
         run: |
-          bash auditoria/publicar-cambios.sh "Optimizar imágenes del sitio" imagenes auditoria/taller-manifest.json auditoria/optimizar-imagenes.json
+          bash auditoria/publicar-cambios.sh "Optimizar imágenes del sitio" imagenes auditoria/taller-manifest.json auditoria/optimizar-imagenes.json lqip.js
       - name: Avisar fallo del workflow
         if: failure()
         env:
