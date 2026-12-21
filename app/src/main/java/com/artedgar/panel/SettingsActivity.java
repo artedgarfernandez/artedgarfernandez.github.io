@@ -88,7 +88,7 @@ public class SettingsActivity extends Activity {
 
         LinearLayout cardNotif = tarjeta(raiz, "Notificaciones");
         TextView notifInfo = new TextView(this);
-        notifInfo.setText("Las notificaciones llegan por FCM aunque cierres la app.");
+        notifInfo.setText("Las notificaciones llegan por FCM aunque cierres la app. Para no avisar de tus propias visitas, excluye el navegador donde navegas.");
         notifInfo.setTextColor(SUAVE);
         notifInfo.setTextSize(12);
         notifInfo.setTypeface(Ui.texto(this));
@@ -100,6 +100,30 @@ public class SettingsActivity extends Activity {
             public void onClick(View v) {
                 PanelWatch.probarNotificacion(SettingsActivity.this);
                 Toast.makeText(SettingsActivity.this, "Prueba enviada", Toast.LENGTH_SHORT).show();
+            }
+        });
+        separador(cardNotif);
+        boton(cardNotif, "Excluir mis visitas de la web", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/?noavisar=1"));
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(SettingsActivity.this, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+        separador(cardNotif);
+        boton(cardNotif, "Volver a contar mis visitas", new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/?noavisar=0"));
+                    startActivity(i);
+                } catch (Exception e) {
+                    Toast.makeText(SettingsActivity.this, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show();
+                }
             }
         });
         separador(cardNotif);

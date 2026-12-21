@@ -9,6 +9,143 @@
     'use strict';
 
     var WA = 'https://wa.me/584247818447';
+    var WORKER_PANEL = 'https://panel-trafico.artedgarfernandez.workers.dev';
+
+    /* ---------------- Exclusión de avisos y contadores (dispositivo propio) ---------------- */
+    var NO_AVISAR = false;
+    var PARAM_NO_AVISAR = null;
+    (function configNoAvisar() {
+        try {
+            var q = new URLSearchParams(window.location.search);
+            if (q.has('noavisar')) {
+                PARAM_NO_AVISAR = q.get('noavisar');
+                if (PARAM_NO_AVISAR === '1') localStorage.setItem('efNoAvisar', '1');
+                else if (PARAM_NO_AVISAR === '0') localStorage.removeItem('efNoAvisar');
+            }
+            NO_AVISAR = localStorage.getItem('efNoAvisar') === '1';
+        } catch (e) { }
+        if (NO_AVISAR) {
+            try { window['ga-disable-G-2WDPK6LZJT'] = true; } catch (e) { }
+        }
+        if (PARAM_NO_AVISAR === '1' || PARAM_NO_AVISAR === '0') {
+            window.setTimeout(function () {
+                try {
+                    var aviso = document.createElement('div');
+                    aviso.className = 'aviso-exclusion';
+                    aviso.setAttribute('role', 'status');
+                    aviso.textContent = NO_AVISAR
+                        ? 'Este navegador no enviará avisos ni contará vistas.'
+                        : 'Este navegador volverá a enviar avisos y contar vistas.';
+                    document.body.appendChild(aviso);
+                    window.setTimeout(function () { if (aviso.parentNode) aviso.parentNode.removeChild(aviso); }, 6000);
+                } catch (e) { }
+            }, 0);
+        }
+    })();
+
+    function idAleatorio(prefijo) {
+        try {
+            if (window.crypto && crypto.randomUUID) return prefijo + crypto.randomUUID();
+        } catch (e) { }
+        return prefijo + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+
+    function detectarOrigen() {
+        var ref = document.referrer || '';
+        if (!ref) return 'Directo';
+        try {
+            var u = new URL(ref);
+            if (u.hostname === window.location.hostname) return 'navegación interna';
+            var h = u.hostname.replace(/^www\./, '');
+            if (/google\./.test(h)) return 'Google';
+            if (/bing\./.test(h)) return 'Bing';
+            if (/duckduckgo\./.test(h)) return 'DuckDuckGo';
+            if (/instagram\.com$/.test(h)) return 'Instagram';
+            if (/whatsapp\.com$|wa\.me$/.test(h)) return 'WhatsApp';
+            if (/facebook\.com$|fb\.me$/.test(h)) return 'Facebook';
+            if (/tiktok\.com$/.test(h)) return 'TikTok';
+            if (/(^|\.)x\.com$|twitter\.com$/.test(h)) return 'X';
+            if (/pinterest\./.test(h)) return 'Pinterest';
+            if (/youtube\.com$/.test(h)) return 'YouTube';
+            return h;
+        } catch (e) {
+            return 'Directo';
+        }
+    }
+
+    function datosVisitante() {
+        var d = { visitante: '', sesion: '', recurrente: false, origen: 'Directo' };
+        try {
+            var v = localStorage.getItem('efVisitante');
+            if (!v) {
+                v = idAleatorio('v-');
+                localStorage.setItem('efVisitante', v);
+                d.recurrente = false;
+            } else {
+                d.recurrente = localStorage.getItem('efVisitado') === '1';
+            }
+            localStorage.setItem('efVisitado', '1');
+            d.visitante = v;
+            var s = sessionStorage.getItem('efSesion');
+            if (!s) {
+                s = idAleatorio('s-');
+                sessionStorage.setItem('efSesion', s);
+            }
+            d.sesion = s;
+            var origen = sessionStorage.getItem('efOrigen');
+            if (!origen) {
+                origen = detectarOrigen();
+                sessionStorage.setItem('efOrigen', origen);
+            }
+            d.origen = origen;
+        } catch (e) { }
+        return d;
+    }
+
+    function nombrePagina() {
+        var ruta = window.location.pathname;
+        if (/\/obras\/[a-z0-9-]+\.html$/.test(ruta) || /\/diario\/[a-z0-9-]+\.html$/.test(ruta)) {
+            var h1 = document.querySelector('h1');
+            return h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title;
+        }
+        var mapa = {
+            '/': 'Inicio', '/index.html': 'Inicio',
+            '/obra.html': 'Obra', '/diario.html': 'Diario de Taller',
+            '/sobre-mi.html': 'Sobre mí', '/servicios.html': 'Servicios',
+            '/contacto.html': 'Contacto', '/faq.html': 'Preguntas frecuentes',
+            '/privacidad.html': 'Privacidad', '/404.html': 'Página no encontrada'
+        };
+        return mapa[ruta] || document.title;
+    }
+
+    function enviarEventoWorker(nombre, params) {
+        if (NO_AVISAR || !window.fetch) return;
+        var d = datosVisitante();
+        var datos = {
+            evento: nombre,
+            visitante: d.visitante,
+            sesion: d.sesion,
+            recurrente: d.recurrente,
+            origen: d.origen,
+            pagina: nombrePagina(),
+            ruta: window.location.pathname,
+            titulo: document.title
+        };
+        if (params && typeof params === 'object') {
+            Object.keys(params).forEach(function (k) {
+                if (k === 'pagina') datos.ruta = params[k];
+                else if (params[k] !== undefined && params[k] !== null) datos[k] = params[k];
+            });
+        }
+        try {
+            fetch(WORKER_PANEL + '/api/public/evento', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos),
+                keepalive: true
+            }).catch(function () { });
+        } catch (e) { }
+    }
 
     /* ---------------- Acciones flotantes: WhatsApp y FAQ ---------------- */
     (function crearFlotantes() {
@@ -369,6 +506,7 @@
         if (typeof window.gtag === 'function') {
             window.gtag('event', nombre, params || {});
         }
+        enviarEventoWorker(nombre, params);
     }
 
     document.addEventListener('click', function (e) {
@@ -393,6 +531,7 @@
     });
 
     (function eventosDePagina() {
+        enviarEventoWorker('page_view', {});
         var ruta = window.location.pathname;
         var h1 = document.querySelector('h1');
         var titulo = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
@@ -416,6 +555,7 @@
 
     /* ---------------- Contador de vistas por obra y por diario ---------------- */
     (function contadorVistas() {
+        if (NO_AVISAR) return;
         var ruta = window.location.pathname;
         var m = ruta.match(/\/obras\/([a-z0-9-]+)\.html$/);
         var tipo = m ? 'obra' : null;

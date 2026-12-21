@@ -30,7 +30,7 @@
 
     <link rel="preload" href="fonts/outfit.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="style.css?v=20261217q">
+    <link rel="stylesheet" href="style.css?v=20261217r">
 </head>
 <body id="top">
 
@@ -97,6 +97,17 @@
                 </ul>
                 <p>La dirección IP se registra de forma anonimizada, de modo que no permite identificarte. En
                 ningún caso se elabora un perfil publicitario tuyo ni se venden datos a terceros.</p>
+
+                <h2>Contadores y avisos en tiempo real</h2>
+                <p>Para mostrar el contador de vistas de cada obra y de cada entrada del Diario, y para recibir
+                avisos cuando alguien visita el portafolio, el sitio envía eventos anónimos a un Worker propio
+                alojado en Cloudflare. No se guarda la dirección IP ni datos personales: solo se registran la
+                página, la obra o entrada abierta, el tipo de dispositivo, el navegador, el origen aproximado de
+                la visita y una ciudad o país aproximados que Cloudflare obtiene de la conexión.</p>
+                <p>El navegador guarda un identificador anónimo local para no contar dos veces la misma visita y
+                distinguir visitantes nuevos de recurrentes. Si estás en mi propio dispositivo, puedes excluir
+                tus visitas abriendo <a href="?noavisar=1">esta página con la exclusión activada</a>; para
+                volver a contar tus visitas usa <a href="?noavisar=0">este enlace</a>.</p>
 
                 <h2>Cómo evitar estas cookies</h2>
                 <p>Puedes bloquear o eliminar las cookies de este y de cualquier otro sitio desde la configuración
@@ -165,6 +176,6 @@
 
     <script src="lqip.js?v=20261219e"></script>
 
-    <script src="script.js?v=20261217g"></script>
+    <script src="script.js?v=20261217h"></script>
 </body>
 </html>

@@ -5149,3 +5149,22 @@ button.flotante {
     opacity: 0.8;
 }
 .diario-post-meta + .vistas { margin-top: 0.55rem; }
+
+
+/* Aviso temporal al activar/desactivar la exclusión de avisos */
+.aviso-exclusion {
+    position: fixed;
+    left: 50%;
+    bottom: calc(1.1rem + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 320;
+    max-width: calc(100vw - 2rem);
+    padding: 0.7rem 1.05rem;
+    border-radius: 999px;
+    background: var(--tinta);
+    color: var(--papel);
+    font-size: 0.82rem;
+    line-height: 1.35;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
