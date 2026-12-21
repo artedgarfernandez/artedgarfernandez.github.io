@@ -9,4 +9,4 @@ binding = "PANEL_R2"
 bucket_name = "panel-contenido-originales"
 
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["*/2 * * * *"]
