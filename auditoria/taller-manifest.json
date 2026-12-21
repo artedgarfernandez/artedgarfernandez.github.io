@@ -177,40 +177,6 @@
       ]
     },
     {
-      "id": "taller-13",
-      "original": "IMG_20260714_013801.jpg",
-      "originalFile": "originales/taller-13.jpg",
-      "webSource": "originales/taller-13.jpg",
-      "caption": "Autorretrato en rojo",
-      "work": null,
-      "privacy": null,
-      "width": 1535,
-      "height": 2732,
-      "bytes": 523731,
-      "outputs": [
-        {
-          "file": "taller-13-400.webp",
-          "width": 400,
-          "bytes": 40560
-        },
-        {
-          "file": "taller-13-800.webp",
-          "width": 800,
-          "bytes": 81504
-        },
-        {
-          "file": "taller-13-1400.webp",
-          "width": 1400,
-          "bytes": 164512
-        },
-        {
-          "file": "taller-13-1400.avif",
-          "width": 1400,
-          "bytes": 74471
-        }
-      ]
-    },
-    {
       "id": "taller-14",
       "original": "IMG_20260729_181906.jpg",
       "originalFile": "originales/taller-14.jpg",
@@ -241,40 +207,6 @@
           "file": "taller-14-1400.avif",
           "width": 1400,
           "bytes": 22898
-        }
-      ]
-    },
-    {
-      "id": "taller-15",
-      "original": "IMG_20260802_011848.jpg",
-      "originalFile": "originales/taller-15.jpg",
-      "webSource": "originales/taller-15.jpg",
-      "caption": "Autorretrato al óleo, en el taller",
-      "work": "autorretrato-al-oleo",
-      "privacy": null,
-      "width": 1535,
-      "height": 2732,
-      "bytes": 596049,
-      "outputs": [
-        {
-          "file": "taller-15-400.webp",
-          "width": 400,
-          "bytes": 46302
-        },
-        {
-          "file": "taller-15-800.webp",
-          "width": 800,
-          "bytes": 88266
-        },
-        {
-          "file": "taller-15-1400.webp",
-          "width": 1400,
-          "bytes": 177568
-        },
-        {
-          "file": "taller-15-1400.avif",
-          "width": 1400,
-          "bytes": 88195
         }
       ]
     },
@@ -445,40 +377,6 @@
           "file": "taller-21-1400.avif",
           "width": 1400,
           "bytes": 95594
-        }
-      ]
-    },
-    {
-      "id": "taller-22",
-      "original": "IMG-20260731-WA0010.jpeg",
-      "originalFile": "originales/taller-22.jpg",
-      "webSource": "originales/taller-22.jpg",
-      "caption": "Autorretrato en blanco y negro",
-      "work": null,
-      "privacy": null,
-      "width": 1350,
-      "height": 2400,
-      "bytes": 444642,
-      "outputs": [
-        {
-          "file": "taller-22-400.webp",
-          "width": 400,
-          "bytes": 24302
-        },
-        {
-          "file": "taller-22-800.webp",
-          "width": 800,
-          "bytes": 46076
-        },
-        {
-          "file": "taller-22-1350.webp",
-          "width": 1350,
-          "bytes": 119146
-        },
-        {
-          "file": "taller-22-1350.avif",
-          "width": 1350,
-          "bytes": 47201
         }
       ]
     },
@@ -783,39 +681,6 @@
           "file": "taller-34-1400.avif",
           "width": 1400,
           "bytes": 271018
-        }
-      ]
-    },
-    {
-      "id": "taller-35",
-      "original": "MVIMG_20260802_002015.jpg",
-      "originalFile": "originales/taller-35.jpg",
-      "caption": "Autorretrato al óleo, sobre el caballete",
-      "work": "autorretrato-al-oleo",
-      "privacy": null,
-      "width": 1539,
-      "height": 2725,
-      "bytes": 1057325,
-      "outputs": [
-        {
-          "file": "taller-35-400.webp",
-          "width": 400,
-          "bytes": 41614
-        },
-        {
-          "file": "taller-35-800.webp",
-          "width": 800,
-          "bytes": 171792
-        },
-        {
-          "file": "taller-35-1400.webp",
-          "width": 1400,
-          "bytes": 473898
-        },
-        {
-          "file": "taller-35-1400.avif",
-          "width": 1400,
-          "bytes": 272207
         }
       ]
     },
