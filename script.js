@@ -644,7 +644,7 @@
         pintarContadoresEnTarjetas('.obra-card', 'obra', /obras\/([a-z0-9-]+)\.html$/);
     }
     function pintarContadoresDiario() {
-        pintarContadoresEnTarjetas('.diario-card, .diario-home-card', 'diario', /diario\/([a-z0-9-]+)\.html$/);
+        pintarContadoresEnTarjetas('.diario-card, .diario-home-card, .diario-destacado-portada, .diario-home-destacado-enlace, .diario-home-item', 'diario', /diario\/([a-z0-9-]+)\.html$/);
     }
 
     (function contadorDetalle() {
@@ -683,7 +683,7 @@
         if (document.querySelector('.obra-card')) {
             cargarContadores('obra', function () { pintarContadoresObras(); });
         }
-        if (document.querySelector('.diario-card, .diario-home-card')) {
+        if (document.querySelector('.diario-card, .diario-home-card, .diario-destacado-portada, .diario-home-destacado-enlace, .diario-home-item')) {
             cargarContadores('diario', function () { pintarContadoresDiario(); });
         }
     })();

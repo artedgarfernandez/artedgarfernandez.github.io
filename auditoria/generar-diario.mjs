@@ -13,8 +13,8 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217s';
-const TALLER_CSS_VER = '20261215l';
-const SCRIPT_VER = '20261217i';
+const TALLER_CSS_VER = '20261215m';
+const SCRIPT_VER = '20261217j';
 const TALLER_JS_VER = '20261215h';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
@@ -321,17 +321,38 @@ function gridItemHtml(photo, numero, prefix) {
                 </figure>`;
 }
 
+function minutosPost(post) {
+  const palabras = (post.cuerpo || []).map(block => {
+    if (typeof block === 'string') return block;
+    return block && block.texto ? block.texto : '';
+  }).join(' ').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.ceil(palabras / 200));
+}
+
 function cardHtml(post, featured) {
   const cover = photoById.get(post.portada);
   const [w, h] = dims(cover.out800.file);
   const pos = post.pos || 'center center';
   const alt = cover.caption + ' — ' + post.categoria;
-  const sizes = featured ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 800px) 100vw, 50vw';
+  const min = minutosPost(post);
+  const sizes = featured ? '(max-width: 900px) 100vw, 1100px' : '(max-width: 600px) 100vw, (max-width: 980px) 50vw, 33vw';
   const loading = featured ? 'eager' : 'lazy';
   const fetch = featured ? ' fetchpriority="high"' : '';
-  return `                <a class="diario-card${featured ? ' diario-card--destacado' : ''}" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
-                    <span class="diario-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="${sizes}" width="${w}" height="${h}" loading="${loading}"${fetch} decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
-                    <span class="diario-card-cab"><span class="diario-etiqueta">${esc(post.categoria)}</span><span class="diario-conteo">${plural(post.fotos.length, 'foto', 'fotos')}</span></span>
+  if (featured) {
+    return `                <a class="diario-destacado-portada reveal" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                    <span class="diario-destacado-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="${sizes}" width="${w}" height="${h}" loading="${loading}"${fetch} decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                    <span class="diario-destacado-capa">
+                        <span class="diario-destacado-meta"><span class="diario-etiqueta">${esc(post.categoria)}</span><span>${plural(post.fotos.length, 'foto', 'fotos')} · ${min} min de lectura</span></span>
+                        <h2>${esc(post.titulo)}</h2>
+                        <p>${esc(post.extracto)}</p>
+                        <span class="contador-card contador-card--diario" data-contador-card></span>
+                        <span class="diario-destacado-leer">Leer el proceso &rarr;</span>
+                    </span>
+                </a>`;
+  }
+  return `                <a class="diario-card" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                    <span class="diario-card-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="${sizes}" width="${w}" height="${h}" loading="${loading}" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                    <span class="diario-card-cab"><span class="diario-etiqueta">${esc(post.categoria)}</span><span class="diario-conteo">${plural(post.fotos.length, 'foto', 'fotos')} · ${min} min</span></span>
                     <h2>${esc(post.titulo)}</h2>
                     <p>${esc(post.extracto)}</p>
                     <span class="diario-leer">Leer el proceso &rarr;</span>
@@ -348,29 +369,40 @@ function cardGridHtml() {
   return others.map(p => cardHtml(p, false)).join('\n');
 }
 
-function homeCardHtml(post, idx) {
+function homeDestacadoHtml(post) {
   const cover = photoById.get(post.portada);
-  const fotosPreview = [cover, ...post.fotos.filter(id => id !== post.portada).map(id => photoById.get(id))].slice(0, 3);
-  const total = fotosPreview.length;
-  var layout;
-  if (total >= 3) layout = ['a', 'b', 'c'][idx % 3];
-  else if (total === 2) layout = idx % 2 === 0 ? 'd' : 'e';
-  else layout = 'f';
-  const thumbs = fotosPreview.map((photo, i) => {
-    const [w, h] = dims(photo.out800.file);
-    const pos = i === 0 ? (post.pos || 'center center') : 'center center';
-    const alt = photo.caption + ' — ' + post.categoria;
-    return `                        <span class="diario-home-thumb"><img src="imagenes/${photo.out800.file}" srcset="imagenes/${photo.out400.file} 400w, imagenes/${photo.out800.file} 800w" sizes="(max-width: 700px) 42vw, (max-width: 1100px) 22vw, 225px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>`;
-  }).join('\n');
-  return `                    <a class="diario-home-card" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
-                        <span class="diario-home-card-cab"><span class="diario-home-cat">${esc(post.categoria)}</span><span class="diario-home-count">${plural(post.fotos.length, 'foto', 'fotos')}</span></span>
-                        <h3>${esc(post.titulo)}</h3>
-                        <p>${esc(post.extracto)}</p>
-                        <span class="diario-home-card-media layout-${layout}">
-${thumbs}
+  const [w, h] = dims(cover.out800.file);
+  const pos = post.pos || 'center center';
+  const alt = cover.caption + ' — ' + post.categoria;
+  return `                    <a class="diario-home-destacado-enlace" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                        <span class="diario-home-destacado-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 760px) 100vw, 55vw" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                        <span class="diario-home-destacado-texto">
+                            <span class="diario-home-cat">${esc(post.categoria)}</span>
+                            <h3>${esc(post.titulo)}</h3>
+                            <p>${esc(post.extracto)}</p>
+                            <span class="diario-home-meta">${plural(post.fotos.length, 'foto', 'fotos')} · ${minutosPost(post)} min de lectura</span>
+                            <span class="contador-card contador-card--diario" data-contador-card></span>
+                            <span class="enlace-flecha">Leer el proceso &rarr;</span>
                         </span>
                     </a>`;
 }
+
+function homeItemHtml(post) {
+  const cover = photoById.get(post.portada);
+  const [w, h] = dims(cover.out800.file);
+  const pos = post.pos || 'center center';
+  const alt = cover.caption + ' — ' + post.categoria;
+  return `                    <a class="diario-home-item" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
+                        <span class="diario-home-item-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 600px) 100px, 140px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
+                        <span class="diario-home-item-texto">
+                            <span class="diario-home-item-cat">${esc(post.categoria)}</span>
+                            <strong>${esc(post.titulo)}</strong>
+                            <span class="diario-home-item-meta">${plural(post.fotos.length, 'foto', 'fotos')} · ${minutosPost(post)} min</span>
+                            <span class="contador-card contador-card--diario" data-contador-card></span>
+                        </span>
+                    </a>`;
+}
+
 const homeSlugs = Array.isArray(diario.home) ? diario.home : posts.map(p => p.slug);
 let homePosts = homeSlugs.map(s => posts.find(p => p.slug === s)).filter(p => p && p.fotos.length >= 1);
 if (!homePosts.length) homePosts = posts.filter(p => p.fotos.length >= 1).slice(0, 7);
@@ -390,10 +422,12 @@ const homeSectionHtml = `<section class="seccion" id="diario-taller">
                     </div>
                 </div>
 
-                <div class="diario-home-carrusel reveal">
-                    <div class="diario-home-pista" data-diario-carrusel tabindex="0" role="group" aria-label="Entradas del Diario de Taller. Desplázate en horizontal para ver más.">
-${homePosts.map((p, i) => homeCardHtml(p, i)).join('\n')}
-                    </div>
+                <div class="diario-home-destacado reveal">
+${homeDestacadoHtml(homePosts[0])}
+                </div>
+
+                <div class="diario-home-lista reveal">
+${homePosts.slice(1, 5).map(homeItemHtml).join('\n')}
                 </div>
             </div>
         </section>`;
@@ -471,7 +505,7 @@ ${analytics}
 
 ${headerIndex}
 
-    <main id="contenido" class="taller-main">
+    <main id="contenido" class="taller-main diario-index">
         <section class="seccion taller-intro diario-index-intro">
             <div class="env">
                 <nav class="migas" aria-label="Ruta de navegación">
@@ -651,23 +685,25 @@ ${headerPost}
                 </nav>
 
                 <article class="diario-post">
-                    <header class="diario-post-cab">
-                        <p class="etiqueta">${esc(post.categoria)}</p>
-                        <h1>${esc(post.titulo)}</h1>
-                        <p class="diario-post-extracto">${esc(post.extracto)}</p>
-                        <div class="diario-post-meta">
-                            <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
-                            <span>${minutosLectura} min de lectura</span>
-                            <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                    <header class="diario-post-cab diario-portada">
+                        <div class="diario-portada-texto">
+                            <p class="etiqueta">${esc(post.categoria)}</p>
+                            <h1>${esc(post.titulo)}</h1>
+                            <p class="diario-post-extracto">${esc(post.extracto)}</p>
+                            <div class="diario-post-meta">
+                                <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
+                                <span>${minutosLectura} min de lectura</span>
+                                <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                            </div>
+                            ${obraHeaderHtml}
                         </div>
-                        ${obraHeaderHtml}
+                        ${plateHtml(cover, '01', post, '../')}
                     </header>
 
 ${cuerpoHtml ? `                    <div class="diario-post-cuerpo">
 ${cuerpoHtml}
                     </div>
 ` : ''}
-${plateHtml(cover, '01', post, '../')}
 
 ${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
 
