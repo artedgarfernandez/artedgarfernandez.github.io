@@ -415,40 +415,6 @@
       ]
     },
     {
-      "id": "taller-26",
-      "original": "IMG_20260418_144456.jpg",
-      "originalFile": "originales/taller-26.jpg",
-      "webSource": "originales/taller-26.jpg",
-      "caption": "Paulina I",
-      "work": "paulina-i",
-      "privacy": null,
-      "width": 1535,
-      "height": 2730,
-      "bytes": 543614,
-      "outputs": [
-        {
-          "file": "taller-26-400.webp",
-          "width": 400,
-          "bytes": 26622
-        },
-        {
-          "file": "taller-26-800.webp",
-          "width": 800,
-          "bytes": 67028
-        },
-        {
-          "file": "taller-26-1400.webp",
-          "width": 1400,
-          "bytes": 152948
-        },
-        {
-          "file": "taller-26-1400.avif",
-          "width": 1400,
-          "bytes": 76944
-        }
-      ]
-    },
-    {
       "id": "taller-27",
       "original": "IMG_20260419_014916.jpg",
       "originalFile": "originales/taller-27.jpg",
