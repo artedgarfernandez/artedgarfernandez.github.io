@@ -750,39 +750,6 @@
       ]
     },
     {
-      "id": "taller-39",
-      "original": "MVIMG_20260807_222405.jpg",
-      "originalFile": "originales/taller-39.jpg",
-      "caption": "«Autorretrato XIII»",
-      "work": "autorretrato-xiii",
-      "privacy": null,
-      "width": 1539,
-      "height": 2725,
-      "bytes": 670087,
-      "outputs": [
-        {
-          "file": "taller-39-400.webp",
-          "width": 400,
-          "bytes": 28942
-        },
-        {
-          "file": "taller-39-800.webp",
-          "width": 800,
-          "bytes": 90768
-        },
-        {
-          "file": "taller-39-1400.webp",
-          "width": 1400,
-          "bytes": 248680
-        },
-        {
-          "file": "taller-39-1400.avif",
-          "width": 1400,
-          "bytes": 133544
-        }
-      ]
-    },
-    {
       "id": "taller-40",
       "original": "MVIMG_20260914_221424.jpg",
       "originalFile": "originales/taller-40.jpg",
