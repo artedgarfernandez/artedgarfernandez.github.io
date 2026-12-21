@@ -3,3 +3,10 @@ main = "worker.js"
 compatibility_date = "2024-11-01"
 workers_dev = true
 keep_vars = true
+
+[[r2_buckets]]
+binding = "PANEL_R2"
+bucket_name = "panel-contenido-originales"
+
+[triggers]
+crons = ["*/5 * * * *"]
