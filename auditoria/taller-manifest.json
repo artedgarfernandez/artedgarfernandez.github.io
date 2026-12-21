@@ -41,40 +41,6 @@
       ]
     },
     {
-      "id": "taller-02",
-      "original": "IMG_20260213_232032.jpg",
-      "originalFile": "originales/taller-02.jpg",
-      "webSource": "originales/taller-02.jpg",
-      "caption": "El gato del taller",
-      "work": null,
-      "privacy": null,
-      "width": 2730,
-      "height": 1535,
-      "bytes": 597546,
-      "outputs": [
-        {
-          "file": "taller-02-400.webp",
-          "width": 400,
-          "bytes": 12470
-        },
-        {
-          "file": "taller-02-800.webp",
-          "width": 800,
-          "bytes": 36592
-        },
-        {
-          "file": "taller-02-1400.webp",
-          "width": 1400,
-          "bytes": 71004
-        },
-        {
-          "file": "taller-02-1400.avif",
-          "width": 1400,
-          "bytes": 38298
-        }
-      ]
-    },
-    {
       "id": "taller-03",
       "original": "IMG_20260216_234642.jpg",
       "originalFile": "originales/taller-03.jpg",
