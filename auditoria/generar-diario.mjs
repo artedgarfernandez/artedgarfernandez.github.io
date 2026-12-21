@@ -13,9 +13,9 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217s';
-const TALLER_CSS_VER = '20261215k';
+const TALLER_CSS_VER = '20261215l';
 const SCRIPT_VER = '20261217i';
-const TALLER_JS_VER = '20261215g';
+const TALLER_JS_VER = '20261215h';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -262,6 +262,9 @@ const analytics = `    <script async src="https://www.googletagmanager.com/gtag/
     </script>`;
 
 const lightboxHtml = `    <div class="tg-lightbox" id="tgLightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada" aria-hidden="true">
+        <button class="tg-btn tg-full" id="tgFull" type="button" aria-label="Pantalla completa" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"></path></svg>
+        </button>
         <button class="tg-btn tg-zoom" id="tgZoom" type="button" aria-label="Ampliar imagen" aria-pressed="false">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path><path d="M11 8.5v5M8.5 11h5"></path></svg>
         </button>
@@ -311,7 +314,7 @@ function gridItemHtml(photo, numero, prefix) {
   return `                <figure class="taller-item${extra}">
                     <div class="taller-media">
                         <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
-                            <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w" sizes="(max-width: 620px) 50vw, (max-width: 980px) 33vw, 300px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
+                            <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w" sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 480px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                         </a>
                         <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                     </div>
@@ -560,6 +563,26 @@ for (const post of posts) {
     return '';
   }).filter(Boolean).join('\n');
 
+  const palabrasCuerpo = (post.cuerpo || []).map(block => {
+    if (typeof block === 'string') return block;
+    return block && block.texto ? block.texto : '';
+  }).join(' ').trim().split(/\s+/).filter(Boolean).length;
+  const minutosLectura = Math.max(1, Math.ceil(palabrasCuerpo / 200));
+  const obraSlug = post.obra || [cover, ...rest].map(f => f && f.work).filter(Boolean)[0] || '';
+  const obraRel = obraSlug ? obras.find(o => o.slug === obraSlug) : null;
+  const obraRelImg = obraRel && obraRel.s && obraRel.s.length ? obraRel.s[obraRel.s.length - 1][0] : (obraRel ? obraRel.g : '');
+  const obraRelHtml = obraRel ? `                <aside class="diario-obra-relacionada" aria-label="Obra relacionada">
+                    <a class="diario-obra-relacionada-enlace" href="../obras/${obraRel.slug}.html">
+                        <span class="diario-obra-relacionada-media"><img src="../imagenes/${obraRelImg}" width="${obraRel.w || 800}" height="${obraRel.h || 800}" loading="lazy" decoding="async" alt="${escAttr(obraRel.t + ' — ' + obraRel.te)}"></span>
+                        <span class="diario-obra-relacionada-texto">
+                            <span class="diario-obra-relacionada-etiqueta">Obra relacionada</span>
+                            <strong>${esc(obraRel.t)}</strong>
+                            <span class="diario-obra-relacionada-meta">${esc(obraRel.te)}${obraRel.m ? ' · ' + esc(obraRel.m) : ''}</span>
+                            <span class="enlace-flecha">Ver la obra &rarr;</span>
+                        </span>
+                    </a>
+                </aside>` : '';
+  const obraHeaderHtml = (!obraRel && post.obra) ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : '';
   const gridHtml = rest.map((photo, i) => gridItemHtml(photo, String(i + 2).padStart(2, '0'), '../')).join('\n');
   const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
 ${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
@@ -610,6 +633,14 @@ ${analytics}
 
 ${headerPost}
 
+    <div class="diario-lectura-barra" data-diario-barra aria-label="Navegación de lectura">
+        <div class="diario-lectura-barra-interior">
+            <a href="../diario.html">&larr; Diario</a>
+            <span class="diario-lectura-barra-titulo">${esc(post.titulo)}</span>
+        </div>
+        <span class="diario-lectura-barra-progreso" aria-hidden="true"><span data-diario-progreso></span></span>
+    </div>
+
     <main id="contenido" class="taller-main">
         <section class="seccion">
             <div class="env">
@@ -626,9 +657,10 @@ ${headerPost}
                         <p class="diario-post-extracto">${esc(post.extracto)}</p>
                         <div class="diario-post-meta">
                             <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
+                            <span>${minutosLectura} min de lectura</span>
                             <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
                         </div>
-                        ${post.obra ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : ''}
+                        ${obraHeaderHtml}
                     </header>
 
 ${cuerpoHtml ? `                    <div class="diario-post-cuerpo">
@@ -639,7 +671,12 @@ ${plateHtml(cover, '01', post, '../')}
 
 ${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
 
+${obraRelHtml}
+
+                    <section class="diario-post-siguiente" aria-label="Más entradas del diario">
+                        <p class="diario-post-siguiente-titulo">Seguir leyendo</p>
 ${navHtml}
+                    </section>
 
                     <p class="diario-volver"><a class="enlace-flecha" href="../diario.html">&larr; Volver al diario</a></p>
                 </article>

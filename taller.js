@@ -14,6 +14,7 @@
         var btnPrev = document.getElementById('tgPrev');
         var btnNext = document.getElementById('tgNext');
         var btnZoom = document.getElementById('tgZoom');
+        var btnFull = document.getElementById('tgFull');
 
         var items = tarjetas.map(function (el) {
             var media = el.querySelector('img');
@@ -31,7 +32,7 @@
 
         var indice = 0;
         var abierto = false;
-        var fondo = Array.prototype.slice.call(document.querySelectorAll('main, .site-header, .site-footer, .flotantes'));
+        var fondo = Array.prototype.slice.call(document.querySelectorAll('main, .site-header, .site-footer, .flotantes, .diario-lectura-barra'));
         var fondoInerte = function (activo) {
             fondo.forEach(function (el) {
                 if (el.contains(lightbox)) return;
@@ -149,6 +150,27 @@
         if (btnPrev) btnPrev.addEventListener('click', function () { pintar(indice - 1); });
         if (btnNext) btnNext.addEventListener('click', function () { pintar(indice + 1); });
         if (btnZoom) btnZoom.addEventListener('click', function () { setZoom(zoom > 1 ? 1 : 2.2); });
+        if (btnFull) {
+            if (!lightbox.requestFullscreen || !document.fullscreenEnabled) {
+                btnFull.hidden = true;
+            } else {
+                btnFull.addEventListener('click', function () {
+                    try {
+                        if (!document.fullscreenElement) {
+                            var p = lightbox.requestFullscreen();
+                            if (p && p.catch) p.catch(function () { });
+                        } else if (document.exitFullscreen) {
+                            document.exitFullscreen();
+                        }
+                    } catch (e) { }
+                });
+                document.addEventListener('fullscreenchange', function () {
+                    var on = !!document.fullscreenElement;
+                    btnFull.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa');
+                    btnFull.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+            }
+        }
 
         img.addEventListener('dblclick', function (e) {
             e.preventDefault();
@@ -174,6 +196,27 @@
         lightbox.addEventListener('click', function (e) {
             if (e.target === lightbox) cerrar();
         });
+
+        var toqueInicio = null;
+        img.addEventListener('touchstart', function (e) {
+            if (e.touches.length === 1 && zoom === 1) {
+                toqueInicio = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+            } else {
+                toqueInicio = null;
+            }
+        }, { passive: true });
+        img.addEventListener('touchend', function (e) {
+            if (!toqueInicio || zoom !== 1) { toqueInicio = null; return; }
+            var t = e.changedTouches && e.changedTouches[0];
+            if (!t) { toqueInicio = null; return; }
+            var dx = t.clientX - toqueInicio.x;
+            var dy = t.clientY - toqueInicio.y;
+            var dt = Date.now() - toqueInicio.t;
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2 && dt < 700) {
+                pintar(indice + (dx < 0 ? 1 : -1));
+            }
+            toqueInicio = null;
+        }, { passive: true });
 
         var hashInicial = /^#foto-(\d+)$/.exec(location.hash || '');
         if (hashInicial) {
@@ -204,6 +247,42 @@
         });
     }
 
+    /* ---------------- Barra de lectura del Diario ---------------- */
+    (function barraLecturaDiario() {
+        var barra = document.querySelector('[data-diario-barra]');
+        var articulo = document.querySelector('.diario-post');
+        var cab = document.querySelector('.diario-post-cab');
+        if (!barra || !articulo || !cab) return;
+        var progreso = barra.querySelector('[data-diario-progreso]');
+        var header = document.querySelector('.site-header');
+        var pendiente = false;
+        var actualizar = function () {
+            pendiente = false;
+            var headerRect = header ? header.getBoundingClientRect() : { bottom: 0, height: 0 };
+            var top = Math.max(0, Math.round(headerRect.bottom));
+            barra.style.top = top + 'px';
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var r = articulo.getBoundingClientRect();
+            var rCab = cab.getBoundingClientRect();
+            var inicio = r.top + y + cab.offsetHeight * 0.78;
+            var alcance = Math.max(1, articulo.offsetHeight - window.innerHeight * 0.45);
+            var p = Math.max(0, Math.min(1, (y - inicio) / alcance));
+            var pasoCabecera = rCab.bottom < headerRect.bottom - 6;
+            var articuloFuera = r.bottom < headerRect.bottom + 8;
+            var visible = y > 80 && pasoCabecera && !articuloFuera;
+            barra.classList.toggle('is-visible', visible);
+            if (progreso) progreso.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+        };
+        var programar = function () {
+            if (pendiente) return;
+            pendiente = true;
+            window.requestAnimationFrame(actualizar);
+        };
+        window.addEventListener('scroll', programar, { passive: true });
+        window.addEventListener('resize', programar);
+        actualizar();
+    })();
+
     /* ---------------- Mosaico orgánico y filtros ---------------- */
     var grids = Array.prototype.slice.call(document.querySelectorAll('.taller-galeria'));
     if (!grids.length) return;
@@ -215,6 +294,7 @@
 
     function layoutGrid(grid) {
         if (!grid || grid.offsetParent === null) return;
+        if (grid.closest('.diario-post')) return;
         grid.classList.add('is-mosaico');
         var cs = getComputedStyle(grid);
         var cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
