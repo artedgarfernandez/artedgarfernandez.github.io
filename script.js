@@ -384,8 +384,91 @@
             enviarEvento('email_click', { pagina: window.location.pathname });
         } else if (href.indexOf('tel:') === 0) {
             enviarEvento('telefono_click', { pagina: window.location.pathname });
+        } else if ((enlace.classList.contains('btn') || enlace.classList.contains('pie-cta') || enlace.classList.contains('nav-cta')) && /contacto\.html|servicios\.html/.test(href)) {
+            enviarEvento('encargo_click', {
+                pagina: window.location.pathname,
+                texto: (enlace.getAttribute('aria-label') || enlace.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 80)
+            });
         }
     });
+
+    (function eventosDePagina() {
+        var ruta = window.location.pathname;
+        var h1 = document.querySelector('h1');
+        var titulo = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
+        if (/\/obras\/[a-z0-9-]+\.html$/.test(ruta)) {
+            enviarEvento('obra_abierta', { obra: titulo, ficha: '1' });
+        } else if (/\/diario\/[a-z0-9-]+\.html$/.test(ruta)) {
+            enviarEvento('diario_abierto', { entrada: titulo });
+        }
+    })();
+
+    document.addEventListener('toggle', function (e) {
+        var el = e.target;
+        if (!el || !el.matches || !el.matches('details.faq-item')) return;
+        if (!el.open) return;
+        var resumen = el.querySelector('summary');
+        enviarEvento('faq_abierta', {
+            pagina: window.location.pathname,
+            pregunta: resumen ? resumen.textContent.replace(/\s+/g, ' ').trim().slice(0, 90) : ''
+        });
+    }, true);
+
+    /* ---------------- Contador de vistas por obra y por diario ---------------- */
+    (function contadorVistas() {
+        var ruta = window.location.pathname;
+        var m = ruta.match(/\/obras\/([a-z0-9-]+)\.html$/);
+        var tipo = m ? 'obra' : null;
+        var clave = m ? m[1] : null;
+        if (!m) {
+            m = ruta.match(/\/diario\/([a-z0-9-]+)\.html$/);
+            if (m) { tipo = 'diario'; clave = m[1]; }
+        }
+        if (!tipo || !window.fetch) return;
+        var destino = tipo === 'obra' ? document.querySelector('.obra-detalle-meta') : document.querySelector('.diario-post-meta');
+        if (!destino || !destino.parentNode) return;
+        var p = document.createElement('p');
+        p.className = 'vistas';
+        p.setAttribute('data-contador-vistas', '');
+        p.setAttribute('aria-live', 'polite');
+        p.hidden = true;
+        destino.parentNode.insertBefore(p, destino.nextSibling);
+        var base = 'https://panel-trafico.artedgarfernandez.workers.dev';
+        var ya = false;
+        try { ya = localStorage.getItem('vista-' + tipo + '-' + clave) === '1'; } catch (e) { }
+        var ojo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+        function pintar(n) {
+            n = Number(n) || 0;
+            if (n <= 0) return;
+            var texto;
+            if (tipo === 'obra') texto = n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra';
+            else texto = n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso';
+            p.innerHTML = ojo + '<span>' + texto + '</span>';
+            p.hidden = false;
+        }
+        function consultar() {
+            fetch(base + '/api/public/contadores?tipo=' + encodeURIComponent(tipo) + '&clave=' + encodeURIComponent(clave))
+                .then(function (r) { return r.ok ? r.json() : null; })
+                .then(function (j) { if (j && j.ok) pintar(j.vistas); })
+                .catch(function () { });
+        }
+        if (ya) {
+            consultar();
+        } else {
+            fetch(base + '/api/public/vista', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tipo: tipo, clave: clave })
+            }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+                if (j && j.ok && j.vistas > 0) {
+                    try { localStorage.setItem('vista-' + tipo + '-' + clave, '1'); } catch (e) { }
+                    pintar(j.vistas);
+                } else {
+                    consultar();
+                }
+            }).catch(consultar);
+        }
+    })();
 
     /* ---------------- Carrusel de la portada ----------------
        Sustituye las tres piezas de respaldo por quince obras al azar.
