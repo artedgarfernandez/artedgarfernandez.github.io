@@ -75,176 +75,6 @@
       ]
     },
     {
-      "id": "taller-04",
-      "original": "IMG_20260330_205229.jpg",
-      "originalFile": "originales/taller-04.jpg",
-      "webSource": "originales/taller-04.jpg",
-      "caption": "Boceto para «Jesús en el huerto de los Olivos»",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1535,
-      "height": 2730,
-      "bytes": 722941,
-      "outputs": [
-        {
-          "file": "taller-04-400.webp",
-          "width": 400,
-          "bytes": 33910
-        },
-        {
-          "file": "taller-04-800.webp",
-          "width": 800,
-          "bytes": 101590
-        },
-        {
-          "file": "taller-04-1400.webp",
-          "width": 1400,
-          "bytes": 252322
-        },
-        {
-          "file": "taller-04-1400.avif",
-          "width": 1400,
-          "bytes": 145869
-        }
-      ]
-    },
-    {
-      "id": "taller-05",
-      "original": "IMG_20260330_231337.jpg",
-      "originalFile": "originales/taller-05.jpg",
-      "webSource": "originales/taller-05.jpg",
-      "caption": "Boceto en tiza sobre tabla",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1535,
-      "height": 2730,
-      "bytes": 813937,
-      "outputs": [
-        {
-          "file": "taller-05-400.webp",
-          "width": 400,
-          "bytes": 41654
-        },
-        {
-          "file": "taller-05-800.webp",
-          "width": 800,
-          "bytes": 116658
-        },
-        {
-          "file": "taller-05-1400.webp",
-          "width": 1400,
-          "bytes": 303122
-        },
-        {
-          "file": "taller-05-1400.avif",
-          "width": 1400,
-          "bytes": 179559
-        }
-      ]
-    },
-    {
-      "id": "taller-06",
-      "original": "IMG_20260402_014417.jpg",
-      "originalFile": "originales/taller-06.jpg",
-      "webSource": "originales/taller-06.jpg",
-      "caption": "«Jesús en el huerto de los Olivos», en proceso",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1535,
-      "height": 2730,
-      "bytes": 767563,
-      "outputs": [
-        {
-          "file": "taller-06-400.webp",
-          "width": 400,
-          "bytes": 44326
-        },
-        {
-          "file": "taller-06-800.webp",
-          "width": 800,
-          "bytes": 103780
-        },
-        {
-          "file": "taller-06-1400.webp",
-          "width": 1400,
-          "bytes": 247506
-        },
-        {
-          "file": "taller-06-1400.avif",
-          "width": 1400,
-          "bytes": 129921
-        }
-      ]
-    },
-    {
-      "id": "taller-07",
-      "original": "IMG_20260403_025411.jpg",
-      "originalFile": "originales/taller-07.jpg",
-      "webSource": "originales/taller-07.jpg",
-      "caption": "La obra, en el caballete",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1391,
-      "height": 3014,
-      "bytes": 603619,
-      "outputs": [
-        {
-          "file": "taller-07-400.webp",
-          "width": 400,
-          "bytes": 45930
-        },
-        {
-          "file": "taller-07-800.webp",
-          "width": 800,
-          "bytes": 81706
-        },
-        {
-          "file": "taller-07-1391.webp",
-          "width": 1391,
-          "bytes": 190296
-        },
-        {
-          "file": "taller-07-1391.avif",
-          "width": 1391,
-          "bytes": 83818
-        }
-      ]
-    },
-    {
-      "id": "taller-08",
-      "original": "IMG_20260403_030038.jpg",
-      "originalFile": "originales/taller-08.jpg",
-      "webSource": "originales/taller-08.jpg",
-      "caption": "Autorretrato con «Jesús en el huerto de los Olivos»",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1537,
-      "height": 2728,
-      "bytes": 584647,
-      "outputs": [
-        {
-          "file": "taller-08-400.webp",
-          "width": 400,
-          "bytes": 36612
-        },
-        {
-          "file": "taller-08-800.webp",
-          "width": 800,
-          "bytes": 67710
-        },
-        {
-          "file": "taller-08-1400.webp",
-          "width": 1400,
-          "bytes": 139086
-        },
-        {
-          "file": "taller-08-1400.avif",
-          "width": 1400,
-          "bytes": 67246
-        }
-      ]
-    },
-    {
       "id": "taller-09",
       "original": "IMG_20260404_202015.jpg",
       "originalFile": "originales/taller-09.jpg",
@@ -517,40 +347,6 @@
       ]
     },
     {
-      "id": "taller-18",
-      "original": "IMG_20260831_180312.jpg",
-      "originalFile": "originales/taller-18.jpg",
-      "webSource": "originales/taller-18.jpg",
-      "caption": "«Jesús en el huerto de los Olivos», terminado",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1535,
-      "height": 2732,
-      "bytes": 509136,
-      "outputs": [
-        {
-          "file": "taller-18-400.webp",
-          "width": 400,
-          "bytes": 42522
-        },
-        {
-          "file": "taller-18-800.webp",
-          "width": 800,
-          "bytes": 82114
-        },
-        {
-          "file": "taller-18-1400.webp",
-          "width": 1400,
-          "bytes": 159646
-        },
-        {
-          "file": "taller-18-1400.avif",
-          "width": 1400,
-          "bytes": 77498
-        }
-      ]
-    },
-    {
       "id": "taller-19",
       "original": "IMG_20261025_150012.jpg",
       "originalFile": "originales/taller-19.jpg",
@@ -683,40 +479,6 @@
           "file": "taller-22-1350.avif",
           "width": 1350,
           "bytes": 47201
-        }
-      ]
-    },
-    {
-      "id": "taller-23",
-      "original": "IMG-20261009-WA0051.jpg",
-      "originalFile": "originales/taller-23.jpg",
-      "webSource": "originales/taller-23.jpg",
-      "caption": "Con «Jesús en el huerto de los Olivos»",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": "Tercera persona con permiso",
-      "width": 810,
-      "height": 1080,
-      "bytes": 76459,
-      "outputs": [
-        {
-          "file": "taller-23-400.webp",
-          "width": 400,
-          "bytes": 26956
-        },
-        {
-          "file": "taller-23-800.webp",
-          "width": 800,
-          "bytes": 51144
-        },
-        {
-          "file": "taller-23-810.webp",
-          "width": 810,
-          "bytes": 57574
-        },
-        {
-          "file": "taller-23-810.avif",
-          "width": 810,
-          "bytes": 46814
         }
       ]
     },
@@ -859,40 +621,6 @@
       ]
     },
     {
-      "id": "taller-28",
-      "original": "IMG_20260421_171817.jpg",
-      "originalFile": "originales/taller-28.jpg",
-      "webSource": "originales/taller-28.jpg",
-      "caption": "En el taller con «Jesús en el huerto de los Olivos»",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1537,
-      "height": 2728,
-      "bytes": 722846,
-      "outputs": [
-        {
-          "file": "taller-28-400.webp",
-          "width": 400,
-          "bytes": 45774
-        },
-        {
-          "file": "taller-28-800.webp",
-          "width": 800,
-          "bytes": 100234
-        },
-        {
-          "file": "taller-28-1400.webp",
-          "width": 1400,
-          "bytes": 214176
-        },
-        {
-          "file": "taller-28-1400.avif",
-          "width": 1400,
-          "bytes": 102170
-        }
-      ]
-    },
-    {
       "id": "taller-29",
       "original": "IMG_20260509_143425.jpg",
       "originalFile": "originales/taller-29.jpg",
@@ -923,40 +651,6 @@
           "file": "taller-29-1400.avif",
           "width": 1400,
           "bytes": 199380
-        }
-      ]
-    },
-    {
-      "id": "taller-30",
-      "original": "IMG_20260519_230743.jpg",
-      "originalFile": "originales/taller-30.jpg",
-      "webSource": "originales/taller-30.jpg",
-      "caption": "Autorretrato en blanco y negro con la obra",
-      "work": "jesus-en-el-huerto-de-los-olivos",
-      "privacy": null,
-      "width": 1537,
-      "height": 2728,
-      "bytes": 413370,
-      "outputs": [
-        {
-          "file": "taller-30-400.webp",
-          "width": 400,
-          "bytes": 19406
-        },
-        {
-          "file": "taller-30-800.webp",
-          "width": 800,
-          "bytes": 50326
-        },
-        {
-          "file": "taller-30-1400.webp",
-          "width": 1400,
-          "bytes": 74784
-        },
-        {
-          "file": "taller-30-1400.avif",
-          "width": 1400,
-          "bytes": 32148
         }
       ]
     },
