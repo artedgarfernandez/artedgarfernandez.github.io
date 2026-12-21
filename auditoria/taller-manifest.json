@@ -519,40 +519,6 @@
       ]
     },
     {
-      "id": "taller-29",
-      "original": "IMG_20260509_143425.jpg",
-      "originalFile": "originales/taller-29.jpg",
-      "webSource": "originales/taller-29.jpg",
-      "caption": "«Autorretrato XV»",
-      "work": "autorretrato-xv",
-      "privacy": null,
-      "width": 1535,
-      "height": 2730,
-      "bytes": 930825,
-      "outputs": [
-        {
-          "file": "taller-29-400.webp",
-          "width": 400,
-          "bytes": 39226
-        },
-        {
-          "file": "taller-29-800.webp",
-          "width": 800,
-          "bytes": 150678
-        },
-        {
-          "file": "taller-29-1400.webp",
-          "width": 1400,
-          "bytes": 380272
-        },
-        {
-          "file": "taller-29-1400.avif",
-          "width": 1400,
-          "bytes": 199380
-        }
-      ]
-    },
-    {
       "id": "taller-31",
       "original": "MVIMG_20261011_160556.jpg",
       "originalFile": "originales/taller-31.jpg",
