@@ -37,7 +37,7 @@ jobs:
         run: gradle assembleRelease --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: panel-trafico-v5.30
+          name: panel-trafico-v5.31
           path: app/build/outputs/apk/release/*.apk
       - name: Publicar APK en el sitio para Obtainium
         env:
@@ -54,11 +54,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: panel-trafico-v5.30
+          name: panel-trafico-v5.31
           path: dist
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v5.30 >/dev/null 2>&1 || gh release create v5.30 --title "Tráfico web v5.30" --notes "Excluir mis visitas de la web y notificaciones en tiempo real mejoradas."
-          gh release upload v5.30 dist/*.apk --clobber
+          gh release view v5.31 >/dev/null 2>&1 || gh release create v5.31 --title "Tráfico web v5.31" --notes "Informe diario automatico a las 23:30 e exclusion de visitas."
+          gh release upload v5.31 dist/*.apk --clobber

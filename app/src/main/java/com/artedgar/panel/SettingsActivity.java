@@ -174,7 +174,7 @@ public class SettingsActivity extends Activity {
                 Ajustes.aviso(this, "telefono_click"), avisoListener("telefono_click"));
 
         LinearLayout cardResumen = tarjeta(raiz, "Resumen diario");
-        swResumen = switchFila(cardResumen, "Resumen cada día", "Un aviso con lo de ayer · 08:00",
+        swResumen = switchFila(cardResumen, "Informe diario", "Resumen de visitas del día · 23:30",
                 Ajustes.resumenActivo(this), new CompoundButton.OnCheckedChangeListener() {
                     @Override
                     public void onCheckedChanged(CompoundButton b, boolean activo) {
