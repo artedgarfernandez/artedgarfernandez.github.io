@@ -5168,3 +5168,20 @@ button.flotante {
     text-align: center;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
+
+
+/* Contador en tarjetas de obras y del Diario */
+.contador-card {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.61rem;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--apagado);
+    font-variant-numeric: tabular-nums;
+}
+.diario-card .contador-card,
+.diario-home-card .contador-card {
+    margin-top: 0.15rem;
+}

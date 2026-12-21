@@ -553,9 +553,101 @@
         });
     }, true);
 
-    /* ---------------- Contador de vistas por obra y por diario ---------------- */
-    (function contadorVistas() {
-        if (NO_AVISAR) return;
+    /* ---------------- Contadores de vistas: detalle, visor y tarjetas ---------------- */
+    var CACHE_CONTADORES = {};
+    function claveVistaLocal(tipo, clave) {
+        return 'vista-' + tipo + '-' + clave;
+    }
+    function vistaYaContada(tipo, clave) {
+        try { return localStorage.getItem(claveVistaLocal(tipo, clave)) === '1'; } catch (e) { return false; }
+    }
+    function marcarVistaContada(tipo, clave) {
+        try { localStorage.setItem(claveVistaLocal(tipo, clave), '1'); } catch (e) { }
+    }
+    function cachearContador(tipo, clave, n) {
+        if (!CACHE_CONTADORES[tipo]) CACHE_CONTADORES[tipo] = {};
+        CACHE_CONTADORES[tipo][clave] = Number(n) || 0;
+    }
+    function obtenerContador(tipo, clave, cb) {
+        if (!clave || NO_AVISAR) { if (cb) cb(null); return; }
+        if (CACHE_CONTADORES[tipo] && CACHE_CONTADORES[tipo][clave] !== undefined) {
+            if (cb) cb(Number(CACHE_CONTADORES[tipo][clave]));
+            return;
+        }
+        fetch(WORKER_PANEL + '/api/public/contadores?tipo=' + encodeURIComponent(tipo) + '&clave=' + encodeURIComponent(clave))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+                if (j && j.ok) { cachearContador(tipo, clave, j.vistas); if (cb) cb(Number(j.vistas)); }
+                else if (cb) cb(null);
+            })
+            .catch(function () { if (cb) cb(null); });
+    }
+    function registrarVista(tipo, clave, cb) {
+        if (!clave || NO_AVISAR) { if (cb) cb(null); return; }
+        if (vistaYaContada(tipo, clave)) { obtenerContador(tipo, clave, cb); return; }
+        fetch(WORKER_PANEL + '/api/public/vista', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ tipo: tipo, clave: clave }),
+            keepalive: true
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            if (j && j.ok && Number(j.vistas) > 0) {
+                marcarVistaContada(tipo, clave);
+                cachearContador(tipo, clave, j.vistas);
+                if (cb) cb(Number(j.vistas));
+            } else {
+                obtenerContador(tipo, clave, cb);
+            }
+        }).catch(function () { obtenerContador(tipo, clave, cb); });
+    }
+    function cargarContadores(tipo, cb) {
+        if (NO_AVISAR) { if (cb) cb({}); return; }
+        fetch(WORKER_PANEL + '/api/public/contadores?tipo=' + encodeURIComponent(tipo))
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (j) {
+                const mapa = j && j.ok && j.claves ? j.claves : {};
+                CACHE_CONTADORES[tipo] = mapa;
+                if (cb) cb(mapa);
+            })
+            .catch(function () { if (cb) cb({}); });
+    }
+    function etiquetaContador(tipo, n) {
+        n = Number(n) || 0;
+        if (n <= 0) return '';
+        if (tipo === 'obra') return n === 1 ? '1 persona' : n + ' personas';
+        return n === 1 ? '1 lectura' : n + ' lecturas';
+    }
+    function pintarContadoresEnTarjetas(selector, tipo, patron) {
+        if (!CACHE_CONTADORES[tipo]) return;
+        var tarjetas = document.querySelectorAll(selector);
+        Array.prototype.forEach.call(tarjetas, function (tarjeta) {
+            var href = tarjeta.getAttribute('href') || '';
+            var m = href.match(patron);
+            if (!m) return;
+            var clave = m[1];
+            var n = Number(CACHE_CONTADORES[tipo][clave] || 0);
+            var etiqueta = tarjeta.querySelector('[data-contador-card]');
+            if (n <= 0) {
+                if (etiqueta) etiqueta.parentNode.removeChild(etiqueta);
+                return;
+            }
+            if (!etiqueta) {
+                etiqueta = document.createElement('span');
+                etiqueta.className = 'contador-card contador-card--' + tipo;
+                etiqueta.setAttribute('data-contador-card', '');
+                tarjeta.appendChild(etiqueta);
+            }
+            etiqueta.textContent = etiquetaContador(tipo, n);
+        });
+    }
+    function pintarContadoresObras() {
+        pintarContadoresEnTarjetas('.obra-card', 'obra', /obras\/([a-z0-9-]+)\.html$/);
+    }
+    function pintarContadoresDiario() {
+        pintarContadoresEnTarjetas('.diario-card, .diario-home-card', 'diario', /diario\/([a-z0-9-]+)\.html$/);
+    }
+
+    (function contadorDetalle() {
         var ruta = window.location.pathname;
         var m = ruta.match(/\/obras\/([a-z0-9-]+)\.html$/);
         var tipo = m ? 'obra' : null;
@@ -564,49 +656,35 @@
             m = ruta.match(/\/diario\/([a-z0-9-]+)\.html$/);
             if (m) { tipo = 'diario'; clave = m[1]; }
         }
-        if (!tipo || !window.fetch) return;
+        if (!tipo || !clave) return;
         var destino = tipo === 'obra' ? document.querySelector('.obra-detalle-meta') : document.querySelector('.diario-post-meta');
-        if (!destino || !destino.parentNode) return;
-        var p = document.createElement('p');
-        p.className = 'vistas';
-        p.setAttribute('data-contador-vistas', '');
-        p.setAttribute('aria-live', 'polite');
-        p.hidden = true;
-        destino.parentNode.insertBefore(p, destino.nextSibling);
-        var base = 'https://panel-trafico.artedgarfernandez.workers.dev';
-        var ya = false;
-        try { ya = localStorage.getItem('vista-' + tipo + '-' + clave) === '1'; } catch (e) { }
-        var ojo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
-        function pintar(n) {
-            n = Number(n) || 0;
-            if (n <= 0) return;
-            var texto;
-            if (tipo === 'obra') texto = n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra';
-            else texto = n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso';
-            p.innerHTML = ojo + '<span>' + texto + '</span>';
-            p.hidden = false;
+        if (destino && destino.parentNode) {
+            var p = document.createElement('p');
+            p.className = 'vistas';
+            p.setAttribute('data-contador-vistas', '');
+            p.setAttribute('aria-live', 'polite');
+            p.hidden = true;
+            destino.parentNode.insertBefore(p, destino.nextSibling);
+            var ojo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
+            var pintarDetalle = function (n) {
+                n = Number(n) || 0;
+                if (n <= 0) return;
+                var texto = tipo === 'obra'
+                    ? (n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra')
+                    : (n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso');
+                p.innerHTML = ojo + '<span>' + texto + '</span>';
+                p.hidden = false;
+            };
+            registrarVista(tipo, clave, pintarDetalle);
         }
-        function consultar() {
-            fetch(base + '/api/public/contadores?tipo=' + encodeURIComponent(tipo) + '&clave=' + encodeURIComponent(clave))
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (j) { if (j && j.ok) pintar(j.vistas); })
-                .catch(function () { });
+    })();
+
+    (function contadoresTarjetas() {
+        if (document.querySelector('.obra-card')) {
+            cargarContadores('obra', function () { pintarContadoresObras(); });
         }
-        if (ya) {
-            consultar();
-        } else {
-            fetch(base + '/api/public/vista', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tipo: tipo, clave: clave })
-            }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-                if (j && j.ok && j.vistas > 0) {
-                    try { localStorage.setItem('vista-' + tipo + '-' + clave, '1'); } catch (e) { }
-                    pintar(j.vistas);
-                } else {
-                    consultar();
-                }
-            }).catch(consultar);
+        if (document.querySelector('.diario-card, .diario-home-card')) {
+            cargarContadores('diario', function () { pintarContadoresDiario(); });
         }
     })();
 
@@ -670,7 +748,7 @@
             if (o.v && o.v.length > 1) {
                 var aviso = document.createElement('span');
                 aviso.className = 'obra-card-vistas';
-                aviso.textContent = o.v.length + ' vistas';
+                aviso.textContent = o.v.length + ' imágenes';
                 figura.appendChild(aviso);
             }
 
@@ -1287,6 +1365,11 @@
                 tecnica: el.getAttribute('data-tecnica') || '',
                 medidas: el.getAttribute('data-medidas') || '',
                 pagina: el.getAttribute('data-pagina') || '',
+                slug: (function () {
+                    var ruta = el.getAttribute('data-pagina') || el.getAttribute('href') || '';
+                    var m = ruta.match(/obras\/([a-z0-9-]+)\.html$/);
+                    return m ? m[1] : '';
+                })(),
                 alt: imagen ? imagen.getAttribute('alt') : '',
                 ancho: imagen ? (imagen.getAttribute('width') || '') : '',
                 alto: imagen ? (imagen.getAttribute('height') || '') : ''
@@ -1439,6 +1522,11 @@
             pintarVista();
             if (contador) {
                 contador.textContent = (indice + 1) + ' / ' + activas.length;
+            }
+            if (obraActual && obraActual.slug) {
+                registrarVista('obra', obraActual.slug, function (n) {
+                    if (n && n > 0) pintarContadoresObras();
+                });
             }
         };
 
