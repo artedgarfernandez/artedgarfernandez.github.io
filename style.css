@@ -3302,7 +3302,8 @@ button:active,
 /* ============================================================
    Compartir obra / entrada
    ============================================================ */
-.btn--compartir {
+.btn--compartir,
+.btn--volver {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3315,7 +3316,8 @@ button:active,
     text-transform: none;
     letter-spacing: 0.01em;
 }
-.btn--compartir svg {
+.btn--compartir svg,
+.btn--volver svg {
     width: 1.15rem;
     height: 1.15rem;
     flex: none;
