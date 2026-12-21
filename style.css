@@ -3303,12 +3303,26 @@ button:active,
    Compartir obra / entrada
    ============================================================ */
 .btn--compartir {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    min-height: 0;
+    padding: 0;
+    border-radius: 50%;
     text-transform: none;
     letter-spacing: 0.01em;
 }
+.btn--compartir svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+}
 .diario-post-meta .btn--compartir {
-    min-height: 42px;
-    padding: 0.45rem 0.8rem;
+    min-height: 0;
+    padding: 0;
 }
 .share-menu {
     position: fixed;

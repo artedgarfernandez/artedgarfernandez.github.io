@@ -12,7 +12,7 @@ try {
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261217t';
+const STYLE_VER = '20261217u';
 const TALLER_CSS_VER = '20261215m';
 const SCRIPT_VER = '20261217j';
 const TALLER_JS_VER = '20261215h';
@@ -693,7 +693,7 @@ ${headerPost}
                             <div class="diario-post-meta">
                                 <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
                                 <span>${minutosLectura} min de lectura</span>
-                                <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg> Compartir</button>
+                                <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
                             </div>
                             ${obraHeaderHtml}
                         </div>
