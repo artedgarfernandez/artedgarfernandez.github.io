@@ -1,3 +1,4 @@
+# Regenera las entradas del Diario y la portada
 name: Regenerar Diario
 
 on:
