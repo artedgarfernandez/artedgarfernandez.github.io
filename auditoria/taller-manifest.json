@@ -415,42 +415,6 @@
       ]
     },
     {
-      "id": "taller-25",
-      "original": "IMG-20261105-WA0071.jpeg",
-      "originalFile": "originales/taller-25.jpg",
-      "webSource": "originales/taller-25-recorte.jpg",
-      "caption": "Estudios en rojo",
-      "work": null,
-      "privacy": "Recorte de marca de agua con GPS y fecha",
-      "width": 1536,
-      "height": 2730,
-      "bytes": 459555,
-      "outputs": [
-        {
-          "file": "taller-25-400.webp",
-          "width": 400,
-          "bytes": 17422
-        },
-        {
-          "file": "taller-25-800.webp",
-          "width": 800,
-          "bytes": 44106
-        },
-        {
-          "file": "taller-25-1400.webp",
-          "width": 1400,
-          "bytes": 67756
-        },
-        {
-          "file": "taller-25-1400.avif",
-          "width": 1400,
-          "bytes": 35552
-        }
-      ],
-      "webWidth": 1536,
-      "webHeight": 1370
-    },
-    {
       "id": "taller-26",
       "original": "IMG_20260418_144456.jpg",
       "originalFile": "originales/taller-26.jpg",
@@ -548,39 +512,6 @@
           "file": "taller-31-1400.avif",
           "width": 1400,
           "bytes": 42237
-        }
-      ]
-    },
-    {
-      "id": "taller-32",
-      "original": "IMG-20261105-WA0074.jpeg",
-      "originalFile": "originales/taller-32.jpg",
-      "caption": "Cuaderno de estudios en rojo",
-      "work": null,
-      "privacy": null,
-      "width": 1536,
-      "height": 2730,
-      "bytes": 374129,
-      "outputs": [
-        {
-          "file": "taller-32-400.webp",
-          "width": 400,
-          "bytes": 22776
-        },
-        {
-          "file": "taller-32-800.webp",
-          "width": 800,
-          "bytes": 48300
-        },
-        {
-          "file": "taller-32-1400.webp",
-          "width": 1400,
-          "bytes": 101044
-        },
-        {
-          "file": "taller-32-1400.avif",
-          "width": 1400,
-          "bytes": 50628
         }
       ]
     },
