@@ -247,6 +247,39 @@
         });
     }
 
+    /* ---------------- Cabecera que se oculta al leer ---------------- */
+    (function cabeceraLecturaDiario() {
+        var header = document.querySelector('.site-header');
+        if (!header || !document.querySelector('.diario-post')) return;
+        header.classList.add('cabecera-lectura');
+        var ultimo = window.pageYOffset || document.documentElement.scrollTop || 0;
+        var pendiente = false;
+        var actualizar = function () {
+            pendiente = false;
+            var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+            var delta = y - ultimo;
+            if (y <= 90) {
+                header.classList.remove('cabecera-oculta');
+            } else if (delta > 10) {
+                header.classList.add('cabecera-oculta');
+            } else if (delta < -10) {
+                header.classList.remove('cabecera-oculta');
+            }
+            ultimo = y;
+        };
+        window.addEventListener('scroll', function () {
+            if (pendiente) return;
+            pendiente = true;
+            window.requestAnimationFrame(actualizar);
+        }, { passive: true });
+        window.addEventListener('resize', function () {
+            if ((window.pageYOffset || document.documentElement.scrollTop || 0) <= 90) {
+                header.classList.remove('cabecera-oculta');
+            }
+        });
+        actualizar();
+    })();
+
     /* ---------------- Barra de lectura del Diario ---------------- */
     (function barraLecturaDiario() {
         var barra = document.querySelector('[data-diario-barra]');
@@ -258,17 +291,14 @@
         var pendiente = false;
         var actualizar = function () {
             pendiente = false;
-            var headerRect = header ? header.getBoundingClientRect() : { bottom: 0, height: 0 };
-            var top = Math.max(0, Math.round(headerRect.bottom));
-            barra.style.top = top + 'px';
             var y = window.pageYOffset || document.documentElement.scrollTop || 0;
             var r = articulo.getBoundingClientRect();
             var rCab = cab.getBoundingClientRect();
             var inicio = r.top + y + cab.offsetHeight * 0.78;
             var alcance = Math.max(1, articulo.offsetHeight - window.innerHeight * 0.45);
             var p = Math.max(0, Math.min(1, (y - inicio) / alcance));
-            var pasoCabecera = rCab.bottom < headerRect.bottom - 6;
-            var articuloFuera = r.bottom < headerRect.bottom + 8;
+            var pasoCabecera = rCab.bottom < 80;
+            var articuloFuera = r.bottom < 80;
             var visible = y > 80 && pasoCabecera && !articuloFuera;
             barra.classList.toggle('is-visible', visible);
             if (progreso) progreso.style.transform = 'scaleX(' + p.toFixed(4) + ')';

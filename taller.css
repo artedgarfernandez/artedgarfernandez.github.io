@@ -1954,3 +1954,18 @@ body.tg-open {
         padding: 0 1.1rem;
     }
 }
+
+
+/* ============================================================
+   Lectura del Diario: cabecera que se oculta al bajar
+   ============================================================ */
+.site-header.cabecera-lectura {
+    top: 0;
+    transition: top 0.28s var(--ease-out), background-color var(--trans), border-color var(--trans);
+}
+.site-header.cabecera-lectura.cabecera-oculta {
+    top: -180px;
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-header.cabecera-lectura { transition: none; }
+}
