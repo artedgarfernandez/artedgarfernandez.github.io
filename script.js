@@ -226,9 +226,38 @@
             faq.classList.add('flotante--faq-obra');
             var textoFaq = document.createElement('span');
             textoFaq.className = 'flotante-texto';
-            textoFaq.textContent = '¿Tienes dudas antes de escribir por la obra? Has clic aquí';
+            textoFaq.innerHTML = '<strong>¿Dudas antes de escribir por esta obra?</strong><span>Pulsa aquí para ver las preguntas frecuentes</span>';
             faq.appendChild(textoFaq);
-            faq.setAttribute('aria-label', '¿Tienes dudas antes de escribir por la obra? Has clic aquí para ver las preguntas frecuentes');
+            faq.setAttribute('aria-label', '¿Dudas antes de escribir por esta obra? Pulsa aquí para ver las preguntas frecuentes');
+            var mostrarTimer = null;
+            var hideTimer = null;
+            var programaOcultar = function () {
+                if (hideTimer) clearTimeout(hideTimer);
+                hideTimer = setTimeout(function () {
+                    textoFaq.classList.remove('is-visible');
+                    faq.classList.remove('is-aviso');
+                    hideTimer = null;
+                }, 6800);
+            };
+            var mostrarFaq = function () {
+                if (mostrarTimer) { clearTimeout(mostrarTimer); mostrarTimer = null; }
+                textoFaq.classList.add('is-visible');
+                faq.classList.add('is-aviso');
+                programaOcultar();
+            };
+            var ocultarFaq = function (demora) {
+                if (hideTimer) clearTimeout(hideTimer);
+                hideTimer = setTimeout(function () {
+                    textoFaq.classList.remove('is-visible');
+                    faq.classList.remove('is-aviso');
+                    hideTimer = null;
+                }, demora || 0);
+            };
+            mostrarTimer = setTimeout(mostrarFaq, 650);
+            faq.addEventListener('mouseenter', mostrarFaq);
+            faq.addEventListener('mouseleave', function () { ocultarFaq(1400); });
+            faq.addEventListener('focus', mostrarFaq);
+            faq.addEventListener('blur', function () { ocultarFaq(1400); });
         }
         cont.appendChild(arriba);
         cont.appendChild(wa);
