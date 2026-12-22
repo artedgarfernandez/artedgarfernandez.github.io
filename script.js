@@ -636,7 +636,7 @@
         CACHE_CONTADORES[tipo][clave] = Number(n) || 0;
     }
     function obtenerContador(tipo, clave, cb) {
-        if (!clave || NO_AVISAR) { if (cb) cb(null); return; }
+        if (!clave) { if (cb) cb(null); return; }
         if (CACHE_CONTADORES[tipo] && CACHE_CONTADORES[tipo][clave] !== undefined) {
             if (cb) cb(Number(CACHE_CONTADORES[tipo][clave]));
             return;
@@ -650,8 +650,8 @@
             .catch(function () { if (cb) cb(null); });
     }
     function registrarVista(tipo, clave, cb) {
-        if (!clave || NO_AVISAR) { if (cb) cb(null); return; }
-        if (vistaYaContada(tipo, clave)) { obtenerContador(tipo, clave, cb); return; }
+        if (!clave) { if (cb) cb(null); return; }
+        if (NO_AVISAR || vistaYaContada(tipo, clave)) { obtenerContador(tipo, clave, cb); return; }
         fetch(WORKER_PANEL + '/api/public/vista', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -726,7 +726,7 @@
         if (!tipo || !clave) return;
         var destino = tipo === 'obra' ? document.querySelector('.obra-detalle-meta') : document.querySelector('.diario-post-meta');
         if (destino) {
-            var p = document.createElement('p');
+            var p = document.createElement(tipo === 'diario' ? 'span' : 'p');
             p.className = 'vistas';
             p.setAttribute('data-contador-vistas', '');
             p.setAttribute('aria-live', 'polite');
