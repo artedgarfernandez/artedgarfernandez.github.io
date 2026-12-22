@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215p';
+const TALLER_CSS_VER = '20261215q';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -310,9 +310,9 @@ function plateHtml(photo, numero, post, prefix) {
 function plateWideHtml(photo, numero, prefix) {
   const [lw, lh] = dims(photo.large.file);
   const alt = photo.caption + '. En el taller de Edgar Fernández.';
-  return `                <figure class="taller-placa diario-foto-ancha">
+  return `                <figure class="taller-placa diario-foto-ancha diario-foto-ensayo">
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
-                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 92vw, 1040px" width="${lw}" height="${lh}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
+                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 700px) 92vw, 1120px" width="${lw}" height="${lh}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                     </a>
                     <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                 </figure>`;
@@ -670,21 +670,32 @@ for (const post of posts) {
   const restPend = rest.slice();
   let fotoNum = 2;
   const relatoPartes = [];
-  bloquesTexto.forEach(function (bloqueHtml) {
-    relatoPartes.push('                    <div class="diario-post-cuerpo diario-relato-texto">\n' + bloqueHtml + '\n                    </div>');
-    if (restPend.length) {
-      const foto = restPend.shift();
-      relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
-    }
-  });
-  if (!bloquesTexto.length && restPend.length) {
+  const totalFotos = restPend.length;
+  const nBloques = bloquesTexto.length;
+  const pushBloque = function (html) {
+    relatoPartes.push('                    <div class="diario-post-cuerpo diario-relato-texto">\n' + html + '\n                    </div>');
+  };
+  const pushFoto = function () {
+    if (!restPend.length) return;
     const foto = restPend.shift();
     relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
+  };
+  if (nBloques === 0) {
+    while (restPend.length) pushFoto();
+  } else {
+    pushBloque(bloquesTexto[0]);
+    const fotosPorGrupo = nBloques > 1 ? Math.max(1, Math.ceil(totalFotos / nBloques)) : totalFotos;
+    for (let b = 1; b < nBloques; b++) {
+      let puestas = 0;
+      while (puestas < fotosPorGrupo && restPend.length) { pushFoto(); puestas++; }
+      pushBloque(bloquesTexto[b]);
+    }
+    while (restPend.length) pushFoto();
   }
   const relatoHtml = relatoPartes.length
     ? '                    <div class="diario-post-relato">\n' + relatoPartes.join('\n') + '\n                    </div>'
     : '';
-  const gridHtml = restPend.map((photo) => gridItemHtml(photo, String(fotoNum++).padStart(2, '0'), '../')).join('\n');
+  const gridHtml = '';
   const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
 ${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
 ${next ? `                    <a class="siguiente" href="${next.slug}.html"><span>Siguiente</span><strong>${esc(next.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
@@ -769,7 +780,6 @@ ${headerPost}
 
 ${relatoHtml}
 
-${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
 
 ${obraRelHtml}
 

@@ -1534,3 +1534,62 @@ body.tg-open {
     max-width: 1040px;
     margin: 0 auto 2.2rem;
 }
+
+/* ============================================================
+   Diario: ensayo visual a pantalla ancha (una foto por bloque)
+   ============================================================ */
+.diario-post-relato {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+.diario-post-relato .diario-post-cuerpo {
+    max-width: 68ch;
+    margin: 0 auto 2rem;
+}
+.diario-post-relato .diario-post-cuerpo p:first-child {
+    font-size: inherit;
+    line-height: inherit;
+}
+.diario-post-relato > .diario-post-cuerpo:first-child p:first-child {
+    font-size: 1.14em;
+    line-height: 1.68;
+}
+.diario-post .diario-foto-ensayo {
+    max-width: 100%;
+    margin: 0 auto 2.7rem;
+}
+.diario-post .diario-foto-ensayo .taller-foto {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    line-height: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.diario-post .diario-foto-ensayo .taller-foto img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(84vh, 1000px);
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.diario-post .diario-foto-ensayo .taller-placa-pie {
+    max-width: 760px;
+    margin: 0.65rem auto 0;
+    text-align: left;
+}
+@media (max-width: 700px) {
+    .diario-post .diario-foto-ensayo {
+        margin-bottom: 2rem;
+    }
+    .diario-post .diario-foto-ensayo .taller-foto img {
+        max-height: 80vh;
+    }
+}
