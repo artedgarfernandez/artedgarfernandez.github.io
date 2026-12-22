@@ -1448,3 +1448,66 @@ body.tg-open {
     }
     .diario-post .taller-item { grid-column: auto; }
 }
+
+/* ============================================================
+   Diario: mosaico compacto de galería (3 columnas / 2 móvil)
+   ============================================================ */
+.diario-post .taller-galeria {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 1rem;
+    row-gap: 1.25rem;
+    max-width: 1120px;
+    align-items: start;
+}
+.diario-post .taller-item {
+    grid-column: auto;
+    min-width: 0;
+}
+.diario-post .taller-foto {
+    display: block;
+    overflow: hidden;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.diario-post .taller-foto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    transition: transform 0.35s var(--ease-out);
+}
+.diario-post .taller-pie {
+    gap: 0.42rem;
+    padding: 0.45rem 0 0;
+    font-size: 0.72rem;
+}
+.diario-post .taller-pie .taller-titulo {
+    font-size: 0.78rem;
+    line-height: 1.32;
+}
+.diario-post .taller-pie .taller-num {
+    font-size: 0.52rem;
+}
+@media (hover: hover) and (pointer: fine) {
+    .diario-post .taller-item:hover .taller-foto img { transform: scale(1.035); }
+}
+@media (max-width: 900px) {
+    .diario-post .taller-galeria {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.1rem 0.8rem;
+    }
+}
+@media (max-width: 520px) {
+    .diario-post .taller-galeria {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem 0.65rem;
+    }
+    .diario-post .taller-pie {
+        gap: 0.3rem;
+        padding-top: 0.35rem;
+        font-size: 0.65rem;
+    }
+    .diario-post .taller-pie .taller-titulo { font-size: 0.7rem; line-height: 1.28; }
+    .diario-post .taller-pie .taller-num { font-size: 0.48rem; }
+}
