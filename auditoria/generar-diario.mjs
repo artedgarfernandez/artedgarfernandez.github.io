@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215w';
+const TALLER_CSS_VER = '20261215x';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215i';
 
@@ -731,7 +731,7 @@ ${analytics}
     <script type="application/ld+json">${JSON.stringify(postLd).replace(/</g, '\\u003c')}</script>
     <script type="application/ld+json">${JSON.stringify(postBread).replace(/</g, '\\u003c')}</script>
 </head>
-<body id="top">
+<body id="top" class="diario-post-body">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 ${headerPost}

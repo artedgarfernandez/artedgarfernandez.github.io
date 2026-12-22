@@ -1969,3 +1969,14 @@ body.tg-open {
 @media (prefers-reduced-motion: reduce) {
     .site-header.cabecera-lectura { transition: none; }
 }
+
+/* ============================================================
+   Diario en móvil: sin cabecera fija, el contenido sube arriba
+   ============================================================ */
+@media (max-width: 880px) {
+    body.diario-post-body { padding-top: 0; }
+    body.diario-post-body .site-header { display: none; }
+    body.diario-post-body .diario-main .seccion {
+        padding-top: calc(0.8rem + env(safe-area-inset-top, 0px));
+    }
+}
