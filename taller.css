@@ -1593,3 +1593,110 @@ body.tg-open {
         max-height: 80vh;
     }
 }
+
+/* ============================================================
+   Diario: revista con columna lateral fija
+   ============================================================ */
+.diario-revista-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 350px) minmax(0, 1fr);
+    gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+}
+.diario-revista-texto {
+    position: sticky;
+    top: calc(6.4rem + env(safe-area-inset-top, 0px));
+    align-self: start;
+    max-height: calc(100vh - 7.6rem);
+    overflow-y: auto;
+    padding-right: 0.45rem;
+    scrollbar-width: thin;
+}
+.diario-revista .diario-portada {
+    display: block;
+    max-width: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+}
+.diario-revista .diario-portada-texto h1 {
+    margin: 0.35rem 0 0.7rem;
+    font-size: clamp(2rem, 3.2vw, 3.15rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+}
+.diario-revista .diario-post-extracto {
+    font-size: 0.98rem;
+    line-height: 1.65;
+}
+.diario-revista .diario-post-meta {
+    margin-top: 0.85rem;
+}
+.diario-revista .diario-post-cuerpo {
+    max-width: none;
+    margin: 0;
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
+.diario-revista .diario-post-cuerpo p:first-child {
+    font-size: 1.06em;
+    line-height: 1.66;
+}
+.diario-revista-fotos {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.3rem;
+}
+.diario-foto-revista {
+    margin: 0;
+    max-width: none;
+}
+.diario-foto-revista .taller-foto {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    overflow: visible;
+    line-height: 0;
+    background: transparent;
+    box-shadow: none;
+}
+.diario-foto-revista .taller-foto img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    max-height: min(82vh, 900px);
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: var(--papel-alt);
+    box-shadow: 0 0 0 1px var(--linea);
+}
+.diario-foto-revista .taller-placa-pie {
+    max-width: none;
+    margin: 0.6rem 0 0;
+    padding-top: 0;
+}
+@media (max-width: 880px) {
+    .diario-revista-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 1.7rem;
+    }
+    .diario-revista-texto {
+        position: static;
+        max-height: none;
+        overflow: visible;
+        padding-right: 0;
+    }
+    .diario-revista .diario-portada-texto h1 {
+        font-size: clamp(2.1rem, 8.6vw, 3rem);
+    }
+    .diario-revista-fotos {
+        gap: 1.7rem;
+    }
+    .diario-foto-revista .taller-foto img {
+        max-height: 80vh;
+    }
+}

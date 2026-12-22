@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215q';
+const TALLER_CSS_VER = '20261215r';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -317,6 +317,19 @@ function plateWideHtml(photo, numero, prefix) {
                     <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                 </figure>`;
 }
+function fotoRevistaHtml(photo, numero, prefix, esPortada) {
+  const [lw, lh] = dims(photo.large.file);
+  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const carga = esPortada ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
+  const cls = 'taller-placa diario-foto-revista' + (esPortada ? ' diario-foto-portada' : '');
+  return `                <figure class="${cls}">
+                    <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
+                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 92vw, 620px" width="${lw}" height="${lh}" ${carga} decoding="async" alt="${escAttr(alt)}">
+                    </a>
+                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                </figure>`;
+}
+
 function gridItemHtml(photo, numero, prefix) {
   const [w, h] = dims(photo.large.file);
   const alt = photo.caption + '. En el taller de Edgar Fernández.';
@@ -667,35 +680,12 @@ for (const post of posts) {
                     </a>
                 </aside>` : '';
   const obraHeaderHtml = (!obraRel && post.obra) ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : '';
-  const restPend = rest.slice();
-  let fotoNum = 2;
-  const relatoPartes = [];
-  const totalFotos = restPend.length;
-  const nBloques = bloquesTexto.length;
-  const pushBloque = function (html) {
-    relatoPartes.push('                    <div class="diario-post-cuerpo diario-relato-texto">\n' + html + '\n                    </div>');
-  };
-  const pushFoto = function () {
-    if (!restPend.length) return;
-    const foto = restPend.shift();
-    relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
-  };
-  if (nBloques === 0) {
-    while (restPend.length) pushFoto();
-  } else {
-    pushBloque(bloquesTexto[0]);
-    const fotosPorGrupo = nBloques > 1 ? Math.max(1, Math.ceil(totalFotos / nBloques)) : totalFotos;
-    for (let b = 1; b < nBloques; b++) {
-      let puestas = 0;
-      while (puestas < fotosPorGrupo && restPend.length) { pushFoto(); puestas++; }
-      pushBloque(bloquesTexto[b]);
-    }
-    while (restPend.length) pushFoto();
-  }
-  const relatoHtml = relatoPartes.length
-    ? '                    <div class="diario-post-relato">\n' + relatoPartes.join('\n') + '\n                    </div>'
+  const cuerpoRevistaHtml = bloquesTexto.length
+    ? '                <div class="diario-post-cuerpo diario-revista-cuerpo">\n' + bloquesTexto.join('\n') + '\n                </div>'
     : '';
-  const gridHtml = '';
+  const fotosRevistaHtml = [fotoRevistaHtml(cover, '01', '../', true)]
+    .concat(rest.map((photo, i) => fotoRevistaHtml(photo, String(i + 2).padStart(2, '0'), '../', false)))
+    .join('\n');
   const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
 ${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
 ${next ? `                    <a class="siguiente" href="${next.slug}.html"><span>Siguiente</span><strong>${esc(next.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
@@ -762,24 +752,28 @@ ${headerPost}
                     <span aria-current="page">${esc(post.titulo)}</span>
                 </nav>
 
-                <article class="diario-post">
-                    <header class="diario-post-cab diario-portada">
-                        <div class="diario-portada-texto">
-                            <p class="etiqueta">${esc(post.categoria)}</p>
-                            <h1>${esc(post.titulo)}</h1>
-                            <p class="diario-post-extracto">${esc(post.extracto)}</p>
-                            <div class="diario-post-meta">
-                                <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
-                                <span>${minutosLectura} min de lectura</span>
-                                <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
-                            </div>
-                            ${obraHeaderHtml}
+                <article class="diario-post diario-revista">
+                    <div class="diario-revista-grid">
+                        <div class="diario-revista-texto">
+                            <header class="diario-post-cab diario-portada">
+                                <div class="diario-portada-texto">
+                                    <p class="etiqueta">${esc(post.categoria)}</p>
+                                    <h1>${esc(post.titulo)}</h1>
+                                    <p class="diario-post-extracto">${esc(post.extracto)}</p>
+                                    <div class="diario-post-meta">
+                                        <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
+                                        <span>${minutosLectura} min de lectura</span>
+                                        <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
+                                    </div>
+                                    ${obraHeaderHtml}
+                                </div>
+                            </header>
+                            ${cuerpoRevistaHtml}
                         </div>
-                        ${plateHtml(cover, '01', post, '../')}
-                    </header>
-
-${relatoHtml}
-
+                        <div class="diario-revista-fotos" aria-label="Fotografías de ${escAttr(post.titulo)}">
+${fotosRevistaHtml}
+                        </div>
+                    </div>
 
 ${obraRelHtml}
 
