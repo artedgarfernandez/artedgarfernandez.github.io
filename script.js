@@ -278,9 +278,14 @@
                 cont.classList.add('flotantes--inactivos');
             }, 5000);
         };
-        ['scroll', 'touchstart', 'touchmove', 'pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(function (evt) {
-            window.addEventListener(evt, marcarActivo, { passive: true });
-        });
+        window.addEventListener('scroll', marcarActivo, { passive: true });
+        var carruselFotos = document.querySelector('.diario-revista-fotos');
+        if (carruselFotos) {
+            carruselFotos.addEventListener('scroll', function () {
+                if (temporizadorInactivo) { clearTimeout(temporizadorInactivo); temporizadorInactivo = null; }
+                cont.classList.add('flotantes--inactivos');
+            }, { passive: true });
+        }
         marcarActivo();
         cont.appendChild(arriba);
         if (compartirFlotante) cont.appendChild(compartirFlotante);

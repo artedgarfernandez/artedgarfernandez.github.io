@@ -2253,3 +2253,12 @@ body.tg-open {
         .flotantes .flotante--faq { transition: none; }
     }
 }
+
+/* ============================================================
+   Artículo Diario móvil: corregir prioridad del espacio superior
+   ============================================================ */
+@media (max-width: 880px) {
+    body.diario-post-body #contenido > .seccion {
+        padding-top: calc(0.15rem + env(safe-area-inset-top, 0px));
+    }
+}
