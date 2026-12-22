@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215m';
+const TALLER_CSS_VER = '20261215n';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -307,14 +307,19 @@ function plateHtml(photo, numero, post, prefix) {
                     <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                 </figure>`;
 }
-function gridItemHtml(photo, numero, prefix) {
-  const [w, h] = dims(photo.out800.file);
+function gridItemHtml(photo, numero, prefix, span) {
+  const [w, h] = dims(photo.large.file);
   const alt = photo.caption + '. En el taller de Edgar Fernández.';
-  const extra = (destacadas.has(photo.id) ? ' taller-item--destacada' : '') + (pequenas.has(photo.id) ? ' taller-item--pequena' : '');
-  return `                <figure class="taller-item${extra}">
+  const sp = span || 6;
+  const sizes = sp >= 10
+    ? '(max-width: 700px) 92vw, (max-width: 1120px) 100vw, 1000px'
+    : sp >= 6
+      ? '(max-width: 700px) 92vw, (max-width: 1120px) 58vw, 620px'
+      : '(max-width: 700px) 92vw, (max-width: 1120px) 42vw, 450px';
+  return `                <figure class="taller-item" style="--diario-span:${sp}">
                     <div class="taller-media">
                         <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
-                            <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w" sizes="(max-width: 700px) 92vw, (max-width: 1000px) 46vw, 480px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
+                            <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${w}w" sizes="${sizes}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                         </a>
                         <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                     </div>
@@ -364,6 +369,46 @@ const posts = diario.posts;
 const featured = posts.find(p => p.destacado) || posts[0];
 const others = posts.filter(p => p !== featured);
 const totalFotos = posts.reduce((n, p) => n + p.fotos.length, 0);
+
+function spansGaleriaDiario(n) {
+  if (n <= 0) return [];
+  if (n === 1) return [12];
+  if (n === 2) return [7, 5];
+  if (n === 3) return [12, 7, 5];
+  if (n === 4) return [7, 5, 5, 7];
+  const spans = [];
+  let i = 0;
+  let siguienteAncha = true;
+  let paresDesdeAncha = 0;
+  let par = 0;
+  while (i < n) {
+    const rem = n - i;
+    if (siguienteAncha && rem >= 3) {
+      spans.push(12);
+      i++;
+      siguienteAncha = false;
+      paresDesdeAncha = 0;
+    } else if (rem === 1) {
+      spans.push(12);
+      i++;
+      siguienteAncha = true;
+    } else if (rem === 2 && siguienteAncha) {
+      const a = par === 0 ? 7 : 5;
+      spans.push(a, 12 - a);
+      i += 2;
+      par = 1 - par;
+      siguienteAncha = true;
+    } else {
+      const a = par === 0 ? 7 : 5;
+      spans.push(a, 12 - a);
+      i += 2;
+      par = 1 - par;
+      paresDesdeAncha++;
+      if (paresDesdeAncha >= 2) siguienteAncha = true;
+    }
+  }
+  return spans;
+}
 
 function cardGridHtml() {
   return others.map(p => cardHtml(p, false)).join('\n');
@@ -617,7 +662,8 @@ for (const post of posts) {
                     </a>
                 </aside>` : '';
   const obraHeaderHtml = (!obraRel && post.obra) ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : '';
-  const gridHtml = rest.map((photo, i) => gridItemHtml(photo, String(i + 2).padStart(2, '0'), '../')).join('\n');
+  const spans = spansGaleriaDiario(rest.length);
+  const gridHtml = rest.map((photo, i) => gridItemHtml(photo, String(i + 2).padStart(2, '0'), '../', spans[i] || 6)).join('\n');
   const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
 ${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
 ${next ? `                    <a class="siguiente" href="${next.slug}.html"><span>Siguiente</span><strong>${esc(next.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}

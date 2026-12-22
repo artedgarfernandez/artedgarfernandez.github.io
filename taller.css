@@ -1422,3 +1422,29 @@ body.tg-open {
     .diario-portada .taller-placa .taller-foto,
     .diario-portada .taller-placa .taller-foto img { max-height: 68vh; }
 }
+
+/* ============================================================
+   Diario: galería editorial zigzag 7/5 + anchas intercaladas
+   ============================================================ */
+.diario-post {
+    max-width: 1120px;
+}
+.diario-post .taller-galeria {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 1.2rem;
+    row-gap: 1.9rem;
+    max-width: 1120px;
+    align-items: start;
+}
+.diario-post .taller-item {
+    grid-column: span var(--diario-span, 6);
+    min-width: 0;
+}
+@media (max-width: 700px) {
+    .diario-post .taller-galeria {
+        grid-template-columns: 1fr;
+        row-gap: 1.5rem;
+        column-gap: 0;
+    }
+    .diario-post .taller-item { grid-column: auto; }
+}
