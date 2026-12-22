@@ -611,6 +611,40 @@
           "bytes": 562605
         }
       ]
+    },
+    {
+      "id": "taller-44",
+      "original": "1000004465.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1440,
+      "height": 1080,
+      "bytes": 1084706,
+      "outputs": [
+        {
+          "file": "taller-44-400.webp",
+          "width": 400,
+          "bytes": 15952
+        },
+        {
+          "file": "taller-44-800.webp",
+          "width": 800,
+          "bytes": 47708
+        },
+        {
+          "file": "taller-44-1400.webp",
+          "width": 1400,
+          "bytes": 119052
+        },
+        {
+          "file": "taller-44-1400.avif",
+          "width": 1400,
+          "bytes": 66578
+        }
+      ]
     }
   ]
 }
