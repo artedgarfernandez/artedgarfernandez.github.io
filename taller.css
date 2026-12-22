@@ -1783,3 +1783,67 @@ body.tg-open {
     .diario-foto-revista .taller-placa-pie .taller-titulo { font-size: 0.84rem; }
     .diario-foto-revista .taller-placa-pie .taller-num { font-size: 0.56rem; min-width: 1.35rem; }
 }
+
+/* ============================================================
+   Revista del Diario en móvil: fotos en carrusel horizontal
+   ============================================================ */
+.diario-revista-desliza { display: none; }
+
+@media (max-width: 880px) {
+    .diario-revista-desliza {
+        display: block;
+        margin: 0;
+        padding-top: 0.1rem;
+        font-size: 0.6rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--apagado);
+        text-align: right;
+    }
+    .diario-revista-fotos {
+        display: flex;
+        flex-direction: row;
+        gap: 0.8rem;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        scroll-padding-inline: 7%;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior-x: contain;
+        padding: 0 14% 0.45rem 0;
+        scrollbar-width: none;
+    }
+    .diario-revista-fotos::-webkit-scrollbar { display: none; }
+    .diario-revista-fotos:focus-visible {
+        outline: 2px solid var(--foco);
+        outline-offset: 4px;
+    }
+    .diario-foto-revista {
+        flex: 0 0 86%;
+        max-width: 86%;
+        scroll-snap-align: center;
+        display: flex;
+        flex-direction: column;
+    }
+    .diario-foto-revista .taller-foto {
+        width: 100%;
+        max-width: 100%;
+        height: min(64vh, 560px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: visible;
+    }
+    .diario-foto-revista .taller-foto img {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 100%;
+        object-fit: contain;
+    }
+    .diario-foto-revista .taller-placa-pie {
+        width: 100%;
+        margin-top: 0.55rem;
+    }
+}

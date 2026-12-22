@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215s';
+const TALLER_CSS_VER = '20261215t';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -770,7 +770,8 @@ ${headerPost}
                             </header>
                             ${cuerpoRevistaHtml}
                         </div>
-                        <div class="diario-revista-fotos" aria-label="Fotografías de ${escAttr(post.titulo)}">
+                        <p class="diario-revista-desliza" aria-hidden="true">Desliza para ver las fotos &rarr;</p>
+                        <div class="diario-revista-fotos" tabindex="0" role="region" aria-label="Fotografías de ${escAttr(post.titulo)}">
 ${fotosRevistaHtml}
                         </div>
                     </div>
