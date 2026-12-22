@@ -152,6 +152,7 @@
         if (document.querySelector('.flotantes')) return;
         var prefijo = /\/(diario|obras)\//.test(window.location.pathname) ? '../' : '';
         var enFaq = /\/faq\.html$/.test(window.location.pathname);
+        var enFichaObra = /\/obras\/[a-z0-9-]+\.html$/.test(window.location.pathname);
         var cont = document.createElement('div');
         cont.className = 'flotantes';
         cont.setAttribute('role', 'group');
@@ -221,6 +222,14 @@
         }
         faq.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M9.6 9.3a2.5 2.5 0 1 1 4.1 1.9c-.9.7-1.7 1.1-1.7 2.4"></path><path d="M12 17h.01"></path></svg>';
 
+        if (enFichaObra && !enFaq) {
+            faq.classList.add('flotante--faq-obra');
+            var textoFaq = document.createElement('span');
+            textoFaq.className = 'flotante-texto';
+            textoFaq.textContent = '¿Tienes dudas antes de escribir por la obra? Has clic aquí';
+            faq.appendChild(textoFaq);
+            faq.setAttribute('aria-label', '¿Tienes dudas antes de escribir por la obra? Has clic aquí para ver las preguntas frecuentes');
+        }
         cont.appendChild(arriba);
         cont.appendChild(wa);
         cont.appendChild(faq);
