@@ -5348,3 +5348,98 @@ button.flotante {
     .diario-home-lista { grid-template-columns: 1fr; margin-top: 1.4rem; }
     .diario-home-item { grid-template-columns: 88px minmax(0, 1fr); padding: 0.85rem 0; }
 }
+
+
+/* ============================================================
+   Botón Consultar por esta obra: icono y texto animados
+   ============================================================ */
+.obra-detalle-acciones {
+    align-items: center;
+    flex-wrap: nowrap;
+}
+.obra-detalle-acciones .btn--compartir {
+    margin-left: auto;
+}
+.btn--consultar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    padding: 0 0.8rem;
+    border-radius: 999px;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: background-color var(--trans), color var(--trans), border-color var(--trans), transform 160ms var(--ease-out);
+}
+.btn--consultar .btn-consultar-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+}
+.btn--consultar .btn-consultar-icono svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.btn--consultar .btn-consultar-texto {
+    display: inline-block;
+    max-width: 24ch;
+    margin-left: 0.45rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    animation: consultarTexto 8s var(--ease-out) infinite;
+}
+@keyframes consultarTexto {
+    0%, 18%, 100% {
+        max-width: 0;
+        margin-left: 0;
+        opacity: 0;
+    }
+    32%, 72% {
+        max-width: 24ch;
+        margin-left: 0.45rem;
+        opacity: 1;
+    }
+    86% {
+        max-width: 0;
+        margin-left: 0;
+        opacity: 0;
+    }
+}
+@media (hover: hover) and (pointer: fine) {
+    .btn--consultar:hover .btn-consultar-texto {
+        animation: none;
+        max-width: 24ch;
+        margin-left: 0.45rem;
+        opacity: 1;
+    }
+}
+.btn--consultar:focus-visible .btn-consultar-texto {
+    animation: none;
+    max-width: 24ch;
+    margin-left: 0.45rem;
+    opacity: 1;
+}
+@media (max-width: 420px) {
+    .obra-detalle-acciones { gap: 0.45rem; }
+    .btn--consultar {
+        height: 2.75rem;
+        padding: 0 0.7rem;
+        font-size: 0.86rem;
+    }
+    .btn--consultar .btn-consultar-icono { width: 1.05rem; height: 1.05rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .btn--consultar .btn-consultar-texto {
+        animation: none;
+        max-width: 24ch;
+        margin-left: 0.45rem;
+        opacity: 1;
+    }
+}
