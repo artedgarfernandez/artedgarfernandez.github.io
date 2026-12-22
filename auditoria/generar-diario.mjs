@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215u';
+const TALLER_CSS_VER = '20261215v';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -321,10 +321,11 @@ function fotoRevistaHtml(photo, numero, prefix, esPortada) {
   const [lw, lh] = dims(photo.large.file);
   const alt = photo.caption + '. En el taller de Edgar Fernández.';
   const carga = esPortada ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
-  const cls = 'taller-placa diario-foto-revista' + (esPortada ? ' diario-foto-portada' : '');
+  const marco = (lw / lh) >= 1.15 ? ' diario-foto-3-2' : ' diario-foto-1-1';
+  const cls = 'taller-placa diario-foto-revista' + marco + (esPortada ? ' diario-foto-portada' : '');
   return `                <figure class="${cls}">
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
-                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 92vw, 620px" width="${lw}" height="${lh}" ${carga} decoding="async" alt="${escAttr(alt)}">
+                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 880px) 100vw, 620px" width="${lw}" height="${lh}" ${carga} decoding="async" alt="${escAttr(alt)}">
                     </a>
                     <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                 </figure>`;
@@ -743,7 +744,7 @@ ${headerPost}
         <span class="diario-lectura-barra-progreso" aria-hidden="true"><span data-diario-progreso></span></span>
     </div>
 
-    <main id="contenido" class="taller-main">
+    <main id="contenido" class="taller-main diario-main">
         <section class="seccion">
             <div class="env">
                 <nav class="migas" aria-label="Ruta de navegación">

@@ -1898,3 +1898,59 @@ body.tg-open {
         padding: 0 1.15rem;
     }
 }
+
+/* ============================================================
+   Revista del Diario en móvil: encabezado compacto y fotos 1:1 / 3:2
+   ============================================================ */
+@media (max-width: 880px) {
+    .diario-main .seccion {
+        padding-top: 0.9rem;
+        padding-bottom: 1.4rem;
+    }
+    .diario-main .migas {
+        margin-bottom: 0.45rem;
+        font-size: 0.62rem;
+    }
+    .diario-revista-grid { gap: 0.55rem; }
+    .diario-revista .diario-portada { margin-bottom: 0.65rem; }
+    .diario-revista .diario-portada .etiqueta {
+        margin-bottom: 0.35rem;
+        font-size: 0.58rem;
+    }
+    .diario-revista .diario-portada-texto h1 {
+        font-size: clamp(1.9rem, 8vw, 2.6rem);
+        margin: 0.1rem 0 0.4rem;
+    }
+    .diario-revista .diario-post-extracto {
+        font-size: 0.92rem;
+        line-height: 1.5;
+    }
+    .diario-revista .diario-post-meta {
+        margin-top: 0.55rem;
+        gap: 0.25rem 0.5rem;
+        font-size: 0.55rem;
+    }
+    .diario-revista .diario-post-meta .btn--compartir {
+        width: 2.35rem;
+        height: 2.35rem;
+    }
+    .diario-revista-desliza {
+        font-size: 0.55rem;
+        padding: 0 0.2rem;
+        line-height: 1.3;
+    }
+    .diario-revista-fotos { margin-top: -0.05rem; }
+    .diario-foto-revista .taller-foto { overflow: hidden; }
+    .diario-foto-revista .taller-foto img {
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+        object-position: center;
+    }
+    .diario-foto-1-1 .taller-foto img { aspect-ratio: 1 / 1; }
+    .diario-foto-3-2 .taller-foto img { aspect-ratio: 3 / 2; }
+    .diario-foto-revista .taller-placa-pie {
+        margin-top: 0.5rem;
+        padding: 0 1.1rem;
+    }
+}
