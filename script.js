@@ -746,10 +746,9 @@
                 var texto = tipo === 'obra'
                     ? (n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra')
                     : (n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso');
-                var textoCorto = tipo === 'diario'
-                    ? (n === 1 ? '1 persona' : n + ' personas')
-                    : texto;
-                p.innerHTML = ojo + '<span class="vistas-largo">' + texto + '</span><span class="vistas-corto">' + textoCorto + '</span>';
+                p.innerHTML = ojo + '<span class="vistas-numero">' + n + '</span>';
+                p.setAttribute('aria-label', texto);
+                p.setAttribute('title', texto);
                 p.hidden = false;
             };
             registrarVista(tipo, clave, pintarDetalle);

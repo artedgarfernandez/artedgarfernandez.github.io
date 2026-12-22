@@ -2303,3 +2303,43 @@ body.tg-open {
     .diario-revista .diario-post-meta .vistas-largo { display: none; }
     .diario-revista .diario-post-meta .vistas-corto { display: inline; }
 }
+
+/* ============================================================
+   Diario: contador compacto (ojo + número) y compartir flotante también en escritorio
+   ============================================================ */
+body.diario-post-body .diario-revista .diario-post-meta .btn--compartir {
+    display: none;
+}
+body.diario-post-body .flotante--compartir {
+    display: inline-flex;
+}
+.diario-revista .diario-post-meta .vistas {
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.6rem;
+    line-height: 1.6;
+    letter-spacing: 0.12em;
+    text-transform: none;
+    color: var(--apagado);
+}
+.diario-revista .diario-post-meta .vistas svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    opacity: 0.72;
+}
+.diario-revista .diario-post-meta .vistas-numero {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+}
+@media (max-width: 880px) {
+    .diario-revista .diario-post-meta .vistas {
+        font-size: 0.55rem;
+        gap: 0.22rem;
+    }
+    .diario-revista .diario-post-meta .vistas svg {
+        width: 0.72rem;
+        height: 0.72rem;
+    }
+}
