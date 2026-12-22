@@ -1511,3 +1511,26 @@ body.tg-open {
     .diario-post .taller-pie .taller-titulo { font-size: 0.7rem; line-height: 1.28; }
     .diario-post .taller-pie .taller-num { font-size: 0.48rem; }
 }
+
+/* ============================================================
+   Diario: fotos anchas intercaladas entre bloques de texto
+   ============================================================ */
+.diario-post-relato {
+    max-width: 1120px;
+    margin: 0 auto;
+}
+.diario-post-relato .diario-post-cuerpo {
+    margin: 0 auto 1.9rem;
+}
+.diario-post-relato .diario-post-cuerpo p:first-child {
+    font-size: inherit;
+    line-height: inherit;
+}
+.diario-post-relato > .diario-post-cuerpo:first-child p:first-child {
+    font-size: 1.14em;
+    line-height: 1.68;
+}
+.diario-post .diario-foto-ancha {
+    max-width: 1040px;
+    margin: 0 auto 2.2rem;
+}

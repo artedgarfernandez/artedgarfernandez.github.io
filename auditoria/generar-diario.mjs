@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215o';
+const TALLER_CSS_VER = '20261215p';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
@@ -303,6 +303,16 @@ function plateHtml(photo, numero, post, prefix) {
   return `                <figure class="taller-placa">
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
                         <img src="${prefix}imagenes/${photo.large.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 100vw, 1180px" width="${lw}" height="${lh}" loading="eager" fetchpriority="high" decoding="async" alt="${escAttr(alt)}"${pos}>
+                    </a>
+                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                </figure>`;
+}
+function plateWideHtml(photo, numero, prefix) {
+  const [lw, lh] = dims(photo.large.file);
+  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  return `                <figure class="taller-placa diario-foto-ancha">
+                    <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
+                        <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 92vw, 1040px" width="${lw}" height="${lh}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                     </a>
                     <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
                 </figure>`;
@@ -630,12 +640,12 @@ for (const post of posts) {
     ]
   };
 
-  const cuerpoHtml = (post.cuerpo || []).map(block => {
+  const bloquesTexto = (post.cuerpo || []).map(block => {
     if (typeof block === 'string') return '                <p>' + esc(block) + '</p>';
     if (block && block.tipo === 'cita') return '                <blockquote>' + esc(block.texto || '') + '</blockquote>';
     if (block && block.tipo === 'parrafo') return '                <p>' + esc(block.texto || '') + '</p>';
     return '';
-  }).filter(Boolean).join('\n');
+  }).filter(Boolean);
 
   const palabrasCuerpo = (post.cuerpo || []).map(block => {
     if (typeof block === 'string') return block;
@@ -657,7 +667,20 @@ for (const post of posts) {
                     </a>
                 </aside>` : '';
   const obraHeaderHtml = (!obraRel && post.obra) ? `<p class="diario-post-obra"><a class="enlace-flecha" href="../obras/${post.obra}.html">Ver la obra &rarr;</a></p>` : '';
-  const gridHtml = rest.map((photo, i) => gridItemHtml(photo, String(i + 2).padStart(2, '0'), '../')).join('\n');
+  const restPend = rest.slice();
+  let fotoNum = 2;
+  const relatoPartes = [];
+  bloquesTexto.forEach(function (bloqueHtml) {
+    relatoPartes.push('                    <div class="diario-post-cuerpo diario-relato-texto">\n' + bloqueHtml + '\n                    </div>');
+    if (restPend.length) {
+      const foto = restPend.shift();
+      relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
+    }
+  });
+  const relatoHtml = relatoPartes.length
+    ? '                    <div class="diario-post-relato">\n' + relatoPartes.join('\n') + '\n                    </div>'
+    : '';
+  const gridHtml = restPend.map((photo) => gridItemHtml(photo, String(fotoNum++).padStart(2, '0'), '../')).join('\n');
   const navHtml = `                <nav class="diario-post-nav" aria-label="Más entradas del diario">
 ${prev ? `                    <a class="anterior" href="${prev.slug}.html"><span>Anterior</span><strong>${esc(prev.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
 ${next ? `                    <a class="siguiente" href="${next.slug}.html"><span>Siguiente</span><strong>${esc(next.titulo)}</strong></a>` : '                    <span class="vacio" aria-hidden="true"></span>'}
@@ -740,10 +763,7 @@ ${headerPost}
                         ${plateHtml(cover, '01', post, '../')}
                     </header>
 
-${cuerpoHtml ? `                    <div class="diario-post-cuerpo">
-${cuerpoHtml}
-                    </div>
-` : ''}
+${relatoHtml}
 
 ${gridHtml ? `                    <div class="taller-galeria" aria-label="Fotografías de ${escAttr(post.titulo)}">\n${gridHtml}\n                    </div>` : ''}
 
