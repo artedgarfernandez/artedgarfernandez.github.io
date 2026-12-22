@@ -113,6 +113,7 @@ class MainActivity : Activity() {
     private var diarioPosts: JSONArray? = null
     private var diarioHome: MutableSet<String> = mutableSetOf()
     private var diarioCaptions: MutableMap<Int, String> = mutableMapOf()
+    private var diarioVersion: String = ""
     private var animacionSkeleton: ValueAnimator? = null
     private val executor = Executors.newSingleThreadExecutor()
     private val imageExecutor = Executors.newFixedThreadPool(3)
@@ -719,10 +720,30 @@ class MainActivity : Activity() {
         try { prefs.edit().putString(clave, valor).apply() } catch (_: Exception) { }
     }
 
+    private fun hashCorto(texto: String): String {
+        return try {
+            val md = java.security.MessageDigest.getInstance("SHA-256")
+            md.digest(texto.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(12)
+        } catch (_: Exception) {
+            Integer.toHexString(texto.hashCode())
+        }
+    }
+
+    private fun urlImagenDiario(archivo: String): String {
+        val sufijo = if (diarioVersion.isBlank()) "" else "?v=$diarioVersion"
+        return "$HTML_BASE/imagenes/$archivo$sufijo"
+    }
+
     private fun archivoCacheImagen(clave: String): File {
         val dir = File(cacheDir, "img-cache")
         if (!dir.exists()) dir.mkdirs()
-        return File(dir, Integer.toHexString(clave.hashCode()) + ".jpg")
+        val nombre = try {
+            val md = java.security.MessageDigest.getInstance("SHA-256")
+            md.digest(clave.toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }.take(32)
+        } catch (_: Exception) {
+            Integer.toHexString(clave.hashCode())
+        }
+        return File(dir, nombre + ".jpg")
     }
 
     private fun agregarAvisoOffline(col: LinearLayout) {
@@ -3532,6 +3553,7 @@ guardar.isEnabled = false
             try {
                 val obj = parsearDiario(raw)
                 val caps = mutableMapOf<Int, String>()
+                var versionLocal = hashCorto(raw)
                 try {
                     var manifestRaw: String? = null
                     if (offline) {
@@ -3546,6 +3568,7 @@ guardar.isEnabled = false
                         }
                     }
                     if (manifestRaw != null) {
+                        versionLocal = hashCorto(raw + "|" + manifestRaw)
                         val m = JSONObject(manifestRaw)
                         val arr = m.optJSONArray("photos") ?: JSONArray()
                         for (i in 0 until arr.length()) {
@@ -3559,6 +3582,7 @@ guardar.isEnabled = false
                 runOnUiThread {
                     if (offline) avisoCorto("Sin conexión: mostrando datos guardados")
                     diarioCaptions = caps
+                    diarioVersion = versionLocal
                     mostrarListaDiario(col, obj)
                 }
             } catch (e: Exception) {
@@ -3664,7 +3688,7 @@ guardar.isEnabled = false
                 img.clipToOutline = true
                 img.contentDescription = "Entrada: $titulo"
                 fila.addView(img)
-                cargarMiniatura(img, "$HTML_BASE/imagenes/${miniaturaDiarioLista(post)}", null)
+                cargarMiniatura(img, urlImagenDiario(miniaturaDiarioLista(post)), null)
 
                 val textos = LinearLayout(this)
                 textos.orientation = LinearLayout.VERTICAL
@@ -4036,7 +4060,7 @@ guardar.isEnabled = false
                 fila.addView(img)
                 if (foto.tipo == "existente") {
                     val num = foto.id.toString().padStart(2, '0')
-                    cargarMiniatura(img, "$HTML_BASE/imagenes/taller-$num-400.webp", null)
+                    cargarMiniatura(img, urlImagenDiario("taller-$num-400.webp"), null)
                 } else {
                     cargarMiniatura(img, null, foto.uri)
                 }
@@ -4055,7 +4079,7 @@ guardar.isEnabled = false
                 ver.isFocusable = true
                 ver.setOnClickListener {
                     val itemsVisor = fotos.mapIndexed { i, f ->
-                        val url = if (f.tipo == "existente") "$HTML_BASE/imagenes/taller-" + f.id.toString().padStart(2, '0') + "-800.webp" else null
+                        val url = if (f.tipo == "existente") urlImagenDiario("taller-" + f.id.toString().padStart(2, '0') + "-800.webp") else null
                         VisorFoto("Foto ${i + 1}", url, if (f.tipo == "nueva") f.uri else null)
                     }
                     mostrarVisorFotos(itemsVisor, idx)
