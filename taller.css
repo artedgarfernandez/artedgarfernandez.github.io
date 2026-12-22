@@ -2196,3 +2196,60 @@ body.tg-open {
         border-bottom: 1px solid var(--linea);
     }
 }
+
+/* ============================================================
+   Artículo del Diario móvil: ajustes de espacio, flecha y flotantes
+   ============================================================ */
+@media (max-width: 880px) {
+    /* Menos aire entre el borde superior y el breadcrumb */
+    body.diario-post-body .diario-main .seccion {
+        padding-top: env(safe-area-inset-top, 0px);
+    }
+    body.diario-post-body .diario-main .migas {
+        margin-top: 0;
+        margin-bottom: 0.3rem;
+    }
+
+    /* Flecha superior derecha sin círculo */
+    body.diario-post-body .diario-cabecera-toggle {
+        width: 2.1rem;
+        height: 2.1rem;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--tinta-suave);
+        top: calc(0.3rem + env(safe-area-inset-top, 0px));
+        right: max(0.85rem, env(safe-area-inset-right));
+        opacity: 0.82;
+    }
+    body.diario-post-body .diario-cabecera-toggle svg {
+        width: 1.3rem;
+        height: 1.3rem;
+    }
+    body.diario-post-body .diario-cabecera-toggle:active { opacity: 1; }
+    body.diario-post-body.cabecera-visible .diario-cabecera-toggle {
+        top: calc(4.7rem + env(safe-area-inset-top, 0px));
+        opacity: 1;
+    }
+
+    /* Compartir, WhatsApp y FAQ se ocultan tras 5 s de inactividad */
+    .flotantes .flotante--compartir,
+    .flotantes .flotante--wa,
+    .flotantes .flotante--faq {
+        transition: opacity 0.22s var(--ease-out), transform 0.22s var(--ease-out), visibility 0.22s;
+    }
+    .flotantes.flotantes--inactivos .flotante--compartir,
+    .flotantes.flotantes--inactivos .flotante--wa,
+    .flotantes.flotantes--inactivos .flotante--faq {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(8px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .flotantes .flotante--compartir,
+        .flotantes .flotante--wa,
+        .flotantes .flotante--faq { transition: none; }
+    }
+}

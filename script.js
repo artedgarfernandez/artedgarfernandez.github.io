@@ -270,32 +270,22 @@
                 compartirFlotante.removeAttribute('style');
             }
         }
-        var panel = document.createElement('button');
-        panel.type = 'button';
-        panel.className = 'flotante flotante--panel';
-        panel.innerHTML = '<span class="flotante-panel-icono flotante-panel-icono--ocultar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle><path d="M3 3l18 18"></path></svg></span><span class="flotante-panel-icono flotante-panel-icono--mostrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"></path><circle cx="12" cy="12" r="3"></circle></svg></span>';
-        var guardarFlotantes = function (ocultos) {
-            try { window.localStorage.setItem('efFlotantesOcultos', ocultos ? '1' : '0'); } catch (e) { }
+        var temporizadorInactivo = null;
+        var marcarActivo = function () {
+            cont.classList.remove('flotantes--inactivos');
+            if (temporizadorInactivo) clearTimeout(temporizadorInactivo);
+            temporizadorInactivo = setTimeout(function () {
+                cont.classList.add('flotantes--inactivos');
+            }, 5000);
         };
-        var aplicarPanel = function (ocultos, guardar) {
-            cont.classList.toggle('flotantes--ocultos', !!ocultos);
-            var accion = ocultos ? 'Mostrar botones flotantes' : 'Ocultar botones flotantes';
-            panel.setAttribute('aria-expanded', ocultos ? 'false' : 'true');
-            panel.setAttribute('aria-label', accion);
-            panel.setAttribute('title', accion);
-            if (guardar) guardarFlotantes(ocultos);
-        };
-        var flotantesOcultos = false;
-        try { flotantesOcultos = window.localStorage.getItem('efFlotantesOcultos') === '1'; } catch (e) { }
-        panel.addEventListener('click', function () {
-            aplicarPanel(!cont.classList.contains('flotantes--ocultos'), true);
+        ['scroll', 'touchstart', 'touchmove', 'pointerdown', 'pointermove', 'wheel', 'keydown'].forEach(function (evt) {
+            window.addEventListener(evt, marcarActivo, { passive: true });
         });
-        aplicarPanel(flotantesOcultos, false);
+        marcarActivo();
         cont.appendChild(arriba);
         if (compartirFlotante) cont.appendChild(compartirFlotante);
         cont.appendChild(wa);
         cont.appendChild(faq);
-        cont.appendChild(panel);
         document.body.appendChild(cont);
     })();
 
