@@ -188,10 +188,12 @@
             try { window.scrollTo({ top: 0, behavior: suave ? 'smooth' : 'auto' }); }
             catch (e) { window.scrollTo(0, 0); }
         });
+        var esArticuloDiario = !!document.querySelector('.diario-post');
         var actualizarArriba = function () {
             var y = window.pageYOffset || document.documentElement.scrollTop || 0;
             var recorrido = document.documentElement.scrollHeight - window.innerHeight;
-            arriba.classList.toggle('visible', recorrido > 0 && y > recorrido / 2);
+            var umbral = esArticuloDiario ? Math.min(280, recorrido * 0.25) : recorrido / 2;
+            arriba.classList.toggle('visible', recorrido > 0 && y > umbral);
         };
         window.addEventListener('scroll', actualizarArriba, { passive: true });
         window.addEventListener('resize', actualizarArriba);
@@ -259,7 +261,17 @@
             faq.addEventListener('focus', mostrarFaq);
             faq.addEventListener('blur', function () { ocultarFaq(1400); });
         }
+        var compartirFlotante = null;
+        if (esArticuloDiario) {
+            var compartirOriginal = document.querySelector('.diario-post [data-compartir]');
+            if (compartirOriginal) {
+                compartirFlotante = compartirOriginal.cloneNode(true);
+                compartirFlotante.className = 'flotante flotante--compartir';
+                compartirFlotante.removeAttribute('style');
+            }
+        }
         cont.appendChild(arriba);
+        if (compartirFlotante) cont.appendChild(compartirFlotante);
         cont.appendChild(wa);
         cont.appendChild(faq);
         document.body.appendChild(cont);

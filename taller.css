@@ -1980,3 +1980,75 @@ body.tg-open {
         padding-top: calc(0.8rem + env(safe-area-inset-top, 0px));
     }
 }
+
+/* ============================================================
+   Artículo del Diario en móvil: compartir flotante y botón Desliza
+   ============================================================ */
+.flotante--compartir { display: none; }
+.btn--desliza { display: none; }
+@media (max-width: 880px) {
+    body.diario-post-body .diario-revista .diario-post-meta .btn--compartir {
+        display: none;
+    }
+    body.diario-post-body .flotante--compartir {
+        display: inline-flex;
+    }
+    .diario-revista .diario-post-meta .btn--desliza {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0;
+        height: 2.35rem;
+        min-width: 2.35rem;
+        padding: 0 0.62rem;
+        border-radius: 999px;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 0.68rem;
+        line-height: 1;
+    }
+    .btn--desliza .btn-desliza-icono {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 0.95rem;
+        height: 0.95rem;
+        flex: none;
+    }
+    .btn--desliza .btn-desliza-icono svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+    }
+    .btn--desliza .btn-desliza-texto {
+        display: inline-block;
+        max-width: 10ch;
+        margin-left: 0.35rem;
+        overflow: hidden;
+        white-space: nowrap;
+        opacity: 1;
+        animation: consultarTexto 8s var(--ease-out) infinite;
+    }
+    .btn--desliza:focus-visible .btn-desliza-texto {
+        animation: none;
+        max-width: 10ch;
+        margin-left: 0.35rem;
+        opacity: 1;
+    }
+    @media (hover: hover) and (pointer: fine) {
+        .btn--desliza:hover .btn-desliza-texto {
+            animation: none;
+            max-width: 10ch;
+            margin-left: 0.35rem;
+            opacity: 1;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .btn--desliza .btn-desliza-texto {
+            animation: none;
+            max-width: 10ch;
+            margin-left: 0.35rem;
+            opacity: 1;
+        }
+    }
+}

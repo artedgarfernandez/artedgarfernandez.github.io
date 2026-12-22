@@ -313,6 +313,23 @@
         actualizar();
     })();
 
+    /* ---------------- Botón Desliza: avanzar carrusel móvil ---------------- */
+    (function botonDeslizaGaleria() {
+        var boton = document.querySelector('[data-desliza]');
+        var pista = document.querySelector('.diario-revista-fotos');
+        if (!boton || !pista) return;
+        boton.addEventListener('click', function () {
+            var max = pista.scrollWidth - pista.clientWidth;
+            if (max <= 4) return;
+            var primera = pista.querySelector('.diario-foto-revista');
+            var paso = primera ? primera.getBoundingClientRect().width : pista.clientWidth;
+            var destino = pista.scrollLeft >= max - 4 ? 0 : Math.min(max, pista.scrollLeft + paso);
+            var suave = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            try { pista.scrollTo({ left: destino, behavior: suave ? 'smooth' : 'auto' }); }
+            catch (e) { pista.scrollLeft = destino; }
+        });
+    })();
+
     /* ---------------- Mosaico orgánico y filtros ---------------- */
     var grids = Array.prototype.slice.call(document.querySelectorAll('.taller-galeria'));
     if (!grids.length) return;

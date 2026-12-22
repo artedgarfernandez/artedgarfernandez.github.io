@@ -13,9 +13,9 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215x';
-const SCRIPT_VER = '20261217m';
-const TALLER_JS_VER = '20261215i';
+const TALLER_CSS_VER = '20261215y';
+const SCRIPT_VER = '20261217n';
+const TALLER_JS_VER = '20261215j';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -764,6 +764,7 @@ ${headerPost}
                                     <div class="diario-post-meta">
                                         <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
                                         <span>${minutosLectura} min de lectura</span>
+                                        <button class="btn btn--contorno btn--desliza" type="button" data-desliza aria-label="Desliza para ver las fotos" title="Desliza para ver las fotos"><span class="btn-desliza-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"></path></svg></span><span class="btn-desliza-texto">Desliza</span></button>
                                         <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
                                     </div>
                                     ${obraHeaderHtml}
@@ -771,7 +772,6 @@ ${headerPost}
                             </header>
                             ${cuerpoRevistaHtml}
                         </div>
-                        <p class="diario-revista-desliza" aria-hidden="true">Desliza para ver las fotos &rarr;</p>
                         <div class="diario-revista-fotos" tabindex="0" role="region" aria-label="Fotografías de ${escAttr(post.titulo)}">
 ${fotosRevistaHtml}
                         </div>
