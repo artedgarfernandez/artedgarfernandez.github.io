@@ -1257,6 +1257,788 @@
           "bytes": 86950
         }
       ]
+    },
+    {
+      "id": "taller-63",
+      "original": "1000004573.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "César Augusto Suárez Bautista",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1451988,
+      "outputs": [
+        {
+          "file": "taller-63-400.webp",
+          "width": 400,
+          "bytes": 19736
+        },
+        {
+          "file": "taller-63-800.webp",
+          "width": 800,
+          "bytes": 60400
+        },
+        {
+          "file": "taller-63-1400.webp",
+          "width": 1400,
+          "bytes": 138074
+        },
+        {
+          "file": "taller-63-1400.avif",
+          "width": 1400,
+          "bytes": 75661
+        }
+      ]
+    },
+    {
+      "id": "taller-64",
+      "original": "1000004574.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1436764,
+      "outputs": [
+        {
+          "file": "taller-64-400.webp",
+          "width": 400,
+          "bytes": 21524
+        },
+        {
+          "file": "taller-64-800.webp",
+          "width": 800,
+          "bytes": 94498
+        },
+        {
+          "file": "taller-64-1400.webp",
+          "width": 1400,
+          "bytes": 221400
+        },
+        {
+          "file": "taller-64-1400.avif",
+          "width": 1400,
+          "bytes": 130392
+        }
+      ]
+    },
+    {
+      "id": "taller-65",
+      "original": "1000004576.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1382679,
+      "outputs": [
+        {
+          "file": "taller-65-400.webp",
+          "width": 400,
+          "bytes": 9738
+        },
+        {
+          "file": "taller-65-800.webp",
+          "width": 800,
+          "bytes": 50454
+        },
+        {
+          "file": "taller-65-1400.webp",
+          "width": 1400,
+          "bytes": 156980
+        },
+        {
+          "file": "taller-65-1400.avif",
+          "width": 1400,
+          "bytes": 80067
+        }
+      ]
+    },
+    {
+      "id": "taller-66",
+      "original": "1000004575.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1776821,
+      "outputs": [
+        {
+          "file": "taller-66-400.webp",
+          "width": 400,
+          "bytes": 22580
+        },
+        {
+          "file": "taller-66-800.webp",
+          "width": 800,
+          "bytes": 112296
+        },
+        {
+          "file": "taller-66-1400.webp",
+          "width": 1400,
+          "bytes": 313540
+        },
+        {
+          "file": "taller-66-1400.avif",
+          "width": 1400,
+          "bytes": 181099
+        }
+      ]
+    },
+    {
+      "id": "taller-67",
+      "original": "1000004568.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 2855274,
+      "outputs": [
+        {
+          "file": "taller-67-400.webp",
+          "width": 400,
+          "bytes": 45102
+        },
+        {
+          "file": "taller-67-800.webp",
+          "width": 800,
+          "bytes": 264830
+        },
+        {
+          "file": "taller-67-1400.webp",
+          "width": 1400,
+          "bytes": 735060
+        },
+        {
+          "file": "taller-67-1400.avif",
+          "width": 1400,
+          "bytes": 462470
+        }
+      ]
+    },
+    {
+      "id": "taller-68",
+      "original": "1000004569.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 2000,
+      "height": 1333,
+      "bytes": 2355820,
+      "outputs": [
+        {
+          "file": "taller-68-400.webp",
+          "width": 400,
+          "bytes": 11520
+        },
+        {
+          "file": "taller-68-800.webp",
+          "width": 800,
+          "bytes": 84746
+        },
+        {
+          "file": "taller-68-1400.webp",
+          "width": 1400,
+          "bytes": 352476
+        },
+        {
+          "file": "taller-68-1400.avif",
+          "width": 1400,
+          "bytes": 231286
+        }
+      ]
+    },
+    {
+      "id": "taller-69",
+      "original": "1000004577.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1940983,
+      "outputs": [
+        {
+          "file": "taller-69-400.webp",
+          "width": 400,
+          "bytes": 14692
+        },
+        {
+          "file": "taller-69-800.webp",
+          "width": 800,
+          "bytes": 145410
+        },
+        {
+          "file": "taller-69-1400.webp",
+          "width": 1400,
+          "bytes": 388416
+        },
+        {
+          "file": "taller-69-1400.avif",
+          "width": 1400,
+          "bytes": 198788
+        }
+      ]
+    },
+    {
+      "id": "taller-70",
+      "original": "1000004578.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 3037252,
+      "outputs": [
+        {
+          "file": "taller-70-400.webp",
+          "width": 400,
+          "bytes": 41610
+        },
+        {
+          "file": "taller-70-800.webp",
+          "width": 800,
+          "bytes": 252332
+        },
+        {
+          "file": "taller-70-1400.webp",
+          "width": 1400,
+          "bytes": 769912
+        },
+        {
+          "file": "taller-70-1400.avif",
+          "width": 1400,
+          "bytes": 493319
+        }
+      ]
+    },
+    {
+      "id": "taller-71",
+      "original": "1000004570.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 2000,
+      "height": 1333,
+      "bytes": 2874027,
+      "outputs": [
+        {
+          "file": "taller-71-400.webp",
+          "width": 400,
+          "bytes": 37036
+        },
+        {
+          "file": "taller-71-800.webp",
+          "width": 800,
+          "bytes": 168786
+        },
+        {
+          "file": "taller-71-1400.webp",
+          "width": 1400,
+          "bytes": 467156
+        },
+        {
+          "file": "taller-71-1400.avif",
+          "width": 1400,
+          "bytes": 326400
+        }
+      ]
+    },
+    {
+      "id": "taller-72",
+      "original": "1000004579.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1866900,
+      "outputs": [
+        {
+          "file": "taller-72-400.webp",
+          "width": 400,
+          "bytes": 19154
+        },
+        {
+          "file": "taller-72-800.webp",
+          "width": 800,
+          "bytes": 104578
+        },
+        {
+          "file": "taller-72-1400.webp",
+          "width": 1400,
+          "bytes": 323510
+        },
+        {
+          "file": "taller-72-1400.avif",
+          "width": 1400,
+          "bytes": 186569
+        }
+      ]
+    },
+    {
+      "id": "taller-73",
+      "original": "1000004580.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1309174,
+      "outputs": [
+        {
+          "file": "taller-73-400.webp",
+          "width": 400,
+          "bytes": 8910
+        },
+        {
+          "file": "taller-73-800.webp",
+          "width": 800,
+          "bytes": 37248
+        },
+        {
+          "file": "taller-73-1400.webp",
+          "width": 1400,
+          "bytes": 128174
+        },
+        {
+          "file": "taller-73-1400.avif",
+          "width": 1400,
+          "bytes": 64765
+        }
+      ]
+    },
+    {
+      "id": "taller-74",
+      "original": "1000004583.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1060754,
+      "outputs": [
+        {
+          "file": "taller-74-400.webp",
+          "width": 400,
+          "bytes": 10618
+        },
+        {
+          "file": "taller-74-800.webp",
+          "width": 800,
+          "bytes": 29558
+        },
+        {
+          "file": "taller-74-1400.webp",
+          "width": 1400,
+          "bytes": 64850
+        },
+        {
+          "file": "taller-74-1400.avif",
+          "width": 1400,
+          "bytes": 27898
+        }
+      ]
+    },
+    {
+      "id": "taller-75",
+      "original": "1000004587.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 1469627,
+      "outputs": [
+        {
+          "file": "taller-75-400.webp",
+          "width": 400,
+          "bytes": 12188
+        },
+        {
+          "file": "taller-75-800.webp",
+          "width": 800,
+          "bytes": 40266
+        },
+        {
+          "file": "taller-75-1400.webp",
+          "width": 1400,
+          "bytes": 96938
+        },
+        {
+          "file": "taller-75-1400.avif",
+          "width": 1400,
+          "bytes": 40220
+        }
+      ]
+    },
+    {
+      "id": "taller-76",
+      "original": "1000004590.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 1607182,
+      "outputs": [
+        {
+          "file": "taller-76-400.webp",
+          "width": 400,
+          "bytes": 10814
+        },
+        {
+          "file": "taller-76-800.webp",
+          "width": 800,
+          "bytes": 54130
+        },
+        {
+          "file": "taller-76-1400.webp",
+          "width": 1400,
+          "bytes": 148084
+        },
+        {
+          "file": "taller-76-1400.avif",
+          "width": 1400,
+          "bytes": 73220
+        }
+      ]
+    },
+    {
+      "id": "taller-77",
+      "original": "1000004589.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 1566417,
+      "outputs": [
+        {
+          "file": "taller-77-400.webp",
+          "width": 400,
+          "bytes": 14672
+        },
+        {
+          "file": "taller-77-800.webp",
+          "width": 800,
+          "bytes": 55210
+        },
+        {
+          "file": "taller-77-1400.webp",
+          "width": 1400,
+          "bytes": 130968
+        },
+        {
+          "file": "taller-77-1400.avif",
+          "width": 1400,
+          "bytes": 63939
+        }
+      ]
+    },
+    {
+      "id": "taller-78",
+      "original": "1000004586.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 1721173,
+      "outputs": [
+        {
+          "file": "taller-78-400.webp",
+          "width": 400,
+          "bytes": 29520
+        },
+        {
+          "file": "taller-78-800.webp",
+          "width": 800,
+          "bytes": 102448
+        },
+        {
+          "file": "taller-78-1400.webp",
+          "width": 1400,
+          "bytes": 197308
+        },
+        {
+          "file": "taller-78-1400.avif",
+          "width": 1400,
+          "bytes": 113881
+        }
+      ]
+    },
+    {
+      "id": "taller-79",
+      "original": "1000004581.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1127979,
+      "outputs": [
+        {
+          "file": "taller-79-400.webp",
+          "width": 400,
+          "bytes": 13676
+        },
+        {
+          "file": "taller-79-800.webp",
+          "width": 800,
+          "bytes": 39894
+        },
+        {
+          "file": "taller-79-1400.webp",
+          "width": 1400,
+          "bytes": 79646
+        },
+        {
+          "file": "taller-79-1400.avif",
+          "width": 1400,
+          "bytes": 42683
+        }
+      ]
+    },
+    {
+      "id": "taller-80",
+      "original": "1000004582.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1952635,
+      "outputs": [
+        {
+          "file": "taller-80-400.webp",
+          "width": 400,
+          "bytes": 25724
+        },
+        {
+          "file": "taller-80-800.webp",
+          "width": 800,
+          "bytes": 123728
+        },
+        {
+          "file": "taller-80-1400.webp",
+          "width": 1400,
+          "bytes": 286722
+        },
+        {
+          "file": "taller-80-1400.avif",
+          "width": 1400,
+          "bytes": 160981
+        }
+      ]
+    },
+    {
+      "id": "taller-81",
+      "original": "1000004584.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1548638,
+      "outputs": [
+        {
+          "file": "taller-81-400.webp",
+          "width": 400,
+          "bytes": 20136
+        },
+        {
+          "file": "taller-81-800.webp",
+          "width": 800,
+          "bytes": 67012
+        },
+        {
+          "file": "taller-81-1400.webp",
+          "width": 1400,
+          "bytes": 153246
+        },
+        {
+          "file": "taller-81-1400.avif",
+          "width": 1400,
+          "bytes": 87755
+        }
+      ]
+    },
+    {
+      "id": "taller-82",
+      "original": "1000004571.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 2000,
+      "height": 1333,
+      "bytes": 1788101,
+      "outputs": [
+        {
+          "file": "taller-82-400.webp",
+          "width": 400,
+          "bytes": 14492
+        },
+        {
+          "file": "taller-82-800.webp",
+          "width": 800,
+          "bytes": 71440
+        },
+        {
+          "file": "taller-82-1400.webp",
+          "width": 1400,
+          "bytes": 180268
+        },
+        {
+          "file": "taller-82-1400.avif",
+          "width": 1400,
+          "bytes": 99518
+        }
+      ]
+    },
+    {
+      "id": "taller-83",
+      "original": "1000004572.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 2000,
+      "height": 1333,
+      "bytes": 1503635,
+      "outputs": [
+        {
+          "file": "taller-83-400.webp",
+          "width": 400,
+          "bytes": 13688
+        },
+        {
+          "file": "taller-83-800.webp",
+          "width": 800,
+          "bytes": 46750
+        },
+        {
+          "file": "taller-83-1400.webp",
+          "width": 1400,
+          "bytes": 111698
+        },
+        {
+          "file": "taller-83-1400.avif",
+          "width": 1400,
+          "bytes": 64877
+        }
+      ]
+    },
+    {
+      "id": "taller-84",
+      "original": "1000004588.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 2000,
+      "bytes": 2307690,
+      "outputs": [
+        {
+          "file": "taller-84-400.webp",
+          "width": 400,
+          "bytes": 37386
+        },
+        {
+          "file": "taller-84-800.webp",
+          "width": 800,
+          "bytes": 179830
+        },
+        {
+          "file": "taller-84-1400.webp",
+          "width": 1400,
+          "bytes": 370768
+        },
+        {
+          "file": "taller-84-1400.avif",
+          "width": 1400,
+          "bytes": 200452
+        }
+      ]
+    },
+    {
+      "id": "taller-85",
+      "original": "1000004585.jpg",
+      "originalFile": "",
+      "webSource": "",
+      "caption": "Homenaje a César",
+      "work": null,
+      "privacy": "",
+      "width": 1600,
+      "height": 1600,
+      "bytes": 1461306,
+      "outputs": [
+        {
+          "file": "taller-85-400.webp",
+          "width": 400,
+          "bytes": 16466
+        },
+        {
+          "file": "taller-85-800.webp",
+          "width": 800,
+          "bytes": 49914
+        },
+        {
+          "file": "taller-85-1400.webp",
+          "width": 1400,
+          "bytes": 116426
+        },
+        {
+          "file": "taller-85-1400.avif",
+          "width": 1400,
+          "bytes": 62005
+        }
+      ]
     }
   ]
 }
