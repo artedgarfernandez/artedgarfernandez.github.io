@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215r';
+const TALLER_CSS_VER = '20261215s';
 const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 

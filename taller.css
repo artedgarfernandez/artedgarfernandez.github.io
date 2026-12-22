@@ -1700,3 +1700,86 @@ body.tg-open {
         max-height: 80vh;
     }
 }
+
+/* ============================================================
+   Revista del Diario: lectura editorial de párrafos y pies de foto
+   ============================================================ */
+.diario-revista .diario-post-cuerpo {
+    display: block;
+    max-width: none;
+    margin: 0;
+    font-family: var(--fuente-texto);
+    font-size: 1.02rem;
+    line-height: 1.78;
+    letter-spacing: 0.002em;
+    color: var(--tinta);
+}
+.diario-revista .diario-post-cuerpo p { margin: 0; }
+.diario-revista .diario-post-cuerpo p + p { margin-top: 1rem; }
+.diario-revista .diario-post-cuerpo p:first-child {
+    font-family: var(--fuente-titulo);
+    font-weight: 300;
+    font-size: 1.16em;
+    line-height: 1.62;
+    letter-spacing: -0.01em;
+    color: var(--tinta);
+}
+.diario-revista .diario-post-cuerpo blockquote {
+    margin: 0.35rem 0;
+    padding-left: 1rem;
+    font-size: 1.28rem;
+    line-height: 1.4;
+    color: var(--tinta);
+}
+.diario-foto-revista .taller-placa-pie {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 0.55rem;
+    max-width: none;
+    margin: 0.7rem 0 0;
+    padding: 0;
+    color: var(--tinta-suave);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.diario-foto-revista .taller-placa-pie .taller-num {
+    flex: none;
+    min-width: 1.55rem;
+    padding-top: 0;
+    color: var(--acento-texto);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    line-height: 1.7;
+}
+.diario-foto-revista .taller-placa-pie .taller-titulo {
+    max-width: 56ch;
+    color: var(--tinta-suave);
+    font-family: var(--fuente-texto);
+    font-weight: 400;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+.diario-foto-revista .taller-placa-pie .taller-titulo a {
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--linea-fuerte);
+}
+@media (hover: hover) and (pointer: fine) {
+    .diario-foto-revista .taller-placa-pie .taller-titulo a:hover {
+        border-bottom-color: var(--tinta);
+    }
+}
+@media (max-width: 620px) {
+    .diario-revista .diario-post-cuerpo {
+        font-size: 1rem;
+        line-height: 1.74;
+    }
+    .diario-foto-revista .taller-placa-pie {
+        gap: 0.45rem;
+        margin-top: 0.6rem;
+    }
+    .diario-foto-revista .taller-placa-pie .taller-titulo { font-size: 0.84rem; }
+    .diario-foto-revista .taller-placa-pie .taller-num { font-size: 0.56rem; min-width: 1.35rem; }
+}
