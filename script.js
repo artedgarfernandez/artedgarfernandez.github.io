@@ -226,9 +226,9 @@
             faq.classList.add('flotante--faq-obra');
             var textoFaq = document.createElement('span');
             textoFaq.className = 'flotante-texto';
-            textoFaq.innerHTML = '<strong>¿Dudas antes de escribir por esta obra?</strong><span>Pulsa aquí para ver las preguntas frecuentes</span>';
+            textoFaq.innerHTML = '<strong>¿Dudas sobre esta obra?</strong><span>Pulsa para ver las respuestas</span>';
             faq.appendChild(textoFaq);
-            faq.setAttribute('aria-label', '¿Dudas antes de escribir por esta obra? Pulsa aquí para ver las preguntas frecuentes');
+            faq.setAttribute('aria-label', '¿Dudas sobre esta obra? Pulsa para ver las respuestas');
             var mostrarTimer = null;
             var hideTimer = null;
             var programaOcultar = function () {

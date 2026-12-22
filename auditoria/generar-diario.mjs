@@ -14,7 +14,7 @@ const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
 const TALLER_CSS_VER = '20261215m';
-const SCRIPT_VER = '20261217l';
+const SCRIPT_VER = '20261217m';
 const TALLER_JS_VER = '20261215h';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
