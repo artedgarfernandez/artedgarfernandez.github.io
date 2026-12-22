@@ -13,9 +13,9 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215y';
-const SCRIPT_VER = '20261217n';
-const TALLER_JS_VER = '20261215j';
+const TALLER_CSS_VER = '20261215z';
+const SCRIPT_VER = '20261217o';
+const TALLER_JS_VER = '20261215k';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -733,6 +733,8 @@ ${analytics}
 </head>
 <body id="top" class="diario-post-body">
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+    <button class="diario-cabecera-toggle" type="button" data-cabecera-toggle aria-label="Mostrar cabecera" aria-expanded="false" title="Mostrar cabecera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg></button>
 
 ${headerPost}
 

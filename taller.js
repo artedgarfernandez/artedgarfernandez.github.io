@@ -252,12 +252,27 @@
         var header = document.querySelector('.site-header');
         if (!header || !document.querySelector('.diario-post')) return;
         header.classList.add('cabecera-lectura');
+        var botonCab = document.querySelector('[data-cabecera-toggle]');
+        var esMovil = window.matchMedia && window.matchMedia('(max-width: 880px)').matches;
         var ultimo = window.pageYOffset || document.documentElement.scrollTop || 0;
         var pendiente = false;
         var actualizar = function () {
             pendiente = false;
             var y = window.pageYOffset || document.documentElement.scrollTop || 0;
             var delta = y - ultimo;
+            if (esMovil) {
+                header.classList.remove('cabecera-oculta');
+                if (document.body.classList.contains('cabecera-visible') && delta > 10 && y > 90) {
+                    document.body.classList.remove('cabecera-visible');
+                    if (botonCab) {
+                        botonCab.setAttribute('aria-expanded', 'false');
+                        botonCab.setAttribute('aria-label', 'Mostrar cabecera');
+                        botonCab.setAttribute('title', 'Mostrar cabecera');
+                    }
+                }
+                ultimo = y;
+                return;
+            }
             if (y <= 90) {
                 header.classList.remove('cabecera-oculta');
             } else if (delta > 10) {
@@ -276,6 +291,25 @@
             if ((window.pageYOffset || document.documentElement.scrollTop || 0) <= 90) {
                 header.classList.remove('cabecera-oculta');
             }
+        });
+        actualizar();
+    })();
+
+    /* ---------------- Botón para mostrar la cabecera en móvil ---------------- */
+    (function botonCabeceraDiario() {
+        var boton = document.querySelector('[data-cabecera-toggle]');
+        if (!boton) return;
+        var body = document.body;
+        var actualizar = function () {
+            var visible = body.classList.contains('cabecera-visible');
+            var accion = visible ? 'Ocultar cabecera' : 'Mostrar cabecera';
+            boton.setAttribute('aria-expanded', visible ? 'true' : 'false');
+            boton.setAttribute('aria-label', accion);
+            boton.setAttribute('title', accion);
+        };
+        boton.addEventListener('click', function () {
+            body.classList.toggle('cabecera-visible');
+            actualizar();
         });
         actualizar();
     })();

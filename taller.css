@@ -2052,3 +2052,147 @@ body.tg-open {
         }
     }
 }
+
+/* ============================================================
+   Artículo del Diario en móvil: ajustes finales de lectura
+   ============================================================ */
+.flotante--panel { display: none; }
+.diario-cabecera-toggle { display: none; }
+
+@media (max-width: 880px) {
+    body.diario-post-body .diario-main .seccion {
+        padding-top: calc(0.3rem + env(safe-area-inset-top, 0px));
+    }
+    .diario-main .migas {
+        margin-bottom: 0.32rem;
+        padding-right: 2.3rem;
+    }
+    .diario-revista-grid { gap: 0.45rem; }
+
+    /* Botón Desliza discreto, con la tipografía de los datos */
+    .diario-revista .diario-post-meta .btn--desliza {
+        height: auto;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        box-shadow: none;
+        color: var(--apagado);
+        font-family: inherit;
+        font-size: 0.55rem;
+        font-weight: inherit;
+        line-height: 1.6;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        overflow: visible;
+    }
+    .diario-revista .diario-post-meta .btn--desliza:hover,
+    .diario-revista .diario-post-meta .btn--desliza:focus-visible {
+        background: transparent;
+        color: var(--acento-texto);
+    }
+    .btn--desliza .btn-desliza-icono {
+        width: 0.72rem;
+        height: 0.72rem;
+    }
+    .btn--desliza .btn-desliza-texto {
+        display: inline-block;
+        max-width: 10ch;
+        margin-left: 0.45rem;
+        overflow: hidden;
+        white-space: nowrap;
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        opacity: 1;
+        animation: consultarTexto 8s var(--ease-out) infinite;
+    }
+    .btn--desliza:focus-visible .btn-desliza-texto {
+        animation: none;
+        max-width: 10ch;
+        margin-left: 0.45rem;
+        opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .btn--desliza .btn-desliza-texto {
+            animation: none;
+            max-width: 10ch;
+            margin-left: 0.45rem;
+            opacity: 1;
+        }
+    }
+
+    /* Flecha superior derecha para mostrar la cabecera */
+    body.diario-post-body .diario-cabecera-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: calc(0.5rem + env(safe-area-inset-top, 0px));
+        right: max(0.85rem, env(safe-area-inset-right));
+        z-index: 210;
+        width: 1.85rem;
+        height: 1.85rem;
+        padding: 0;
+        border: 1px solid var(--linea-fuerte);
+        border-radius: 50%;
+        background: var(--papel);
+        color: var(--tinta);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        transition: top 0.25s var(--ease-out);
+    }
+    body.diario-post-body .diario-cabecera-toggle svg {
+        width: 1rem;
+        height: 1rem;
+        transition: transform 0.25s var(--ease-out);
+    }
+    body.diario-post-body.cabecera-visible .site-header { display: block; }
+    body.diario-post-body.cabecera-visible .diario-cabecera-toggle {
+        top: calc(4.7rem + env(safe-area-inset-top, 0px));
+    }
+    body.diario-post-body.cabecera-visible .diario-cabecera-toggle svg {
+        transform: rotate(180deg);
+    }
+
+    /* Panel para ocultar/mostrar botones flotantes */
+    .flotante--panel {
+        display: inline-flex;
+        width: 2.55rem;
+        height: 2.55rem;
+        opacity: 0.9;
+    }
+    .flotante--panel svg {
+        width: 1.15rem;
+        height: 1.15rem;
+    }
+    .flotante--panel .flotante-panel-icono {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .flotante--panel .flotante-panel-icono--mostrar { display: none; }
+    .flotantes--ocultos .flotante--compartir,
+    .flotantes--ocultos .flotante--wa,
+    .flotantes--ocultos .flotante--faq { display: none; }
+    .flotantes--ocultos .flotante--panel {
+        opacity: 1;
+        border-style: dashed;
+    }
+    .flotantes--ocultos .flotante--panel .flotante-panel-icono--ocultar { display: none; }
+    .flotantes--ocultos .flotante--panel .flotante-panel-icono--mostrar { display: inline-flex; }
+
+    @media (prefers-reduced-motion: reduce) {
+        body.diario-post-body .diario-cabecera-toggle,
+        body.diario-post-body .diario-cabecera-toggle svg { transition: none; }
+    }
+}
+
+/* Cabecera visible temporalmente en móvil: fondo sólido para leer bien */
+@media (max-width: 880px) {
+    body.diario-post-body.cabecera-visible .site-header {
+        background: var(--papel);
+        border-bottom: 1px solid var(--linea);
+    }
+}
