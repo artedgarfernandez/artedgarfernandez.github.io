@@ -677,6 +677,10 @@ for (const post of posts) {
       relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
     }
   });
+  if (!bloquesTexto.length && restPend.length) {
+    const foto = restPend.shift();
+    relatoPartes.push(plateWideHtml(foto, String(fotoNum++).padStart(2, '0'), '../'));
+  }
   const relatoHtml = relatoPartes.length
     ? '                    <div class="diario-post-relato">\n' + relatoPartes.join('\n') + '\n                    </div>'
     : '';
