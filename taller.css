@@ -2262,3 +2262,44 @@ body.tg-open {
         padding-top: calc(0.15rem + env(safe-area-inset-top, 0px));
     }
 }
+
+/* ============================================================
+   Artículo Diario móvil: alinear breadcrumb con la flecha y contador
+   ============================================================ */
+.diario-meta-desliza-grupo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: nowrap;
+}
+.vistas-corto { display: none; }
+.diario-revista .diario-post-meta .vistas {
+    margin: 0;
+    font-size: 0.6rem;
+    line-height: 1.6;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    gap: 0.35rem;
+    color: var(--apagado);
+}
+.diario-revista .diario-post-meta .vistas svg {
+    width: 0.85rem;
+    height: 0.85rem;
+}
+
+@media (max-width: 880px) {
+    body.diario-post-body #contenido > .seccion {
+        padding-top: calc(0.85rem + env(safe-area-inset-top, 0px));
+    }
+    .diario-revista .diario-post-meta .vistas {
+        font-size: 0.55rem;
+        letter-spacing: 0.14em;
+        gap: 0.25rem;
+    }
+    .diario-revista .diario-post-meta .vistas svg {
+        width: 0.72rem;
+        height: 0.72rem;
+    }
+    .diario-revista .diario-post-meta .vistas-largo { display: none; }
+    .diario-revista .diario-post-meta .vistas-corto { display: inline; }
+}

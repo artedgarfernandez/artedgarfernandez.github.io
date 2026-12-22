@@ -725,13 +725,20 @@
         }
         if (!tipo || !clave) return;
         var destino = tipo === 'obra' ? document.querySelector('.obra-detalle-meta') : document.querySelector('.diario-post-meta');
-        if (destino && destino.parentNode) {
+        if (destino) {
             var p = document.createElement('p');
             p.className = 'vistas';
             p.setAttribute('data-contador-vistas', '');
             p.setAttribute('aria-live', 'polite');
             p.hidden = true;
-            destino.parentNode.insertBefore(p, destino.nextSibling);
+            var grupoDiario = tipo === 'diario' ? destino.querySelector('.diario-meta-desliza-grupo') : null;
+            if (grupoDiario) {
+                grupoDiario.appendChild(p);
+            } else if (destino.parentNode) {
+                destino.parentNode.insertBefore(p, destino.nextSibling);
+            } else {
+                return;
+            }
             var ojo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
             var pintarDetalle = function (n) {
                 n = Number(n) || 0;
@@ -739,7 +746,10 @@
                 var texto = tipo === 'obra'
                     ? (n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra')
                     : (n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso');
-                p.innerHTML = ojo + '<span>' + texto + '</span>';
+                var textoCorto = tipo === 'diario'
+                    ? (n === 1 ? '1 persona' : n + ' personas')
+                    : texto;
+                p.innerHTML = ojo + '<span class="vistas-largo">' + texto + '</span><span class="vistas-corto">' + textoCorto + '</span>';
                 p.hidden = false;
             };
             registrarVista(tipo, clave, pintarDetalle);
