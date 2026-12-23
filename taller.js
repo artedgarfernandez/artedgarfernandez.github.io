@@ -72,12 +72,18 @@
             var t = ++token;
 
             setZoom(1);
-            img.alt = it.caption + '. En el taller.';
+            img.alt = (it.caption ? it.caption : 'Fotografía ' + (it.num || '')) + '. En el taller.';
             if (it.w && it.h) {
                 img.setAttribute('width', it.w);
                 img.setAttribute('height', it.h);
             }
-            caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
+            if (it.caption) {
+                caption.hidden = false;
+                caption.textContent = it.num ? it.num + ' · ' + it.caption : it.caption;
+            } else {
+                caption.hidden = true;
+                caption.textContent = '';
+            }
             if (it.work) {
                 obra.href = (window.TG_OBRAS_BASE || 'obras/') + it.work + '.html';
                 obra.hidden = false;

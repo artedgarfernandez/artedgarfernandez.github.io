@@ -184,7 +184,7 @@ async function main() {
             const fotoExistente = porId.get(id);
             if (Object.prototype.hasOwnProperty.call(f, 'caption')) {
                 const cap = String(f.caption || '').trim();
-                fotoExistente.caption = cap || campos.titulo;
+                fotoExistente.caption = cap;
             }
             ids.push(id);
         } else if (f && f.tipo === 'nueva') {
@@ -202,7 +202,7 @@ async function main() {
                 original: f.nombre || ('app-' + num + '.jpg'),
                 originalFile: '',
                 webSource: '',
-                caption: (f.caption && String(f.caption).trim()) ? String(f.caption).trim() : campos.titulo,
+                caption: (f.caption && String(f.caption).trim()) ? String(f.caption).trim() : '',
                 work: original && original.obra ? original.obra : null,
                 privacy: '',
                 width: meta.width || o800.width,

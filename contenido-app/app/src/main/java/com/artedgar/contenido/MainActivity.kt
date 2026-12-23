@@ -4150,13 +4150,13 @@ guardar.isEnabled = false
                 val bloque = LinearLayout(this)
                 bloque.orientation = LinearLayout.VERTICAL
                 bloque.addView(fila)
-                val pieEdit = editText("Pie de foto (si lo dejas vacío se usa el título)", foto.caption)
+                val pieEdit = editText("Pie de foto (opcional; si lo dejas vacío no se muestra texto)", foto.caption)
                 pieEdit.addTextChangedListener(object : TextWatcher {
                     override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                     override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
                     override fun afterTextChanged(s: Editable?) {
                         foto.caption = s?.toString()?.trim() ?: ""
-                        if (foto.tipo == "nueva" || foto.caption.isNotEmpty()) foto.captionCargado = true
+                        foto.captionCargado = true
                     }
                 })
                 bloque.addView(pieEdit, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {

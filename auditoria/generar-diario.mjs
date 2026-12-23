@@ -15,7 +15,7 @@ const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
 const TALLER_CSS_VER = '20261215ad';
 const SCRIPT_VER = '20261217t';
-const TALLER_JS_VER = '20261215k';
+const TALLER_JS_VER = '20261215l';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
@@ -287,9 +287,18 @@ const lightboxHtml = `    <div class="tg-lightbox" id="tgLightbox" role="dialog"
 const destacadas = new Set([2, 6, 12, 27, 31, 42]);
 const pequenas = new Set([4, 9, 14, 24, 33, 36, 43]);
 
+function tieneCaption(photo) {
+  return !!(photo && photo.caption && String(photo.caption).trim());
+}
 function dataAttrs(photo, numero, prefix) {
   const workAttr = photo.work ? escAttr(photo.work) : '';
-  return `href="${prefix}imagenes/${photo.large.file}" data-grande="${prefix}imagenes/${photo.large.file}" data-avif="${prefix}imagenes/${photo.avif.file}" data-caption="${escAttr(photo.caption)}" data-num="${numero}" data-work="${workAttr}" aria-label="Ampliar: ${escAttr(photo.caption)}"`;
+  const cap = tieneCaption(photo) ? String(photo.caption).trim() : '';
+  const etiqueta = cap ? 'Ampliar: ' + cap : 'Ampliar fotografía ' + numero;
+  return `href="${prefix}imagenes/${photo.large.file}" data-grande="${prefix}imagenes/${photo.large.file}" data-avif="${prefix}imagenes/${photo.avif.file}" data-caption="${escAttr(cap)}" data-num="${numero}" data-work="${workAttr}" aria-label="${escAttr(etiqueta)}"`;
+}
+function pieHtml(photo, numero, prefix, clase) {
+  if (!tieneCaption(photo)) return '';
+  return `<figcaption class="${clase}"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>`;
 }
 function captionHtml(photo, prefix) {
   return photo.work
@@ -298,28 +307,28 @@ function captionHtml(photo, prefix) {
 }
 function plateHtml(photo, numero, post, prefix) {
   const [lw, lh] = dims(photo.large.file);
-  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const alt = (tieneCaption(photo) ? photo.caption : 'Fotografía ' + numero) + '. En el taller de Edgar Fernández.';
   const pos = post.pos ? ' style="object-position:' + escAttr(post.pos) + '"' : '';
   return `                <figure class="taller-placa">
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
                         <img src="${prefix}imagenes/${photo.large.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 900px) 100vw, 1180px" width="${lw}" height="${lh}" loading="eager" fetchpriority="high" decoding="async" alt="${escAttr(alt)}"${pos}>
                     </a>
-                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                    ${pieHtml(photo, numero, prefix, 'taller-placa-pie')}
                 </figure>`;
 }
 function plateWideHtml(photo, numero, prefix) {
   const [lw, lh] = dims(photo.large.file);
-  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const alt = (tieneCaption(photo) ? photo.caption : 'Fotografía ' + numero) + '. En el taller de Edgar Fernández.';
   return `                <figure class="taller-placa diario-foto-ancha diario-foto-ensayo">
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
                         <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 700px) 92vw, 1120px" width="${lw}" height="${lh}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                     </a>
-                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                    ${pieHtml(photo, numero, prefix, 'taller-placa-pie')}
                 </figure>`;
 }
 function fotoRevistaHtml(photo, numero, prefix, esPortada) {
   const [lw, lh] = dims(photo.large.file);
-  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const alt = (tieneCaption(photo) ? photo.caption : 'Fotografía ' + numero) + '. En el taller de Edgar Fernández.';
   const carga = esPortada ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"';
   const marco = (lw / lh) >= 1.15 ? ' diario-foto-3-2' : ' diario-foto-1-1';
   const cls = 'taller-placa diario-foto-revista' + marco + (esPortada ? ' diario-foto-portada' : '');
@@ -327,20 +336,20 @@ function fotoRevistaHtml(photo, numero, prefix, esPortada) {
                     <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
                         <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 880px) 100vw, 620px" width="${lw}" height="${lh}" ${carga} decoding="async" alt="${escAttr(alt)}">
                     </a>
-                    <figcaption class="taller-placa-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                    ${pieHtml(photo, numero, prefix, 'taller-placa-pie')}
                 </figure>`;
 }
 
 function gridItemHtml(photo, numero, prefix) {
   const [w, h] = dims(photo.large.file);
-  const alt = photo.caption + '. En el taller de Edgar Fernández.';
+  const alt = (tieneCaption(photo) ? photo.caption : 'Fotografía ' + numero) + '. En el taller de Edgar Fernández.';
   const sizes = '(max-width: 900px) 48vw, (max-width: 1120px) 33vw, 360px';
   return `                <figure class="taller-item">
                     <div class="taller-media">
                         <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
                             <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${w}w" sizes="${sizes}" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}">
                         </a>
-                        <figcaption class="taller-pie"><span class="taller-num">${numero}</span><span class="taller-titulo">${captionHtml(photo, prefix)}</span></figcaption>
+                        ${pieHtml(photo, numero, prefix, 'taller-pie')}
                     </div>
                 </figure>`;
 }
@@ -357,7 +366,7 @@ function cardHtml(post, featured) {
   const cover = photoById.get(post.portada);
   const [w, h] = dims(cover.out800.file);
   const pos = post.pos || 'center center';
-  const alt = cover.caption + ' — ' + post.categoria;
+  const alt = (tieneCaption(cover) ? cover.caption : post.titulo) + ' — ' + post.categoria;
   const min = minutosPost(post);
   const sizes = featured ? '(max-width: 900px) 100vw, 1100px' : '(max-width: 600px) 100vw, (max-width: 980px) 50vw, 33vw';
   const loading = featured ? 'eager' : 'lazy';
@@ -437,7 +446,7 @@ function homeDestacadoHtml(post) {
   const cover = photoById.get(post.portada);
   const [w, h] = dims(cover.out800.file);
   const pos = post.pos || 'center center';
-  const alt = cover.caption + ' — ' + post.categoria;
+  const alt = (tieneCaption(cover) ? cover.caption : post.titulo) + ' — ' + post.categoria;
   return `                    <a class="diario-home-destacado-enlace" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
                         <span class="diario-home-destacado-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 760px) 100vw, 55vw" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
                         <span class="diario-home-destacado-texto">
@@ -455,7 +464,7 @@ function homeItemHtml(post) {
   const cover = photoById.get(post.portada);
   const [w, h] = dims(cover.out800.file);
   const pos = post.pos || 'center center';
-  const alt = cover.caption + ' — ' + post.categoria;
+  const alt = (tieneCaption(cover) ? cover.caption : post.titulo) + ' — ' + post.categoria;
   return `                    <a class="diario-home-item" href="diario/${post.slug}.html" aria-label="Leer: ${escAttr(post.titulo)}">
                         <span class="diario-home-item-media"><img src="imagenes/${cover.out800.file}" srcset="imagenes/${cover.out400.file} 400w, imagenes/${cover.out800.file} 800w" sizes="(max-width: 600px) 100px, 140px" width="${w}" height="${h}" loading="lazy" decoding="async" alt="${escAttr(alt)}" style="object-position:${escAttr(pos)}"></span>
                         <span class="diario-home-item-texto">
