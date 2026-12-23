@@ -11,6 +11,30 @@
     var WA = 'https://wa.me/584247818447';
     var WORKER_PANEL = 'https://panel-trafico.artedgarfernandez.workers.dev';
 
+    /* ---------------- Protección de imágenes: sin copiar ni guardar ---------------- */
+    (function protegerImagenes() {
+        var esImagen = function (el) {
+            return !!(el && el.closest && (el.tagName === 'IMG' || el.closest('img')));
+        };
+        document.addEventListener('contextmenu', function (e) {
+            if (esImagen(e.target)) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        document.addEventListener('dragstart', function (e) {
+            if (esImagen(e.target)) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        document.addEventListener('selectstart', function (e) {
+            if (esImagen(e.target)) { e.preventDefault(); }
+        }, true);
+        document.addEventListener('copy', function (e) {
+            var sel = window.getSelection ? window.getSelection() : null;
+            if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+            try {
+                var frag = sel.getRangeAt(0).cloneContents();
+                if (frag && frag.querySelector && frag.querySelector('img')) e.preventDefault();
+            } catch (err) { }
+        }, true);
+    })();
+
     /* ---------------- Exclusión de avisos y contadores (dispositivo propio) ---------------- */
     var NO_AVISAR = false;
     var PARAM_NO_AVISAR = null;
@@ -733,7 +757,7 @@
             p.hidden = true;
             var grupoDiario = tipo === 'diario' ? destino.querySelector('.diario-meta-desliza-grupo') : null;
             if (grupoDiario) {
-                grupoDiario.appendChild(p);
+                grupoDiario.insertBefore(p, grupoDiario.firstChild);
             } else if (destino.parentNode) {
                 destino.parentNode.insertBefore(p, destino.nextSibling);
             } else {

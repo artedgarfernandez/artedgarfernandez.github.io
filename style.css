@@ -5531,3 +5531,13 @@ button.flotante {
     .flotante--faq-obra.is-aviso::after { animation: none; }
     .flotante-texto { transition: none; }
 }
+
+/* ============================================================
+   Imágenes: impedir copiar, arrastrar o guardar
+   ============================================================ */
+img {
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}

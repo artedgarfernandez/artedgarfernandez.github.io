@@ -12,9 +12,9 @@ try {
 
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
-const STYLE_VER = '20261217y';
+const STYLE_VER = '20261217z';
 const TALLER_CSS_VER = '20261215ae';
-const SCRIPT_VER = '20261217t';
+const SCRIPT_VER = '20261217u';
 const TALLER_JS_VER = '20261215l';
 
 const manifestPath = fs.existsSync(path.join(ROOT, 'auditoria/taller-manifest.json')) ? path.join(ROOT, 'auditoria/taller-manifest.json') : path.join(ROOT, '../nuevas-obras/taller/manifest.json');
