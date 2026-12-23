@@ -60,14 +60,14 @@ export async function generarHistoria(opts) {
 
   const arte = await sharp(coverPath)
     .rotate()
-    .resize({ width: 800, height: 940, fit: 'inside', withoutEnlargement: false })
+    .resize({ width: 800, height: 840, fit: 'inside', withoutEnlargement: false })
     .jpeg({ quality: 90 })
     .toBuffer();
   const metaArte = await sharp(arte).metadata();
   const ancho = metaArte.width || 700;
-  const alto = metaArte.height || 940;
+  const alto = metaArte.height || 840;
   const left = Math.round((1080 - ancho) / 2);
-  const top = Math.round(210 + (940 - alto) / 2);
+  const top = Math.round(220 + (840 - alto) / 2);
 
   const mascara = Buffer.from(
     '<svg xmlns="http://www.w3.org/2000/svg" width="' + ancho + '" height="' + alto + '">' +
@@ -79,10 +79,10 @@ export async function generarHistoria(opts) {
     .toBuffer();
 
   const lineas = partirTexto(titulo, 22, 3);
-  const tituloSize = lineas.length >= 3 ? 56 : 62;
+  const tituloSize = lineas.length >= 3 ? 54 : 60;
   const lineHeight = Math.round(tituloSize * 1.14);
-  const tituloY = 1360;
-  const etiquetaY = 1280;
+  const tituloY = 1250;
+  const etiquetaY = 1180;
   const tspans = lineas.map(function (linea, i) {
     return '<tspan x="90" dy="' + (i === 0 ? 0 : lineHeight) + '">' + escXml(linea) + '</tspan>';
   }).join('');
@@ -137,12 +137,16 @@ export async function generarHistoria(opts) {
   const pillX = 990 - pillAncho;
   const pillCentro = pillX + pillAncho / 2;
   const metaLineas = tipo === 'diario' ? partirTexto(meta || '', 46, 2) : (meta ? [String(meta)] : []);
-  const metaY = finTitulo + 56;
+  const metaY = finTitulo + 46;
   const metaSize = tipo === 'diario' ? 23 : 24;
   const metaSvg = metaLineas.map(function (linea, i) {
     return '<tspan x="90" dy="' + (i === 0 ? 0 : 31) + '">' + escXml(linea) + '</tspan>';
   }).join('');
 
+  const ruta = slug
+    ? (tipo === 'diario' ? 'artedgarfernandez.github.io/diario/' : 'artedgarfernandez.github.io/obras/') + slug
+    : 'artedgarfernandez.github.io';
+  const rutaSize = ruta.length > 44 ? 15 : (ruta.length > 36 ? 16 : 18);
   const texto = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
     '<line x1="90" y1="146" x2="140" y2="146" stroke="' + colores.acento + '" stroke-width="3" stroke-linecap="round"/>' +
     '<text x="156" y="154" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="4">EDGAR FERNÁNDEZ</text>' +
@@ -153,8 +157,11 @@ export async function generarHistoria(opts) {
     '<text x="90" y="' + etiquetaY + '" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="700" letter-spacing="3">' + escXml(etiquetaTexto) + '</text>' +
     '<text x="90" y="' + tituloY + '" fill="' + colores.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
     (metaSvg ? '<text x="90" y="' + metaY + '" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="' + metaSize + '">' + metaSvg + '</text>' : '') +
-    '<line x1="90" y1="1660" x2="990" y2="1660" stroke="' + colores.linea + '" stroke-opacity="' + colores.lineaOp + '" stroke-width="1"/>' +
-    '<text x="90" y="1714" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="19" letter-spacing="1">artedgarfernandez.github.io</text>' +
+    '<line x1="90" y1="1578" x2="990" y2="1578" stroke="' + colores.linea + '" stroke-opacity="' + colores.lineaOp + '" stroke-width="1"/>' +
+    '<text x="90" y="1624" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" letter-spacing="2.4">' + (tipo === 'diario' ? 'VER ARTÍCULO COMPLETO' : 'VER FICHA DE LA OBRA') + '</text>' +
+    '<text x="90" y="1662" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="' + rutaSize + '" letter-spacing="0.3">' + escXml(ruta) + '</text>' +
+    '<circle cx="950" cy="1628" r="29" fill="none" stroke="' + colores.acento + '" stroke-opacity="0.55" stroke-width="1.6"/>' +
+    '<path d="M940 1638 L960 1618 M944 1618 H960 V1634" fill="none" stroke="' + colores.acento + '" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
     '</svg>';
 
   const capas = [{ input: Buffer.from(velo) }];

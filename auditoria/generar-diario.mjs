@@ -649,7 +649,7 @@ for (const post of posts) {
     headline: post.titulo,
     description: post.extracto,
     image: coverUrl,
-    url: BASE + '/diario/' + post.slug + '.html',
+    url: BASE + '/diario/' + post.slug,
     inLanguage: 'es',
     author: { '@type': 'Person', name: 'Edgar Fernández', url: BASE + '/' }
   };
@@ -659,7 +659,7 @@ for (const post of posts) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: BASE + '/' },
       { '@type': 'ListItem', position: 2, name: 'Diario de Taller', item: BASE + '/diario.html' },
-      { '@type': 'ListItem', position: 3, name: post.titulo, item: BASE + '/diario/' + post.slug + '.html' }
+      { '@type': 'ListItem', position: 3, name: post.titulo, item: BASE + '/diario/' + post.slug }
     ]
   };
 
@@ -708,7 +708,7 @@ ${next ? `                    <a class="siguiente" href="${next.slug}.html"><spa
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>${esc(title)}</title>
     <meta name="description" content="${escAttr(desc)}">
-    <link rel="canonical" href="${BASE}/diario/${post.slug}.html">
+    <link rel="canonical" href="${BASE}/diario/${post.slug}">
     <meta name="author" content="Edgar Fernández">
     <meta name="theme-color" content="#ffffff">
     <link rel="icon" href="../favicon.ico" sizes="any">
@@ -717,7 +717,7 @@ ${next ? `                    <a class="siguiente" href="${next.slug}.html"><spa
     <meta property="og:type" content="article">
     <meta property="og:locale" content="es_VE">
     <meta property="og:site_name" content="Edgar Fernández">
-    <meta property="og:url" content="${BASE}/diario/${post.slug}.html">
+    <meta property="og:url" content="${BASE}/diario/${post.slug}">
     <meta property="og:title" content="${escAttr(post.titulo)} — Diario de Taller">
     <meta property="og:description" content="${escAttr(desc)}">
     <meta property="og:image" content="${ogDiarioUrl}">
@@ -776,7 +776,7 @@ ${headerPost}
                                         <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
                                         <span>${minutosLectura} min de lectura</span>
                                         <span class="diario-meta-desliza-grupo"><button class="btn btn--contorno btn--desliza" type="button" data-desliza aria-label="Desliza para ver las fotos" title="Desliza para ver las fotos"><span class="btn-desliza-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"></path></svg></span><span class="btn-desliza-texto">Desliza</span></button></span>
-                                        <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
+                                        <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
                                     </div>
                                     ${obraHeaderHtml}
                                 </div>
