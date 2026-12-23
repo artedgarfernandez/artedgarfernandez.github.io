@@ -832,8 +832,8 @@ ${footerPost}
 for (const [from, to] of Object.entries(diario.redirecciones || {})) {
   if (posts.some(p => p.slug === from)) throw new Error('La redirección pisa un post existente: ' + from);
   const toIndex = to === 'diario';
-  const target = toIndex ? '../diario.html' : to + '.html';
-  const canonical = toIndex ? BASE + '/diario.html' : BASE + '/diario/' + to + '.html';
+  const target = toIndex ? '../diario.html' : to;
+  const canonical = toIndex ? BASE + '/diario.html' : BASE + '/diario/' + to;
   const redirectPost = `<!DOCTYPE html>
 <html lang="es">
 <head>

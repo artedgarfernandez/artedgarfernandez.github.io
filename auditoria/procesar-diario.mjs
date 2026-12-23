@@ -168,9 +168,26 @@ async function main() {
     }
 
     const esNueva = payload.modo === 'crear';
-    const original = esNueva ? null : diario.posts.find(p => p.slug === payload.slug);
+    let original = esNueva ? null : diario.posts.find(p => p.slug === payload.slug);
+    if (!esNueva && !original && payload.slug && diario.redirecciones && diario.redirecciones[payload.slug]) {
+        original = diario.posts.find(p => p.slug === diario.redirecciones[payload.slug]);
+    }
     if (!esNueva && !original) throw new Error('No se encontró la entrada a editar.');
-    const slug = esNueva ? slugUnico(slugify(campos.titulo)) : original.slug;
+    let slug = esNueva ? slugUnico(slugify(campos.titulo)) : original.slug;
+    if (!esNueva && /^sin-titulo(?:-\d+)?$/.test(original.slug)) {
+        const nuevoSlug = slugUnico(slugify(campos.titulo));
+        if (nuevoSlug !== original.slug) {
+            const viejoSlug = original.slug;
+            diario.redirecciones = diario.redirecciones || {};
+            for (const k of Object.keys(diario.redirecciones)) {
+                if (diario.redirecciones[k] === viejoSlug) diario.redirecciones[k] = nuevoSlug;
+            }
+            diario.redirecciones[viejoSlug] = nuevoSlug;
+            diario.home = (diario.home || []).map(x => x === viejoSlug ? nuevoSlug : x);
+            original.slug = nuevoSlug;
+            slug = nuevoSlug;
+        }
+    }
 
     let siguienteId = manifest.photos.reduce((m, p) => Math.max(m, idFoto(p)), 0) + 1;
     const fotosPayload = Array.isArray(payload.fotos) ? payload.fotos : [];
