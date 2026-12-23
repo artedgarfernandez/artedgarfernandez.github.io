@@ -520,18 +520,30 @@
             document.body.appendChild(menu);
 
             var rect = boton.getBoundingClientRect();
-            var menuRect = menu.getBoundingClientRect();
-            var left = Math.min(Math.max(12, rect.left), window.innerWidth - menuRect.width - 12);
-            var top = rect.bottom + 8;
-            if (top + menuRect.height > window.innerHeight - 12) {
-                top = Math.max(12, rect.top - menuRect.height - 8);
-            }
-            menu.style.left = left + 'px';
-            menu.style.top = top + 'px';
-            var abreArriba = top < rect.top;
-            var origenX = (left + menuRect.width / 2 < rect.left + rect.width / 2) ? 'left' : 'right';
-            menu.style.transformOrigin = (abreArriba ? 'bottom ' : 'top ') + origenX;
             menu.hidden = false;
+            var menuRect = menu.getBoundingClientRect();
+            var ancho = menu.offsetWidth || menuRect.width;
+            var alto = menu.offsetHeight || menuRect.height;
+            var margen = 12;
+            var anchoVista = window.innerWidth || document.documentElement.clientWidth;
+            var altoVista = window.innerHeight || document.documentElement.clientHeight;
+            var left = Math.min(Math.max(margen, rect.left), Math.max(margen, anchoVista - ancho - margen));
+            var top = rect.bottom + 8;
+            var abreArriba = false;
+            if (top + alto > altoVista - margen) {
+                var arriba = rect.top - alto - 8;
+                if (arriba >= margen) {
+                    top = arriba;
+                    abreArriba = true;
+                } else {
+                    top = Math.max(margen, altoVista - alto - margen);
+                    abreArriba = top < rect.top;
+                }
+            }
+            menu.style.left = Math.round(left) + 'px';
+            menu.style.top = Math.round(top) + 'px';
+            var origenX = (left + ancho / 2 < rect.left + rect.width / 2) ? 'left' : 'right';
+            menu.style.transformOrigin = (abreArriba ? 'bottom ' : 'top ') + origenX;
             menuAbierto = menu;
             botonActivo = boton;
             window.requestAnimationFrame(function () { menu.classList.add('abierto'); });
@@ -547,6 +559,9 @@
         });
         document.addEventListener('click', function (e) {
             if (menuAbierto && !menuAbierto.contains(e.target)) cerrarMenu();
+        });
+        window.addEventListener('resize', function () {
+            if (menuAbierto) cerrarMenu();
         });
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && menuAbierto) {
