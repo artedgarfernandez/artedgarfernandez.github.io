@@ -559,7 +559,7 @@ ${footer}
 
     <script src="../lqip.js?v=20261219e"></script>
 
-    <script src="../script.js?v=20261217v"></script>
+    <script src="../script.js?v=20261217w"></script>
 </body>
 </html>
 `;
@@ -660,7 +660,7 @@ ${faqs.map(function (f) { return '<details class="faq-item"><summary>' + f.q + '
     </main>
 ${footerFaq}
     <script src="lqip.js?v=20261219e"></script>
-    <script src="script.js?v=20261217v"></script>
+    <script src="script.js?v=20261217w"></script>
 </body>
 </html>
 `;

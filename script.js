@@ -128,7 +128,7 @@
 
     function nombrePagina() {
         var ruta = window.location.pathname;
-        if (/\/obras\/[a-z0-9-]+\.html$/.test(ruta) || /\/diario\/[a-z0-9-]+\.html$/.test(ruta)) {
+        if (/\/obras\/[a-z0-9-]+(?:\.html)?$/.test(ruta) || /\/diario\/[a-z0-9-]+(?:\.html)?$/.test(ruta)) {
             var h1 = document.querySelector('h1');
             return h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title;
         }
@@ -175,8 +175,8 @@
     (function crearFlotantes() {
         if (document.querySelector('.flotantes')) return;
         var prefijo = /\/(diario|obras)\//.test(window.location.pathname) ? '../' : '';
-        var enFaq = /\/faq\.html$/.test(window.location.pathname);
-        var enFichaObra = /\/obras\/[a-z0-9-]+\.html$/.test(window.location.pathname);
+        var enFaq = /\/faq(?:\.html)?$/.test(window.location.pathname);
+        var enFichaObra = /\/obras\/[a-z0-9-]+(?:\.html)?$/.test(window.location.pathname);
         var cont = document.createElement('div');
         cont.className = 'flotantes';
         cont.setAttribute('role', 'group');
@@ -641,9 +641,9 @@
         var ruta = window.location.pathname;
         var h1 = document.querySelector('h1');
         var titulo = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : '';
-        if (/\/obras\/[a-z0-9-]+\.html$/.test(ruta)) {
+        if (/\/obras\/[a-z0-9-]+(?:\.html)?$/.test(ruta)) {
             enviarEvento('obra_abierta', { obra: titulo, ficha: '1' });
-        } else if (/\/diario\/[a-z0-9-]+\.html$/.test(ruta)) {
+        } else if (/\/diario\/[a-z0-9-]+(?:\.html)?$/.test(ruta)) {
             enviarEvento('diario_abierto', { entrada: titulo });
         }
     })();
@@ -707,7 +707,6 @@
         }).catch(function () { obtenerContador(tipo, clave, cb); });
     }
     function cargarContadores(tipo, cb) {
-        if (NO_AVISAR) { if (cb) cb({}); return; }
         fetch(WORKER_PANEL + '/api/public/contadores?tipo=' + encodeURIComponent(tipo))
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (j) {
@@ -747,19 +746,19 @@
         });
     }
     function pintarContadoresObras() {
-        pintarContadoresEnTarjetas('.obra-card', 'obra', /obras\/([a-z0-9-]+)\.html$/);
+        pintarContadoresEnTarjetas('.obra-card', 'obra', /obras\/([a-z0-9-]+)(?:\.html)?$/);
     }
     function pintarContadoresDiario() {
-        pintarContadoresEnTarjetas('.diario-card, .diario-home-card, .diario-destacado-portada, .diario-home-destacado-enlace, .diario-home-item', 'diario', /diario\/([a-z0-9-]+)\.html$/);
+        pintarContadoresEnTarjetas('.diario-card, .diario-home-card, .diario-destacado-portada, .diario-home-destacado-enlace, .diario-home-item', 'diario', /diario\/([a-z0-9-]+)(?:\.html)?$/);
     }
 
     (function contadorDetalle() {
         var ruta = window.location.pathname;
-        var m = ruta.match(/\/obras\/([a-z0-9-]+)\.html$/);
+        var m = ruta.match(/\/obras\/([a-z0-9-]+)(?:\.html)?$/);
         var tipo = m ? 'obra' : null;
         var clave = m ? m[1] : null;
         if (!m) {
-            m = ruta.match(/\/diario\/([a-z0-9-]+)\.html$/);
+            m = ruta.match(/\/diario\/([a-z0-9-]+)(?:\.html)?$/);
             if (m) { tipo = 'diario'; clave = m[1]; }
         }
         if (!tipo || !clave) return;
@@ -781,7 +780,7 @@
             var ojo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
             var pintarDetalle = function (n) {
                 n = Number(n) || 0;
-                if (n <= 0) return;
+                if (n <= 0 && !NO_AVISAR) return;
                 var texto = tipo === 'obra'
                     ? (n === 1 ? '1 persona ha visto esta obra' : n + ' personas han visto esta obra')
                     : (n === 1 ? '1 persona ha leído este proceso' : n + ' personas han leído este proceso');
@@ -1482,7 +1481,7 @@
                 pagina: el.getAttribute('data-pagina') || '',
                 slug: (function () {
                     var ruta = el.getAttribute('data-pagina') || el.getAttribute('href') || '';
-                    var m = ruta.match(/obras\/([a-z0-9-]+)\.html$/);
+                    var m = ruta.match(/obras\/([a-z0-9-]+)(?:\.html)?$/);
                     return m ? m[1] : '';
                 })(),
                 alt: imagen ? imagen.getAttribute('alt') : '',
