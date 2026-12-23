@@ -2343,3 +2343,8 @@ body.diario-post-body .flotante--compartir {
         height: 0.72rem;
     }
 }
+
+/* Artículos del Diario: fotografías estáticas sin visor emergente */
+.diario-revista .taller-foto { cursor: default; }
+.diario-revista .taller-foto:hover img,
+.diario-revista .taller-foto:focus-visible img { transform: none; }

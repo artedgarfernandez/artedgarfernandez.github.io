@@ -13,7 +13,7 @@ try {
 const ROOT = process.cwd();
 const BASE = 'https://artedgarfernandez.github.io';
 const STYLE_VER = '20261217y';
-const TALLER_CSS_VER = '20261215ad';
+const TALLER_CSS_VER = '20261215ae';
 const SCRIPT_VER = '20261217t';
 const TALLER_JS_VER = '20261215l';
 
@@ -333,9 +333,9 @@ function fotoRevistaHtml(photo, numero, prefix, esPortada) {
   const marco = (lw / lh) >= 1.15 ? ' diario-foto-3-2' : ' diario-foto-1-1';
   const cls = 'taller-placa diario-foto-revista' + marco + (esPortada ? ' diario-foto-portada' : '');
   return `                <figure class="${cls}">
-                    <a class="taller-foto" ${dataAttrs(photo, numero, prefix)}>
+                    <div class="taller-foto">
                         <img src="${prefix}imagenes/${photo.out800.file}" srcset="${prefix}imagenes/${photo.out400.file} 400w, ${prefix}imagenes/${photo.out800.file} 800w, ${prefix}imagenes/${photo.large.file} ${lw}w" sizes="(max-width: 880px) 100vw, 620px" width="${lw}" height="${lh}" ${carga} decoding="async" alt="${escAttr(alt)}">
-                    </a>
+                    </div>
                     ${pieHtml(photo, numero, prefix, 'taller-placa-pie')}
                 </figure>`;
 }
@@ -814,7 +814,6 @@ ${navHtml}
         </div>
     </main>
 
-${lightboxHtml}
 
 ${footerPost}
 
