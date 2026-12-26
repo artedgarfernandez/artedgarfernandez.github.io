@@ -11,7 +11,7 @@ try {
 }
 
 const ROOT = process.cwd();
-const BASE = 'https://artedgarfernandez.github.io';
+const BASE = 'https://artedgarfernandez.com';
 const STYLE_VER = '20261217z';
 const TALLER_CSS_VER = '20261215ae';
 const SCRIPT_VER = '20261217w';
@@ -174,7 +174,7 @@ async function generarOGDiario() {
         '<text x="640" y="' + tituloY + '" fill="' + c.tinta + '" font-family="Arial, Helvetica, sans-serif" font-size="' + tituloSize + '" font-weight="700">' + tspans + '</text>' +
         (extractoSvg ? '<text x="640" y="' + (finTitulo + 52) + '" fill="' + c.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="23">' + extractoSvg + '</text>' : '') +
         '<line x1="640" y1="540" x2="1140" y2="540" stroke="' + c.linea + '" stroke-opacity="' + c.lineaOp + '" stroke-width="1"/>' +
-        '<text x="640" y="580" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '<text x="640" y="580" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.com</text>' +
         '<text x="1140" y="580" text-anchor="end" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2">DIARIO DE TALLER</text>' +
         '</svg>';
 
@@ -776,7 +776,7 @@ ${headerPost}
                                         <span>${plural(post.fotos.length, 'fotografía', 'fotografías')}</span>
                                         <span>${minutosLectura} min de lectura</span>
                                         <span class="diario-meta-desliza-grupo"><button class="btn btn--contorno btn--desliza" type="button" data-desliza aria-label="Desliza para ver las fotos" title="Desliza para ver las fotos"><span class="btn-desliza-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"></path></svg></span><span class="btn-desliza-texto">Desliza</span></button></span>
-                                        <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
+                                        <button class="btn btn--contorno btn--compacto btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${escAttr(post.titulo)} — Diario de Taller" data-share-text="${escAttr(post.extracto)}" data-story-image="../imagenes/${storyDiarioFileName(post.slug)}?v=6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
                                     </div>
                                     ${obraHeaderHtml}
                                 </div>

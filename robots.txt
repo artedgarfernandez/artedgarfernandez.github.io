@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://artedgarfernandez.github.io/sitemap.xml
+Sitemap: https://artedgarfernandez.com/sitemap.xml

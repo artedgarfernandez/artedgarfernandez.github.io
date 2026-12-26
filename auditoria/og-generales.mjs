@@ -154,7 +154,7 @@ async function generarUna(sharp, root, cfg, datos) {
     '<text x="70" y="' + subY + '" fill="' + colores.acento + '" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="700">' + escXml(cfg.subtitulo || '') + '</text>' +
     (cuerpoSvg ? '<text x="70" y="' + lineasY + '" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="' + cuerpoSize + '">' + cuerpoSvg + '</text>' : '') +
     '<line x1="70" y1="560" x2="1130" y2="560" stroke="' + colores.linea + '" stroke-opacity="' + colores.lineaOp + '" stroke-width="1"/>' +
-    '<text x="70" y="600" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="0.6">artedgarfernandez.github.io</text>' +
+    '<text x="70" y="600" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="0.6">artedgarfernandez.com</text>' +
     '<text x="1130" y="600" text-anchor="end" fill="' + colores.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="13" font-weight="700" letter-spacing="2">' + escXml(cfg.etiquetaPie || 'ARTISTA VISUAL') + '</text>' +
     '</svg>';
 

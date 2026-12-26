@@ -21,7 +21,7 @@ const obras = JSON.parse(raw.slice(start, end + 1));
 const diarioRaw = fs.readFileSync(path.join(ROOT, 'diario-datos.js'), 'utf8');
 const diario = JSON.parse(diarioRaw.slice(diarioRaw.indexOf('{'), diarioRaw.lastIndexOf('}') + 1));
 
-const BASE = 'https://artedgarfernandez.github.io';
+const BASE = 'https://artedgarfernandez.com';
 const HOY = '2026-12-18';
 const dimCache = new Map();
 function dims(file) {
@@ -347,7 +347,7 @@ async function generarOGObras() {
         '<text x="640" y="' + tecY + '" fill="' + c.suave + '" font-family="Arial, Helvetica, sans-serif" font-size="24">' + escXml(o.te || '') + '</text>' +
         (o.m ? '<text x="640" y="' + medY + '" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="20">' + escXml(o.m) + '</text>' : '') +
         '<line x1="640" y1="540" x2="1140" y2="540" stroke="' + c.linea + '" stroke-opacity="' + c.lineaOp + '" stroke-width="1"/>' +
-        '<text x="640" y="580" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.github.io</text>' +
+        '<text x="640" y="580" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="1">artedgarfernandez.com</text>' +
         '<text x="1140" y="580" text-anchor="end" fill="' + c.apagado + '" font-family="Arial, Helvetica, sans-serif" font-size="12" font-weight="700" letter-spacing="2">ARTE FIGURATIVO</text>' +
         '</svg>';
 
@@ -545,7 +545,7 @@ ${vistasHtml}
                         <div class="obra-detalle-acciones">
                             <a class="btn btn--contorno btn--volver" href="../obra.html" aria-label="Volver a la galería" title="Volver a la galería"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></a>
                             <a class="btn btn--primario btn--consultar" href="../contacto.html?obra=${encodeURIComponent(o.t)}" aria-label="Consultar por esta obra" title="Consultar por esta obra"><span class="btn-consultar-icono" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"></path></svg></span><span class="btn-consultar-texto">Consultar por esta obra</span></a>
-                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}" data-story-image="../imagenes/${storyFileName(o.slug)}?v=5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
+                            <button class="btn btn--contorno btn--compartir" type="button" data-compartir aria-label="Compartir" title="Compartir" data-share-title="${esc(o.t)} — Edgar Fernández" data-share-text="${esc(o.t)} — ${esc(o.te)}${o.m ? ' · ' + esc(o.m) : ''}" data-story-image="../imagenes/${storyFileName(o.slug)}?v=6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.7l6.8-4.1M8.6 13.3l6.8 4.1"></path></svg></button>
                         </div>
                     </div>
                 </div>

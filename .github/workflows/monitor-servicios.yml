@@ -50,7 +50,7 @@ jobs:
             },
             {
               nombre: 'Web pública',
-              url: 'https://artedgarfernandez.github.io/',
+              url: 'https://artedgarfernandez.com/',
               validar: async (r, t) => {
                 if (!r.ok || !t.includes('Edgar Fernández')) throw new Error('respuesta inesperada');
                 return 'OK';
@@ -58,7 +58,7 @@ jobs:
             },
             {
               nombre: 'Portada OG',
-              url: 'https://artedgarfernandez.github.io/og-inicio.jpg',
+              url: 'https://artedgarfernandez.com/og-inicio.jpg',
               validar: async (r, t) => {
                 if (!r.ok) throw new Error('no responde');
                 if (!(r.headers.get('content-type') || '').includes('image/jpeg')) throw new Error('tipo incorrecto');
@@ -67,7 +67,7 @@ jobs:
             },
             {
               nombre: 'APK de contenido',
-              url: 'https://artedgarfernandez.github.io/contenido/contenido-app.apk',
+              url: 'https://artedgarfernandez.com/contenido/contenido-app.apk',
               validar: async (r) => {
                 if (!r.ok) throw new Error('no responde');
                 const longitud = Number(r.headers.get('content-length') || 0);

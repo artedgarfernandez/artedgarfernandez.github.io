@@ -107,7 +107,7 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 try {
-                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/?noavisar=1"));
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.com/?noavisar=1"));
                     startActivity(i);
                 } catch (Exception e) {
                     Toast.makeText(SettingsActivity.this, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show();
@@ -119,7 +119,7 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 try {
-                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/?noavisar=0"));
+                    Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.com/?noavisar=0"));
                     startActivity(i);
                 } catch (Exception e) {
                     Toast.makeText(SettingsActivity.this, "No se pudo abrir el navegador", Toast.LENGTH_SHORT).show();
@@ -284,7 +284,7 @@ public class SettingsActivity extends Activity {
         boton(cardAcerca, "Ver portafolio", new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.github.io/")));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://artedgarfernandez.com/")));
             }
         });
         separador(cardAcerca);

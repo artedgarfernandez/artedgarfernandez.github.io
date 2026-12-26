@@ -80,7 +80,7 @@ class MainActivity : Activity() {
     private companion object {
         const val OWNER = "artedgarfernandez"
         const val REPO = "artedgarfernandez.github.io"
-        const val HTML_BASE = "https://artedgarfernandez.github.io"
+        const val HTML_BASE = "https://artedgarfernandez.com"
         const val WORKER_URL = "https://panel-contenido.artedgarfernandez.workers.dev"
         const val REQ_FOTOS = 7001
         const val REQ_CAMARA = 7002
@@ -328,7 +328,7 @@ class MainActivity : Activity() {
     private fun agregarPie(col: LinearLayout) {
         agregarDivisor(col, 28, 14)
         col.addView(etiqueta("© 2026 Edgar Fernández"), lp(0, 3))
-        col.addView(texto("artedgarfernandez.github.io", 11f, APAGADO, dm400))
+        col.addView(texto("artedgarfernandez.com", 11f, APAGADO, dm400))
     }
 
     private fun aplicarTema() {

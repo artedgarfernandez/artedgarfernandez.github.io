@@ -144,8 +144,8 @@ export async function generarHistoria(opts) {
   }).join('');
 
   const ruta = slug
-    ? (tipo === 'diario' ? 'artedgarfernandez.github.io/diario/' : 'artedgarfernandez.github.io/obras/') + slug
-    : 'artedgarfernandez.github.io';
+    ? (tipo === 'diario' ? 'artedgarfernandez.com/diario/' : 'artedgarfernandez.com/obras/') + slug
+    : 'artedgarfernandez.com';
   const rutaSize = ruta.length > 44 ? 15 : (ruta.length > 36 ? 16 : 18);
   const texto = '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920">' +
     '<line x1="90" y1="146" x2="140" y2="146" stroke="' + colores.acento + '" stroke-width="3" stroke-linecap="round"/>' +

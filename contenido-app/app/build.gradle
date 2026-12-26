@@ -11,8 +11,8 @@ android {
         applicationId 'com.artedgar.contenido'
         minSdk 23
         targetSdk 34
-        versionCode 35
-        versionName '1.25'
+        versionCode 36
+        versionName '1.26'
     }
 
     signingConfigs {
