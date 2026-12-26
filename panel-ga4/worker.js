@@ -3142,7 +3142,7 @@ function limpiarEventoPublico(body) {
   return datos;
 }
 
-const UA_BOT_RE = /bot|crawler|spider|slurp|facebookexternalhit|meta-externalagent|facebot|twitterbot|slackbot|linkedinbot|discordbot|telegrambot|pinterestbot|googlebot|bingbot|applebot|duckduckbot|yandex|baiduspider|sogou|exabot|ia_archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|statuscake|curl\\/|wget|python|go-http-client|java\\/|okhttp|libwww|axios|node-fetch|undici|scrapy|httpclient|censys|shodan|nmap|masscan|zabbix|monitoring|\\bbot\\b/i;
+const UA_BOT_RE = /bot|crawler|spider|slurp|facebookexternalhit|meta-externalagent|facebot|twitterbot|slackbot|linkedinbot|discordbot|telegrambot|pinterestbot|googlebot|bingbot|applebot|duckduckbot|yandex|baiduspider|sogou|exabot|ia_archiver|headlesschrome|phantomjs|puppeteer|playwright|selenium|webdriver|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|statuscake|curl\/|wget|python|go-http-client|java\/|okhttp|libwww|axios|node-fetch|undici|scrapy|httpclient|censys|shodan|nmap|masscan|zabbix|monitoring|\bbot\b/i;
 const ASN_CENTRO_DATOS = new Set([15169,396982,16509,14618,8075,8068,32934,14061,24940,16276,20473,63949,51167,13335,31898,45102,132203,132591]);
 const ORG_BOT_RE = /google|amazon|aws|microsoft|azure|meta platforms|facebook|digitalocean|hetzner|ovh|contabo|vultr|constant company|linode|akamai|oracle|alibaba|tencent|cloudflare|scaleway|leaseweb|m247|datacamp|hostinger|colocrossing|hivelocity|censys|shodan|securitytrails|recorded future/i;
 const CIUDADES_CENTRO_DATOS = ['Council Bluffs','Ashburn','Prineville','Luleå','Dublin','Groningen','Frankfurt am Main','Martinsburg'];
